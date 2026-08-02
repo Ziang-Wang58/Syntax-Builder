@@ -1,100 +1,118 @@
+[English](README.md) · [简体中文](README.zh-CN.md)
+
 # Syntax Builder
 
-句法树绘制与分析工具。单文件、零依赖、纯客户端 HTML，双击即可在浏览器中打开。
-
-
----
-
-## 这不是画图软件
-
-核心价值是**符合生成句法各理论的规范**，任何功能改动都要先有理论支撑，
-不能只考虑「操作起来顺不顺手」。目前实现的判定包括：
-
-- 约束条件 A / B / C
-- 完整的管辖范畴引擎：m-统制、管辖语资格、Minimality、CP 屏障、标志语主语识别
-- 两套局部域定义可切换（约束域＝最小小句／管辖范畴＝GB），同时驱动可视化与判定
-- NP-语迹接入条件 A；A 移位与 A′ 移位按落点区分
-- PRO 定理（PRO 必须无管辖），开关独立于条件 A/B/C
-- 中心语移位方向约束；移位链只有一个标签
-- 带标签括号导入器：讲义例句可直接粘贴成树
-
-判定引擎逐条对照 Victor Pan《Syntax – Principles & Parameters / Government &
-Binding Theory》Lecture 6 验证。
+A tool for drawing and analysing syntactic trees. A single file, no dependencies,
+entirely client-side: open the HTML in any browser and it runs.
 
 ---
 
-## 目录
+## Not a drawing program
+
+The point of this program is **conformity to the theory**. Every change starts
+from a theoretical justification rather than from what happens to feel
+convenient. What it currently decides:
+
+- Binding Conditions A / B / C
+- A full governing-category engine: m-command, governor eligibility, Minimality,
+  CP barriers, specifier-subject identification
+- Two locality definitions, switchable (minimal clause / governing category),
+  driving the visualisation and the verdict together
+- NP-traces subject to Condition A; A- and A-bar movement told apart by landing site
+- The PRO Theorem (PRO must be ungoverned), switched independently of A/B/C
+- Directionality on head movement; one label per movement chain
+- A labelled-bracket importer: lines from a handout can be pasted in as trees
+
+The engine is verified example by example against Victor Pan, *Syntax – Principles
+& Parameters / Government & Binding Theory*, Lecture 6.
+
+---
+
+## Layout
 
 ```
-syntax_builder.html     产品本体（单文件，约 830 KB）
-CLAUDE.md               给 AI 助手的项目上下文
-docs/技术规范.md         理论承诺、架构、踩过的坑、交流约定 —— 接手必读
-tests/                  五道交付前检查 ＋ 两套测试
-examples/               教案例句的测试树（.json，File → 打开 载入）
+syntax_builder.html     the program itself (single file, ~830 KB)
+CLAUDE.md               project context for AI assistants
+docs/技术规范.md         theory commitments, architecture, pitfalls — read first
+tests/                  five pre-delivery checks + two test suites
+examples/               trees for the lecture examples (.json, load via File → Open)
 ```
 
-## 开发前必读
+## Before changing anything
 
-**AI 助手（Claude Code 等）读 `CLAUDE.md`** —— 那是这份文档的浓缩版，
-只保留「不读会做错事」的部分，每次对话开始时读。
+**AI assistants (Claude Code and the like) read `CLAUDE.md`** — the condensed
+version, kept to what causes mistakes if skipped. Read it at the start of every
+session.
 
-**人类接手读 `docs/技术规范.md`**，尤其是：
+**Anyone taking the project over reads `docs/技术规范.md`** (in Chinese), in
+particular:
 
-| 节 | 内容 |
+| Section | Contents |
 |---|---|
-| §0 | 交流约定、工作方式、版本号惯例 |
-| §0b | 判断标准（反复纠正出来的，务必内化） |
-| §2 | 理论承诺（改功能时必须守住） |
-| §5 / §5b | 踩过的坑；可配置系统与验证资产 |
-| §6 | 当前状态与下一步 |
-| §7 | 交付前必跑的五道检查 |
+| §0 | Working conventions, version numbering |
+| §0b | Standards of judgement — internalise these |
+| §2 | Theory commitments — hold to these when changing features |
+| §5 / §5b | Pitfalls already hit; configurable systems and test assets |
+| §6 | Current state and what comes next |
+| §7 | The checks that must pass before delivery |
 
-## 改动流程
+## Workflow
 
 ```bash
 cd tests
-node run-all.js         # 五道检查 ＋ 回归 148 项 ＋ 语料 202 项
+node run-all.js         # five checks + 148 regression + 202 corpus
 ```
 
-`run-all.js` 在 Windows、macOS、Linux 上通用（`run-all.sh` 只在 macOS/Linux 可用）。
-指定别的文件：`node run-all.js path/to/file.html`
+`run-all.js` works on Windows, macOS and Linux (`run-all.sh` is macOS/Linux only).
+To check a different file: `node run-all.js path/to/file.html`
 
-任何一关不过就不要交付。检查脚本本身也被人为缺陷反验过，确认抓得住问题。
+**If any gate fails, do not deliver that build.** The checks have themselves been
+run against deliberately broken files to confirm they catch what they claim to.
 
-- **语法**：`check_syntax.js` —— 脚本块能否解析
-- **作用域**：`check_refs.js` —— 调用了但任何作用域都没声明的标识符
-- **时序**：`check_order.js` —— 函数声明落在裸块内
-- **i18n**：`check_i18n.js` —— `t()` 用到的键是否存在、中英是否对称
-- **完整性**：`check_integrity.js` —— 文档结构是否被编辑脚本破坏
-- **回归**：`regress.js` —— 约束与管辖引擎，全部对着教案原文
-- **语料**：`corpus.js` —— 教案例句写成完整括号，经**软件自己的导入器**解析、
-  再由**软件自己的检查器**判定，断言结论与教案的星号一致
+- **Syntax** — `check_syntax.js`: does the script block parse
+- **Scope** — `check_refs.js`: identifiers called but declared in no scope
+- **Order** — `check_order.js`: function declarations inside bare blocks
+- **i18n** — `check_i18n.js`: keys passed to `t()` that do not exist; asymmetry
+  between the two languages
+- **Integrity** — `check_integrity.js`: document structure damaged by an edit script
+- **Regression** — `regress.js`: the binding and government engine, against the
+  lecture text throughout
+- **Corpus** — `corpus.js`: lecture examples written as full brackets, parsed by
+  **the program's own importer** and judged by **its own checker**, asserting
+  agreement with the lecture's own asterisks
 
-改了引擎签名，记得同步两套测试的 `new Function` 参数表（见 §5b）。
+If you change an engine signature, update the `new Function` parameter lists in
+both test suites (see §5b).
 
-## 版本
+## Versions
 
-版本号与变更记录写在 `syntax_builder.html` 内的 `console.log('[Merge] build …')`。
-整数递增还是字母后缀，判据见 §0「版本号」：**这次改动会不会改变既有树的判定结果或显示结果**。
+The version number and change log live in `syntax_builder.html`, in
+`console.log('[Merge] build …')`.
 
-仓库建立之前，交付文件名带版本号（`syntax_builder_210a.html`）。
-现在版本历史由 git 提供，文件名固定为 `syntax_builder.html`，
-`console.log` 的变更记录保留不变。
+Whether to increment the integer or add a letter suffix is settled by one
+question (§0): **would this change alter the verdict or the appearance of an
+existing tree?**
 
-## 环境
+Before the repository existed, the version number was in the filename
+(`syntax_builder_210a.html`). Git now keeps the history, so the filename is fixed
+at `syntax_builder.html`; the change log in `console.log` is unaffected.
 
-- 运行产品：任意现代浏览器，无需安装、无需联网
-- 跑测试：Node.js（`tests/` 下的脚本从 HTML 中切片抽取函数后在 Node 里执行）
-- LaTeX / forest 相关改动需真正编译出图后再交付
+## Environment
 
-## 待办
+- Running it: any modern browser. Nothing to install, no network needed.
+- Running the tests: Node.js (the scripts slice functions out of the HTML and
+  execute them in Node)
+- LaTeX / forest changes must be compiled to an actual figure before delivery
 
-见 `docs/技术规范.md` §6。教案 Lecture 6 尚未完成的部分：
+## To do
 
-1. §4 A′-变项受条件 C 类约束（强跨越效应）—— 成本最低，补完教案的类型表
-2. §2.4 长距离照应语 SE / SELF 类型学（`ziji` 与 `ta-ziji`）—— 跨语言价值最高
-3. §2.2 Chomsky (1986)「可满足域」作为第三套局部域定义
-4. §3.2 控制类型（主语／宾语控制等）—— 需新增控制动词词库
+See `docs/技术规范.md` §6. Still outstanding from Lecture 6:
 
-## 许可
-
+1. §4 A-bar variables under a Condition C-type constraint (strong crossover) —
+   cheapest to add, and it completes the lecture's typology table
+2. §2.4 Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) —
+   the greatest cross-linguistic value
+3. §2.2 Chomsky (1986) on a domain in which the binding conditions *could* be
+   satisfied, as a third locality definition
+4. §3.2 Types of control (subject control, object control and so on) — needs a
+   lexicon of control verbs
