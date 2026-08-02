@@ -1,0 +1,12 @@
+# Scratch output from the test scripts
+/tmp/
+*.out
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node, if a package is ever added
+node_modules/
