@@ -110,6 +110,8 @@ See `docs/技术规范.md` §6. Still outstanding from Lecture 6:
 
 1. §4 A-bar variables under a Condition C-type constraint (strong crossover) —
    cheapest to add, and it completes the lecture's typology table
+1b. Lecture 7 (A-bar movement), scoped: improper movement [A…A'…A], the doubly
+   filled COMP filter, null operator `Op`. All structural, none needing a lexicon
 2. §2.4 Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) —
    the greatest cross-linguistic value
 3. §2.2 Chomsky (1986) on a domain in which the binding conditions *could* be

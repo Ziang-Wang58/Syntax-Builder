@@ -1623,6 +1623,13 @@
   .present-stage .present-node.visible.movement-pending {
     opacity: 0;
   }
+  /* A node the resting element is currently drawn over. It is taken back
+     rather than hidden: still legible, but plainly behind, and restored the
+     instant the element moves on. The transition matches the movement fades
+     so the change does not read as a separate event. */
+  .present-stage .present-node.visible.covered-by-mover {
+    opacity: 0.22;
+  }
   /* Adjunction target_origs (the head label rendered at the wrapper's
      non-mover child position) also stay hidden until the movement animation
      reveals them — the wrapper appears as a single head first, then the
@@ -1892,6 +1899,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
   console.log('[Merge] build v207 (2026-07-30) — LITTLE PRO, lecture §3.3, which closes §3. It is an ordinary pronoun in featural terms, minus anaphoric and plus pronominal, so Condition B applies to it as to any other and it is dispatched as a pronoun whatever the user has annotated. What sets it apart is WHERE it may stand: the subject of a finite clause is a Case position and therefore governed, which is exactly the lecture argument for why a null subject there cannot be PRO. So pro requires a governor where PRO requires the absence of one — the same fact read from its two ends, and the two are told apart by case, which is why v188 built the recognition case-sensitively in the first place. Probing pro reports whether it stands in a Case position, mirroring the PRO probe. The NULL SUBJECT PARAMETER joins the Binding menu, and it is a parameter rather than a check to switch off: turning it off does not stop the program looking, it states that this language has no null subjects, and every pro in the tree is then unlicensed. Default is allowed. Under the simple minimal-clause definition the position requirement cannot be stated, as with the PRO Theorem, and the legend says so. VERIFIED: pro passes in a finite Spec-TP and is flagged in a non-finite one where PRO passes instead; Condition B catches a bound pro and clears a free one; the parameter set to disallow flags every pro; and neither symbol is ever mistaken for the other. Regression 160 checks, corpus 186.');
+  console.log('[Merge] build v212a (2026-08-03) — Sisters are built in the order the X-BAR SCHEMA gives, replacing both the original right-to-left rule and the largest-first rule that briefly stood in for it. Right to left reads correctly only for a HEAD-INITIAL structure, where the rightmost sister is the complement; under a HEAD-FINAL structure the rightmost sister IS the head, so a single word was revealed first and left hanging while its complement, possibly a whole relative clause, was built beside it — a Mandarin nominal, head-initial in [DP D [NumP Num [ClP Cl NP]]] and head-final in [NP CP N] and [C-bar TP C], opened its derivation with three disconnected words. Largest first fixed that but only by proxy, and got the opposite case wrong: a CP sitting in the matrix Spec-TP is larger than the T-bar beside it, so a fourteen-node specifier was built before the clause it attaches to. The schema says which sister is ALREADY ASSEMBLED at the point of merge and which is newly introduced. In [X-bar X YP] the head is introduced now and the complement is what the previous step built, so the complement comes first. In [XP YP X-bar] the projection line is what was built and the specifier merges once it is complete, so the bar level comes first. Read together: assembled sister first, newly introduced sister second, which is how a derivation is set out bottom-up. Adjunction and unlabelled nodes, where neither test decides, keep the old right-to-left order. VERIFIED on three trees: the CP-specifier tree now builds the matrix T-bar and fires its head movement before touching the specifier; the Mandarin tree keeps the fix; and an English tree is unchanged step for step from before any of this began.');
+  console.log('[Merge] build v211b (2026-08-03) — The dimming no longer fires at the BASE position, where it was both unnecessary and wrong. Unnecessary because that is where the element belongs before it moves, so nothing needs to give way to it — the derivation is still establishing where the element starts and taking its neighbours back at that moment says something false about them. Wrong because the check could not be trusted there at all: for a single-hop phrasal chain the whole tree is laid out in the BASE state and every node is drawn at an offset from the coordinates it carries, while the boxes are built from those carried FINAL coordinates, so the comparison was answering a question about a picture that was not on screen. That is why the false positive appeared on the very first step. Two further tightenings go with it: the boxes no longer carry padding, which had them reporting a collision between things that merely sit close, and an overlap must now be at least four pixels in both axes before it counts, a graze not being what a reader would call one node covering another.');
+  console.log('[Merge] build v211a (2026-08-03) — The opaque backdrop and 90 per cent shrink on a resting element are REVERTED; the covered nodes are dimmed instead. Both attack the same thing: a constituent resting at a trace position sits in a slot the layout sized for a small t, since the layout is computed for the final state, so a phrase of any size lands on top of whatever is beside it. Real room cannot be made without relaying out the tree mid-animation, which would make the whole picture jump. The backdrop answered by putting the element plainly on top, but it read badly: a panel of canvas colour sitting in the middle of a tree, and whatever was behind it went from partly readable to entirely gone. Dimming keeps everything on screen — the covered nodes step back to 22 per cent while the element is over them and return the instant it moves on, so nothing is hidden and the tree is unchanged the moment it leaves. Which nodes those are is computed by intersecting boxes measured for real, with the element own chain excluded, its traces being what it passes between, and ancestors of the position excluded too, their labels sitting above rather than beside it. The two-axis curve handle from v211 is kept.');
+  console.log('[Merge] build v211 (2026-08-03) — Two answers to arrows and moved phrases colliding with the tree they cross. (1) The curve handle now drags SIDEWAYS as well as up and down. Depth alone cannot always clear an obstacle: an arc passing through a node halfway along its span stays through it however deep it is drawn, because the node sits under the apex, and only moving the apex sideways gets round it. The control point X now takes a per-link offset beside the existing depth offset, written by the same handle, whose cursor changes to reflect that it moves in both axes. Both ride in movementMeta, so they are saved, undone and copied with everything else. (2) A constituent RESTING at a trace position — at its base before moving, or at an intermediate landing site part way up — now has an opaque backdrop in the canvas colour and is drawn at 90 per cent. Such a slot was sized by the layout for a small t, since the layout is computed for the final state, so a phrase of any size lands on top of whatever sits beside it; a big one like `Which book` at an intermediate Spec-CP obliterated the C head under it. Nothing can make real room without relaying out the tree mid-animation, which would make the whole picture jump, so the aim is legible LAYERING instead: the element in motion is the one in focus and should read as passing OVER what it crosses. The shrink is a nested transform, so the animation own transform on the outer group composes with it rather than replacing it, and the backdrop is sized from real measurement of the label, the word, the triangle and the index, whichever is widest.');
+  console.log('[Merge] build v210g (2026-08-03) — Present mode no longer spends a step on an INTERMEDIATE landing site. Such a site shows nothing at the moment it is revealed: its pre-layer, the element resting there, waits for the phantom to arrive, and its post-layer, the trace proper, waits for the element to leave again. A step of its own was therefore a step in which the screen did not change — a dead pause immediately before the very hop it belonged to, which in autoplay read as the derivation stalling just as the movement was about to happen. It is folded into that hop instead, appearing with the arrival it exists to receive. The BASE trace keeps its own step: there the pre-layer shows the element at its origin at once, which is the first thing a derivation has to establish. Only successive-cyclic chains were affected, single-hop movement having no intermediate site, which is why this surfaced while working on lecture 7. VERIFIED by simulating the step sequence: the two-hop chain goes from 11 steps to 10 with the empty one gone, while single-hop phrasal movement and head movement are unchanged step for step.');
+  console.log('[Merge] build v210f (2026-08-03) — The chain index in Present mode now behaves as one thing that appears once and then persists. Three faults, one cause: it was drawn in two different ways at two kinds of position. (1) A constituent resting at an INTERMEDIATE landing site showed no index at all — the index layer belonged to the final site and was revealed only on completion, while part way up the element was drawn as the pre-layer of an intermediate trace with the subscript suppressed. Suppression is right at the BASE, where nothing has moved and an index would assert a chain that does not exist, and wrong above it. (2) POSITION differed between the two: the final index was placed from estimateRichWidth, the layout estimate of length x size x 0.55, while intermediate ones rode inline in the tspans at the browser true width. Close enough for spacing a tree, not for butting one glyph against another — on Who it sat on top of the o. Every index now comes from one function using real measurement. (3) TIMING. The index now fades in exactly ONCE, on the first hop, which is when the chain comes into being and the index first means anything; every later hop carries it along as part of the layer that flies, so it simply stays. Previously it appeared abruptly at an intermediate site — syncChainVisuals ran at the end of each hop and set transition to none, overriding the fade — and then faded out and back in on reaching the final site, a blink conveying nothing, since what disappeared and returned was an index that had been on screen a moment earlier. syncChainVisuals now sets opacity only and leaves the transition to the landing code, which decides it from the hop number.');
+  console.log('[Merge] build v210c (2026-08-03) — Internal Merge now proposes the label X-bar predicts, as External Merge already did. It had taken the label VERBATIM from the target, so moving a phrase into the specifier of T-bar offered T-bar back rather than TP and the user corrected it by hand every time. Both routes now go through suggestMergeLabels, so the projection mode governs the proposal the same way: under X-bar without vacuous projections a specifier merge yields the phrase level, under Bare nothing is proposed. The alternative candidates are offered too. Mover and target are resolved by the SAME rule doInternalMerge uses, the ancestor being the target and the descendant the mover — v210b read them off rootA and rootB instead, which in an internal merge are the same node, so the question was put about a node and itself, no candidate came back and the old behaviour survived unchanged. Adjunction is untouched: there the label really is the target own, since a complex head is not a projection of a higher level.');
   console.log('[Merge] build v210a (2026-07-30) — Present mode sizes its canvas around the movement arrows. Its viewBox came from computeBounds, which covers NODES only, while the arrows are built afterwards, so a long hop bowing below the tree ran off the bottom and was cut — visible on a French example where the wh chain reaches from inside the VP to Spec-CP. The main canvas already grows around arrows through lastArrowBounds; this path simply never recorded them. The extent is now accumulated while the present SVG is built and the width and height grown to hold it. BOTH geometries are measured: the short arc drawn at first, and the taller one syncChainVisuals promotes to while the element rests at an intermediate landing, whose markup is thrown away and only its extent kept — otherwise promoting mid-play could push an arc outside a canvas already fixed. Only the right and bottom can overflow, a leftward bow being clamped at x = 0 and a hop never rising above its landing site. Suffix rather than an integer: nothing about any judgement changes, this is geometry.');
   console.log('[Merge] build v210 (2026-07-30) — Two small things. The IMPLICIT ROOT supplied when the outermost bracket is left out now carries ? rather than a blank label. Its category is unstated, which is the same situation as any other loose material, so it is marked the same way; blank rendered as nothing at all, which reads as a fault rather than as something waiting to be filled in, and it also kept the node out of the count that suspends judgement while a tree is only part specified. A guard goes with it: ? is never head shaped, so an implicit root whose daughters all happen to be heads cannot be taken for a complex X-zero — being the root, it m-commands the whole tree, and that would have been a bad thing to get wrong. Serialising still leaves the outermost bracket out, as the source did. FILE NEW no longer asks for confirmation. Starting a new tree is frequent enough that the prompt costs more than the occasional mistake, and the mistake is recoverable: the clear goes through snapshot, so undo brings the tree back. Corpus 202 checks, regression 148.');
   console.log('[Merge] build v209 (2026-07-30) — PRO glued to the words after it can now be cut out. In [IP PRO_j should invite Mary] the whole clause arrives as one terminal and PRO has no node, so the PRO Theorem has nothing to test. Like a trace, PRO is necessarily a WHOLE constituent and cannot be part of a larger word, so cutting it off the front invents nothing; and the leading element of a CLAUSE bracket is its subject, with the rest the remainder of the projection, so unlike the trailing cut of v205 this asserts what the structure really is. It is labelled DP rather than left as a placeholder: PRO is a nominal on every account, so that reads the notation rather than guessing, and a placeholder would suspend the very check the cut exists to enable. Only a clause bracket, only a LEADING PRO, only where other words follow — verified that a VP, a trailing PRO, a PRO already standing alone and a lowercase pro are all left alone. It rides the existing button, now called Restore N piece(s) of elided structure since it covers bar levels, leading traces and this. WHAT IT DOES NOT DO is make the theorem applicable to that line: placeholders remain, so judgement stays suspended, and rightly — in lecture 44a the head that governs PRO is `should`, which is still buried in the unanalysed run. Without it the engine would find PRO ungoverned and pass a sentence the lecture stars. Corpus 195 checks, regression 148.');
@@ -3255,7 +3269,15 @@ document.addEventListener('DOMContentLoaded', function() {
       // curved independently. Falls back to curveDepthOffset when a link has
       // no own entry (covers legacy single-arrow files).
       linkCurveOffsets: (entry && entry.linkCurveOffsets && typeof entry.linkCurveOffsets === 'object')
-        ? entry.linkCurveOffsets : null
+        ? entry.linkCurveOffsets : null,
+      // Sideways companion to linkCurveOffsets: pixels added to the control
+      // point's X. Depth alone cannot always clear an obstacle — an arc that
+      // passes through a node halfway along its span stays through it however
+      // deep it is drawn, because the node sits under the apex. Moving the
+      // apex sideways is what gets round it, and the two together can route an
+      // arrow through a crowded tree.
+      linkCurveOffsetsX: (entry && entry.linkCurveOffsetsX && typeof entry.linkCurveOffsetsX === 'object')
+        ? entry.linkCurveOffsetsX : null
     };
   }
   function setMovementMeta(group, key, value) {
@@ -7521,15 +7543,83 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
 
+    // An INTERMEDIATE landing site shows nothing at the moment it is revealed:
+    // its pre-layer (the element resting there) waits for the phantom to
+    // arrive, and its post-layer (the trace proper) waits for the element to
+    // leave again. A step of its own is therefore a step in which the screen
+    // does not change — a pause before the very hop it belongs to. It is
+    // folded into that hop instead. The BASE trace keeps its own step: there
+    // the pre-layer shows the element at its origin straight away, which is
+    // the first thing a derivation has to establish.
+    var midTraceIds = {};
+    for (var gKm in chainTr) {
+      var chM = chainTr[gKm];
+      if (!chM.mover || !chM.traces.length) continue;
+      var memM = chM.traces.slice().sort(function(a, b) { return b.y - a.y; });
+      for (var mt = 1; mt < memM.length; mt++) midTraceIds[memM[mt].id] = true;
+    }
+
+    // The order in which two sisters are built. It was right to left, which
+    // reads correctly only for a HEAD-INITIAL structure: there the rightmost
+    // sister is the complement, so the complement is built, the head appears,
+    // and they merge. Under a HEAD-FINAL structure the rightmost sister IS the
+    // head, so a single word was revealed first and left hanging while its
+    // complement — possibly a whole relative clause — was built beside it.
+    //
+    // The criterion is the X-bar schema itself, which says which sister is the
+    // one ALREADY ASSEMBLED at the point of merge and which is newly
+    // introduced:
+    //
+    //   [X'  X  YP]   X is the head and YP its COMPLEMENT. The complement is
+    //                 what the previous step built; the head is introduced now
+    //                 and merges with it. Complement first, head second.
+    //
+    //   [XP  YP  X']  X' carries the projection line and YP is its SPECIFIER.
+    //                 The specifier merges only once that line is complete.
+    //                 X' first, specifier second.
+    //
+    // Read together: the sister already assembled comes first and the one
+    // newly introduced comes second, which is how a derivation is set out
+    // bottom-up. Nothing about the theory turns on the order two sisters
+    // APPEAR in — Merge requires only that both be complete when they combine —
+    // but a specifier the size of a relative clause built before the clause it
+    // attaches to misrepresents when it enters the derivation.
+    function sisterOrder(n) {
+      var ids = n.children.slice();
+      if (ids.length !== 2) return ids.slice().reverse();     // as before
+      var a = nodes[ids[0]], b = nodes[ids[1]];
+      if (!a || !b) return ids.slice().reverse();
+
+      // A bare head is introduced last; its sister is the complement.
+      var aHead = isSyntacticHead(a), bHead = isSyntacticHead(b);
+      if (aHead !== bHead) return aHead ? [ids[1], ids[0]] : [ids[0], ids[1]];
+
+      // Otherwise the sister that PROJECTS carries the line and is built
+      // first; the other one is a specifier and merges into it.
+      var pc = categoryLetterOf(n);
+      if (pc) {
+        var aProj = sameCategory(categoryLetterOf(a), pc);
+        var bProj = sameCategory(categoryLetterOf(b), pc);
+        if (aProj !== bProj) return aProj ? [ids[0], ids[1]] : [ids[1], ids[0]];
+      }
+
+      // Undecidable — adjunction, or labels that say nothing. Right to left,
+      // which is what this always did.
+      return [ids[1], ids[0]];
+    }
+
     function visit(id) {
       var n = nodes[id];
       // Skip mover-copy nodes — they get folded into the movement animation
       if (n.isCopy && n.movementGroup) return;
       // Skip adjunction wrapper's target_orig — it appears with the wrapper
       if (skipAsTargetOrig[id]) return;
+      // Skip intermediate landing sites — folded into their own hop (above).
+      if (midTraceIds[id]) return;
       if (n.children && n.children.length > 0) {
-        for (var i = n.children.length - 1; i >= 0; i--) {
-          visit(n.children[i]);
+        var ordered = sisterOrder(n);
+        for (var i = 0; i < ordered.length; i++) {
+          visit(ordered[i]);
         }
       }
       // For phrasal wrappers, skip the reveal step — wrapper appears with
@@ -7843,6 +7933,11 @@ document.addEventListener('DOMContentLoaded', function() {
   //   - Movement arrows are rendered at the end with opacity 0 by default;
   //     each arrow's <g> has a data-anim-group so the animation routine can
   //     find and animate it.
+  // Filled while the present SVG is built: trace node id -> the nodes whose
+  // boxes the element resting at that position covers. Read by
+  // syncChainVisuals to dim them for exactly as long as it is there.
+  var _presentCoveredByTrace = {};
+
   function buildPresentInnerSVG(rootId) {
     var stepIndex = {};  // nodeId -> step number (1-based)
     var movementStepIndex = {};  // group -> step number where movement plays
@@ -7855,6 +7950,24 @@ document.addEventListener('DOMContentLoaded', function() {
         movementStepIndex[st.group] = i + 1;
       }
     }
+
+    // Which step does each intermediate landing site belong to? Its own hop —
+    // the one whose arrival is the first thing it has to show.
+    var midTraceStep = {};
+    for (var mi0 = 0; mi0 < steps.length; mi0++) {
+      if (steps[mi0].type !== 'movement') continue;
+      var mg = steps[mi0].group, mh = steps[mi0].hop;
+      var trsM = [];
+      for (var kM in nodes) {
+        if (nodes[kM] && nodes[kM].isTrace && nodes[kM].movementGroup === mg) trsM.push(nodes[kM]);
+      }
+      trsM.sort(function(a, b) { return b.y - a.y; });   // base first
+      // Hop h lands on member h+1; that member is a trace only below the top.
+      if (mh + 1 < trsM.length) midTraceStep[trsM[mh + 1].id] = mi0 + 1;
+    }
+
+    // trace node id -> ids of the nodes its resting element covers.
+    var coveredByTrace = _presentCoveredByTrace = {};
 
     // Map: movementGroup -> { traces: [all trace nodes], mover: moverNode }
     var groupNodes = {};
@@ -7906,6 +8019,88 @@ document.addEventListener('DOMContentLoaded', function() {
     // `forceTraceLook`: if true, render the label as a trace decoration
     // (strikethrough/⟨...⟩/etc + subscript). Used for the trace's "post"
     // layer.
+    // A chain index drawn as its own fadeable layer, rather than inline in the
+    // word. Two things follow from that. It can be faded in on its own while
+    // the content it sits beside snaps into place, which is what a landing
+    // looks like; and every index in a chain is placed by ONE formula, so the
+    // one at the final landing site cannot drift away from the ones at the
+    // intermediate sites.
+    //
+    // Placement uses REAL measurement. The content is drawn with
+    // text-anchor="middle", so the browser centres its true width on the node
+    // x and the index belongs just past the right edge of that. The layout
+    // estimates width as length x size x 0.55, which is close enough for
+    // spacing a tree but not for butting one glyph against another: on `Who`
+    // it put the index on top of the o.
+    function chainSubscriptMarkup(contentNode, posNode, groupKey, cls, extraAttrs) {
+      var useWord = hasMainWord(contentNode);
+      var baseFs = useWord ? WORD_FONT_SIZE : LABEL_FONT_SIZE;
+      var html = useWord ? effectiveWordHtml(contentNode) : contentNode.label;
+      var width = measureRunsReal(richToRuns(html), baseFs);
+      var anchorY = useWord
+        ? (posNode.y + getMainWordTopOffset(contentNode) + WORD_FONT_SIZE - 4)
+        : (posNode.y + LABEL_FONT_SIZE - 2);
+      return '<g class="' + cls + '" data-anim-group="' + escapeXml(String(groupKey)) + '"' +
+               (extraAttrs || '') + ' style="opacity:0;transition:opacity 0.4s ease;">' +
+               '<text x="' + (posNode.x + width / 2 + 1) + '" y="' + (anchorY + baseFs * 0.18) + '" ' +
+                 'text-anchor="start" font-family="Georgia, Times New Roman, serif" ' +
+                 'font-size="' + (baseFs * 0.7) + '" fill="#2C2A26">' +
+                 escapeXml(String(groupKey)) +
+               '</text>' +
+             '</g>';
+    }
+
+    // A constituent RESTING at a trace position is drawn in a slot the layout
+    // sized for a small t, because the layout is computed for the FINAL state
+    // where that slot holds only a trace. A phrase of any size therefore lands
+    // on top of whatever sits beside it. Real room cannot be made without
+    // relaying out the tree mid-animation, which would make the whole picture
+    // jump, so what is done instead is to take the covered nodes back
+    // temporarily: they dim while the element is over them and return when it
+    // moves on. Nothing is hidden, and the tree is unchanged the moment the
+    // element leaves.
+    //
+    // The box of the resting element, in canvas coordinates.
+    function restingElementBox(contentNode, posNode) {
+      // No padding. A box drawn generously around each node reports a
+      // collision between two things that merely sit close, which is what put
+      // `read` behind a triangle whose edge stopped a few pixels short of it.
+      var width = measureRunsReal(richToRuns(contentNode.label), LABEL_FONT_SIZE);
+      if (contentNode.isLeaf && hasWordContent(contentNode) && hasMainWord(contentNode)) {
+        var wordW = measureRunsReal(richToRuns(effectiveWordHtml(contentNode)), WORD_FONT_SIZE);
+        if (wordW > width) width = wordW;
+      }
+      if (contentNode.triangle) {
+        var tg = getTriangleGeom(contentNode);
+        if (tg.halfBase * 2 > width) width = tg.halfBase * 2;
+      }
+      if (contentNode.movementGroup || contentNode.refIndex) width += WORD_FONT_SIZE * 0.7;
+      return { x1: posNode.x - width / 2, x2: posNode.x + width / 2,
+               y1: posNode.y, y2: posNode.y + getLeafTotalHeight(contentNode) };
+    }
+
+    // Which nodes does that box cover? The element's own chain is excluded —
+    // its traces are what it is passing between — and so is any ancestor of
+    // the position, whose label sits above rather than beside it.
+    function nodesCoveredBy(box, moverNode, posNode) {
+      var hit = [], keys = Object.keys(nodes);
+      for (var i = 0; i < keys.length; i++) {
+        var o = nodes[keys[i]];
+        if (!o || o.id === posNode.id || o.id === moverNode.id) continue;
+        if (o.movementGroup && o.movementGroup === moverNode.movementGroup) continue;
+        if (isAncestor(o.id, posNode.id)) continue;
+        var ob = restingElementBox(o, o);
+        // A real overlap, not a graze: a few pixels of contact between two
+        // boxes is not something a reader would call one covering the other.
+        var MIN = 4;
+        var overX = Math.min(ob.x2, box.x2) - Math.max(ob.x1, box.x1);
+        var overY = Math.min(ob.y2, box.y2) - Math.max(ob.y1, box.y1);
+        if (overX < MIN || overY < MIN) continue;
+        hit.push(o.id);
+      }
+      return hit;
+    }
+
     function renderNodeContent(contentNode, posNode, forceTraceLook, suppressSubscript) {
       var x = posNode.x, y = posNode.y;
       var labelY = y + LABEL_FONT_SIZE - 2;
@@ -8032,6 +8227,10 @@ document.addEventListener('DOMContentLoaded', function() {
       var step;
       if (targetOrigOf[id]) {
         step = stepIndex[targetOrigOf[id]] || 0;
+      } else if (n.isTrace && n.movementGroup && midTraceStep[id]) {
+        // Intermediate landing site: appears with the hop that reaches it,
+        // having nothing to show before then.
+        step = midTraceStep[id];
       } else if (n.isCopy && n.movementGroup && movementStepIndex[n.movementGroup]) {
         step = movementStepIndex[n.movementGroup];
       } else if (isPhrasalWrapper && adjGroup && movementStepIndex[adjGroup]) {
@@ -8044,9 +8243,33 @@ document.addEventListener('DOMContentLoaded', function() {
       if (n.isTrace && n.movementGroup && groupNodes[n.movementGroup] && groupNodes[n.movementGroup].mover) {
         // Trace gets two layered renderings (pre/post).
         var moverNode = groupNodes[n.movementGroup].mover;
-        var preLayer = renderNodeContent(moverNode, n, false, true);
-        var postLayer = renderNodeContent(n, n, true);
         var traceRole = (baseTraceId[n.movementGroup] === n.id) ? 'base' : 'mid';
+        // The content is drawn WITHOUT an index, and an index layer is added
+        // beside it at every position except the base. At the base the element
+        // has not moved, so no chain exists and an index would assert one;
+        // above it the element is resting after at least one hop, its own
+        // trace is already showing an index below, and the moved constituent
+        // must carry the same one — a chain whose foot is marked while its
+        // resting head is not says nothing coherent.
+        var preLayer = renderNodeContent(moverNode, n, false, true);
+        if (traceRole !== 'base') {
+          preLayer += chainSubscriptMarkup(moverNode, n, n.movementGroup,
+                        'pre-subscript', ' data-anim-node="' + n.id + '"');
+        }
+        // Record which nodes this position's resting element covers, so they
+        // can be dimmed for exactly as long as it is there.
+        //
+        // Not at the BASE, for two reasons. That is where the element belongs
+        // before it moves, so nothing needs to give way to it. And the check
+        // could not be trusted there anyway: for a single-hop phrasal chain
+        // the whole tree is laid out in the BASE state and every node is drawn
+        // at an offset, while the boxes here are built from the FINAL
+        // coordinates the nodes carry. Comparing the two answers a question
+        // about a picture that is not on screen.
+        if (traceRole !== 'base') {
+          coveredByTrace[n.id] = nodesCoveredBy(restingElementBox(moverNode, n), moverNode, n);
+        }
+        var postLayer = renderNodeContent(n, n, true);
         // Only the BASE shows the mover's content before movement; intermediate
         // (mid) positions stay empty until the phantom passes through.
         var preOp = (traceRole === 'base') ? '1' : '0';
@@ -8060,27 +8283,8 @@ document.addEventListener('DOMContentLoaded', function() {
         n.movementGroup = null;
         var bareContent = renderNodeContent(n, n, false);
         n.movementGroup = savedGroup;
-        var subFs = (hasMainWord(n) ? WORD_FONT_SIZE : LABEL_FONT_SIZE) * 0.7;
-        var anchorY, anchorTextWidth, anchorBaseFs;
-        if (hasMainWord(n)) {
-          anchorY = n.y + getMainWordTopOffset(n) + WORD_FONT_SIZE - 4;
-          anchorTextWidth = estimateRichWidth(n.word, WORD_FONT_SIZE, true);
-          anchorBaseFs = WORD_FONT_SIZE;
-        } else {
-          anchorY = n.y + LABEL_FONT_SIZE - 2;
-          anchorTextWidth = estimateRichWidth(n.label, LABEL_FONT_SIZE, false);
-          anchorBaseFs = LABEL_FONT_SIZE;
-        }
-        var subX = n.x + anchorTextWidth / 2 + 1;
-        var subY = anchorY + anchorBaseFs * 0.18;
-        var subscriptMarkup =
-          '<g class="copy-subscript" data-anim-group="' + escapeXml(savedGroup) + '" style="opacity:0;transition:opacity 0.4s ease;">' +
-            '<text x="' + subX + '" y="' + subY + '" text-anchor="start" ' +
-              'font-family="Georgia, Times New Roman, serif" font-size="' + subFs + '" fill="#2C2A26">' +
-              escapeXml(savedGroup) +
-            '</text>' +
-          '</g>';
-        contentMarkup = bareContent + subscriptMarkup;
+        contentMarkup = bareContent +
+          chainSubscriptMarkup(n, n, savedGroup, 'copy-subscript', '');
       } else {
         contentMarkup = renderNodeContent(n, n, false);
       }
@@ -8408,6 +8612,26 @@ document.addEventListener('DOMContentLoaded', function() {
       var mem = members[mi];
       var pre = overlay.querySelector('.trace-pre[data-anim-group="' + group + '"][data-anim-node="' + mem.id + '"]');
       var post = overlay.querySelector('.trace-post[data-anim-group="' + group + '"][data-anim-node="' + mem.id + '"]');
+      // The index beside a resting element. Only the OPACITY is set here;
+      // whether that change is animated is left to whoever set the transition,
+      // which is the landing code. Setting transition to none here would
+      // override it, since this runs at the end of every hop — which is
+      // exactly what stopped the index from fading in.
+      var preSub = overlay.querySelector('.pre-subscript[data-anim-group="' + group + '"][data-anim-node="' + mem.id + '"]');
+      if (preSub) preSub.style.opacity = (mi === done) ? '1' : '0';
+
+      // Nodes under the element while it rests here. They are taken back
+      // rather than hidden, and only while it is actually over them: the
+      // moment it moves on, the tree is exactly as it was.
+      var covered = _presentCoveredByTrace[mem.id];
+      if (covered) {
+        for (var cv = 0; cv < covered.length; cv++) {
+          var cel = overlay.querySelector('.present-node[data-node-id="' + covered[cv] + '"]');
+          if (!cel) continue;
+          if (mi === done) cel.classList.add('covered-by-mover');
+          else cel.classList.remove('covered-by-mover');
+        }
+      }
       if (pre) {
         pre.style.transition = 'none';
         pre.style.transform = '';
@@ -8673,20 +8897,31 @@ document.addEventListener('DOMContentLoaded', function() {
       phantom.style.transition = 'none';
       phantom.style.opacity = '0';
       phantom.style.transform = '';
+      // The index fades in exactly ONCE, on the first hop, which is when the
+      // chain comes into being and the index first means something. On every
+      // later hop the element already carries it — it is part of the layer
+      // that flies — so fading it again would be a blink conveying nothing:
+      // an index that was on screen a moment ago disappears and returns.
+      // The opacity itself is set by syncChainVisuals, which runs next; all
+      // that is decided here is whether the change is animated.
+      var idxTransition = (hop === 0) ? ('opacity ' + FADE_MS + 'ms ease') : 'none';
+
       if (isLast) {
         // Landed on the mover: reveal copy + subscript + phrasal wrapper.
         var copyEls = overlay.querySelectorAll('.present-node[data-copy-group="' + group + '"]');
         for (var c = 0; c < copyEls.length; c++) { copyEls[c].style.transition = 'none'; copyEls[c].classList.remove('movement-pending'); }
         var phrasalEmerging = overlay.querySelector('.phrasal-emerging[data-anim-group="' + group + '"]');
         if (phrasalEmerging) { phrasalEmerging.style.transition = 'opacity ' + FADE_MS + 'ms ease'; phrasalEmerging.style.opacity = '1'; }
-        setTimeout(function() {
-          var subEl = overlay.querySelector('.copy-subscript[data-anim-group="' + group + '"]');
-          if (subEl) { subEl.style.transition = 'opacity ' + FADE_MS + 'ms ease'; subEl.style.opacity = '1'; }
-        }, 100);
+        var subEl = overlay.querySelector('.copy-subscript[data-anim-group="' + group + '"]');
+        if (subEl) subEl.style.transition = idxTransition;
       } else {
         // Landed on an intermediate position: the element now rests there.
+        // The content SNAPS, because the phantom was already drawn at this
+        // spot and a fade would show it twice.
         var dstPre = overlay.querySelector('.trace-pre[data-anim-group="' + group + '"][data-anim-node="' + dst.id + '"]');
         if (dstPre) { dstPre.style.transition = 'none'; dstPre.style.transform = ''; dstPre.style.opacity = '1'; }
+        var dstSub = overlay.querySelector('.pre-subscript[data-anim-group="' + group + '"][data-anim-node="' + dst.id + '"]');
+        if (dstSub) dstSub.style.transition = idxTransition;
       }
     }
 
@@ -12789,6 +13024,9 @@ document.addEventListener('DOMContentLoaded', function() {
         userOffset = meta.curveDepthOffset || 0;
       }
       ctrlY += userOffset * 2;
+      var userOffsetX = (meta.linkCurveOffsetsX && typeof meta.linkCurveOffsetsX[linkKey] === 'number')
+        ? meta.linkCurveOffsetsX[linkKey] : 0;
+      midX_c += userOffsetX * 2;
       pathD = 'M ' + startX + ',' + startY +
               ' Q ' + midX_c + ',' + ctrlY + ' ' + endX + ',' + endY;
       midX_default = (startX + 2 * midX_c + endX) / 4;
@@ -12843,15 +13081,16 @@ document.addEventListener('DOMContentLoaded', function() {
           markerAttr + '/>';
 
     // Drag handle for curves — one per LINK, sitting at that link's apex.
-    // Drag vertically to sink/raise that hop independently. data-link carries
-    // the link's lower-endpoint id so the drag writes a per-link offset.
+    // Drag in EITHER direction: vertically sinks or raises the hop, sideways
+    // slides its apex along the span. data-link carries the link's
+    // lower-endpoint id so the drag writes per-link offsets.
     if (!isGhost && !forExport && meta.arrowStyle === 'curve') {
       pathMarkup +=
         '<circle class="arrow-curve-handle" data-group="' + escapeXml(groupKey) + '" ' +
           'data-link="' + escapeXml(String(traceNode.id)) + '" ' +
           'cx="' + midX_default + '" cy="' + midY_default + '" r="6" ' +
           'fill="#FAF8F4" stroke="#B5471F" stroke-width="1.2" ' +
-          'style="cursor:ns-resize;"/>';
+          'style="cursor:move;"/>';
     }
 
     // Optional label (rich text) — only on the chain's TOP link (one label per
@@ -13516,20 +13755,27 @@ document.addEventListener('DOMContentLoaded', function() {
           var group = handleEl.getAttribute('data-group');
           var linkKey = handleEl.getAttribute('data-link');
           var startClientY = e.clientY;
+          var startClientX = e.clientX;
           var curMap = (movementMeta[group] && movementMeta[group].linkCurveOffsets) || null;
           var initialOffset = (curMap && typeof curMap[linkKey] === 'number')
             ? curMap[linkKey]
             : ((movementMeta[group] && typeof movementMeta[group].curveDepthOffset === 'number')
                 ? movementMeta[group].curveDepthOffset : 0);
+          var curMapX = (movementMeta[group] && movementMeta[group].linkCurveOffsetsX) || null;
+          var initialOffsetX = (curMapX && typeof curMapX[linkKey] === 'number') ? curMapX[linkKey] : 0;
           handleEl.classList.add('dragging');
 
           function onMove(ev) {
             var dy = ev.clientY - startClientY;
+            var dx = ev.clientX - startClientX;
             // Clamp to a sane range so the curve doesn't fly to infinity
             var newOffset = Math.max(-400, Math.min(600, initialOffset + dy));
+            var newOffsetX = Math.max(-600, Math.min(600, initialOffsetX + dx));
             if (!movementMeta[group]) movementMeta[group] = {};
             if (!movementMeta[group].linkCurveOffsets) movementMeta[group].linkCurveOffsets = {};
+            if (!movementMeta[group].linkCurveOffsetsX) movementMeta[group].linkCurveOffsetsX = {};
             movementMeta[group].linkCurveOffsets[linkKey] = newOffset;
+            movementMeta[group].linkCurveOffsetsX[linkKey] = newOffsetX;
             render();
           }
           function onUp() {
@@ -15645,6 +15891,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var targetRootNode = rootA;
       var defaultLabel;
       var bannerText;
+      var internalCands = [];
       if (isAdjunction) {
         // Pick the target as the second selection (matches doInternalMerge's
         // sibling-resolution logic) — that's what becomes T_orig in [T [T] [V]]
@@ -15652,7 +15899,21 @@ document.addEventListener('DOMContentLoaded', function() {
         defaultLabel = adjunctionTargetNode.label || '';
         bannerText = t('popup.newAdjunction');
       } else {
-        defaultLabel = targetRootNode.label || '';
+        // Internal Merge projects exactly as External Merge does: moving a
+        // phrase into the specifier of T' yields TP, not another T'. The label
+        // was previously taken verbatim from the target, so the popup offered
+        // the bar level back and the user had to correct it by hand every time.
+        //
+        // Mover and target are resolved by the SAME rule doInternalMerge uses:
+        // of the two selections, the ancestor is the target and the descendant
+        // is the mover. Reading them off rootA/rootB does not work — in an
+        // internal merge both selections are in one tree, so those two are the
+        // same node and the question would be put about a node and itself.
+        var imMover = isAncestor(aNode.id, bNode.id) ? bNode : aNode;
+        var imTarget = (imMover === aNode) ? bNode : aNode;
+        var imCands = suggestMergeLabels(imMover, imTarget);
+        defaultLabel = imCands.length ? imCands[0] : (targetRootNode.label || '');
+        internalCands = imCands;
         bannerText = t('popup.newInternalMerge');
       }
       showInternalPopup({
@@ -15660,6 +15921,7 @@ document.addEventListener('DOMContentLoaded', function() {
         clientY: rect.top + cx2client(topY),
         placeholder: 'TP',
         initialLabel: defaultLabel,
+        candidates: internalCands,
         banner: bannerText,
         buttonText: t('popup.btn.merge'),
         onCommit: function(value) {
