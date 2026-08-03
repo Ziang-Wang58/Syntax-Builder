@@ -18,10 +18,15 @@ convenient. What it currently decides:
   CP barriers, specifier-subject identification
 - Two locality definitions, switchable (minimal clause / governing category),
   driving the visualisation and the verdict together
-- NP-traces subject to Condition A; A- and A-bar movement told apart by landing site
+- NP-traces subject to Condition A; a trace takes its type, and its antecedent,
+  from the next member up its chain
 - The PRO Theorem (PRO must be ungoverned), switched independently of A/B/C
+- Improper movement: a chain that reaches an A-bar position cannot move back
+  into an A-position. Which heads project an A-bar specifier is a theory setting
+- The doubly filled COMP filter, and the null operator `Op` that answers it
 - Directionality on head movement; one label per movement chain
-- A labelled-bracket importer: lines from a handout can be pasted in as trees
+- A labelled-bracket importer: lines from a handout can be pasted in as trees,
+  with elided bar levels and lost subscripts offered back as one-click rewrites
 
 The engine is verified example by example against the course materials it was
 built for.
@@ -60,7 +65,7 @@ particular:
 
 ```bash
 cd tests
-node run-all.js         # five checks + 148 regression + 202 corpus
+node run-all.js         # five checks + 224 regression + 202 corpus
 ```
 
 `run-all.js` works on Windows, macOS and Linux (`run-all.sh` is macOS/Linux only).
@@ -110,8 +115,8 @@ See `docs/技术规范.md` §6. Still outstanding:
 
 1. A-bar variables under a Condition C-type constraint (strong crossover) —
    cheapest to add, and it completes the typology of nominal expressions
-2. A-bar movement, scoped: improper movement [A…A'…A], the doubly filled COMP
-   filter, null operator `Op`. All structural, none needing a lexicon
+2. Locality: Subjacency and bounding nodes, the islands, the ECP. All
+   structural, and the Movement menu is where they go
 3. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
    greatest cross-linguistic value
 4. Chomsky (1986) on a domain in which the binding conditions *could* be
