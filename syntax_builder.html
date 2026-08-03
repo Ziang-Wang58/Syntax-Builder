@@ -1829,7 +1829,8 @@
     <span class="menu-item" id="menuTree" data-i18n="menu.tree">Tree</span>
     <span class="menu-item" id="menuAnnotation" data-i18n="menu.annotation">Annotation</span>
     <span class="menu-item" id="menuAnimation" data-i18n="menu.animation">Animation</span>
-    <span class="menu-item" id="menuBinding" data-i18n="menu.binding">Binding</span>
+    <span class="menu-item" id="menuMovement" data-i18n="menu.movement">Movement</span>
+      <span class="menu-item" id="menuBinding" data-i18n="menu.binding">Binding</span>
     <span class="menu-item" id="menuAnalysis" data-i18n="menu.analysis">Analysis</span>
     <span class="menu-item" id="menuHelp" data-i18n="menu.help">Help</span>
     <span class="menubar-spacer"></span>
@@ -1899,6 +1900,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
   console.log('[Merge] build v207 (2026-07-30) — LITTLE PRO, which closes the empty-category material. It is an ordinary pronoun in featural terms, minus anaphoric and plus pronominal, so Condition B applies to it as to any other and it is dispatched as a pronoun whatever the user has annotated. What sets it apart is WHERE it may stand: the subject of a finite clause is a Case position and therefore governed, which is exactly the argument for why a null subject there cannot be PRO. So pro requires a governor where PRO requires the absence of one — the same fact read from its two ends, and the two are told apart by case, which is why v188 built the recognition case-sensitively in the first place. Probing pro reports whether it stands in a Case position, mirroring the PRO probe. The NULL SUBJECT PARAMETER joins the Binding menu, and it is a parameter rather than a check to switch off: turning it off does not stop the program looking, it states that this language has no null subjects, and every pro in the tree is then unlicensed. Default is allowed. Under the simple minimal-clause definition the position requirement cannot be stated, as with the PRO Theorem, and the legend says so. VERIFIED: pro passes in a finite Spec-TP and is flagged in a non-finite one where PRO passes instead; Condition B catches a bound pro and clears a free one; the parameter set to disallow flags every pro; and neither symbol is ever mistaken for the other. Regression 160 checks, corpus 186.');
+  console.log('[Merge] build v216b (2026-08-03) — Two things in the shortcut list that read wrongly. The quick-merge row was written with the shift GLYPH hard-coded, so Windows and Linux users saw a symbol their keyboards do not carry — it goes through the same Shift branch as everything else now, which spells the word out off the Mac and keeps the glyph on it. And Ctrl++ for zoom in was unreadable, the same character serving as both the separator and the name of a key. Each key is now drawn in its own bordered box with the separator between boxes, so a key called plus is simply a box with a plus in it; the specs write Plus and Minus by name for the same reason, and minus uses the proper sign rather than a hyphen. The menu rows keep a compact string form, a row of boxes there being heavier than the item it annotates. Next step was also split into two rows, having listed an arrow and Space together in one cell. Regression 224 checks.');
+  console.log('[Merge] build v216a (2026-08-03) — Shift+M never fired on the ordinary case. It looked for a root carrying isStashRoot, but that flag marks a PASTED subtree, set so an internal node stays in the holding area rather than being taken for the main tree; a freshly made leaf never carries it. The holding area is really every root EXCEPT the main tree, which render defines as the first root that is neither a leaf nor so flagged, and the shortcut now asks the same question the renderer does. The tests missed it because every fixture had been built with the flag set — the one arrangement the shortcut was written for, a new leaf beside a tree, was the one not covered. It is now, and the new checks fail against the previous build.');
+  console.log('[Merge] build v216 (2026-08-03) — SHIFT+M merges the holding-area piece into the tree. Building bottom-up is a long run of the same four moves — make a node, select it, select the tree root, merge — of which the two selections are mechanical: the holding area usually holds exactly the piece just made, and the target is always the root. They are worked out now instead of clicked. It stops at the MERGE POPUP rather than merging outright, because the label is the part the user actually has to think about, and it routes through the toolbar button so every guard that already applies is reused rather than duplicated. Selection order matches doing it by hand, the new piece first and then the tree, so the first-side setting governs which side each lands on exactly as before. With several pieces in the holding area a selected one wins, an explicit choice not being something to second-guess; with several and none selected there is no basis for choosing, so nothing happens and a notice says what is needed. VERIFIED on the four cases of that rule. Regression 212 checks.');
+  console.log('[Merge] build v215a (2026-08-03) — U+2033 DOUBLE PRIME now counts as a prime. A second bar level, which is how one C head carries two specifiers in a multiple-wh-fronting analysis, is often typed with that single character rather than with two apostrophes; written that way the label was read as a category of its own, so C-double-prime came out as a HEAD position with its own category letter, while the same thing typed as two single primes was read correctly. The prime sets in barLevelOfLabel, categoryLetterOf and isSyntacticHead all take it now, along with the ten other places that already accepted U+2032. Four spellings of a bar level — one apostrophe, two apostrophes, two U+2032, one U+2033 — give the same answer to all three questions, verified. Regression 207 checks.');
+  console.log('[Merge] build v215 (2026-08-03) — THE DOUBLY FILLED COMP FILTER and the NULL OPERATOR, which belong together: what the filter rules out is exactly what the operator exists to repair. The filter stars an overt wh-phrase in Spec-CP standing over an overt complementiser in that CP head; the remedy is to put Op in the specifier instead, the silent counterpart of which, and keep the complementiser. Op is recognised the way PRO is, by what it IS rather than by an annotation, case-sensitively, and it is required to stand in an A-bar position and to bind a variable — an operator binding nothing quantifies over nothing. Both checks live under Movement with their own switches. The filter is a parameter rather than a universal, Dutch, Flemish and Bavarian German all fronting a wh-phrase over an overt complementiser, so turning it off states that the language allows the configuration. ONE TRAP found while testing: an auxiliary in C got there by head movement, which English requires over a fronted wh-phrase in every matrix question, and counting it as a filled COMP starred Who does John like. The filter therefore consults a COMPLEMENTISERS list, a new theory setting defaulting to that, if, whether and for, rather than asking whether the head is pronounced. That handles the case where a student writes the auxiliary straight into C without drawing the movement, which a test for chain membership alone would have missed. Regression 187 checks.');
+  console.log('[Merge] build v214c (2026-08-03) — A TRACE TAKES ITS TYPE, AND ITS ANTECEDENT, FROM THE NEXT MEMBER UP THE CHAIN, not from the topmost copy. The same mistake had been made in two places and showed up as a chain being reported twice under two headings. (1) movementKindOf judged the whole chain by where it finally landed, so a chain passing through Spec-CP and then into an A-position was read as A-movement throughout and its base trace checked under Condition A — but that trace is bound from an A-bar position, which makes it a VARIABLE, and Condition A has nothing to say about it. The chain is ill-formed, but for being improper, and saying so a second time under Condition A is one report too many. (2) findChainAntecedent skipped every trace, leaving the topmost copy as the only candidate, so a chain whose binder sits at an intermediate landing INSIDE the domain was called unbound because its highest member is outside. Intermediate traces are now candidates, taken nearest first, since what binds a trace is the member immediately above it. Together these give the well-formed mixed chain its correct reading: a phrase raised to an ECM subject position and then to Spec-CP has a lower link that is A-movement, whose trace is an NP-trace bound within the embedded clause, and an upper link that is A-bar movement, whose trace is a variable. It now passes clean, where before Condition A reported it unbound. Regression 168 checks.');
+  console.log('[Merge] build v214b (2026-08-03) — The violation notice no longer opens with Binding. That prefix was written into the string when the conditions were the only thing being checked, and it stayed there as the PRO Theorem and then improper movement joined — so a chain flagged for moving back into an A-position was announced as a binding violation, which it is not. The notice now reads 1 violation and then the offending item with its own tag in brackets, so what kind of violation it is comes from the tag rather than from a prefix that can only name one of them. The pending message loses the word binding for the same reason: a placeholder suspends every check, not just that one.');
+  console.log('[Merge] build v214a (2026-08-03) — The improper-movement item reads as a switch again. v214 renamed it to a noun phrase while its neighbours under Binding are both verb-first, Check Conditions A/B/C and Check the PRO Theorem, so the one that toggles a check no longer looked like one. Now Check for improper movement (A-bar to A), keeping the parenthesis that says what is actually examined.');
+  console.log('[Merge] build v214 (2026-08-03) — A MOVEMENT MENU, between Animation and Binding, and the improper-movement check moves into it. It had been put under Binding out of convenience, which was wrong: whether a chain may pass from an A-bar position back into an A-position has nothing to do with where a nominal may be bound. It is also where the locality constraints belong when they arrive — Subjacency, the islands, the ECP — none of which would sit under Binding either, and the theory settings already carry a Movement group for the A-bar heads list. Animation stays separate: that governs how a derivation is SHOWN, this whether it is well formed. The item is also renamed to Improper movement (A-bar to A). Improper movement is the established term for exactly this constraint and is worth keeping, since it is what the literature calls it, but as a menu label on its own it promises more than it delivers — a reader would expect it to catch every illegitimate movement, and the Chinese reads broader still. The parenthesis says what is actually checked, and leaves room for the constraints that will sit beside it.');
+  console.log('[Merge] build v213a (2026-08-03) — The A-bar heads setting had a 205-character description where its neighbours run 15 to 63. It explained why C, Top and Foc are on the list, what happens to Spec-TP and Spec-vP, and how differently a fronted topic can be drawn — all true, none of it what someone reading a settings panel needs, and the wall of text buried the three chips underneath it. Cut to one sentence saying what the list does. The improper-movement message lost its closing sentence for the same reason: it named the well-formed order after already naming the ill-formed one, which is a lesson rather than a verdict. The reasoning is not lost, only moved to where reasoning belongs — the comments in the code and this log.');
+  console.log('[Merge] build v213 (2026-08-03) — IMPROPER MOVEMENT, and the A / A-bar distinction it rests on. A chain may go from an A-bar position down through A positions — a wh-phrase raising to an ECM subject and only then to Spec-CP is exactly that — but not the reverse: once a constituent has reached an A-bar position it cannot move back into an A-position. Read from the base upward the rule is that the first A-bar landing closes the A-system for good. This is a claim about the SHAPE OF A CHAIN rather than about any one node, so it is checked per chain and reported on the landing that breaks it, and it has its own switch, default on, since a course reaches it with A-bar movement rather than with the binding conditions. Head movement is excluded, being governed by the ECP. The classification underneath it was widened to match. movementKindOf judged only the FINAL landing site and read Spec-TP and Spec-CP off hard-coded letters; the new landingKindOf answers for ANY position and takes its A-bar heads from a THEORY SETTING, defaulting to C, Top and Foc. That had to be data rather than code: a fronted topic may be drawn in its own TopP, adjoined to TP, or placed in Spec-CP, and nothing in the notation decides between those, so the list is the user to set. chainLandingKinds reports the shape of a whole chain, ordered by STRUCTURAL DEPTH rather than by pixel height, the order of a chain being a structural fact. VERIFIED: a wh-phrase through an ECM subject to Spec-CP gives A, A, A-bar and passes; the same three sites in the reverse order give A, A-bar, A and are flagged on the offending landing; a fronted topic reads as A-bar once Top is listed; and head movement is left alone. Regression 158 checks.');
   console.log('[Merge] build v212c (2026-08-03) — Documentation only, completing what v212b started. That build removed the instructor name and the formal title of the course handout but left every reference to its structure in place: twenty-two change-log entries and seventeen code comments still cited it by lecture and section number, and sixty example numbers stood in the log as the reason for a change. Those files travel with the repository, which is meant to be shown to outside collaborators and eventually published, and the handout carries a notice against copying or circulating it. Every such reference is now written as the PHENOMENON instead: verified on a passive rather than on a numbered example, a three-clause successive-cyclic wh-question rather than a numbered line, PRO governed by a finite auxiliary rather than by a section reference. The engineering content is unaffected — what was verified is still stated, only its provenance is not. THE TEST SUITES KEEP THEIR EXAMPLE NUMBERS, deliberately: an assertion named for the example it encodes can be checked against the source, and stripped of that it becomes a black box no one can maintain. The project document records the split. No code changed.');
   console.log('[Merge] build v212a (2026-08-03) — Sisters are built in the order the X-BAR SCHEMA gives, replacing both the original right-to-left rule and the largest-first rule that briefly stood in for it. Right to left reads correctly only for a HEAD-INITIAL structure, where the rightmost sister is the complement; under a HEAD-FINAL structure the rightmost sister IS the head, so a single word was revealed first and left hanging while its complement, possibly a whole relative clause, was built beside it — a Mandarin nominal, head-initial in [DP D [NumP Num [ClP Cl NP]]] and head-final in [NP CP N] and [C-bar TP C], opened its derivation with three disconnected words. Largest first fixed that but only by proxy, and got the opposite case wrong: a CP sitting in the matrix Spec-TP is larger than the T-bar beside it, so a fourteen-node specifier was built before the clause it attaches to. The schema says which sister is ALREADY ASSEMBLED at the point of merge and which is newly introduced. In [X-bar X YP] the head is introduced now and the complement is what the previous step built, so the complement comes first. In [XP YP X-bar] the projection line is what was built and the specifier merges once it is complete, so the bar level comes first. Read together: assembled sister first, newly introduced sister second, which is how a derivation is set out bottom-up. Adjunction and unlabelled nodes, where neither test decides, keep the old right-to-left order. VERIFIED on three trees: the CP-specifier tree now builds the matrix T-bar and fires its head movement before touching the specifier; the Mandarin tree keeps the fix; and an English tree is unchanged step for step from before any of this began.');
   console.log('[Merge] build v211b (2026-08-03) — The dimming no longer fires at the BASE position, where it was both unnecessary and wrong. Unnecessary because that is where the element belongs before it moves, so nothing needs to give way to it — the derivation is still establishing where the element starts and taking its neighbours back at that moment says something false about them. Wrong because the check could not be trusted there at all: for a single-hop phrasal chain the whole tree is laid out in the BASE state and every node is drawn at an offset from the coordinates it carries, while the boxes are built from those carried FINAL coordinates, so the comparison was answering a question about a picture that was not on screen. That is why the false positive appeared on the very first step. Two further tightenings go with it: the boxes no longer carry padding, which had them reporting a collision between things that merely sit close, and an overlap must now be at least four pixels in both axes before it counts, a graze not being what a reader would call one node covering another.');
@@ -2351,6 +2363,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.annotation.arrange.back': 'Send to Back',
       'menu.animation': 'Animation',
       'menu.binding': 'Binding',
+      'menu.movement': 'Movement',
+      'menu.movement.section': 'Chain shape',
+      'menu.movement.improperCheck': 'Check for improper movement (A-bar → A)',
+      'menu.movement.comp.section': 'The C system',
+      'menu.movement.dfcCheck': 'Check the doubly filled COMP filter',
+      'menu.movement.opCheck': 'Check null operators (Op)',
       'menu.binding.section': 'Binding Theory',
       'menu.binding.check': 'Check Conditions A/B/C',
       'menu.binding.proCheck': 'Check the PRO Theorem',
@@ -2378,6 +2396,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'gc.legend.pro.notStatable': 'The locality domain in force has no notion of government, so the PRO Theorem cannot be stated; switch to the governing category.',
       'theory.group.general': 'General',
       'theory.group.binding': 'Binding Theory',
+      'theory.group.movement': 'Movement',
       'menu.binding.mode.section': 'Locality domain definition',
       'menu.binding.mode.simple': 'Binding domain',
       'menu.binding.mode.gc': 'Governing Category',
@@ -2386,6 +2405,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.nonfiniteT.desc': 'Words in this list are treated as non-finite T.',
       'lexicon.nonfiniteT.ph': 'e.g. to',
       'lexicon.bindingLabels.name': 'Labels that can carry a binding annotation',
+      'lexicon.abarHeads.name': 'Heads projecting an A-bar specifier',
+      'lexicon.abarHeads.desc': 'A specifier of one of these heads is an A-bar position; every other specifier is an A-position. A movement counts as A or A-bar by where it lands.',
+      'lexicon.abarHeads.ph': 'e.g. Top',
+      'lexicon.complementisers.name': 'Complementisers',
+      'lexicon.complementisers.desc': 'Words that can occupy C as complementisers. The doubly filled COMP filter looks only at these, so an auxiliary raised into C is not treated as filling it.',
+      'lexicon.complementisers.ph': 'e.g. that',
       'lexicon.bindingLabels.desc': 'Double-clicking a node with one of these labels offers the referential index / nominal type fields.',
       'lexicon.bindingLabels.ph': 'e.g. QP',
       'lexicon.bindingDomainLabels.name': 'Phrases that count as a binding domain',
@@ -2417,12 +2442,19 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.violation.trace': 'Condition A: the NP-trace is not bound in its {domain} — its antecedent lies outside that domain.',
       'binding.violation.pro': 'PRO Theorem: PRO must be ungoverned, but this position is governed by {gov}.',
       'binding.tag.pro': 'PRO Theorem',
+      'movement.tag.improper': 'Improper movement',
+      'movement.tag.dfc': 'Doubly filled COMP',
+      'movement.tag.op': 'Null operator',
+      'movement.violation.doublyFilledComp': 'Doubly filled COMP: an overt wh-phrase in Spec-CP and an overt complementiser in this C cannot both appear. Use the null operator Op in the specifier, or drop the complementiser.',
+      'movement.violation.opNotAbar': 'A null operator must stand in an A-bar position, since it binds a variable from one.',
+      'movement.violation.opBindsNothing': 'This null operator binds nothing. An operator needs a variable — a trace of its own chain, or a coindexed element it c-commands.',
+      'movement.violation.improper': 'Improper movement: this chain reaches an A-bar position and then moves back into an A-position. Once a constituent has left the A-system it cannot return.',
       'binding.violation.A': 'Condition A: the anaphor {word}ᵢ is not bound in its {domain} (no coindexed c-commanding antecedent inside that domain).',
       'binding.violation.B': 'Condition B: the pronoun {word}ᵢ is bound in its {domain} (it must be free there).',
       'binding.violation.C': 'Condition C: the R-expression {word}ᵢ is bound (it must be free everywhere — no coindexed c-commander anywhere).',
-      'binding.notice.one': 'Binding: 1 violation — {list}',
-      'binding.notice.many': 'Binding: {n} violations — {list}',
-      'binding.notice.pending': '{n} constituent(s) are still unlabelled (?), so the binding check is suspended.',
+      'binding.notice.one': '1 violation — {list}',
+      'binding.notice.many': '{n} violations — {list}',
+      'binding.notice.pending': '{n} constituent(s) are still unlabelled (?), so the checks are suspended.',
       'menu.help': 'Help',
       'help.title': 'Help',
       'help.start.title': 'Getting started',
@@ -2434,6 +2466,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.keys.title': 'Keys',
       'help.keys.build': 'Building',
       'help.k.node': 'New node', 'help.k.merge': 'Merge selected two', 'help.k.project': 'Project selected',
+      'help.k.quickmerge': 'Merge holding area into tree',
+      'notice.quickMerge.unavailable': 'This needs one piece in the holding area and a tree on the canvas. With more than one piece, select the one to merge first.',
       'help.keys.view': 'View',
       'help.k.zin': 'Zoom in', 'help.k.zout': 'Zoom out',
       'help.k.zfit': 'Fit to window', 'help.k.zreset': 'Actual size',
@@ -2716,6 +2750,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.annotation.arrange.back': '置于底层',
       'menu.animation': '动画',
       'menu.binding': '约束',
+      'menu.movement': '移位',
+      'menu.movement.section': '链的形状',
+      'menu.movement.improperCheck': '检查不当移位（A′ → A）',
+      'menu.movement.comp.section': 'C 系统',
+      'menu.movement.dfcCheck': '检查双重填充 COMP 过滤器',
+      'menu.movement.opCheck': '检查空算子（Op）',
       'menu.binding.section': '约束理论',
       'menu.binding.check': '检查条件 A/B/C',
       'menu.binding.proCheck': '检查 PRO 定理',
@@ -2743,6 +2783,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'gc.legend.pro.notStatable': '当前局部域定义不涉及管辖，无法在其中陈述 PRO 定理；请切换至管辖范畴。',
       'theory.group.general': '通用',
       'theory.group.binding': '约束理论',
+      'theory.group.movement': '移位',
       'menu.binding.mode.section': '局部域定义',
       'menu.binding.mode.simple': '约束域',
       'menu.binding.mode.gc': '管辖范畴',
@@ -2751,6 +2792,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.nonfiniteT.desc': '此列表中的词判定为非限定 T。',
       'lexicon.nonfiniteT.ph': '如 to',
       'lexicon.bindingLabels.name': '可添加约束标注的节点标签',
+      'lexicon.abarHeads.name': '投射 A′ 标志语的中心语',
+      'lexicon.abarHeads.desc': '这些中心语的标志语位为 A′ 位置，其余标志语位为 A 位置。移位算 A 还是 A′，取决于落点。',
+      'lexicon.abarHeads.ph': '例如 Top',
+      'lexicon.complementisers.name': '补语标句词',
+      'lexicon.complementisers.desc': '可以作为补语标句词占据 C 的词。双重填充 COMP 过滤器只看这些词，因此移入 C 的助动词不算填充。',
+      'lexicon.complementisers.ph': '例如 that',
       'lexicon.bindingLabels.desc': '双击这些标签的节点时，才会出现指称索引 / 名词类型字段。',
       'lexicon.bindingLabels.ph': '如 QP',
       'lexicon.bindingDomainLabels.name': '可作为约束域的短语',
@@ -2782,12 +2829,19 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.violation.trace': '条件 A：NP-语迹在其{domain}内未被约束——先行词在该域之外。',
       'binding.violation.pro': 'PRO 定理：PRO 必须无管辖，而此位置受 {gov} 管辖。',
       'binding.tag.pro': 'PRO 定理',
+      'movement.tag.improper': '不当移位',
+      'movement.tag.dfc': '双重填充 COMP',
+      'movement.tag.op': '空算子',
+      'movement.violation.doublyFilledComp': '双重填充 COMP：Spec-CP 中的显性 wh 短语与该 C 中心的显性补语标句词不能共现。请在标志语位改用空算子 Op，或去掉补语标句词。',
+      'movement.violation.opNotAbar': '空算子必须处于 A′ 位置——它正是从那里约束变项的。',
+      'movement.violation.opBindsNothing': '该空算子没有约束任何变项。算子需要一个变项——同链的语迹，或它所 c-统制的共标成分。',
+      'movement.violation.improper': '不当移位：该链先到达 A′ 位置，随后又回到 A 位置。成分一旦离开 A 系统就不能再回去。',
       'binding.violation.A': '条件 A：照应语 {word}ᵢ 在其{domain}内未被约束（该域内没有与之同标且 c-统制它的先行词）。',
       'binding.violation.B': '条件 B：代词 {word}ᵢ 在其{domain}内被约束（它在该域内本应自由）。',
       'binding.violation.C': '条件 C：指称语 {word}ᵢ 被约束（它本应处处自由——任何位置都不得被同标成分 c-统制）。',
-      'binding.notice.one': '约束：1 处违反 — {list}',
-      'binding.notice.many': '约束：{n} 处违反 — {list}',
-      'binding.notice.pending': '树中还有 {n} 个未标注的成分（?），约束判定暂不进行。',
+      'binding.notice.one': '1 处违反 — {list}',
+      'binding.notice.many': '{n} 处违反 — {list}',
+      'binding.notice.pending': '树中还有 {n} 个未标注的成分（?），判定暂不进行。',
       'menu.help': '帮助',
       'help.title': '帮助',
       'help.start.title': '快速上手',
@@ -2799,6 +2853,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.keys.title': '快捷键',
       'help.keys.build': '建树',
       'help.k.node': '新建节点', 'help.k.merge': '合并选中的两个', 'help.k.project': '投射选中节点',
+      'help.k.quickmerge': '将暂存区合并入树',
+      'notice.quickMerge.unavailable': '需要暂存区里有一个成分，且画布上已有一棵树。若暂存区里不止一个，请先选中要合并的那个。',
       'help.keys.view': '视图',
       'help.k.zin': '放大', 'help.k.zout': '缩小',
       'help.k.zfit': '适应窗口', 'help.k.zreset': '实际大小',
@@ -3091,6 +3147,48 @@ document.addEventListener('DOMContentLoaded', function() {
   function setProTheoremCheckEnabled(v) {
     proTheoremCheckEnabled = !!v;
     try { localStorage.setItem(PRO_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  // Improper movement is switched separately again. It constrains the SHAPE OF
+  // A CHAIN rather than where a nominal may be bound, and a course reaches it
+  // with A-bar movement rather than with the binding conditions.
+  var IMPROPER_CHECK_KEY = 'merge.syntaxtree.improperCheck.v1';
+  var improperCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(IMPROPER_CHECK_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setImproperCheckEnabled(v) {
+    improperCheckEnabled = !!v;
+    try { localStorage.setItem(IMPROPER_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  // The doubly filled COMP filter is a parameter of English rather than a
+  // universal: Dutch, Flemish and Bavarian German all front a wh-phrase over
+  // an overt complementiser. Off means the language being described allows it.
+  var DFC_CHECK_KEY = 'merge.syntaxtree.dfcCheck.v1';
+  var dfcCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(DFC_CHECK_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setDfcCheckEnabled(v) {
+    dfcCheckEnabled = !!v;
+    try { localStorage.setItem(DFC_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  var OP_CHECK_KEY = 'merge.syntaxtree.opCheck.v1';
+  var opCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(OP_CHECK_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setOpCheckEnabled(v) {
+    opCheckEnabled = !!v;
+    try { localStorage.setItem(OP_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
     if (typeof render === 'function') render();
   }
 
@@ -4032,6 +4130,53 @@ document.addEventListener('DOMContentLoaded', function() {
   var EXPORT_PADDING = 24;  // margin around the tree in the exported image
 
   // Find the main tree (largest non-leaf root). Returns the root id, or null.
+  // Which node in the holding area should the next merge take? Building a tree
+  // bottom-up means a long run of: make a node, select it, select the tree's
+  // root, merge. The two selections are mechanical — the holding area usually
+  // holds exactly the piece just made, and the target is always the root — so
+  // they can be worked out rather than clicked.
+  //
+  // A selected holding-area node wins, since an explicit choice should not be
+  // second-guessed. Failing that, the sole occupant is taken. With several and
+  // none selected there is no basis for choosing, so nothing happens.
+  function stashNodeForQuickMerge() {
+    // The holding area is EVERY root except the main tree, which render()
+    // defines as the first root that is neither a leaf nor flagged as a stash
+    // root. Testing isStashRoot alone was wrong: that flag is set on a pasted
+    // subtree so it stays put despite being an internal node, and a freshly
+    // made leaf never carries it — which is precisely the case this shortcut
+    // exists for, so it never fired.
+    var rootIds = getRootIds(), mainId = null, stash = [];
+    for (var i = 0; i < rootIds.length; i++) {
+      var rn = nodes[rootIds[i]];
+      if (rn && !rn.isLeaf && !rn.isStashRoot && mainId === null) mainId = rootIds[i];
+      else stash.push(rootIds[i]);
+    }
+    if (!stash.length) return null;
+    for (var j = 0; j < stash.length; j++) {
+      if (selectedIds.indexOf(stash[j]) >= 0) return stash[j];
+    }
+    return (stash.length === 1) ? stash[0] : null;
+  }
+
+  // Select the holding-area piece and the main tree's root, then open the merge
+  // popup. The label field is what the user actually has to think about, so
+  // that is where this stops; it does not merge behind their back.
+  function quickMergeWithMainTree() {
+    var mainId = findMainTreeId();
+    var stashId = stashNodeForQuickMerge();
+    if (stashId === null || mainId === null || stashId === mainId) {
+      showNotice(t('notice.quickMerge.unavailable'));
+      return;
+    }
+    // Same order as doing it by hand: the new piece first, then the tree. Which
+    // side each ends up on is governed by the first-side setting, as always.
+    selectedIds = [stashId, mainId];
+    render();
+    var btn = document.getElementById('btnMerge');
+    if (btn && !btn.disabled) btn.click();
+  }
+
   function findMainTreeId() {
     var rootIds = getRootIds();
     for (var i = 0; i < rootIds.length; i++) {
@@ -4299,13 +4444,36 @@ document.addEventListener('DOMContentLoaded', function() {
   // drives Case (ECM), control (PRO) and raising, not just binding.
   var LEXICON_GROUPS = [
     { key: 'general', name: 'theory.group.general' },
-    { key: 'binding', name: 'theory.group.binding' }
+    { key: 'binding', name: 'theory.group.binding' },
+    { key: 'movement', name: 'theory.group.movement' }
   ];
   var LEXICON_CATEGORIES = [
     {
       key: 'nonfiniteT', group: 'general', itemKind: 'word',
       name: 'lexicon.nonfiniteT.name', desc: 'lexicon.nonfiniteT.desc', ph: 'lexicon.nonfiniteT.ph',
       defaults: ['to']
+    },
+    {
+      // Which heads project an A-BAR position in their specifier. A-positions
+      // are where an argument can be base-generated or found at LF; A-bar
+      // positions are the rest, and a movement counts as A or A-bar by where
+      // it LANDS. Spec-CP is the familiar case, but a fronted topic and a
+      // focused constituent land in A-bar positions too, and how those are
+      // drawn is not settled: a topic may be given its own TopP, adjoined to
+      // TP, or placed in Spec-CP, and the handout's own trees leave it out.
+      // That is exactly why this is data rather than code.
+      //
+      // Anything NOT on this list projects an A-position in its specifier,
+      // which keeps Spec-TP and Spec-vP where they belong.
+      key: 'complementisers', group: 'movement', itemKind: 'word',
+      name: 'lexicon.complementisers.name', desc: 'lexicon.complementisers.desc',
+      ph: 'lexicon.complementisers.ph',
+      defaults: ['that', 'if', 'whether', 'for']
+    },
+    {
+      key: 'abarHeads', group: 'movement', itemKind: 'label',
+      name: 'lexicon.abarHeads.name', desc: 'lexicon.abarHeads.desc', ph: 'lexicon.abarHeads.ph',
+      defaults: ['C', 'Top', 'Foc']
     },
     {
       key: 'bindingLabels', group: 'binding', itemKind: 'label',
@@ -4382,7 +4550,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function categoryLetterOf(node) {
     var s = plainLabelOf(node);
     if (!s) return '';
-    s = s.replace(/[°'′]+$/g, '').trim();
+    s = s.replace(/[°'′″]+$/g, '').trim();
     if (s.length > 1 && /P$/.test(s)) s = s.slice(0, -1);
     return s;
   }
@@ -4427,6 +4595,20 @@ document.addEventListener('DOMContentLoaded', function() {
       .replace(/\u00A0/g, ' ')
       .trim();
   }
+  // The null operator of a that-relative. Like PRO and like a trace, Op is a
+  // designated empty category: it is recognised by what it IS rather than by
+  // an annotation, so writing Op on the node is the whole declaration. The
+  // test is case-sensitive for the same reason PRO's is — these are distinct
+  // categories, not spellings of one.
+  //
+  // What it requires is structural. An operator binds a variable from an
+  // A-bar position, so Op must stand in one; and it must have a variable to
+  // bind, since an operator binding nothing quantifies over nothing.
+  function isNullOperatorNode(node) {
+    if (!node) return false;
+    return bareSymbolOf(node.label) === 'Op' || bareSymbolOf(node.word) === 'Op';
+  }
+
   function isProNode(node) {
     if (!node) return false;
     if (node.nominalType === 'PRO') return true;   // trees saved by v187
@@ -4466,7 +4648,9 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!isLeaf && node.isHead) return true;       // complex X° via adjunction
     var plain = plainLabelOf(node).replace(/[°]/g, '');
     // A leaf whose label carries a prime or trailing P is not a head position.
-    if (/['′]$/.test(plain)) return false;
+    // U+2033 DOUBLE PRIME counts: it is how a second bar level is often typed,
+    // and X″ must not be read as a category of its own.
+    if (/['′″]$/.test(plain)) return false;
     if (plain.length > 1 && /P$/.test(plain)) return false;
     return true;
   }
@@ -4776,16 +4960,29 @@ document.addEventListener('DOMContentLoaded', function() {
     var t = nodes[traceId];
     if (!t || !t.isTrace) return null;
     if (t.movementGroup === undefined || t.movementGroup === null) return null;
-    var keys = Object.keys(nodes);
+    // An INTERMEDIATE TRACE is a legitimate antecedent. It was skipped, so the
+    // only candidate was the topmost copy, and a chain that passes through a
+    // landing site inside the domain was reported unbound because its highest
+    // member sits outside. In a phrase raised to an ECM subject position and
+    // then to Spec-CP, the base trace is bound by the ECM-position trace, which
+    // is the subject of the very clause that is its governing category — the
+    // chain is well formed, and calling it unbound looks past the member that
+    // binds it.
+    //
+    // Candidates are taken NEAREST FIRST, since what binds a trace is the next
+    // member up, not whichever member happens to be found first.
+    var keys = Object.keys(nodes), cands = [];
     for (var i = 0; i < keys.length; i++) {
       var o = nodes[keys[i]];
-      if (!o || o.id === traceId || o.isTrace) continue;
+      if (!o || o.id === traceId) continue;
       if (o.movementGroup !== t.movementGroup) continue;
       if (domainId !== undefined && domainId !== null &&
           domainId !== o.id && !isAncestor(domainId, o.id)) continue;
-      if (cCommands(o.id, traceId)) return o.id;
+      if (cCommands(o.id, traceId)) cands.push(o.id);
     }
-    return null;
+    if (!cands.length) return null;
+    cands.sort(function(a, b) { return depthOf(b) - depthOf(a); });   // deepest first
+    return cands[0];
   }
 
   // Which kind of movement left this trace, judged by where its antecedent
@@ -4815,10 +5012,252 @@ document.addEventListener('DOMContentLoaded', function() {
     // position, while an internal node flagged isHead is a complex X° built by
     // adjunction, which IS head movement.
     if (isSyntacticHead(copy)) return null;             // head movement
-    var host = categoryLetterOf(nodes[copy.parentId]);
-    if (sameCategory(host, 'T')) return 'A';
-    if (host === 'C') return 'A-bar';
-    return null;
+
+    // The type of a trace is set by its LOCAL antecedent — the next member up
+    // the chain — not by where the chain finally ends. A trace bound from an
+    // A-position is an NP-trace and patterns as an anaphor; a trace bound from
+    // an A-bar position is a VARIABLE and does not.
+    //
+    // Taking the topmost copy instead got mixed chains wrong. In a chain that
+    // passes through Spec-CP and then lands in an A-position, the whole thing
+    // was read as A-movement, so the base trace was checked under Condition A
+    // and reported unbound — but its binder is in an A-bar position, which
+    // makes it a variable, and Condition A has nothing to say about it. The
+    // chain in that example is ill-formed, but for being improper, and saying
+    // so twice under two different headings is one report too many.
+    //
+    // The same reading gives the right answer for the well-formed mixed chain,
+    // where a phrase raises to an ECM subject position and only then to
+    // Spec-CP: the lower link is A-movement and its trace an NP-trace, while
+    // the upper one is A-bar movement and its trace a variable.
+    var chain = chainLandingKinds(t.movementGroup);
+    if (chain) {
+      for (var c = 0; c < chain.length; c++) {
+        if (chain[c].node.id !== t.id) continue;
+        if (c + 1 >= chain.length) break;
+        return chain[c + 1].kind;
+      }
+    }
+    return landingKindOf(copy.id);
+  }
+
+  // Is this position an A-position or an A-bar position?
+  //
+  // The handout defines A-positions as those where an argument can be
+  // base-generated or found at LF, and A-bar positions as the rest, and it
+  // settles the type of a movement by where it LANDS. Structurally that comes
+  // down to which head the position is the specifier of: Spec-CP is an A-bar
+  // position, Spec-TP and Spec-vP are A-positions. Which heads project an
+  // A-bar specifier is a THEORY SETTING rather than a constant, because a
+  // fronted topic may be drawn in its own TopP, adjoined to TP, or in Spec-CP,
+  // and nothing in the notation decides between those.
+  //
+  // Returns 'A', 'A-bar', or null when the position is neither — a complement,
+  // or a node whose label says nothing.
+  function landingKindOf(nodeId) {
+    var n = nodes[nodeId];
+    if (!n || n.parentId === null || n.parentId === undefined) return null;
+    var parent = nodes[n.parentId];
+    if (!parent) return null;
+    // A specifier is the sister of a bar level or, where vacuous projections
+    // are not drawn, of a phrase that projects the same category.
+    var host = categoryLetterOf(parent);
+    if (!host) return null;
+    var list = (specialLexicon.abarHeads || []);
+    for (var i = 0; i < list.length; i++) {
+      if (sameCategory(host, String(list[i]).replace(/['\u2032\u00B0P]+$/, ''))) return 'A-bar';
+    }
+    return 'A';
+  }
+
+  // The landing type of every member of a chain, deepest first, so the shape
+  // of the whole chain can be read off: [A-bar … A … A] and the like. The base
+  // is not a landing site — nothing moved there — so it is reported as the
+  // position it occupies, which is what makes an improper chain visible.
+  function chainLandingKinds(group) {
+    var members = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var o = nodes[keys[i]];
+      if (o && o.movementGroup === group && (o.isTrace || o.isCopy)) members.push(o);
+    }
+    if (members.length < 2) return null;
+    members.sort(function(a, b) { return depthOf(b.id) - depthOf(a.id); });
+    var out = [];
+    for (var m = 0; m < members.length; m++) {
+      out.push({ node: members[m], kind: landingKindOf(members[m].id) });
+    }
+    return out;
+  }
+
+  // Structural depth, used to order chain members. Ordering by pixel y is not
+  // safe: two members at the same drawn height would sort arbitrarily, and the
+  // order of a chain is a structural fact, not a visual one.
+  function depthOf(id) {
+    var d = 0, cur = nodes[id];
+    while (cur && cur.parentId !== null && cur.parentId !== undefined) { d++; cur = nodes[cur.parentId]; }
+    return d;
+  }
+
+  // IMPROPER MOVEMENT.
+  //
+  // A chain may go [A-bar … A … A] — something moves within the A-system and
+  // then out of it, as a wh-phrase does when it raises to an ECM subject
+  // position and only then to Spec-CP. What it may not do is the reverse:
+  // once a constituent has reached an A-bar position it cannot move back into
+  // an A-position. [A … A-bar … A] is improper.
+  //
+  // Read from the base upward, the rule is that A-bar landings must all come
+  // after the A landings: the first A-bar hop closes the A-system for good.
+  // This is a claim about the CHAIN, not about any one node, so it is checked
+  // per chain and reported on the offending landing site.
+  function checkImproperMovement() {
+    var out = [], seen = {}, keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.movementGroup || seen[n.movementGroup]) continue;
+      seen[n.movementGroup] = true;
+      var chain = chainLandingKinds(n.movementGroup);
+      if (!chain) continue;
+      // Head movement is governed by the ECP, not by this constraint.
+      var mover = null;
+      for (var c = 0; c < chain.length; c++) if (chain[c].node.isCopy) mover = chain[c].node;
+      if (!mover || isSyntacticHead(mover)) continue;
+      var sawAbar = false;
+      for (var k = 0; k < chain.length; k++) {
+        var kind = chain[k].kind;
+        if (kind === 'A-bar') { sawAbar = true; continue; }
+        if (kind === 'A' && sawAbar) {
+          out.push({ nodeId: chain[k].node.id, condition: 'improper',
+                     reason: 'movement.violation.improper', group: n.movementGroup });
+          break;                       // one report per chain is enough
+        }
+      }
+    }
+    return out;
+  }
+
+  // THE DOUBLY FILLED COMP FILTER (Chomsky & Lasnik 1977).
+  //
+  //   *[CP wh-XP [C' [C0 that] ... ]]  where the wh-phrase is overt
+  //
+  // In modern English an overt wh-phrase in Spec-CP and an overt complementiser
+  // in that CP's head cannot both appear. The remedy is the null operator: with
+  // `that` present the specifier is filled by Op, the silent counterpart of
+  // which, which is why this check and the operator checks belong together.
+  //
+  // Other languages allow the configuration — Dutch, Flemish and Bavarian
+  // German all front a wh-phrase over an overt complementiser — so this is a
+  // check to switch off, not a truth about language.
+  function checkDoublyFilledComp() {
+    var out = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var cp = nodes[keys[i]];
+      if (!cp || !cp.children || cp.children.length !== 2) continue;
+      if (categoryLetterOf(cp) !== 'C') continue;
+      var spec = nodes[cp.children[0]], bar = nodes[cp.children[1]];
+      if (!spec || !bar) continue;
+      // The specifier must be overt: a null operator or an empty category is
+      // exactly what the filter leaves room for.
+      if (isNullOperatorNode(spec)) continue;
+      if (!hasOvertContent(spec)) continue;
+      // And the head must hold an overt COMPLEMENTISER. An auxiliary that has
+      // raised into C is not one: English inverts an auxiliary over a fronted
+      // wh-phrase in every matrix question, so counting that as a filled COMP
+      // would star `Who does John like?`. What the filter rules out is a
+      // base-generated complementiser standing under a moved wh-phrase, so a
+      // C occupied by a chain member is passed over, as is a complex C built
+      // by head adjunction.
+      var head = null;
+      if (categoryLetterOf(bar) === 'C' && bar.children) {
+        for (var b = 0; b < bar.children.length; b++) {
+          var ch = nodes[bar.children[b]];
+          if (ch && isSyntacticHead(ch) && categoryLetterOf(ch) === 'C') head = ch;
+        }
+      }
+      if (!head || !hasOvertContent(head)) continue;
+      if (headHoldsMovedElement(head)) continue;
+      // Only a COMPLEMENTISER fills COMP for this purpose. An auxiliary in C
+      // got there by head movement, which English requires over a fronted
+      // wh-phrase in every matrix question, so treating it as a filled COMP
+      // would star `Who does John like?`. Whether the movement is drawn or the
+      // auxiliary simply written into C, the word itself tells them apart, so
+      // the filter consults the complementiser list rather than guessing.
+      if (!isComplementiserWord(head)) continue;
+      out.push({ nodeId: head.id, condition: 'dfc',
+                 reason: 'movement.violation.doublyFilledComp' });
+    }
+    return out;
+  }
+
+  // Is the word in this C head a complementiser? The list is a theory setting,
+  // since which words are complementisers is data.
+  function isComplementiserWord(head) {
+    var w = bareSymbolOf(head && head.word).toLowerCase();
+    if (!w) return false;
+    var list = specialLexicon.complementisers || [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i]).toLowerCase() === w) return true;
+    }
+    return false;
+  }
+
+  // Is this C position occupied by something that MOVED there rather than by a
+  // complementiser drawn from the lexicon? True for the head itself being a
+  // chain member, and for a complex head built by adjunction, which is how
+  // T-to-C is drawn.
+  function headHoldsMovedElement(head) {
+    if (!head) return false;
+    if (head.movementGroup) return true;
+    if (head.children) {
+      for (var i = 0; i < head.children.length; i++) {
+        var ch = nodes[head.children[i]];
+        if (ch && (ch.movementGroup || ch.isCopy || ch.isTrace)) return true;
+      }
+    }
+    return false;
+  }
+
+  // Does this node, or the subtree under it, pronounce anything? An empty
+  // head, a trace and a node whose word is a null sign are all covert.
+  function hasOvertContent(node) {
+    if (!node) return false;
+    if (node.isTrace) return false;
+    var w = bareSymbolOf(node.word);
+    if (w && w !== '\u2205' && w !== '\u00D8' && w !== 'e' && w !== 't') return true;
+    if (!node.children) return false;
+    for (var i = 0; i < node.children.length; i++) {
+      if (hasOvertContent(nodes[node.children[i]])) return true;
+    }
+    return false;
+  }
+
+  // A null operator must stand in an A-bar position and must bind a variable.
+  function checkNullOperators() {
+    var out = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var op = nodes[keys[i]];
+      if (!op || !isNullOperatorNode(op)) continue;
+      if (landingKindOf(op.id) !== 'A-bar') {
+        out.push({ nodeId: op.id, condition: 'op',
+                   reason: 'movement.violation.opNotAbar' });
+        continue;
+      }
+      // The variable it binds: a trace sharing its chain, or a coindexed
+      // element it c-commands.
+      var bound = false;
+      for (var j = 0; j < keys.length; j++) {
+        var o = nodes[keys[j]];
+        if (!o || o.id === op.id) continue;
+        var sameChain = op.movementGroup && o.movementGroup === op.movementGroup && o.isTrace;
+        var sameIndex = op.refIndex && o.refIndex === op.refIndex;
+        if ((sameChain || sameIndex) && cCommands(op.id, o.id)) { bound = true; break; }
+      }
+      if (!bound) {
+        out.push({ nodeId: op.id, condition: 'op',
+                   reason: 'movement.violation.opBindsNothing' });
+      }
+    }
+    return out;
   }
 
   // Run all binding-condition checks over the current tree. Returns a list of
@@ -5050,7 +5489,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // Short tag shown after the word in the summary notice. Conditions are named
   // by their letter; the PRO Theorem is not a lettered condition and is named.
   function violationTagText(v) {
-    return (v.condition === 'PRO') ? t('binding.tag.pro') : v.condition;
+    if (v.condition === 'PRO') return t('binding.tag.pro');
+    if (v.condition === 'improper') return t('movement.tag.improper');
+    if (v.condition === 'dfc') return t('movement.tag.dfc');
+    if (v.condition === 'op') return t('movement.tag.op');
+    return v.condition;
   }
 
   // ---- Canvas overlays -------------------------------------------------
@@ -6376,7 +6819,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // implicit root whose daughters all happened to be heads would be taken
     // for a complex X-zero, and being the root it m-commands everything.
     if (plain === '?') return false;
-    if (/['\u2032]$/.test(plain)) return false;
+    if (/['\u2032\u2033]$/.test(plain)) return false;
     if (plain.length > 1 && /P$/.test(plain)) return false;
     if (plain === 'S') return false;                 // a clause, not a head
     return true;
@@ -6390,8 +6833,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // sites of successive-cyclic movement. They are notation for the reader —
     // this model tells the members of a chain apart by position, not by name —
     // so they are read and dropped.
-    var m = /_\{\s*([A-Za-z0-9]+(?:\s*,\s*[A-Za-z0-9]+)*)\s*\}['\u2032]*\s*$/.exec(s);
-    if (!m) m = /_([A-Za-z0-9]+)['\u2032]*\s*$/.exec(s);
+    var m = /_\{\s*([A-Za-z0-9]+(?:\s*,\s*[A-Za-z0-9]+)*)\s*\}['\u2032\u2033]*\s*$/.exec(s);
+    if (!m) m = /_([A-Za-z0-9]+)['\u2032\u2033]*\s*$/.exec(s);
     if (!m) return { text: s.trim(), indices: [] };
     var list = m[1].split(',').map(function(x) { return x.trim(); }).filter(Boolean);
     return { text: s.slice(0, m.index).trim(), indices: list };
@@ -6402,7 +6845,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   function bracketLabelIsPhrase(label) {
     var plain = String(label || '').replace(/[\u00B0]/g, '').trim();
-    return plain.length > 1 && /P$/.test(plain) && !/['\u2032]$/.test(plain);
+    return plain.length > 1 && /P$/.test(plain) && !/['\u2032\u2033]$/.test(plain);
   }
 
   // Is this token a trace symbol with an index — t_j, t_j′, t_j″?
@@ -6665,8 +7108,8 @@ document.addEventListener('DOMContentLoaded', function() {
           // sentence, since words do not attach to ] without a space. Primes
           // may follow, marking an intermediate landing site.
           var rest = text.slice(pos);
-          var pm = /^_\{?([A-Za-z0-9]+(?:\s*,\s*[A-Za-z0-9]+)*)\}?['\u2032]*/.exec(rest);
-          if (!pm) pm = /^([ijklmnpqrs])['\u2032]*(?=[\s\[\]]|$)/.exec(rest);
+          var pm = /^_\{?([A-Za-z0-9]+(?:\s*,\s*[A-Za-z0-9]+)*)\}?['\u2032\u2033]*/.exec(rest);
+          if (!pm) pm = /^([ijklmnpqrs])['\u2032\u2033]*(?=[\s\[\]]|$)/.exec(rest);
           if (pm) {
             child.postIndex = pm[1].split(',').map(function(x) { return x.trim(); }).filter(Boolean);
             pos += pm[0].length;
@@ -6784,7 +7227,7 @@ document.addEventListener('DOMContentLoaded', function() {
       for (var k = 0; k < n.kids.length; k++) eachToken(n.kids[k], fn);
     };
     var stripPrimes = function(tok) {
-      var pm = /['\u2032]+$/.exec(tok);
+      var pm = /['\u2032\u2033]+$/.exec(tok);
       return { core: pm ? tok.slice(0, -pm[0].length) : tok, primes: pm ? pm[0] : '' };
     };
     eachToken(root, function(tok) {
@@ -6829,7 +7272,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // ends in an ordinary word, not a symbol.
       if (wrd.indices.length) {
         var toks = wrd.text.split(/\s+/);
-        if (toks.length > 1 && /^(t|PRO|pro|e|Op)['\u2032]*$/.test(toks[toks.length - 1])) {
+        if (toks.length > 1 && /^(t|PRO|pro|e|Op)['\u2032\u2033]*$/.test(toks[toks.length - 1])) {
           wrd = { text: n.word, indices: [] };
         }
       }
@@ -6882,7 +7325,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (n.placeholder && /\s/.test(node.word)) node.triangle = true;
         var plainLab = lab.text.replace(/[\u00B0]/g, '');
         if (!isTrace && !isEmpty && node.word !== 'PRO' &&
-            plainLab.length > 1 && /P$/.test(plainLab) && !/['\u2032]$/.test(plainLab)) {
+            plainLab.length > 1 && /P$/.test(plainLab) && !/['\u2032\u2033]$/.test(plainLab)) {
           node.triangle = true;
         }
       }
@@ -12220,7 +12663,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // barLevelOfLabel treats both as a bar level, and the two must agree or a
     // label typed with U+2032 gets a second prime appended instead of becoming
     // a phrase.
-    var m3 = plain.match(/^(.+?)['\u2032]\s*$/);
+    var m3 = plain.match(/^(.+?)['\u2032\u2033]\s*$/);
     if (m3) {
       var tail = plain.charAt(plain.replace(/\s+$/, '').length - 1);
       return replaceTrailingText(childLabel, tail, 'P');
@@ -12241,7 +12684,12 @@ document.addEventListener('DOMContentLoaded', function() {
   function barLevelOfLabel(label) {
     var plain = String(label || '').replace(/<[^>]*>/g, '').trim();
     if (!plain) return -1;
-    if (/[′']\s*$/.test(plain)) return 1;                 // X'
+    // A prime marks a bar level however it is written: the ASCII apostrophe,
+    // U+2032 PRIME, or U+2033 DOUBLE PRIME. The last is how a second bar
+    // level is typed on many keyboards, and without it C″ was read as a
+    // category of its own and taken for a HEAD position — while C′′, the
+    // same thing typed twice, was read correctly.
+    if (/[′″']\s*$/.test(plain)) return 1;               // X' or X''
     if (/⁰\s*$/.test(plain)) return 0;                    // X°
     if (/(?<!\d)0\s*$/.test(plain)) return 0;             // X0
     if (plain.length > 1 && /P\s*$/.test(plain)) return 2; // XP
@@ -13471,13 +13919,17 @@ document.addEventListener('DOMContentLoaded', function() {
       // Binding check is enabled.
       // A ? placeholder governs, so it unsettles the PRO Theorem exactly as it
       // unsettles Conditions A/B/C; the suspension covers whichever is on.
-      var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled;
+      var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
+                            dfcCheckEnabled || opCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.
         updateBindingNotice(null, pendingPlaceholders);
       } else if (anyBindingCheck) {
         var bindViolations = checkBindingConditions();
+        if (improperCheckEnabled) bindViolations = bindViolations.concat(checkImproperMovement());
+        if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
+        if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
         // Keep only violations whose node is in the MAIN tree (stash nodes are
         // fragments, not a clause to evaluate).
         var mainViolations = [];
@@ -16369,9 +16821,9 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdown.innerHTML =
       '<div class="menu-dropdown-section">' + t('view.zoom') + '</div>' +
       '<div class="menu-dropdown-item" data-zoom="in">' + t('view.zoom.in') +
-        ' <span class="shortcut">' + fmtShortcut('Mod++') + '</span></div>' +
+        ' <span class="shortcut">' + fmtShortcut('Mod+Plus') + '</span></div>' +
       '<div class="menu-dropdown-item" data-zoom="out">' + t('view.zoom.out') +
-        ' <span class="shortcut">' + fmtShortcut('Mod+-') + '</span></div>' +
+        ' <span class="shortcut">' + fmtShortcut('Mod+Minus') + '</span></div>' +
       '<div class="menu-dropdown-item" data-zoom="fit">' + t('view.zoom.fit') +
         ' <span class="shortcut">' + fmtShortcut('Mod+1') + '</span></div>' +
       '<div class="menu-dropdown-item" data-zoom="reset">' + t('view.zoom.reset') +
@@ -16908,6 +17360,68 @@ document.addEventListener('DOMContentLoaded', function() {
     showHelpDialog();
   });
 
+  // MOVEMENT menu. Constraints on the SHAPE OF A CHAIN live here, not under
+  // Binding: whether a chain may pass from an A-bar position back into an
+  // A-position has nothing to do with where a nominal may be bound. It is also
+  // where the locality constraints belong when they arrive — Subjacency, the
+  // islands, the ECP — none of which would sit comfortably under Binding
+  // either. Animation stays separate: that governs how a derivation is SHOWN,
+  // this governs whether it is well formed.
+  document.getElementById('menuMovement').addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (activeMenu) { closeActiveMenu(); return; }
+    var menuItem = e.currentTarget;
+    var rect = menuItem.getBoundingClientRect();
+    var dropdown = document.createElement('div');
+    dropdown.className = 'menu-dropdown';
+    dropdown.style.left = rect.left + 'px';
+    dropdown.style.minWidth = '240px';
+    dropdown.innerHTML =
+      '<div class="menu-dropdown-section">' + t('menu.movement.section') + '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="improper-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (improperCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.improperCheck') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-section">' + t('menu.movement.comp.section') + '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="dfc-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (dfcCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.dfcCheck') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="op-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (opCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.opCheck') +
+        '</span>' +
+      '</div>';
+    document.body.appendChild(dropdown);
+    activeMenu = dropdown;
+    var topM = rect.bottom + 4;
+    var maxBottomM = window.innerHeight - 24;
+    if (topM + dropdown.offsetHeight > maxBottomM) topM = Math.max(8, maxBottomM - dropdown.offsetHeight);
+    dropdown.style.top = topM + 'px';
+
+    dropdown.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-toggle="improper-check"]')) {
+        closeActiveMenu();
+        setImproperCheckEnabled(!improperCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="dfc-check"]')) {
+        closeActiveMenu();
+        setDfcCheckEnabled(!dfcCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="op-check"]')) {
+        closeActiveMenu();
+        setOpCheckEnabled(!opCheckEnabled);
+      }
+    });
+  });
+
   document.getElementById('menuBinding').addEventListener('click', function(e) {
     e.stopPropagation();
     if (activeMenu) { closeActiveMenu(); return; }
@@ -17010,18 +17524,38 @@ document.addEventListener('DOMContentLoaded', function() {
             navigator.platform || navigator.userAgent || '';
     return /Mac|iPhone|iPad|iPod/i.test(p);
   }
-  // Spec syntax: 'Mod+N', 'Mod+Shift+P', or a literal like 'Esc'.
-  function fmtShortcut(spec) {
+  // Spec syntax: 'Mod+N', 'Mod+Shift+P', or a literal like 'Esc'. A key whose
+  // own name is a plus is written 'Plus', since the separator is also '+'.
+  //
+  // Returns the KEYS as a list rather than a joined string. Joining them with
+  // '+' made 'Mod++' — zoom in — read as Ctrl followed by two mystery
+  // characters, when what it means is Ctrl and the plus key. Rendering each
+  // key in its own box and putting the separator between boxes says that
+  // without relying on a character that is doing two jobs at once.
+  function shortcutKeys(spec) {
     var mac = isMacPlatform();
     var parts = String(spec).split('+');
     var out = [];
     for (var i = 0; i < parts.length; i++) {
       var k = parts[i];
+      if (k === '') continue;                       // from a literal '+' in the spec
       if (k === 'Mod') out.push(mac ? '\u2318' : 'Ctrl');
+      // Shift is spelled out on Windows and Linux, where the arrow glyph is
+      // not a convention people read; on a Mac it is.
       else if (k === 'Shift') out.push(mac ? '\u21e7' : 'Shift');
+      else if (k === 'Plus') out.push('+');
+      else if (k === 'Minus') out.push('\u2212');
       else out.push(k);
     }
-    return mac ? out.join('') : out.join('+');
+    return out;
+  }
+
+  // The same shortcut as a compact string, for the menu rows, where a line of
+  // boxes would be heavier than the item it annotates. Menus never show a key
+  // whose name is a plus, so joining on '+' is unambiguous there.
+  function fmtShortcut(spec) {
+    var keys = shortcutKeys(spec);
+    return isMacPlatform() ? keys.join('') : keys.join('+');
   }
 
   var HELP_SECTIONS = [
@@ -17032,11 +17566,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // Only shortcuts that are actually bound. Grouped: [group i18n key, rows]
   var HELP_SHORTCUTS = [
     ['help.keys.build', [
-      ['N', 'help.k.node'], ['M', 'help.k.merge'],
+      ['N', 'help.k.node'], ['M', 'help.k.merge'], ['Shift+M', 'help.k.quickmerge'],
       ['P', 'help.k.project'], ['Mod+Shift+P', 'help.k.project']
     ]],
     ['help.keys.view', [
-      ['Mod++', 'help.k.zin'], ['Mod+-', 'help.k.zout'],
+      ['Mod+Plus', 'help.k.zin'], ['Mod+Minus', 'help.k.zout'],
       ['Mod+1', 'help.k.zfit'], ['Mod+0', 'help.k.zreset'],
       ['Mod+Wheel', 'help.k.zwheel'], ['Space+Drag', 'help.k.pan']
     ]],
@@ -17050,7 +17584,7 @@ document.addEventListener('DOMContentLoaded', function() {
     ]],
     ['help.keys.present', [
       ['Esc', 'help.k.exit'],
-      ['\u2192 / Space', 'help.k.next'], ['\u2190', 'help.k.prev'],
+      ['\u2192', 'help.k.next'], ['Space', 'help.k.next'], ['\u2190', 'help.k.prev'],
       ['R', 'help.k.restart'], ['P', 'help.k.autoplay'], ['M', 'help.k.replay']
     ]]
   ];
@@ -17102,8 +17636,14 @@ document.addEventListener('DOMContentLoaded', function() {
                'border-bottom:1px solid var(--line,#e6e1d8);">' + esc(t(grp[0])) + '</div>' +
           grp[1].map(function(r) {
             return '<div style="display:flex;gap:14px;padding:3px 0;">' +
-              '<span style="flex:none;min-width:96px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;">' +
-                esc(fmtShortcut(r[0])) + '</span>' +
+              '<span style="flex:none;min-width:118px;display:flex;align-items:center;gap:3px;">' +
+                shortcutKeys(r[0]).map(function(k, ki) {
+                  return (ki ? '<span style="color:var(--ink-faint,#a9a294);font-size:11px;">+</span>' : '') +
+                    '<span style="display:inline-block;padding:1px 5px;border:1px solid var(--line,#e6e1d8);' +
+                    'border-radius:3px;background:var(--bg-canvas,#fefdfb);font-family:ui-monospace,Menlo,monospace;' +
+                    'font-size:11.5px;line-height:1.5;">' + esc(k) + '</span>';
+                }).join('') +
+              '</span>' +
               '<span>' + esc(t(r[1])) + '</span>' +
             '</div>';
           }).join('');
@@ -17527,6 +18067,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // tree is dozens of clicks otherwise. They route through the toolbar
     // buttons so every guard those already apply (Merge needs exactly two
     // nodes selected, Project needs one) is reused rather than duplicated.
+    // Shift+M: merge the holding-area piece into the tree in one keystroke,
+    // doing the two selections that are mechanical and stopping at the label.
+    if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.shiftKey &&
+        (e.key === 'm' || e.key === 'M')) {
+      e.preventDefault();
+      quickMergeWithMainTree();
+      return;
+    }
+
     if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
       var quick = null;
       if (e.key === 'n' || e.key === 'N') quick = 'btnAdd';

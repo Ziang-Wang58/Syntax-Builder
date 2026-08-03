@@ -32,7 +32,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','categoryLetterOf','
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
-'movementKindOf','checkBindingConditions'];
+'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -65,10 +65,10 @@ function judge(brackets, types, mode) {
     n.nominalType = types[w];
   });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
     ENGINE + '\nreturn {checkBindingConditions};')(store,
-      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'] },
-      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true);
+      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'], abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'] },
+      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true);
   return { violations: api.checkBindingConditions(), nodes: store };
 }
 

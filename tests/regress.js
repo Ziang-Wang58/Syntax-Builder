@@ -20,26 +20,38 @@ const NAMES = [
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible'
+  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'chainLandingKinds', 'depthOf', 'checkImproperMovement',
+  'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
+  'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
-const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'], bindingDomainLabels: ['TP','IP'] };
+const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],
+                  bindingDomainLabels: ['TP','IP'], abarHeads: ['C','Top','Foc'],
+                  complementisers: ['that','if','whether','for'] };
 const LEXICAL_CATEGORIES = ['V','N','A','Adj','P','Adv'];
 
 function load(text, mode, switches) {
   const { store, rootId } = parseTree(text);
   const f = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
+    'dfcCheckEnabled','opCheckEnabled',
     BODY + '\nreturn {' + NAMES.join(',') + '};');
   const api = f(store, LEXICON, LEXICAL_CATEGORIES, mode || 'gc',
-    switches ? switches.abc !== false : true, switches ? switches.pro !== false : true);
+    switches ? switches.abc !== false : true, switches ? switches.pro !== false : true,
+    switches ? switches.imp !== false : true,
+    switches ? switches.dfc !== false : true, switches ? switches.op !== false : true);
   return {
     api: api, store: store, rootId: rootId,
     word: w => Object.values(store).find(n => n.word === w),
     trace: () => Object.values(store).find(n => n.isTrace),
     name: id => (id === null || id === undefined) ? 'null' : (store[id].word || store[id].label),
     gov: w => Object.values(store).find(n => n.word === w) ? api.governorOf(Object.values(store).find(n => n.word === w).id) : null,
-    violations: () => api.checkBindingConditions()
+    // Mirrors render(): the two families of check are concatenated, so a test
+    // asking for "the violations" gets what the user would see.
+    violations: () => api.checkBindingConditions().concat(
+      (switches && switches.imp === false) ? [] : api.checkImproperMovement()).concat(
+      (switches && switches.dfc === false) ? [] : api.checkDoublyFilledComp()).concat(
+      (switches && switches.op === false) ? [] : api.checkNullOperators())
   };
 }
 
@@ -425,6 +437,266 @@ section('the probe follows the PRO Theorem switch');
   eq('普通节点一律不可探测', an.api.gcEligible(an.word('blame').id), false);
 }
 
+
+
+section('A vs A-bar landing sites, and improper movement');
+{
+  // Landing site decides the type of a movement.
+  const s = load("CP[ DP:who{mg=i,copy} ; C'[ C:does ; IP[ DP:John ; I'[ I:0 ; " +
+    "VP[ V'[ V:like ; DP:{mg=i,trace} ] ] ] ] ] ]");
+  const mover = Object.values(s.store).find(n => n.isCopy);
+  eq('落在 Spec-CP：A\u2032 位置', s.api.landingKindOf(mover.id), 'A-bar');
+  const a = load("IP[ DP:Mary{mg=j,copy} ; I'[ I:0 ; VP[ V'[ V:seems ; " +
+    "IP[ DP:{mg=j,trace} ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ] ] ] ]");
+  eq('落在 Spec-IP：A 位置',
+     a.api.landingKindOf(Object.values(a.store).find(n => n.isCopy).id), 'A');
+}
+{
+  // The legitimate shape: A-movement to an ECM subject, then A-bar to Spec-CP.
+  // Who does John believe t' to have been attacked t
+  const ok = "CP[ DP:who{mg=j,copy} ; C'[ C:does ; IP[ DP:John ; I'[ I:0 ; " +
+    "VP[ V'[ V:believe ; IP[ DP:{mg=j,trace} ; I'[ I:to ; " +
+    "VP[ V'[ V:been ; VP[ V'[ V:attacked ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ]";
+  const r = load(ok);
+  const kinds = r.api.chainLandingKinds('j').map(x => x.kind);
+  eq('[A-bar … A … A] 的链形状', kinds.join(','), 'A,A,A-bar');
+  eq('合法，不报违规', r.api.checkImproperMovement().length, 0);
+}
+{
+  // The improper shape: out to an A-bar position and then back into an
+  // A-position. Same three sites, reversed.
+  const bad = "IP[ DP:Mary{mg=k,copy} ; I'[ I:0 ; VP[ V'[ V:seems ; " +
+    "CP[ DP:{mg=k,trace} ; C'[ C:that ; IP[ DP:it ; I'[ I:0 ; " +
+    "VP[ V'[ V:believed ; DP:{mg=k,trace} ] ] ] ] ] ] ] ] ] ]";
+  const r = load(bad);
+  const kinds = r.api.chainLandingKinds('k').map(x => x.kind);
+  eq('[A … A-bar … A] 的链形状', kinds.join(','), 'A,A-bar,A');
+  const v = r.api.checkImproperMovement();
+  eq('被判为不当移位', v.length, 1);
+  eq('报在回落的那个 A 位置上', r.store[v[0].nodeId].isCopy, true);
+  eq('关掉开关后不报', load(bad, 'gc', { imp: false }).violations()
+       .filter(x => x.condition === 'improper').length, 0);
+}
+{
+  // A-bar heads are a setting, not a constant: with Top listed, a fronted
+  // topic lands in an A-bar position, and moving on into Spec-TP is improper.
+  const topic = "TopP[ DP:this{mg=m,copy} ; Top'[ Top:0 ; " +
+    "IP[ DP:{mg=m,trace} ; I'[ I:can ; VP[ V'[ V:solve ; DP:{mg=m,trace} ] ] ] ] ] ]";
+  const withTop = load(topic);
+  eq('Spec-TopP 读作 A\u2032 位置',
+     withTop.api.landingKindOf(Object.values(withTop.store).find(n => n.isCopy).id), 'A-bar');
+  // Head movement is left to the ECP, not to this constraint.
+  const hm = load("IP[ DP:John ; I'[ I{head}[ I:will ; V:leave{mg=h,copy} ] ; " +
+    "VP[ V'[ V:{mg=h,trace} ] ] ] ]");
+  eq('中心语移位不受此约束', hm.api.checkImproperMovement().length, 0);
+}
+
+
+section('a trace takes its type from its LOCAL antecedent');
+{
+  // The improper chain from before: object of kick → Spec-CP → matrix Spec-TP.
+  // It is ill-formed, but for being improper. The base trace is bound from an
+  // A-bar position, so it is a variable and Condition A does not reach it —
+  // reporting it under Condition A as well would be one report too many.
+  const improper = "TP[ DP:what{mg=j,copy} ; T'[ T:0 ; V'[ V:think ; " +
+    "CP[ DP:{mg=j,trace} ; C'[ C:that ; TP[ DP:John{i=i} ; T'[ T:0 ; " +
+    "VP[ DP:{mg=i,trace} ; V'[ V:kick ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ]";
+  const r = load(improper);
+  const kinds = r.api.chainLandingKinds('j').map(x => x.kind);
+  eq('链形状 [A … A-bar … A]', kinds.join(','), 'A,A-bar,A');
+  eq('判为不当移位', r.api.checkImproperMovement().length, 1);
+  const condA = r.violations().filter(v => v.condition === 'A');
+  eq('不再重复报条件 A', condA.length, 0);
+  eq('总共只报一处（合并两类判定后）', r.violations().length, 1);
+  eq('且那一处是不当移位', r.violations()[0].condition, 'improper');
+
+  // The well-formed mixed chain keeps BOTH readings: the lower link is
+  // A-movement, so its trace is an NP-trace and Condition A applies to it.
+  const ok = "CP[ DP:who{mg=j,copy} ; C'[ C:does ; IP[ DP:John ; I'[ I:0 ; " +
+    "VP[ V'[ V:believe ; IP[ DP:{mg=j,trace} ; I'[ I:to ; " +
+    "VP[ V'[ V:been ; VP[ V'[ V:attacked ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ]";
+  const q = load(ok);
+  const members = q.api.chainLandingKinds('j');
+  const base = members[0].node, mid = members[1].node;
+  eq('基位语迹由 A 位先行词约束 → NP-语迹', q.api.movementKindOf(base.id), 'A');
+  eq('中间语迹由 A\u2032 位先行词约束 → 变项', q.api.movementKindOf(mid.id), 'A-bar');
+  eq('合法，无违规', q.violations().length, 0);
+
+  // A plain wh-chain: every trace is a variable, none checked by Condition A.
+  const wh = "CP[ DP:who{mg=i,copy} ; C'[ C:does ; IP[ DP:John ; I'[ I:0 ; " +
+    "VP[ V'[ V:like ; DP:{mg=i,trace} ] ] ] ] ] ]";
+  const w = load(wh);
+  eq('wh 语迹是变项', w.api.movementKindOf(w.trace().id), 'A-bar');
+  eq('不受条件 A 检查', w.violations().length, 0);
+}
+
+
+section('the doubly filled COMP filter, and the null operator that answers it');
+{
+  // A wh-relative: which in Spec-CP, C empty. Fine.
+  const wh = "NP[ N:claim ; CP[ DP:which{mg=j,copy} ; C'[ C:0 ; " +
+    "TP[ DP:Bill ; T'[ T:0 ; VP[ V'[ V:made ; DP:{mg=j,trace} ] ] ] ] ] ] ]";
+  eq('wh 关系从句，C 为空：通过', load(wh).violations().length, 0);
+
+  // The same with an overt complementiser — doubly filled COMP.
+  const both = "NP[ N:claim ; CP[ DP:which{mg=j,copy} ; C'[ C:that ; " +
+    "TP[ DP:Bill ; T'[ T:0 ; VP[ V'[ V:made ; DP:{mg=j,trace} ] ] ] ] ] ] ]";
+  const b = load(both);
+  const dfc = b.violations().filter(v => v.condition === 'dfc');
+  eq('wh 与 that 共现：违反过滤器', dfc.length, 1);
+  eq('报在 C 中心语上', b.store[dfc[0].nodeId].word, 'that');
+  eq('关掉开关后不报', load(both, 'gc', { dfc: false })
+       .violations().filter(v => v.condition === 'dfc').length, 0);
+
+  // The remedy: a null operator in the specifier, with that retained.
+  const op = "NP[ N:claim{i=j} ; CP[ DP:Op{mg=j,copy} ; C'[ C:that ; " +
+    "TP[ DP:Bill ; T'[ T:0 ; VP[ V'[ V:made ; DP:{mg=j,trace} ] ] ] ] ] ] ]";
+  eq('改用空算子后通过', load(op).violations().length, 0);
+  const o = load(op);
+  eq('Op 被识别', o.api.isNullOperatorNode(o.word('Op')), true);
+}
+{
+  // An operator must be in an A-bar position and must bind something.
+  const stray = "IP[ DP:Op{i=k} ; I'[ I:0 ; VP[ V'[ V:left ] ] ] ]";
+  const r = load(stray);
+  const v = r.violations().filter(x => x.condition === 'op');
+  eq('Op 在 Spec-IP：不是 A\u2032 位置', v.length, 1);
+  eq('报为空算子问题', v[0].reason.indexOf('opNotAbar') >= 0, true);
+
+  const idle = "CP[ DP:Op{i=k} ; C'[ C:that ; TP[ DP:Bill ; T'[ T:0 ; VP[ V'[ V:left ] ] ] ] ] ]";
+  const i2 = load(idle).violations().filter(x => x.condition === 'op');
+  eq('Op 无变项可约束', i2.length, 1);
+  eq('报为绑定落空', i2[0].reason.indexOf('opBindsNothing') >= 0, true);
+  // Case matters, as it does for PRO.
+  const low = load("CP[ DP:op{i=k} ; C'[ C:that ; TP[ DP:Bill ; T'[ T:0 ; VP[ V'[ V:left ] ] ] ] ] ]");
+  eq('小写 op 不被当作空算子', low.api.isNullOperatorNode(low.word('op')), false);
+}
+{
+  // Overtness: an empty C or a trace in the specifier does not fill COMP.
+  const r = load("CP[ DP:which{mg=j,copy} ; C'[ C:0 ; TP[ DP:x ; T'[ T:0 ; " +
+    "VP[ V'[ V:saw ; DP:{mg=j,trace} ] ] ] ] ] ]");
+  eq('空的 C 不算填充', r.api.checkDoublyFilledComp().length, 0);
+  eq('语迹不算显性内容', r.api.hasOvertContent(r.trace()), false);
+  eq('空号 0 不算显性内容', r.api.hasOvertContent(r.word('\u2205')), false);
+  eq('普通词算显性内容', r.api.hasOvertContent(r.word('saw')), true);
+}
+{
+  // An auxiliary in C got there by head movement, which English requires over
+  // a fronted wh-phrase in every matrix question. Treating it as a filled COMP
+  // would star `Who does John like?`, so only complementisers count.
+  const q = load("CP[ DP:who{mg=i,copy} ; C'[ C:does ; IP[ DP:John ; I'[ I:0 ; " +
+    "VP[ V'[ V:like ; DP:{mg=i,trace} ] ] ] ] ] ]");
+  eq('移入 C 的助动词不算填充 COMP', q.api.checkDoublyFilledComp().length, 0);
+  eq('does 不在补语标句词名单里', q.api.isComplementiserWord(q.word('does')), false);
+  eq('that 在名单里',
+     load("CP[ DP:x ; C'[ C:that ; TP[ DP:y ; T'[ T:0 ; VP[ V'[ V:z ] ] ] ] ] ]")
+       .api.isComplementiserWord(load("CP[ DP:x ; C'[ C:that ; TP[ DP:y ; T'[ T:0 ; " +
+       "VP[ V'[ V:z ] ] ] ] ] ]").word('that')), true);
+  eq('整棵 wh 疑问句无违规', q.violations().length, 0);
+}
+
+
+section('a second bar level, and the primes it can be typed with');
+{
+  // Multiple wh-fronting with ONE C head: the extra specifier is carried by a
+  // second bar level, so every node stays binary.
+  //   [CP kto_i [C'' co_j [C' C [TP t_i przyniesie t_j]]]]
+  const pol = "CP[ DP:kto{mg=i,copy} ; C''[ DP:co{mg=j,copy} ; C'[ C:0 ; " +
+    "TP[ DP:{mg=i,trace} ; T'[ T:0 ; VP[ V:przyniesie ; DP:{mg=j,trace} ] ] ] ] ] ]";
+  const r = load(pol);
+  const kto = r.word('kto'), co = r.word('co');
+  eq('CP 的标志语是 A\u2032 位置', r.api.landingKindOf(kto.id), 'A-bar');
+  eq('第二层杠的标志语也是 A\u2032 位置', r.api.landingKindOf(co.id), 'A-bar');
+  eq('链 i 形状', r.api.chainLandingKinds('i').map(x => x.kind).join(','), 'A,A-bar');
+  eq('链 j 形状', r.api.chainLandingKinds('j').map(x => x.kind).join(','), 'A,A-bar');
+  eq('无违规', r.violations().length, 0);
+  eq('每个节点最多两个女儿',
+     Object.values(r.store).every(n => n.children.length <= 2), true);
+}
+{
+  // A prime is a prime however it is typed. U+2033 DOUBLE PRIME is how a
+  // second bar level often reaches the keyboard, and it must not be read as a
+  // category of its own — which it was, making C-double-prime a head position
+  // while the same thing typed as two single primes was read correctly.
+  const api = load("IP[ DP:x ; I'[ I:0 ; VP[ V'[ V:y ] ] ] ]").api;
+  const lvl = l => api.barLevelOfLabel(l);
+  const cat = l => api.categoryLetterOf({ label: l });
+  const head = l => api.isSyntacticHead({ label: l, isLeaf: true });
+  for (const [lab, name] of [["C'", '单个 ASCII 撇号'], ["C''", '两个 ASCII 撇号'],
+                             ["C\u2032\u2032", '两个 U+2032'], ["C\u2033", '一个 U+2033']]) {
+    eq(name + '：杠层级 1', lvl(lab), 1);
+    eq(name + '：范畴 C', cat(lab), 'C');
+    eq(name + '：不是中心语位', head(lab), false);
+  }
+  eq('无撇号的 C 仍是中心语位', head('C'), true);
+  eq('CP 仍是短语层级', lvl('CP'), 2);
+}
+
+
+section('Shift+M picks the holding-area piece to merge');
+{
+  // The rule is a pure function of the node set and the selection, so it can be
+  // checked here even though the keystroke itself cannot.
+  const L = require('fs').readFileSync(FILE, 'utf8').split('\n');
+  const pick = (nodes, selected) => new Function('nodes', 'selectedIds',
+    ['getRootIds', 'findMainTreeId', 'stashNodeForQuickMerge'].map(grab).join('\n') +
+    '\nreturn { stash: stashNodeForQuickMerge(), main: findMainTreeId() };')(nodes, selected);
+  const tree = { 1: { id: 1, label: 'TP', parentId: null, children: [2], isLeaf: false },
+                 2: { id: 2, label: 'V', parentId: 1, children: [], isLeaf: true } };
+  // A PASTED subtree carries isStashRoot so it stays put despite being an
+  // internal node. A freshly made leaf does NOT — it is in the holding area
+  // simply by not being the main tree, which is the ordinary case and the one
+  // this shortcut exists for.
+  const pasted = id => ({ [id]: { id, label: 'DP', parentId: null, children: [], isLeaf: false, isStashRoot: true } });
+  const stash = id => ({ [id]: { id, label: 'DP', parentId: null, children: [], isLeaf: true } });
+
+  eq('暂存区恰好一个：取它',
+     pick(Object.assign({}, tree, stash(9)), []).stash, 9);
+  eq('暂存区为空：不动作',
+     String(pick(Object.assign({}, tree), []).stash), 'null');
+  eq('暂存区两个、都没选中：不猜',
+     String(pick(Object.assign({}, tree, stash(9), stash(10)), []).stash), 'null');
+  eq('暂存区两个、选中其一：听用户的',
+     pick(Object.assign({}, tree, stash(9), stash(10)), [10]).stash, 10);
+  eq('主树是画布上的那棵，不是暂存的',
+     pick(Object.assign({}, tree, stash(9)), []).main, 1);
+
+  // The case the shortcut was built for: a new leaf, no isStashRoot flag.
+  // Requiring that flag meant it never fired on the ordinary workflow.
+  eq('新建的叶子（无 isStashRoot）也算暂存区',
+     pick(Object.assign({}, tree, stash(9)), []).stash, 9);
+  eq('粘贴来的子树（有 isStashRoot）同样算',
+     pick(Object.assign({}, tree, pasted(9)), []).stash, 9);
+  eq('两者混在一起、选中其一时听用户的',
+     pick(Object.assign({}, tree, stash(9), pasted(10)), [10]).stash, 10);
+}
+
+
+section('shortcut labels read the same as the keyboard in front of you');
+{
+  const L = require('fs').readFileSync(FILE, 'utf8').split('\n');
+  const build = mac => new Function('navigator',
+    ['isMacPlatform', 'shortcutKeys', 'fmtShortcut'].map(grab).join('\n') +
+    '\nreturn { shortcutKeys, fmtShortcut };')(
+      { platform: mac ? 'MacIntel' : 'Win32', userAgent: '' });
+  const win = build(false), mac = build(true);
+
+  // Shift is spelled out where the arrow glyph is not a convention.
+  eq('Windows 上 Shift 写成词', win.shortcutKeys('Shift+M').join(','), 'Shift,M');
+  eq('macOS 上 Shift 用符号', mac.shortcutKeys('Shift+M').join(','), '\u21e7,M');
+  eq('Windows 上 Mod 是 Ctrl', win.shortcutKeys('Mod+N')[0], 'Ctrl');
+  eq('macOS 上 Mod 是命令键', mac.shortcutKeys('Mod+N')[0], '\u2318');
+
+  // A key whose own name is a plus must not be confused with the separator.
+  eq('放大：两个键，第二个就是加号',
+     win.shortcutKeys('Mod+Plus').join('|'), 'Ctrl|+');
+  eq('缩小：第二个是减号',
+     win.shortcutKeys('Mod+Minus').join('|'), 'Ctrl|\u2212');
+  eq('三键组合拆得开',
+     win.shortcutKeys('Mod+Shift+P').join('|'), 'Ctrl|Shift|P');
+  eq('单键不产生空项', win.shortcutKeys('Esc').join('|'), 'Esc');
+  eq('箭头原样保留', win.shortcutKeys('\u2192').join('|'), '\u2192');
+}
 
 console.log('\n' + '='.repeat(62));
 if (failures.length) failures.forEach(f => console.log(f));
