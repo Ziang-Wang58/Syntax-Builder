@@ -23,8 +23,8 @@ convenient. What it currently decides:
 - Directionality on head movement; one label per movement chain
 - A labelled-bracket importer: lines from a handout can be pasted in as trees
 
-The engine is verified example by example against Victor Pan, *Syntax – Principles
-& Parameters / Government & Binding Theory*, Lecture 6.
+The engine is verified example by example against the course materials for the
+Government & Binding syntax unit it was built for.
 
 ---
 

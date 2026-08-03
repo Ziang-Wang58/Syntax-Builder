@@ -20,8 +20,7 @@
 - 中心语移位方向约束；移位链只有一个标签
 - 带标签括号导入器：讲义例句可直接粘贴成树
 
-判定引擎逐条对照 Victor Pan《Syntax – Principles & Parameters / Government &
-Binding Theory》Lecture 6 验证。
+判定引擎逐条对照本课程的教案验证。
 
 ---
 

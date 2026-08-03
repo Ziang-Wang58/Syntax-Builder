@@ -1,5 +1,6 @@
 // Regression suite for the binding / government engine. Every case is taken
-// from Pan, Lecture 6, and is identified by its example number there. The
+// from the course handout on Binding Theory, and is identified by its example
+// number there. The
 // scripts named in the project document were lost with the container, so this
 // rebuilds them from the lecture text, which is what they were built from.
 const fs = require('fs');
