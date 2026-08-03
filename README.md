@@ -23,8 +23,8 @@ convenient. What it currently decides:
 - Directionality on head movement; one label per movement chain
 - A labelled-bracket importer: lines from a handout can be pasted in as trees
 
-The engine is verified example by example against the course materials for the
-Government & Binding syntax unit it was built for.
+The engine is verified example by example against the course materials it was
+built for.
 
 ---
 
@@ -35,7 +35,7 @@ syntax_builder.html     the program itself (single file, ~830 KB)
 CLAUDE.md               project context for AI assistants
 docs/技术规范.md         theory commitments, architecture, pitfalls — read first
 tests/                  five pre-delivery checks + two test suites
-examples/               trees for the lecture examples (.json, load via File → Open)
+examples/               trees for the worked examples (.json, load via File → Open)
 ```
 
 ## Before changing anything
@@ -76,10 +76,10 @@ run against deliberately broken files to confirm they catch what they claim to.
   between the two languages
 - **Integrity** — `check_integrity.js`: document structure damaged by an edit script
 - **Regression** — `regress.js`: the binding and government engine, against the
-  lecture text throughout
-- **Corpus** — `corpus.js`: lecture examples written as full brackets, parsed by
+  course handout throughout
+- **Corpus** — `corpus.js`: worked examples written as full brackets, parsed by
   **the program's own importer** and judged by **its own checker**, asserting
-  agreement with the lecture's own asterisks
+  agreement with the handout's own asterisks
 
 If you change an engine signature, update the `new Function` parameter lists in
 both test suites (see §5b).
@@ -106,15 +106,15 @@ at `syntax_builder.html`; the change log in `console.log` is unaffected.
 
 ## To do
 
-See `docs/技术规范.md` §6. Still outstanding from Lecture 6:
+See `docs/技术规范.md` §6. Still outstanding:
 
-1. §4 A-bar variables under a Condition C-type constraint (strong crossover) —
-   cheapest to add, and it completes the lecture's typology table
-1b. Lecture 7 (A-bar movement), scoped: improper movement [A…A'…A], the doubly
-   filled COMP filter, null operator `Op`. All structural, none needing a lexicon
-2. §2.4 Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) —
-   the greatest cross-linguistic value
-3. §2.2 Chomsky (1986) on a domain in which the binding conditions *could* be
+1. A-bar variables under a Condition C-type constraint (strong crossover) —
+   cheapest to add, and it completes the typology of nominal expressions
+2. A-bar movement, scoped: improper movement [A…A'…A], the doubly filled COMP
+   filter, null operator `Op`. All structural, none needing a lexicon
+3. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
+   greatest cross-linguistic value
+4. Chomsky (1986) on a domain in which the binding conditions *could* be
    satisfied, as a third locality definition
-4. §3.2 Types of control (subject control, object control and so on) — needs a
+5. Types of control (subject control, object control and so on) — needs a
    lexicon of control verbs
