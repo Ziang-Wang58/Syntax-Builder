@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software in teaching or research, please cite it as below."
-title: "Syntax Builder: an interactive checker for binding and government in GB theory"
+title: "Syntax Builder: interactive construction and formal evaluation of syntactic structures"
 abstract: >-
   A single-file, dependency-free, entirely client-side tool for drawing
   syntactic trees and deciding their well-formedness under Government and
