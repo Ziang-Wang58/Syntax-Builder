@@ -109,17 +109,3 @@ at `syntax_builder.html`; the change log in `console.log` is unaffected.
   execute them in Node)
 - LaTeX / forest changes must be compiled to an actual figure before delivery
 
-## To do
-
-See `docs/技术规范.md` §6. Still outstanding:
-
-1. A-bar variables under a Condition C-type constraint (strong crossover) —
-   cheapest to add, and it completes the typology of nominal expressions
-2. Locality: Subjacency and bounding nodes, the islands, the ECP. All
-   structural, and the Movement menu is where they go
-3. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
-   greatest cross-linguistic value
-4. Chomsky (1986) on a domain in which the binding conditions *could* be
-   satisfied, as a third locality definition
-5. Types of control (subject control, object control and so on) — needs a
-   lexicon of control verbs
