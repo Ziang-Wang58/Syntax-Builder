@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "app": "merge-syntax-tree",
+  "savedAt": "2026-08-03T10:03:19.299Z",
+  "docName": "John heard the claim which Bill made",
+  "data": {
+    "nextId": 22,
+    "nodes": {
+      "1": {
+        "id": 1,
+        "label": "V",
+        "word": "made",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 3,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "2": {
+        "id": 2,
+        "label": "DP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 3,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true,
+        "movementGroup": "j",
+        "isTrace": true
+      },
+      "3": {
+        "id": 3,
+        "label": "VP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 5,
+        "children": [
+          1,
+          2
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "4": {
+        "id": 4,
+        "label": "T",
+        "word": "∅",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 5,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "5": {
+        "id": 5,
+        "label": "T'",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 7,
+        "children": [
+          4,
+          3
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "6": {
+        "id": 6,
+        "label": "DP",
+        "word": "Bill",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": true,
+        "triangleScale": 1,
+        "parentId": 7,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "7": {
+        "id": 7,
+        "label": "TP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 9,
+        "children": [
+          6,
+          5
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "8": {
+        "id": 8,
+        "label": "C",
+        "word": "∅",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 9,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "9": {
+        "id": 9,
+        "label": "C'",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 11,
+        "children": [
+          8,
+          7
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "10": {
+        "id": 10,
+        "label": "DP",
+        "word": "which",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": true,
+        "triangleScale": 1,
+        "parentId": 11,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true,
+        "movementGroup": "j",
+        "isCopy": true
+      },
+      "11": {
+        "id": 11,
+        "label": "CP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 13,
+        "children": [
+          10,
+          9
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "12": {
+        "id": 12,
+        "label": "N",
+        "word": "claim",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 13,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "13": {
+        "id": 13,
+        "label": "NP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 15,
+        "children": [
+          12,
+          11
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "14": {
+        "id": 14,
+        "label": "D",
+        "word": "the",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 15,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "15": {
+        "id": 15,
+        "label": "DP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 17,
+        "children": [
+          14,
+          13
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "16": {
+        "id": 16,
+        "label": "V",
+        "word": "heard",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 17,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "17": {
+        "id": 17,
+        "label": "VP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 19,
+        "children": [
+          16,
+          15
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "18": {
+        "id": 18,
+        "label": "T",
+        "word": "∅",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 19,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "19": {
+        "id": 19,
+        "label": "T'",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 21,
+        "children": [
+          18,
+          17
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "20": {
+        "id": 20,
+        "label": "DP",
+        "word": "John",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": true,
+        "triangleScale": 1,
+        "parentId": 21,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "21": {
+        "id": 21,
+        "label": "TP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": null,
+        "children": [
+          20,
+          19
+        ],
+        "isLeaf": false,
+        "isHead": false
+      }
+    },
+    "firstSide": "left",
+    "movementMeta": {},
+    "annotations": [],
+    "nextAnnotationId": 1
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "app": "merge-syntax-tree",
+  "savedAt": "2026-08-03T10:35:43.484Z",
+  "docName": "Who will come tonight?",
+  "data": {
+    "nextId": 14,
+    "nodes": {
+      "1": {
+        "id": 1,
+        "label": "V",
+        "word": "come",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 3,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "2": {
+        "id": 2,
+        "label": "AdvP",
+        "word": "tonight",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": true,
+        "triangleScale": 1,
+        "parentId": 3,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "3": {
+        "id": 3,
+        "label": "VP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 5,
+        "children": [
+          1,
+          2
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "4": {
+        "id": 4,
+        "label": "T",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 5,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true,
+        "movementGroup": "k",
+        "isTrace": true
+      },
+      "5": {
+        "id": 5,
+        "label": "T'",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 7,
+        "children": [
+          4,
+          3
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "6": {
+        "id": 6,
+        "label": "DP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 7,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true,
+        "movementGroup": "i",
+        "isTrace": true
+      },
+      "7": {
+        "id": 7,
+        "label": "TP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 11,
+        "children": [
+          6,
+          5
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "8": {
+        "id": 8,
+        "label": "T",
+        "word": "will",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 10,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true,
+        "movementGroup": "k",
+        "isCopy": true
+      },
+      "9": {
+        "id": 9,
+        "label": "C",
+        "word": "Q",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 10,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true
+      },
+      "10": {
+        "id": 10,
+        "label": "C",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 11,
+        "children": [
+          8,
+          9
+        ],
+        "isLeaf": false,
+        "isHead": true
+      },
+      "11": {
+        "id": 11,
+        "label": "C'",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": 13,
+        "children": [
+          10,
+          7
+        ],
+        "isLeaf": false,
+        "isHead": false
+      },
+      "12": {
+        "id": 12,
+        "label": "DP",
+        "word": "who",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": true,
+        "triangleScale": 1,
+        "parentId": 13,
+        "children": [],
+        "isLeaf": true,
+        "isHead": true,
+        "movementGroup": "i",
+        "isCopy": true
+      },
+      "13": {
+        "id": 13,
+        "label": "CP",
+        "word": "",
+        "aboveWords": [],
+        "belowWords": [],
+        "triangle": false,
+        "triangleScale": 1,
+        "parentId": null,
+        "children": [
+          12,
+          11
+        ],
+        "isLeaf": false,
+        "isHead": false
+      }
+    },
+    "firstSide": "left",
+    "movementMeta": {},
+    "annotations": [],
+    "nextAnnotationId": 1
+  }
+}

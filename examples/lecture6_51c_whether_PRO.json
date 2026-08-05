@@ -128,7 +128,7 @@
         "word": "whether",
         "aboveWords": [],
         "belowWords": [],
-        "triangle": false,
+        "triangle": true,
         "triangleScale": 1,
         "parentId": 10,
         "children": [],
