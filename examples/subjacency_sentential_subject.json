@@ -1,0 +1,398 @@
+{
+ "version": 1,
+ "app": "merge-syntax-tree",
+ "savedAt": "2026-08-07T06:14:15.761Z",
+ "docName": "Which book did that Mary finished t surprise John",
+ "data": {
+  "nextId": 27,
+  "nodes": {
+   "1": {
+    "id": 1,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": null,
+    "children": [
+     2,
+     3
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "2": {
+    "id": 2,
+    "label": "NP",
+    "word": "Which book",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "movementGroup": "j",
+    "isCopy": true
+   },
+   "3": {
+    "id": 3,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [
+     4,
+     5
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "4": {
+    "id": 4,
+    "label": "C",
+    "word": "did",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "5": {
+    "id": 5,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [
+     6,
+     21
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "6": {
+    "id": 6,
+    "label": "NP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [
+     7
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "7": {
+    "id": 7,
+    "label": "N'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 6,
+    "children": [
+     8,
+     9
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "8": {
+    "id": 8,
+    "label": "N",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "9": {
+    "id": 9,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [
+     10,
+     11
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "10": {
+    "id": 10,
+    "label": "Spec",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "j"
+   },
+   "11": {
+    "id": 11,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [
+     12,
+     13
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "12": {
+    "id": 12,
+    "label": "C",
+    "word": "that",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "13": {
+    "id": 13,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [
+     14,
+     15
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "14": {
+    "id": 14,
+    "label": "NP",
+    "word": "Mary",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 13,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "15": {
+    "id": 15,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 13,
+    "children": [
+     16,
+     17
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "16": {
+    "id": 16,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 15,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "17": {
+    "id": 17,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 15,
+    "children": [
+     18
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "18": {
+    "id": 18,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 17,
+    "children": [
+     19,
+     20
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "19": {
+    "id": 19,
+    "label": "V",
+    "word": "finished",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 18,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "20": {
+    "id": 20,
+    "label": "NP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 18,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "j"
+   },
+   "21": {
+    "id": 21,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [
+     22,
+     23
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "22": {
+    "id": 22,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 21,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "23": {
+    "id": 23,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 21,
+    "children": [
+     24
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "24": {
+    "id": 24,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 23,
+    "children": [
+     25,
+     26
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "25": {
+    "id": 25,
+    "label": "V",
+    "word": "surprise",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 24,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "26": {
+    "id": 26,
+    "label": "NP",
+    "word": "John",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 24,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   }
+  },
+  "firstSide": "left",
+  "movementMeta": {},
+  "annotations": [],
+  "nextAnnotationId": 1
+ }
+}

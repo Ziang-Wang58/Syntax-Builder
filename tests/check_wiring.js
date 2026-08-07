@@ -1,0 +1,121 @@
+// Replicates the call sites the seven gates cannot reach: the menu markup,
+// the toggle handler, the pipeline, and the tag/message layer.
+const fs=require('fs'),path=require('path');
+const target=process.argv[2]||path.join(__dirname,'..','syntax_builder.html');
+const S=fs.readFileSync(target,'utf8');
+let ok=0,bad=0;
+function t(name,cond){ if(cond){ok++;console.log('  通过  '+name);} else {bad++;console.log('  失败  '+name);} }
+
+t('菜单渲染读的是 subjacencyCheckEnabled',
+  /data-toggle="subjacency-check"[\s\S]{0,200}subjacencyCheckEnabled \? /.test(S));
+t('菜单项文案键存在于两语', (S.match(/'menu\.movement\.subjacencyCheck': /g)||[]).length===2);
+t('局部性分节标题两语', (S.match(/'menu\.movement\.locality\.section': /g)||[]).length===2);
+t('点击处理调用 setSubjacencyCheckEnabled',
+  /closest\('\[data-toggle="subjacency-check"\]'\)[\s\S]{0,120}setSubjacencyCheckEnabled\(!subjacencyCheckEnabled\)/.test(S));
+t('op-check 分支已补 return（否则会连带触发下一分支）',
+  /setOpCheckEnabled\(!opCheckEnabled\);\s*\n\s*return;/.test(S));
+t('管线在 anyBindingCheck 里纳入了新开关', /opCheckEnabled \|\| subjacencyCheckEnabled;/.test(S));
+t('Subjacency 在画树前先算（标签要用）',
+  /subjacencyCrossedIds = \{\};[\s\S]{0,400}subjViolations = checkSubjacency\(\);/.test(S));
+t('管线复用那次结果，不重算',
+  /if \(subjacencyCheckEnabled\) bindViolations = bindViolations\.concat\(subjViolations\);/.test(S));
+// TWO renderers draw labels: renderSubtreeSVG is the live canvas, and
+// buildPresentInnerSVG is Present mode. v219 shipped having changed only the
+// second, so nothing appeared on screen and all nine gates passed. Both are
+// asserted separately now, by name, because "the code is somewhere in the file"
+// was exactly the evidence that misled.
+function inFunction(name, re) {
+  const i = S.indexOf('function ' + name + '(');
+  if (i < 0) return false;
+  return re.test(S.slice(i, i + 12000));
+}
+t('主画布着色链含被跨界限节点',
+  inFunction('renderSubtreeSVG', /subjacencyCrossedIds\[n\.id\]\) \{\s*\n\s*inkColor = '#C0392B'/));
+// No tooltip anywhere on a node. v219a hung one on the label and had to give
+// the label pointer events to open it; the label then covered the invisible
+// hit rectangle that every node is selected by, and the node stopped being
+// clickable exactly where its own text is. The colour is explained once in the
+// legend instead. Both halves of that are held here.
+t('标签一律穿透，不抢点击',
+  inFunction('renderSubtreeSVG', /pointer-events:none;user-select:none;">' \+ labelTspans/));
+t('节点上没有为被跨界限节点加任何 title',
+  !/crossedTip/.test(S) && !/movement\.crossed\.tip/.test(S));
+t('命中矩形是自闭合的，没被塞进子元素',
+  inFunction('renderSubtreeSVG', /class="node-hit"[\s\S]{0,400}stroke-width="1" style="cursor:pointer;"\/>/));
+t('图例里有 Subjacency 一节',
+  inFunction('updateTreeLegend', /legend\.subjacency\.title[\s\S]{0,300}legend\.subjacency\.note/));
+t('图例分节渲染，不写死某一类的名字',
+  /tree-legend-section/.test(S) && !/gc-legend/.test(S) && !/updateGcLegend/.test(S));
+t('Present 模式也着色',
+  inFunction('buildPresentInnerSVG', /wasCrossed \? '#C0392B' : '#2C2A26'/));
+// Colour only. Enumerated rather than pattern-matched: the set is consumed in
+// exactly four places (two colour sites, one tooltip, one build), and a fifth
+// would mean something other than colour started depending on it.
+{
+  const uses = (S.match(/subjacencyCrossedIds/g) || []).length;
+  t('跨越集合的用处仍是六处（声明、注释、建集两处、着色两处、图例一处）', uses === 6);
+  t('没有为它引入任何几何',
+    !/subjacencyCrossedIds\[[^\]]+\][\s\S]{0,200}(<polygon|<rect|<circle|<line)/.test(S));
+}
+t('跨越集合只收主树的违规', /vr\.id !== mainTreeId\) continue;/.test(S));
+t('违规标签认得 subjacency', /v\.condition === 'subjacency'\) return t\('movement\.tag\.subjacency'\)/.test(S));
+t('文案层解析 blockerId', /v\.blockerId !== undefined && v\.blockerId !== null/.test(S));
+t('引擎不含 DOM 调用', !/function (isBoundingNode|crossedBoundingNodes|freeIntermediateSpec|blockingSpecId|checkSubjacency)[\s\S]{0,1600}?document\./.test(S));
+t('开关有 localStorage 键并默认开',
+  /SUBJACENCY_CHECK_KEY = 'merge\.syntaxtree\.subjacencyCheck\.v1'/.test(S) &&
+  /getItem\(SUBJACENCY_CHECK_KEY\)[\s\S]{0,80}v === '0' \? false : true/.test(S));
+t('理论设定注册了 boundingNodes 且默认四项',
+  /key: 'boundingNodes'[\s\S]{0,400}defaults: \['TP', 'IP', 'NP', 'DP'\]/.test(S));
+t('A′ 长注释已移到 abarHeads 头上',
+  /Anything NOT on this list projects an A-position[\s\S]{0,120}key: 'abarHeads'/.test(S));
+t('checkSubjacency 先折叠再计数',
+  /var crossed = collapseExtendedProjections\(crossedBoundingNodes\(low\.id, high\.id\)\);/.test(S));
+t('折叠规则含标志语例外', /children \|\| \[\]\)\[0\] === c\) \{ same = false; break; \}/.test(S));
+t('设定说明不再指名具体语言',
+  !/(Italian|意大利语)/.test(S.split("lexicon.boundingNodes.desc")[1].slice(0,600)));
+t('六项理论设定全部挂上 affects',
+  (S.match(/affects: 'lexicon\.[a-zA-Z]+\.affects'/g)||[]).length===6);
+t('对话框渲染 affects 一行', /cfg\.affects[\s\S]{0,200}t\(cfg\.affects\)/.test(S));
+t('设定搜索覆盖 affects', /cfg\.affects && t\(cfg\.affects\)\.toLowerCase\(\)/.test(S));
+t('标签用平实说法，不用「读取者」', !/'theory\.affects': '(Read by|读取者)/.test(S));
+// Alt+T. None of this can be exercised without a browser; what CAN be held is
+// that the handler is scoped to the popup (not the document), that it refuses
+// the modifier combinations that belong to other things, that it calls
+// preventDefault (on a Mac, Option+T would otherwise type a dagger into the
+// field), and that Tab out of the word field lands on the button.
+t('Alt+T 挂在弹窗上，不是全局', /popup\.addEventListener\('keydown'[\s\S]{0,400}data-role="triangle"/.test(S));
+t('Alt+T 排除 Ctrl/Cmd 同按', /if \(!e\.altKey \|\| e\.metaKey \|\| e\.ctrlKey\) return;/.test(S));
+t('Alt+T 认 Mac 上的 † 以防输入穿透', /e\.key !== '\\u2020'/.test(S));
+t('Alt+T 阻止默认行为并停止冒泡',
+  /if \(!btn\) return;[^\n]*\n\s*e\.preventDefault\(\);\s*\n\s*e\.stopPropagation\(\);\s*\n\s*btn\.click\(\);/.test(S));
+t('无三角按钮时不吞按键', /var btn = popup\.querySelector\('\[data-role="triangle"\]'\);\s*\n\s*if \(!btn\) return;/.test(S));
+t('词框 Tab 落到三角按钮', /onTab: function\(\) \{\s*\n\s*var btn = popup\.querySelector\('\[data-role="triangle"\]'\);/.test(S));
+t('帮助里列出了 Alt+T', /\['Alt\+T', 'help\.k\.triangle'\]/.test(S));
+t('shortcutKeys 认识 Alt', /k === 'Alt'\) out\.push\(mac \? '\\u2325' : 'Alt'\)/.test(S));
+// Shift+M with an empty canvas, and Tab in Help. The keystrokes cannot be
+// pressed here; what is held is that the branch exists, is guarded on there
+// being no main tree, and that Help lists both meanings of Tab — they are not
+// the same in the two popups, and one line would be wrong about one of them.
+t('画布为空时 Shift+M 走新分支',
+  /if \(mainId === null\) \{[\s\S]{0,600}stashIdsInOrder\(\)/.test(S));
+t('新分支选中优先，否则取前两个',
+  /if \(picked\.length < 2\) picked = stash\.slice\(0, 2\);/.test(S));
+t('不足两个时仍然只是提示', /if \(picked\.length < 2\) \{ showNotice/.test(S));
+t('帮助列出 Tab 的两种含义',
+  /\['Tab', 'help\.k\.tabFields'\], \['Tab', 'help\.k\.tabCandidates'\]/.test(S));
+t('Shift+M 的说明提到画布为空的情形',
+  /help\.k\.quickmerge': '[^']*canvas is empty/.test(S));
+// The remembered save folder. Whether the browser honours the id cannot be
+// checked here; that every save path asks for one, and that they are grouped
+// by kind rather than sharing one, can be.
+t('选择器收到 id', /if \(opts\.rememberAs\) pickerOpts\.id = opts\.rememberAs;/.test(S));
+{
+  const kinds = (S.match(/rememberAs: '(sb[A-Za-z]+)'/g) || []);
+  t('五个保存点全部带上记忆键', kinds.length === 5);
+  t('树与图像、设定各记各的',
+    kinds.filter(k => k.includes('sbTree')).length === 1 &&
+    kinds.filter(k => k.includes('sbImage')).length === 3 &&
+    kinds.filter(k => k.includes('sbSettings')).length === 1);
+}
+console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
+process.exit(bad?1:0);

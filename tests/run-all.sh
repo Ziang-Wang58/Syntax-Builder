@@ -4,7 +4,7 @@
 # check once reached the outputs folder.
 set -e
 F=${1:-../syntax_builder.html}
-for g in check_syntax check_refs check_order check_i18n check_integrity regress corpus; do
+for g in check_syntax check_refs check_order check_i18n check_integrity regress corpus check_wiring check_examples; do
   node "$g.js" "$F" > "/tmp/$g.out"
   tail -1 "/tmp/$g.out"
 done

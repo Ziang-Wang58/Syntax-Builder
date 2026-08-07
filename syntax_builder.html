@@ -160,7 +160,7 @@
      letter-spacing (which only harms CJK). English is untouched. */
   html[data-lang="zh"] .menu-dropdown-section,
   html[data-lang="zh"] .stash-pane-header,
-  html[data-lang="zh"] .gc-legend-title,
+  html[data-lang="zh"] .tree-legend-title,
   html[data-lang="zh"] .movement-popup-section-label,
   html[data-lang="zh"] .popup-banner {
     font-size: 11.5px;
@@ -1008,7 +1008,7 @@
      by node colour on the tree; this explains what each colour means, instead
      of hanging tags off the nodes (which crowded the tree and, next to a wide
      word, looked as if they labelled the neighbouring node). */
-  .gc-legend {
+  .tree-legend {
     position: absolute;
     bottom: 14px;   /* left set by layoutOverlay */
     font-size: 11.5px;
@@ -1022,18 +1022,21 @@
     box-shadow: 0 1px 5px rgba(44, 42, 38, 0.07);
     z-index: 6;
   }
-  .gc-legend-title {
+  .tree-legend-title {
     font-size: 10px;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     color: #8A857C;
     margin-bottom: 3px;
   }
-  .gc-legend-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-  .gc-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .tree-legend-section + .tree-legend-section {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.08);
+  }
+  .tree-legend-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tree-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   /* Verdict line under the colour key, used when probing PRO: the interesting
      fact there is whether a governor exists at all, which no colour can say. */
-  .gc-legend-note {
+  .tree-legend-note {
     margin-top: 4px;
     padding-top: 4px;
     border-top: 0.5px solid rgba(44, 42, 38, 0.14);
@@ -1041,7 +1044,7 @@
     white-space: normal;
     color: #5A554C;
   }
-  .gc-legend-note.is-violation { color: #C0392B; }
+  .tree-legend-note.is-violation { color: #C0392B; }
 
   /* Transient inline notice — replaces blocking alert() for anything the user
      merely needs to be told. Sits at the top of the canvas like the binding
@@ -1899,6 +1902,18 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Merge] build v219f (2026-08-04) — THE SAVE DIALOG OPENS WHERE IT LAST DID. The picker was already being used and was already the right one; it was simply never told which drawer it was opening. It takes an id, and the browser keeps one remembered directory per id, so the memory sits where the knowledge does: a page cannot read a path and cannot set one, and now it does not need to. The ids are per KIND rather than one for the lot. Trees are kept together somewhere; images are made to hand to someone else; a settings file is exported once in a while. One shared id would let a single image export drag the folder that trees open in, which is the opposite of what a remembered folder is for. Firefox and Safari have refused this API and no mobile browser has it, so the download fallback stays and is not going away; the comment above it, which had guessed that Chromium might block the picker on a page opened from a file, is corrected to say what was found by opening one.');
+  console.log('[Merge] build v219e (2026-08-04) — SHIFT+M NOW WORKS ON AN EMPTY CANVAS: it joins the first two pieces in the holding area. Building a tree begins by putting two pieces together while both are still in the holding area, and until now the shortcut for merging did nothing in exactly that situation except explain why it could not help. First two means first as shown, which is the order the pieces were made; if two are selected those are taken instead, since selecting is the reader saying which and should not be overruled by age. One piece alone is not this case: a lone root is already read as the tree, which is what keeps the branch from firing when there is nothing to pair. TAB IS NOW IN HELP, as two entries rather than one, because it does two different things: in the node popup it moves to the next field, label then word then the triangle button; in the merge and project popups it steps through the suggested labels. A single line would have been wrong about one of them. It was always bound and never written down, so it could only be found by accident.');
+  console.log('[Merge] build v219d (2026-08-04) — ALT+T TURNS THE TRIANGLE ON AND OFF in the node popup, creating or editing alike. Alt rather than the usual modifier: the fields in that popup are text, so a plain letter types itself, and the modifier is already spoken for there by bold, italic and underline. The browser new-tab shortcut cannot be reliably intercepted; Alt is claimed by nobody. The handler is scoped to the popup rather than the document, ignores the key when the other modifiers are held, and does nothing at all when there is no triangle button to press, so it never swallows a keystroke that was meant for something else. It calls preventDefault for two reasons, not one: on a Mac, Option and a letter inserts a character, and these fields would take it. TAB FROM THE WORD FIELD NOW LANDS ON THE TRIANGLE. The button was always reachable by Tab, since a button is reachable by default, but only after every other control in the dialog. The label field already hands Tab to the word field, so this continues a chain the popup had already begun rather than forcing the order with tabindex, which would have thrown the button ahead of everything else in the document. The shortcut is on the button as a hint and in Help under Editing, and Alt now renders as the Option glyph on a Mac and as the word elsewhere, like every other modifier.');
+  console.log('[Merge] build v219c (2026-08-04) — THE TOOLTIP IS GONE; the colour is explained in the legend at the bottom left, beside the one the governing category already uses. A tooltip has to be hunted for before it says anything, and hanging one on a node cost that node its edit popup two builds running. A key in a fixed corner says the same thing once, is visible without aiming at anything, and works on a touch screen, where there is no hover at all. Everything the tooltip needed is removed: the title, the pointer-events on the label, the string. The legend is now built from SECTIONS rather than one block, so the governing-category key and the Subjacency key can stand together when both apply, each with its own heading. Its class and function were named after the governing category, which is the mistake the notice prefix made when it announced every movement violation as a binding one; both are renamed to say tree rather than gc, since the box holds whatever the tree currently has to explain.');
+  console.log('[Merge] build v219b (2026-08-04) — A marked bounding node is clickable again. v219a hung the tooltip on the label and gave the label pointer events so it could open; the label then sat on top of the invisible hit rectangle that every node is actually selected by, and swallowed the clicks. The target shrank from the whole node box to the glyphs of the label, and it shrank only on the nodes the reader had just been told to look at. The tooltip moves to the hit rectangle, which takes pointer events already and is larger than the text, so it opens over a wider area than before; every label goes back to being click-through, marked or not. A tooltip is not worth a node you can no longer click. The wiring gate now holds the invariant: no label takes pointer events, and the crossed-node title lives on the rectangle.');
+  console.log('[Merge] build v219a (2026-08-04) — v219 coloured the crossed bounding nodes in Present mode and nowhere else, so nothing at all appeared on the canvas. There are two renderers: renderSubtreeSVG draws the live tree, buildPresentInnerSVG draws Present, and only the second was changed. Every gate passed, including the wiring gate, which had confirmed that the code existed without confirming which renderer it was in — the same failure the wiring gate was built for, one level further down. The live canvas now colours them too, slotted into the ink-colour chain it already has rather than as a second mechanism, and placed last in that chain: the c-command and governing-category colours are probes the reader asked for by pointing at something, and a probe answering a question should not be overpainted by a mark that is merely on. The label of a crossed node also takes pointer events so its tooltip can open; every other label stays click-through so it does not swallow selections. The wiring gate now asserts the two renderers separately, by name.');
+  console.log('[Merge] build v219 (2026-08-04) — THE CROSSED BOUNDING NODES ARE NOW SHOWN ON THE TREE. When a step is reported for Subjacency, the nodes it crossed are drawn in the violation colour, each with a title saying that it is one of them and that a step may cross only one. Until now the message named the nodes in words and left the reader to find them, which on a tree of thirty nodes with three TPs in it is most of the work. The handout marks the same nodes in its own figures, so a reader arriving from it should be able to find them here. COLOUR ONLY: no arrow, no box, no ring. Each of those needs a position, and positions cannot be checked without a browser; changing the fill of a text element that is already being drawn needs no geometry at all. The arrow the handout uses can follow as its own build once this much has been seen to look right. Every crossed node of every reported step is marked, in one colour: a node crossed by two chains is painted once. The set is computed before the tree is drawn, because the labels need it, and the same result is then reused for the violation list, so what is marked and what is reported cannot drift apart. The example-tree gate now also checks WHICH nodes would be painted for each of the eleven trees; the colour itself still needs an eye.');
+  console.log('[Merge] build v218c (2026-08-04) — A THIRD SUBJACENCY MESSAGE, and the bug that produced it. v217 offered two: a free Spec-CP was passed over, or one on the way is occupied. A step can also be long because there is no intermediate Spec-CP on the path at all — one Spec-CP straight to the next, or a nominal with no clause inside it. That case took the occupied wording and rendered it with an empty name, telling the reader a specifier was taken by nobody. It now has its own message. The fault was found by building the handout figures as openable tree files and running the checker over every one of them, which is now a gate of its own: eleven trees, each with the verdict the handout states, plus the same tree judged under a second bounding-node list to show the parameter working. Generating a file is not evidence that it opens, and a message is not checked by the tests that check a verdict — both of those cost a defect to learn.');
+  console.log('[Merge] build v218b (2026-08-04) — The line added in v218a is labelled Affects rather than Read by. Read by describes the software looking at the list; what a reader wants to know is what changing it will move, which is the same fact told from their side rather than the code side. The field is renamed to match, and the two entries that were also phrased from the code side are rewritten: the simplified-domain list now says it has no effect in governing-category mode rather than that the mode does not read it. Nothing about which checks consume which list has changed.');
+  console.log('[Merge] build v218a (2026-08-04) — EVERY THEORY SETTING NOW SAYS WHAT READS IT. There are six of them and the name alone does not tell you what turning one will move: the A-bar head list is read by four separate checks, the simplified-domain list by exactly one mode and by nothing at all in the other. The line is phrased as a fact about this program rather than a claim about the theory, and the difference matters. In the framework that has bounding nodes in it, Subjacency is the only principle stated over them; but their successor notion, the barrier of Chomsky (1986), feeds proper government and the ECP as well, so a setting that announced itself as being FOR Subjacency would become false the moment barriers were built. Saying which checks consume the list stays true, and can simply be extended. It also answers the question a user actually has when editing a list changes nothing on the canvas, which is not what the notion means but which switch is off. The readers were traced through the code rather than recalled: from each lookup up through its callers to the checks at the top. Also: the settings search now matches this line too, so looking for a check by name finds the settings it depends on.');
+  console.log('[Merge] build v218 (2026-08-04) — ONE EXTENDED PROJECTION NOW COUNTS AS ONE BOUNDING NODE. A nominal drawn as a DP shell has an NP inside it and a nominal drawn without the shell has only the NP; both spellings have to stay on the bounding list, since either may turn up in a tree, and v217 therefore counted the shell version twice — one ordinary object DP exhausted the Subjacency budget on its own, and every message that named the crossed nodes named one too many. The fix is not to give one spelling priority over the other, which would write a position on the structure of nominals into the code. What holds on any position is that the two nodes are layers of one projection, and a projection is one domain however many layers are drawn. A lower bounding node is folded into the one above it when it is reached as a COMPLEMENT and nothing of another category intervenes; reached through a SPECIFIER it stands on its own, which is what keeps a sentential subject an island — the nominal in Spec-TP is its own domain, not a layer of the clause. The handout trees are unaffected: all nine were measured before and after and none changes. Also: the bounding-nodes setting no longer names particular languages in its description. Which nodes bound is a parameter and the list is there to be edited, so the text says that and leaves the examples to whoever is teaching; it also now says that layers of one projection count once, which is the thing a reader would otherwise have to discover.');
+  console.log('[Merge] build v217 (2026-08-04) — SUBJACENCY, the first locality constraint, under Movement in a new Locality section. Movement may not cross more than one bounding node in a single step, so long movement is legal only when it proceeds successive-cyclically through each intermediate Spec-CP. That is what makes an island an island: in the wh-island, the complement clause of a noun, the relative clause, the adjunct clause and the sentential subject alike, the intermediate specifier is already taken — by a moved wh-phrase, a relative pronoun, a null operator, or an adverbial subordinator — so there is nowhere to touch down and the step has to reach the whole way at once. The occupancy is visible in the tree, so the program counts what is drawn rather than deciding for itself whether a landing site was available. BOUNDING NODES ARE A THEORY SETTING, not a constant: English bounds on IP(TP) and NP(DP), Italian on NP(DP) and CP, and switching the list is how the absent wh-island effect of Italian is reproduced. Matching is on the whole label, so N-bar is not counted as a bounding node just because NP is. Two messages, not one. A step that crosses too much with an EMPTY Spec-CP on the way is a long step where a short one was available, and the message says to add the intermediate trace; a step past an OCCUPIED one names the occupant and says there was no landing site. Both are violations — successive-cyclic movement is required, not optional, and a tree drawn without the intermediate traces does not state it — but the two situations are pedagogically opposite and telling them apart is most of what this check is for. Scope is A-bar movement. The handout states Subjacency over movement in general but argues it only from wh-movement, and a rule with nothing to check it against is a rule that cannot be checked; A-movement and head movement are therefore left for when the material covers them. Nothing already judged changes: all 30 corpus trees and every existing chain were measured against the new counter first, and none is affected. Also fixed: the long comment explaining why the A-bar head list must be data sat on the complementisers entry instead of the one it describes.');
   console.log('[Merge] build v216d (2026-08-03) — About drops the line about the build number being printed to the browser console. It told a reader of the About box to open developer tools to learn something the box itself could have said, and anyone who would do that already knows. The developer credit now stands apart with space above it rather than running on from the paragraph before, since it answers a different question from the rest.');
   console.log('[Merge] build v216c (2026-08-03) — Help > About names the developer and gives a contact address. Attribution and ownership are separate things: who wrote a piece of software can be stated without claiming any right in it, so the line reads Developed by rather than carrying a copyright notice. The address is a personal one rather than an institutional account, which outlives any particular affiliation — the file is a single self-contained HTML that anyone can open and read, so whatever goes here is effectively published, and it should be an address its owner is content to publish. Funding and institutional wording are deliberately absent for now: how those are phrased is for the project to decide, and the About text is easy to extend later.');
   console.log('[Merge] build v216b (2026-08-03) — Two things in the shortcut list that read wrongly. The quick-merge row was written with the shift GLYPH hard-coded, so Windows and Linux users saw a symbol their keyboards do not carry — it goes through the same Shift branch as everything else now, which spells the word out off the Mac and keeps the glyph on it. And Ctrl++ for zoom in was unreadable, the same character serving as both the separator and the name of a key. Each key is now drawn in its own bordered box with the separator between boxes, so a key called plus is simply a box with a plus in it; the specs write Plus and Minus by name for the same reason, and minus uses the proper sign rather than a hyphen. The menu rows keep a compact string form, a row of boxes there being heavier than the item it annotates. Next step was also split into two rows, having listed an arrow and Space together in one cell. Regression 224 checks.');
@@ -2368,6 +2383,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement': 'Movement',
       'menu.movement.section': 'Chain shape',
       'menu.movement.improperCheck': 'Check for improper movement (A-bar → A)',
+      'menu.movement.locality.section': 'Locality',
+      'menu.movement.subjacencyCheck': 'Check Subjacency (bounding nodes)',
       'menu.movement.comp.section': 'The C system',
       'menu.movement.dfcCheck': 'Check the doubly filled COMP filter',
       'menu.movement.opCheck': 'Check null operators (Op)',
@@ -2404,8 +2421,18 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.binding.mode.gc': 'Governing Category',
       'lexicon.title': 'Theory settings',
       'lexicon.nonfiniteT.name': 'Non-finite T/I items',
+      'theory.affects': 'Affects: ',
+      'lexicon.nonfiniteT.affects': 'government, and through it Conditions A/B/C, the governing category and the PRO Theorem',
+      'lexicon.complementisers.affects': 'the doubly filled COMP filter',
+      'lexicon.abarHeads.affects': 'improper movement, null operators, Subjacency, and the type of a trace (hence Condition A on traces)',
+      'lexicon.boundingNodes.affects': 'Subjacency (Movement \u2192 Locality)',
+      'lexicon.bindingLabels.affects': 'the node popup \u2014 a binding annotation is offered only on these labels',
+      'lexicon.bindingDomainLabels.affects': 'the simplified local domain only \u2014 it has no effect in governing-category mode',
       'lexicon.nonfiniteT.desc': 'Words in this list are treated as non-finite T.',
       'lexicon.nonfiniteT.ph': 'e.g. to',
+      'lexicon.boundingNodes.name': 'Bounding nodes',
+      'lexicon.boundingNodes.desc': 'Movement may not cross more than one of these in a single step. Which nodes bound is a parameter and languages differ, so edit the list to describe the language you are analysing. Matched on the whole label: NP does not also match N-bar. Layers of one projection count once, so a DP with an NP inside it is a single bounding node.',
+      'lexicon.boundingNodes.ph': 'e.g. TP',
       'lexicon.bindingLabels.name': 'Labels that can carry a binding annotation',
       'lexicon.abarHeads.name': 'Heads projecting an A-bar specifier',
       'lexicon.abarHeads.desc': 'A specifier of one of these heads is an A-bar position; every other specifier is an A-position. A movement counts as A or A-bar by where it lands.',
@@ -2447,10 +2474,17 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.tag.improper': 'Improper movement',
       'movement.tag.dfc': 'Doubly filled COMP',
       'movement.tag.op': 'Null operator',
+      'movement.tag.subjacency': 'Subjacency',
+      'legend.subjacency.title': 'Subjacency',
+      'legend.subjacency.crossed': 'crossed by the step reported',
+      'legend.subjacency.note': 'A single step may cross only one bounding node.',
       'movement.violation.doublyFilledComp': 'Doubly filled COMP: an overt wh-phrase in Spec-CP and an overt complementiser in this C cannot both appear. Use the null operator Op in the specifier, or drop the complementiser.',
       'movement.violation.opNotAbar': 'A null operator must stand in an A-bar position, since it binds a variable from one.',
       'movement.violation.opBindsNothing': 'This null operator binds nothing. An operator needs a variable — a trace of its own chain, or a coindexed element it c-commands.',
       'movement.violation.improper': 'Improper movement: this chain reaches an A-bar position and then moves back into an A-position. Once a constituent has left the A-system it cannot return.',
+      'movement.violation.subjacencyFree': 'Subjacency: this step crosses {n} bounding nodes ({nodes}), and a single step may cross only one. There is an empty Spec-CP on the way, so the move could have gone in shorter steps: add an intermediate trace there.',
+      'movement.violation.subjacencyBlocked': 'Subjacency: this step crosses {n} bounding nodes ({nodes}), and a single step may cross only one. The intermediate Spec-CP is occupied by {blocker}, so there is no landing site on the way and the step cannot be shortened. This is the island effect.',
+      'movement.violation.subjacencyNoLanding': 'Subjacency: this step crosses {n} bounding nodes ({nodes}), and a single step may cross only one. There is no intermediate Spec-CP on the path to touch down in, so the step cannot be shortened.',
       'binding.violation.A': 'Condition A: the anaphor {word}ᵢ is not bound in its {domain} (no coindexed c-commanding antecedent inside that domain).',
       'binding.violation.B': 'Condition B: the pronoun {word}ᵢ is bound in its {domain} (it must be free there).',
       'binding.violation.C': 'Condition C: the R-expression {word}ᵢ is bound (it must be free everywhere — no coindexed c-commander anywhere).',
@@ -2468,8 +2502,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.keys.title': 'Keys',
       'help.keys.build': 'Building',
       'help.k.node': 'New node', 'help.k.merge': 'Merge selected two', 'help.k.project': 'Project selected',
-      'help.k.quickmerge': 'Merge holding area into tree',
-      'notice.quickMerge.unavailable': 'This needs one piece in the holding area and a tree on the canvas. With more than one piece, select the one to merge first.',
+      'help.k.quickmerge': 'Merge holding area into tree, or join its first two pieces when the canvas is empty',
+      'notice.quickMerge.unavailable': 'With a tree on the canvas this merges one holding-area piece into it; select which one if there is more than one. With nothing on the canvas it joins the first two pieces in the holding area, so it needs at least two.',
       'help.keys.view': 'View',
       'help.k.zin': 'Zoom in', 'help.k.zout': 'Zoom out',
       'help.k.zfit': 'Fit to window', 'help.k.zreset': 'Actual size',
@@ -2480,6 +2514,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.k.new': 'New tree', 'help.k.open': 'Open', 'help.k.save': 'Save',
       'help.k.undo': 'Undo', 'help.k.redo': 'Redo', 'help.k.copy': 'Copy subtree',
       'help.k.paste': 'Paste subtree', 'help.k.delete': 'Delete selected',
+      'help.k.triangle': 'Triangle on or off, in the node popup',
+      'help.k.tabFields': 'Next field in the node popup: label, then word, then the triangle button',
+      'help.k.tabCandidates': 'Next suggested label, in the merge and project popups',
       'help.k.exit': 'Exit',
       'help.k.next': 'Next step', 'help.k.prev': 'Previous step',
       'help.k.restart': 'Restart', 'help.k.autoplay': 'Play / pause', 'help.k.replay': 'Replay last movement',
@@ -2755,6 +2792,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement': '移位',
       'menu.movement.section': '链的形状',
       'menu.movement.improperCheck': '检查不当移位（A′ → A）',
+      'menu.movement.locality.section': '局部性',
+      'menu.movement.subjacencyCheck': '检查 Subjacency（界限节点）',
       'menu.movement.comp.section': 'C 系统',
       'menu.movement.dfcCheck': '检查双重填充 COMP 过滤器',
       'menu.movement.opCheck': '检查空算子（Op）',
@@ -2791,8 +2830,18 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.binding.mode.gc': '管辖范畴',
       'lexicon.title': '理论设定',
       'lexicon.nonfiniteT.name': '非限定 T/I 词项',
+      'theory.affects': '影响：',
+      'lexicon.nonfiniteT.affects': '管辖，并经由管辖影响约束条件 A/B/C、管辖范畴与 PRO 定理',
+      'lexicon.complementisers.affects': '双重填充 COMP 过滤器',
+      'lexicon.abarHeads.affects': '不当移位、空算子、Subjacency，以及语迹的类型（进而影响语迹的条件 A）',
+      'lexicon.boundingNodes.affects': 'Subjacency 检查（移位 \u2192 局部性）',
+      'lexicon.bindingLabels.affects': '节点弹窗——只有这些标签才提供约束标注',
+      'lexicon.bindingDomainLabels.affects': '仅简化局部域模式——在管辖范畴模式下不起作用',
       'lexicon.nonfiniteT.desc': '此列表中的词判定为非限定 T。',
       'lexicon.nonfiniteT.ph': '如 to',
+      'lexicon.boundingNodes.name': '界限节点',
+      'lexicon.boundingNodes.desc': '一步移位不能跨过一个以上的界限节点。哪些节点算界限节点是一个参数，各语言不同——按你要描述的语言编辑这份名单即可。按整个标签匹配：写 NP 不会连带匹配 N′。同一个投射的各层只计一次，所以 DP 套着 NP 只算一个界限节点。',
+      'lexicon.boundingNodes.ph': '例如 TP',
       'lexicon.bindingLabels.name': '可添加约束标注的节点标签',
       'lexicon.abarHeads.name': '投射 A′ 标志语的中心语',
       'lexicon.abarHeads.desc': '这些中心语的标志语位为 A′ 位置，其余标志语位为 A 位置。移位算 A 还是 A′，取决于落点。',
@@ -2834,10 +2883,17 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.tag.improper': '不当移位',
       'movement.tag.dfc': '双重填充 COMP',
       'movement.tag.op': '空算子',
+      'movement.tag.subjacency': 'Subjacency',
+      'legend.subjacency.title': 'Subjacency',
+      'legend.subjacency.crossed': '被所报的那一步跨过的界限节点',
+      'legend.subjacency.note': '一步只能跨过一个界限节点。',
       'movement.violation.doublyFilledComp': '双重填充 COMP：Spec-CP 中的显性 wh 短语与该 C 中心的显性补语标句词不能共现。请在标志语位改用空算子 Op，或去掉补语标句词。',
       'movement.violation.opNotAbar': '空算子必须处于 A′ 位置——它正是从那里约束变项的。',
       'movement.violation.opBindsNothing': '该空算子没有约束任何变项。算子需要一个变项——同链的语迹，或它所 c-统制的共标成分。',
       'movement.violation.improper': '不当移位：该链先到达 A′ 位置，随后又回到 A 位置。成分一旦离开 A 系统就不能再回去。',
+      'movement.violation.subjacencyFree': 'Subjacency：这一步跨过了 {n} 个界限节点（{nodes}），而一步只能跨一个。路径上有一个空着的 Spec-CP，本可以分成更短的几步：在那里补一个中间语迹即可。',
+      'movement.violation.subjacencyBlocked': 'Subjacency：这一步跨过了 {n} 个界限节点（{nodes}），而一步只能跨一个。路径上的 Spec-CP 已被 {blocker} 占据，没有中间落点，这一步无法拆短。这正是孤岛效应。',
+      'movement.violation.subjacencyNoLanding': 'Subjacency：这一步跨过了 {n} 个界限节点（{nodes}），而一步只能跨一个。路径上没有可供停靠的中间 Spec-CP，这一步无法拆短。',
       'binding.violation.A': '条件 A：照应语 {word}ᵢ 在其{domain}内未被约束（该域内没有与之同标且 c-统制它的先行词）。',
       'binding.violation.B': '条件 B：代词 {word}ᵢ 在其{domain}内被约束（它在该域内本应自由）。',
       'binding.violation.C': '条件 C：指称语 {word}ᵢ 被约束（它本应处处自由——任何位置都不得被同标成分 c-统制）。',
@@ -2855,8 +2911,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.keys.title': '快捷键',
       'help.keys.build': '建树',
       'help.k.node': '新建节点', 'help.k.merge': '合并选中的两个', 'help.k.project': '投射选中节点',
-      'help.k.quickmerge': '将暂存区合并入树',
-      'notice.quickMerge.unavailable': '需要暂存区里有一个成分，且画布上已有一棵树。若暂存区里不止一个，请先选中要合并的那个。',
+      'help.k.quickmerge': '将暂存区并入树；画布上没有树时，合并暂存区最前面的两个',
+      'notice.quickMerge.unavailable': '画布上有树时，这是把暂存区的一个成分并入树中；暂存区里不止一个时，请先选中要并入的那个。画布上没有树时，这是合并暂存区里最前面的两个成分，因此至少需要两个。',
       'help.keys.view': '视图',
       'help.k.zin': '放大', 'help.k.zout': '缩小',
       'help.k.zfit': '适应窗口', 'help.k.zreset': '实际大小',
@@ -2867,6 +2923,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.k.new': '新建树', 'help.k.open': '打开', 'help.k.save': '保存',
       'help.k.undo': '撤销', 'help.k.redo': '重做', 'help.k.copy': '复制子树',
       'help.k.paste': '粘贴子树', 'help.k.delete': '删除选中',
+      'help.k.triangle': '在节点弹窗里开关三角形',
+      'help.k.tabFields': '在节点弹窗里移到下一个字段：标签 → 词 → 三角按钮',
+      'help.k.tabCandidates': '在合并与投射弹窗里轮换候选标签',
       'help.k.exit': '退出',
       'help.k.next': '下一步', 'help.k.prev': '上一步',
       'help.k.restart': '重新开始', 'help.k.autoplay': '播放／暂停', 'help.k.replay': '重放上一次移位',
@@ -3182,6 +3241,21 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof render === 'function') render();
   }
 
+  // Subjacency. Separate from the other movement checks because it is the
+  // first LOCALITY constraint: the others ask what shape a chain may have,
+  // this one asks how far a single step may reach.
+  var SUBJACENCY_CHECK_KEY = 'merge.syntaxtree.subjacencyCheck.v1';
+  var subjacencyCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(SUBJACENCY_CHECK_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setSubjacencyCheckEnabled(v) {
+    subjacencyCheckEnabled = !!v;
+    try { localStorage.setItem(SUBJACENCY_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
   var OP_CHECK_KEY = 'merge.syntaxtree.opCheck.v1';
   var opCheckEnabled = (function() {
     var v = null;
@@ -3220,6 +3294,17 @@ document.addEventListener('DOMContentLoaded', function() {
   // anaphor/pronoun: the smallest TP containing it. Only nodes typed as
   // anaphor/pronoun are eligible. gcProbeId = right-click-locked node;
   // gcHoverId = hovered node (needs the Analysis binding-domain hover toggle);
+  // WHICH BOUNDING NODES A REPORTED STEP CROSSED. Recomputed every render and
+  // read while the labels are drawn, so a node that a violation crossed is
+  // shown in the violation colour. The handout marks these nodes too — it bolds
+  // the label and puts an arrow beside it — and a reader who has seen that
+  // should be able to find the same nodes here.
+  //
+  // Only the colour of an existing <text> changes. No arrow, no box, no ring:
+  // any of those would need positions, and positions cannot be checked without
+  // a browser (§5.3). The arrow can follow once this much is confirmed by eye.
+  var subjacencyCrossedIds = {};
+
   // gcActiveDomainRoot = the TP subtree id to shade, computed each render.
   var gcProbeId = null;
   var gcHoverId = null;
@@ -3235,7 +3320,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var gcSubjectId = null;
   // PRO is probeable too, but what it shows is different: PRO has no governing
   // category to display when it is well-formed — the point of probing it is to
-  // see WHETHER it is governed at all (see updateGcLegend).
+  // see WHETHER it is governed at all (see updateTreeLegend).
   function gcEligible(id) {
     var n = nodes[id];
     if (!n) return false;
@@ -4071,6 +4156,7 @@ document.addEventListener('DOMContentLoaded', function() {
       mimeType: 'application/json',
       extension: 'json',
       description: 'Tree JSON file',
+      rememberAs: 'sbTree',
       onSaved: function(finalName) { setDocName(finalName); }
     });
   }
@@ -4141,6 +4227,20 @@ document.addEventListener('DOMContentLoaded', function() {
   // A selected holding-area node wins, since an explicit choice should not be
   // second-guessed. Failing that, the sole occupant is taken. With several and
   // none selected there is no basis for choosing, so nothing happens.
+  // The holding area in the order it is shown, which is the order the roots
+  // come back in, which is ascending id: the order the pieces were made. The
+  // renderer builds its list the same way, so "the first two" means the same
+  // thing to the reader as it does here.
+  function stashIdsInOrder() {
+    var rootIds = getRootIds(), mainId = null, stash = [];
+    for (var i = 0; i < rootIds.length; i++) {
+      var rn = nodes[rootIds[i]];
+      if (rn && !rn.isLeaf && !rn.isStashRoot && mainId === null) mainId = rootIds[i];
+      else stash.push(rootIds[i]);
+    }
+    return stash;
+  }
+
   function stashNodeForQuickMerge() {
     // The holding area is EVERY root except the main tree, which render()
     // defines as the first root that is neither a leaf nor flagged as a stash
@@ -4148,12 +4248,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // subtree so it stays put despite being an internal node, and a freshly
     // made leaf never carries it — which is precisely the case this shortcut
     // exists for, so it never fired.
-    var rootIds = getRootIds(), mainId = null, stash = [];
-    for (var i = 0; i < rootIds.length; i++) {
-      var rn = nodes[rootIds[i]];
-      if (rn && !rn.isLeaf && !rn.isStashRoot && mainId === null) mainId = rootIds[i];
-      else stash.push(rootIds[i]);
-    }
+    var stash = stashIdsInOrder();
     if (!stash.length) return null;
     for (var j = 0; j < stash.length; j++) {
       if (selectedIds.indexOf(stash[j]) >= 0) return stash[j];
@@ -4166,8 +4261,28 @@ document.addEventListener('DOMContentLoaded', function() {
   // that is where this stops; it does not merge behind their back.
   function quickMergeWithMainTree() {
     var mainId = findMainTreeId();
+    // WITH NOTHING ON THE CANVAS there is no tree to merge INTO, and the
+    // shortcut used to do nothing but explain itself. Building a tree starts by
+    // joining two pieces that are both still in the holding area, so that is
+    // what it does instead: the first two, in the order they are shown. If two
+    // pieces happen to be selected, those are taken — selecting is the reader
+    // saying which, and it should not be overruled by the order they were made.
+    if (mainId === null) {
+      var stash = stashIdsInOrder();
+      var picked = [];
+      for (var q = 0; q < stash.length; q++) {
+        if (selectedIds.indexOf(stash[q]) >= 0) picked.push(stash[q]);
+      }
+      if (picked.length < 2) picked = stash.slice(0, 2);
+      if (picked.length < 2) { showNotice(t('notice.quickMerge.unavailable')); return; }
+      selectedIds = [picked[0], picked[1]];
+      render();
+      var btn0 = document.getElementById('btnMerge');
+      if (btn0 && !btn0.disabled) btn0.click();
+      return;
+    }
     var stashId = stashNodeForQuickMerge();
-    if (stashId === null || mainId === null || stashId === mainId) {
+    if (stashId === null || stashId === mainId) {
       showNotice(t('notice.quickMerge.unavailable'));
       return;
     }
@@ -4438,6 +4553,15 @@ document.addEventListener('DOMContentLoaded', function() {
   // so no UI code has to change. Persisted in localStorage; stored values are
   // merged OVER the defaults, so new categories appear for existing users.
   //
+  //   affects   — WHICH CHECKS IN THIS PROGRAM the setting feeds. Deliberately
+  //               a fact about the software rather than a claim about the
+  //               theory: bounding nodes serve only Subjacency in the framework
+  //               with bounding nodes in it, but their successor notion, the
+  //               barrier of Chomsky (1986), feeds proper government and the
+  //               ECP as well. Saying what reads the list here stays true when
+  //               more is built; saying what the notion is *for* would not.
+  //               It also answers the question a user actually has when editing
+  //               a list changes nothing on the canvas: which check to turn on.
   //   group     — which theory module it belongs to (left nav grouping)
   //   itemKind  — 'word'  : lexical items, normalised to lower case
   //               'label' : node labels, case preserved
@@ -4452,8 +4576,14 @@ document.addEventListener('DOMContentLoaded', function() {
   var LEXICON_CATEGORIES = [
     {
       key: 'nonfiniteT', group: 'general', itemKind: 'word',
-      name: 'lexicon.nonfiniteT.name', desc: 'lexicon.nonfiniteT.desc', ph: 'lexicon.nonfiniteT.ph',
+      name: 'lexicon.nonfiniteT.name', desc: 'lexicon.nonfiniteT.desc', affects: 'lexicon.nonfiniteT.affects', ph: 'lexicon.nonfiniteT.ph',
       defaults: ['to']
+    },
+    {
+      key: 'complementisers', group: 'movement', itemKind: 'word',
+      name: 'lexicon.complementisers.name', desc: 'lexicon.complementisers.desc', affects: 'lexicon.complementisers.affects',
+      ph: 'lexicon.complementisers.ph',
+      defaults: ['that', 'if', 'whether', 'for']
     },
     {
       // Which heads project an A-BAR position in their specifier. A-positions
@@ -4467,24 +4597,34 @@ document.addEventListener('DOMContentLoaded', function() {
       //
       // Anything NOT on this list projects an A-position in its specifier,
       // which keeps Spec-TP and Spec-vP where they belong.
-      key: 'complementisers', group: 'movement', itemKind: 'word',
-      name: 'lexicon.complementisers.name', desc: 'lexicon.complementisers.desc',
-      ph: 'lexicon.complementisers.ph',
-      defaults: ['that', 'if', 'whether', 'for']
-    },
-    {
       key: 'abarHeads', group: 'movement', itemKind: 'label',
-      name: 'lexicon.abarHeads.name', desc: 'lexicon.abarHeads.desc', ph: 'lexicon.abarHeads.ph',
+      name: 'lexicon.abarHeads.name', desc: 'lexicon.abarHeads.desc', affects: 'lexicon.abarHeads.affects', ph: 'lexicon.abarHeads.ph',
       defaults: ['C', 'Top', 'Foc']
     },
     {
+      // THE BOUNDING NODES of Subjacency. Movement may not cross more than one
+      // of these in a single step. Which nodes bound is a PARAMETER, not a
+      // universal: English bounds on IP(TP) and NP(DP), Italian on NP(DP) and
+      // CP (Rizzi 1982), which is why the wh-island effect is absent there.
+      // Editing this list is how the parameter is set, so the contrast is
+      // reproducible rather than hard-coded.
+      //
+      // Matching is on the WHOLE label, not the category letter: N-bar must not
+      // count as a bounding node just because NP does. Both the NP and the DP
+      // spellings are shipped so that trees drawn either way are covered.
+      key: 'boundingNodes', group: 'movement', itemKind: 'label',
+      name: 'lexicon.boundingNodes.name', desc: 'lexicon.boundingNodes.desc', affects: 'lexicon.boundingNodes.affects',
+      ph: 'lexicon.boundingNodes.ph',
+      defaults: ['TP', 'IP', 'NP', 'DP']
+    },
+    {
       key: 'bindingLabels', group: 'binding', itemKind: 'label',
-      name: 'lexicon.bindingLabels.name', desc: 'lexicon.bindingLabels.desc', ph: 'lexicon.bindingLabels.ph',
+      name: 'lexicon.bindingLabels.name', desc: 'lexicon.bindingLabels.desc', affects: 'lexicon.bindingLabels.affects', ph: 'lexicon.bindingLabels.ph',
       defaults: ['DP', 'NP', 'D', 'N', 'PRO', 'pro']
     },
     {
       key: 'bindingDomainLabels', group: 'binding', itemKind: 'label',
-      name: 'lexicon.bindingDomainLabels.name', desc: 'lexicon.bindingDomainLabels.desc',
+      name: 'lexicon.bindingDomainLabels.name', desc: 'lexicon.bindingDomainLabels.desc', affects: 'lexicon.bindingDomainLabels.affects',
       ph: 'lexicon.bindingDomainLabels.ph',
       defaults: ['TP', 'IP']
     }
@@ -5262,6 +5402,182 @@ document.addEventListener('DOMContentLoaded', function() {
     return out;
   }
 
+  // SUBJACENCY (Chomsky 1973, 1977; Rizzi 1982).
+  //
+  //   Movement may not cross more than one bounding node in a SINGLE STEP.
+  //
+  // Long movement is therefore legal only when it proceeds successive-
+  // cyclically, touching down in each intermediate Spec-CP on the way. That is
+  // what makes the islands islands: in every one of them the intermediate
+  // Spec-CP is already occupied — by a moved wh-phrase, by a relative pronoun,
+  // by a null operator, or by an adverbial subordinator — so there is nowhere
+  // to touch down and the step has to reach all the way in one go.
+  //
+  // The program counts what is DRAWN. Whether an intermediate landing site was
+  // available is visible in the tree, so nothing has to be inferred: an
+  // occupied specifier is an occupied specifier. The one thing that cannot be
+  // read off a representation is a DERIVATION — an argument of the form "if
+  // this had moved first, that could not have moved at all" is about the order
+  // of operations, not about the tree, and no check over a finished tree can
+  // reconstruct it.
+  function isBoundingNode(n) {
+    if (!n) return false;
+    var lab = plainLabelOf(n);
+    if (!lab) return false;
+    var list = (specialLexicon.boundingNodes || []);
+    // Whole-label comparison. sameCategory() would let N-bar in through NP.
+    for (var i = 0; i < list.length; i++) {
+      if (lab === String(list[i])) return true;
+    }
+    return false;
+  }
+
+  // The bounding nodes a step from `lowId` up to `highId` crosses: every node
+  // that properly dominates the lower position and does not dominate the
+  // higher one. The landing site's own containing phrase is therefore not
+  // crossed, which is what keeps a subject raised to Spec-TP inside its own TP.
+  function crossedBoundingNodes(lowId, highId) {
+    var above = {}, h = highId;
+    while (h !== null && h !== undefined && nodes[h]) { above[h] = true; h = nodes[h].parentId; }
+    var out = [], c = nodes[lowId] ? nodes[lowId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (above[c]) break;
+      if (isBoundingNode(nodes[c])) out.push(nodes[c]);
+      c = nodes[c].parentId;
+    }
+    return out;
+  }
+
+  // ONE EXTENDED PROJECTION CONTRIBUTES ONE BOUNDING NODE.
+  //
+  // A nominal drawn as a DP shell has an NP inside it; a nominal drawn without
+  // the shell has only the NP. If both spellings are on the bounding list — and
+  // both have to be, since either may turn up in a tree — the shell version
+  // would be counted twice and one ordinary nominal would exhaust the Subjacency
+  // budget on its own.
+  //
+  // The fix is not to give one spelling priority over the other: that would
+  // write a position on the structure of nominals into the code. What is true
+  // on any position is that the two nodes are LAYERS OF ONE PROJECTION, and a
+  // projection is one domain however many layers are drawn.
+  //
+  // A lower bounding node belongs to the extended projection of the one above
+  // it when it is reached as a COMPLEMENT rather than through a SPECIFIER, with
+  // nothing of another category in between. The specifier clause is what keeps
+  // a sentential subject counting: an NP sitting in Spec-TP is its own domain,
+  // not a layer of the clause, which is exactly why extraction out of it is
+  // blocked.
+  function collapseExtendedProjections(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var lower = list[i], higher = list[i + 1];
+      if (higher) {
+        var cat = categoryLetterOf(higher), same = true, c = lower.id;
+        while (c !== null && c !== undefined && c !== higher.id) {
+          var par = nodes[c] ? nodes[c].parentId : null;
+          if (par === null || par === undefined || !nodes[par]) { same = false; break; }
+          if ((nodes[par].children || [])[0] === c) { same = false; break; }   // via specifier
+          if (par !== higher.id && categoryLetterOf(nodes[par]) !== cat) { same = false; break; }
+          c = par;
+        }
+        if (same && categoryLetterOf(lower) !== cat) continue;   // same projection: skip the layer
+      }
+      out.push(lower);
+    }
+    return out;
+  }
+
+  // Is there a Spec-CP on the path that could have hosted an intermediate
+  // trace? This does not change the verdict — a step that crosses two bounding
+  // nodes violates Subjacency however the tree came to be drawn that way — but
+  // it changes what the message SAYS, and the two cases are pedagogically
+  // opposite. An empty specifier means the user has drawn a long step where a
+  // short one was available, and the remedy is to add the intermediate trace.
+  // An occupied one means the island itself: there was nowhere to land.
+  function freeIntermediateSpec(lowId, highId) {
+    var above = {}, h = highId;
+    while (h !== null && h !== undefined && nodes[h]) { above[h] = true; h = nodes[h].parentId; }
+    var c = nodes[lowId] ? nodes[lowId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (above[c]) break;
+      var cand = nodes[c];
+      if (categoryLetterOf(cand) === 'C' && cand.children) {
+        if (cand.children.length === 1) return true;          // no specifier drawn at all
+        var spec = nodes[cand.children[0]];
+        if (spec && categoryLetterOf(spec) !== 'C' &&
+            !hasOvertContent(spec) && !spec.movementGroup) return true;
+      }
+      c = cand.parentId;
+    }
+    return false;
+  }
+
+  // The occupant of the first Spec-CP on the path, so the message can name
+  // WHICH element is in the way. Returns a node id, not text: rendering a word
+  // needs the DOM and the engine has to stay usable without one.
+  function blockingSpecId(lowId, highId) {
+    var above = {}, h = highId;
+    while (h !== null && h !== undefined && nodes[h]) { above[h] = true; h = nodes[h].parentId; }
+    var c = nodes[lowId] ? nodes[lowId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (above[c]) break;
+      var cand = nodes[c];
+      if (categoryLetterOf(cand) === 'C' && cand.children && cand.children.length > 1) {
+        var spec = nodes[cand.children[0]];
+        if (spec && categoryLetterOf(spec) !== 'C' && hasOvertContent(spec)) return spec.id;
+      }
+      c = cand.parentId;
+    }
+    return null;
+  }
+
+  function checkSubjacency() {
+    var out = [], seen = {}, keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.movementGroup || seen[n.movementGroup]) continue;
+      seen[n.movementGroup] = true;
+      var chain = chainLandingKinds(n.movementGroup);
+      if (!chain) continue;
+      // A-movement and head movement are out of scope for this version. The
+      // handout states Subjacency over movement in general but argues it only
+      // from wh-movement, and a rule that cannot be checked against the
+      // handout is a rule that cannot be checked at all.
+      var mover = null;
+      for (var c = 0; c < chain.length; c++) if (chain[c].node.isCopy) mover = chain[c].node;
+      if (!mover || isSyntacticHead(mover)) continue;
+      if (landingKindOf(mover.id) !== 'A-bar') continue;
+      // chain is deepest-first, so consecutive pairs are the steps.
+      for (var k = 0; k < chain.length - 1; k++) {
+        var low = chain[k].node, high = chain[k + 1].node;
+        var crossed = collapseExtendedProjections(crossedBoundingNodes(low.id, high.id));
+        if (crossed.length <= 1) continue;
+        var labels = [];
+        for (var m = 0; m < crossed.length; m++) labels.push(plainLabelOf(crossed[m]));
+        // Three cases, not two. A step may be long because a free Spec-CP was
+        // passed over, because one on the way is occupied, or because there is
+        // no intermediate Spec-CP on the path to touch down in at all.
+        // The third was reported as the second until a generated tree showed
+        // the message naming an occupant that did not exist.
+        var free = freeIntermediateSpec(low.id, high.id);
+        var blocker = free ? null : blockingSpecId(low.id, high.id);
+        var why = free ? 'movement.violation.subjacencyFree'
+                : (blocker === null ? 'movement.violation.subjacencyNoLanding'
+                                    : 'movement.violation.subjacencyBlocked');
+        var crossedIds = [];
+        for (var q = 0; q < crossed.length; q++) crossedIds.push(crossed[q].id);
+        out.push({
+          nodeId: high.id, condition: 'subjacency', group: n.movementGroup,
+          reason: why,
+          crossedCount: crossed.length, crossedLabels: labels.join(', '),
+          crossedIds: crossedIds,
+          blockerId: blocker
+        });
+      }
+    }
+    return out;
+  }
+
   // Run all binding-condition checks over the current tree. Returns a list of
   // violations: { nodeId, condition: 'A'|'B'|'C', reason: <i18n key>, binderId? }
   function checkBindingConditions() {
@@ -5411,8 +5727,8 @@ document.addEventListener('DOMContentLoaded', function() {
   // conveyed by node colour on the tree; this says what the colours mean.
   // Shown only in GC mode with an active probe — the simple minimal-clause
   // definition has neither a governor nor a subject to point at.
-  function updateGcLegend() {
-    var existing = document.querySelector('.gc-legend');
+  function updateTreeLegend() {
+    var existing = document.querySelector('.tree-legend');
     // Probing PRO asks a different question — is this position governed? — so
     // it is shown even where there is no domain to display, which for a
     // well-formed PRO is precisely the normal case, and in the simple mode,
@@ -5421,10 +5737,11 @@ document.addEventListener('DOMContentLoaded', function() {
     var show = probeIsPro
       ? (gcActiveProbeNode !== null)
       : ((bindingDomainMode === 'gc') && gcActiveProbeNode !== null && gcActiveDomainRoot !== null);
-    if (!show) { if (existing) existing.remove(); return; }
+    var sections = [];
 
     var rows = [];
     var note = '', noteIsViolation = false, title;
+    if (show) {
     if (probeIsPro) {
       title = t('gc.legend.title.pro');
       if (bindingDomainMode !== 'gc') {
@@ -5449,21 +5766,45 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!alphaIsSubject && gcSubjectId !== null && nodes[gcSubjectId]) {
         rows.push({ color: '#008000', text: t('gc.legend.subject') });
       }
+      }
+      sections.push({ title: title, rows: rows, note: note, noteIsViolation: noteIsViolation });
     }
-    var html = '<div class="gc-legend-title">' + escapeXml(title) + '</div>';
-    for (var i = 0; i < rows.length; i++) {
-      html += '<div class="gc-legend-row">' +
-                '<span class="gc-legend-dot" style="background:' + rows[i].color + ';"></span>' +
-                '<span>' + escapeXml(rows[i].text) + '</span>' +
-              '</div>';
+
+    // Subjacency. The colour on the tree is the whole message; saying what it
+    // means belongs in one place, not on every node that carries it.
+    var crossedAny = false;
+    for (var ck in subjacencyCrossedIds) { crossedAny = true; break; }
+    if (crossedAny) {
+      sections.push({
+        title: t('legend.subjacency.title'),
+        rows: [{ color: '#C0392B', text: t('legend.subjacency.crossed') }],
+        note: t('legend.subjacency.note'),
+        noteIsViolation: true
+      });
     }
-    if (note) {
-      html += '<div class="gc-legend-note' + (noteIsViolation ? ' is-violation' : '') + '">' +
-                escapeXml(note) + '</div>';
+
+    if (!sections.length) { if (existing) existing.remove(); return; }
+
+    var html = '';
+    for (var si = 0; si < sections.length; si++) {
+      var sec = sections[si];
+      html += '<div class="tree-legend-section">';
+      html += '<div class="tree-legend-title">' + escapeXml(sec.title) + '</div>';
+      for (var i = 0; i < sec.rows.length; i++) {
+        html += '<div class="tree-legend-row">' +
+                  '<span class="tree-legend-dot" style="background:' + sec.rows[i].color + ';"></span>' +
+                  '<span>' + escapeXml(sec.rows[i].text) + '</span>' +
+                '</div>';
+      }
+      if (sec.note) {
+        html += '<div class="tree-legend-note' + (sec.noteIsViolation ? ' is-violation' : '') + '">' +
+                  escapeXml(sec.note) + '</div>';
+      }
+      html += '</div>';
     }
     if (existing) { existing.innerHTML = html; return; }
     var box = document.createElement('div');
-    box.className = 'gc-legend';
+    box.className = 'tree-legend';
     box.innerHTML = html;
     mountOverlay(box, 'bottom-left');
   }
@@ -5485,7 +5826,17 @@ document.addEventListener('DOMContentLoaded', function() {
     if (v.governorId !== undefined && v.governorId !== null && nodes[v.governorId]) {
       gov = governorDisplayName(nodes[v.governorId]);
     }
-    return t(v.reason, { word: w, domain: domainTermName(), gov: gov });
+    var blk = '';
+    if (v.blockerId !== undefined && v.blockerId !== null && nodes[v.blockerId]) {
+      var bn = nodes[v.blockerId];
+      blk = richToPlain(bn.word || '') || richToPlain(bn.label || '');
+    }
+    return t(v.reason, {
+      word: w, domain: domainTermName(), gov: gov,
+      n: v.crossedCount === undefined ? '' : v.crossedCount,
+      nodes: v.crossedLabels === undefined ? '' : v.crossedLabels,
+      blocker: blk
+    });
   }
 
   // Short tag shown after the word in the summary notice. Conditions are named
@@ -5495,6 +5846,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (v.condition === 'improper') return t('movement.tag.improper');
     if (v.condition === 'dfc') return t('movement.tag.dfc');
     if (v.condition === 'op') return t('movement.tag.op');
+    if (v.condition === 'subjacency') return t('movement.tag.subjacency');
     return v.condition;
   }
 
@@ -5529,7 +5881,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function layoutAllOverlays() {
     var wrap = document.getElementById('canvasWrap');
     if (!wrap) return;
-    var els = wrap.querySelectorAll('.app-notice, .binding-notice, .gc-legend');
+    var els = wrap.querySelectorAll('.app-notice, .binding-notice, .tree-legend');
     for (var i = 0; i < els.length; i++) layoutOverlay(els[i]);
   }
 
@@ -6076,12 +6428,27 @@ document.addEventListener('DOMContentLoaded', function() {
     var ext = opts.extension || '';
     var fullName = ext ? (suggestedName + '.' + ext) : suggestedName;
 
-    // Try File System Access API first (Chromium-based browsers)
-    // Note: this API is only available in secure contexts (https or localhost),
-    // and for top-level documents. file:// usually counts as secure but some
-    // Chrome versions still block the picker on file:// origins.
+    // Try the File System Access API first. Chromium has it; Firefox and Safari
+    // have refused it, and it is absent on every mobile browser, so the download
+    // fallback below is the path for those and is not going away.
+    //
+    // It needs a top-level document and a user gesture, and the spec rejects an
+    // opaque origin outright. A page opened from file:// is the way this program
+    // is normally run, and the picker does open there in Chromium — confirmed by
+    // trying it, since it cannot be tried without a browser.
     var canUsePicker = (typeof window.showSaveFilePicker === 'function');
     if (canUsePicker) {
+      // THE DIALOG OPENS WHERE IT LAST DID, per kind of file.
+      //
+      // A page cannot read or set a path — it never learns where the reader
+      // put anything — but the picker takes an id, and the browser keeps one
+      // remembered directory per id. So the memory lives where the knowledge
+      // does, and no path is stored by us at all.
+      //
+      // The ids are per KIND rather than one for everything: trees are kept
+      // together somewhere, images are for handing to someone else, and a
+      // settings file is exported once in a while. Sharing one id would let a
+      // single image export move the folder that the trees open in.
       var pickerOpts = {
         suggestedName: fullName,
         types: [{
@@ -6089,6 +6456,7 @@ document.addEventListener('DOMContentLoaded', function() {
           accept: {}
         }]
       };
+      if (opts.rememberAs) pickerOpts.id = opts.rememberAs;
       pickerOpts.types[0].accept[opts.mimeType || 'application/octet-stream'] = ext ? ['.' + ext] : [];
 
       try {
@@ -6170,7 +6538,8 @@ document.addEventListener('DOMContentLoaded', function() {
         suggestedName: pickExportFilename(),
         mimeType: 'image/svg+xml',
         extension: 'svg',
-        description: 'SVG image'
+        description: 'SVG image',
+        rememberAs: 'sbImage'
       });
     });
   }
@@ -6214,7 +6583,8 @@ document.addEventListener('DOMContentLoaded', function() {
               suggestedName: pickExportFilename(),
               mimeType: mime,
               extension: ext,
-              description: format === 'jpeg' ? 'JPEG image' : 'PNG image'
+              description: format === 'jpeg' ? 'JPEG image' : 'PNG image',
+              rememberAs: 'sbImage'
             });
           }, mime, quality);
         } finally {
@@ -7773,7 +8143,8 @@ document.addEventListener('DOMContentLoaded', function() {
             suggestedName: pickExportFilename(),
             mimeType: 'application/pdf',
             extension: 'pdf',
-            description: 'PDF document'
+            description: 'PDF document',
+            rememberAs: 'sbImage'
           });
         }).catch(function(err) {
           console.error('svg2pdf failed:', err);
@@ -8560,8 +8931,14 @@ document.addEventListener('DOMContentLoaded', function() {
         var labelRuns = richToRuns(contentNode.label);
         labelTspans = runsToSvgTspans(labelRuns, LABEL_FONT_SIZE, false);
       }
+      // A bounding node that a reported step crossed is drawn in the violation
+      // colour. What the colour MEANS is said once in the legend, not on every
+      // node: a tooltip has to be hunted for, and hanging one on a label cost
+      // the label its click-through and with it the node's edit popup (v219a).
+      var wasCrossed = !forceTraceLook && subjacencyCrossedIds[contentNode.id];
       var labelMarkup = '<text x="' + x + '" y="' + labelY + '" text-anchor="middle" ' +
-        'font-family="Georgia, Times New Roman, serif" font-size="' + LABEL_FONT_SIZE + '" fill="#2C2A26">' +
+        'font-family="Georgia, Times New Roman, serif" font-size="' + LABEL_FONT_SIZE + '" ' +
+        'fill="' + (wasCrossed ? '#C0392B' : '#2C2A26') + '">' +
         labelTspans + '</text>';
 
       var wordMarkup = '';
@@ -13888,6 +14265,24 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     }
 
+    // Computed BEFORE the tree is drawn: the labels need to know, and the
+    // violation list further down is not built until after the nodes exist.
+    // Cheap — it walks chains, not geometry — and the result is reused below
+    // so the marks and the reported violations can never disagree.
+    var subjViolations = [];
+    subjacencyCrossedIds = {};
+    if (subjacencyCheckEnabled && typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
+        placeholderCount(mainTreeId) === 0) {
+      subjViolations = checkSubjacency();
+      for (var svi = 0; svi < subjViolations.length; svi++) {
+        var vn = nodes[subjViolations[svi].nodeId];
+        var vr = vn ? getRoot(vn.id) : null;
+        if (!vr || vr.id !== mainTreeId) continue;      // stash fragments are not judged
+        var ids = subjViolations[svi].crossedIds || [];
+        for (var ci = 0; ci < ids.length; ci++) subjacencyCrossedIds[ids[ci]] = true;
+      }
+    }
+
     var svgContent = '';
 
     // main tree (now uses the full canvas area, since stash lives in its own pane)
@@ -13922,7 +14317,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // A ? placeholder governs, so it unsettles the PRO Theorem exactly as it
       // unsettles Conditions A/B/C; the suspension covers whichever is on.
       var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
-                            dfcCheckEnabled || opCheckEnabled;
+                            dfcCheckEnabled || opCheckEnabled || subjacencyCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.
@@ -13932,6 +14327,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (improperCheckEnabled) bindViolations = bindViolations.concat(checkImproperMovement());
         if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
         if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
+        if (subjacencyCheckEnabled) bindViolations = bindViolations.concat(subjViolations);
         // Keep only violations whose node is in the MAIN tree (stash nodes are
         // fragments, not a clause to evaluate).
         var mainViolations = [];
@@ -13946,7 +14342,7 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         updateBindingNotice([]);
       }
-      updateGcLegend();
+      updateTreeLegend();
 
       // Record where the tree visually sits, in canvas coords. Used by
       // export to keep annotations aligned with the tree.
@@ -13954,7 +14350,7 @@ document.addEventListener('DOMContentLoaded', function() {
       lastMainTreeViewBounds = afterBounds;
     } else {
       updateBindingNotice([]);
-      updateGcLegend();
+      updateTreeLegend();
       lastMainTreeViewBounds = null;
     }
 
@@ -14348,6 +14744,8 @@ document.addEventListener('DOMContentLoaded', function() {
           inkColor = '#D90B91';           // GOVERNOR of alpha — vivid magenta
         } else if (gcSubjectId !== null && n.id === gcSubjectId) {
           inkColor = '#008000';  // SUBJECT (the specifier the definition requires) — vivid green
+        } else if (subjacencyCrossedIds[n.id]) {
+          inkColor = '#C0392B';  // a bounding node the reported step crossed
         }
       }
       if (!forExport) {
@@ -14394,6 +14792,9 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       nodeMarkup += '<text x="' + n.x + '" y="' + labelY + '" text-anchor="middle" ' +
         'font-family="Georgia, Times New Roman, serif" font-size="' + LABEL_FONT_SIZE + '" fill="' + inkColor + '" ' +
+        // Every label stays click-through, crossed or not. The tooltip lives on
+        // the hit rectangle above; a label that takes pointer events covers that
+        // rectangle and the node stops being clickable where its own text is.
         'style="pointer-events:none;user-select:none;">' + labelTspans + '</text>';
 
       if (effLeaf(n)) {
@@ -15191,7 +15592,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // mode it's a local pre-set toggle applied at commit time.
     var triangleState = isEdit ? !!opts.isTriangle : false;
     var triangleBtnHtml = ((isEdit && opts.showTriangle) || !isEdit)
-      ? '<button type="button" class="btn-secondary" data-role="triangle" title="' + t('popup.triangle.title') + '">' +
+      ? '<button type="button" class="btn-secondary" data-role="triangle" title="' +
+          t('popup.triangle.title') + ' (' + fmtShortcut('Alt+T') + ')">' +
           (triangleState ? t('popup.triangle.on') : t('popup.triangle.off')) +
         '</button>'
       : '';
@@ -15521,6 +15923,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function escapeKey() { closeActivePopup(); }
 
+    // ALT+T TOGGLES THE TRIANGLE, in both create and edit mode.
+    //
+    // Alt rather than Mod: every plain letter is taken — the fields here are
+    // text, so pressing T types a T — and Mod+B, Mod+I and Mod+U are already
+    // bold, italic and underline in these very fields. Mod+T is the browser's
+    // new tab and is not reliably preventable. Alt+T is claimed by neither.
+    //
+    // preventDefault matters twice over: on a Mac, Option+letter inserts a
+    // character (Option+T is a dagger), and these fields would take it.
+    popup.addEventListener('keydown', function(e) {
+      if (!e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key !== 't' && e.key !== 'T' && e.key !== '\u2020') return;
+      var btn = popup.querySelector('[data-role="triangle"]');
+      if (!btn) return;                       // no triangle to toggle in this popup
+      e.preventDefault();
+      e.stopPropagation();
+      btn.click();
+    });
+
     // Build initial above/below rows
     for (var ai = 0; ai < initAbove.length; ai++) {
       addLineRow(aboveLinesContainer, 'above', initAbove[ai], false);
@@ -15546,6 +15967,10 @@ document.addEventListener('DOMContentLoaded', function() {
     makeRichEditable(mainWordDiv, {
       onEnter: isEdit ? closeActivePopup : commit,
       onEscape: escapeKey,
+      onTab: function() {
+        var btn = popup.querySelector('[data-role="triangle"]');
+        if (btn) btn.focus();
+      },
       onArrowLeftAtStart: function() {
         // Move to last above row if any, else label
         var aboveRows = aboveLinesContainer.querySelectorAll('.word-line-row');
@@ -17386,6 +17811,13 @@ document.addEventListener('DOMContentLoaded', function() {
           t('menu.movement.improperCheck') +
         '</span>' +
       '</div>' +
+      '<div class="menu-dropdown-section">' + t('menu.movement.locality.section') + '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="subjacency-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (subjacencyCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.subjacencyCheck') +
+        '</span>' +
+      '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.comp.section') + '</div>' +
       '<div class="menu-dropdown-item" data-toggle="dfc-check">' +
         '<span class="label-with-check">' +
@@ -17420,6 +17852,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (ev.target.closest('[data-toggle="op-check"]')) {
         closeActiveMenu();
         setOpCheckEnabled(!opCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="subjacency-check"]')) {
+        closeActiveMenu();
+        setSubjacencyCheckEnabled(!subjacencyCheckEnabled);
       }
     });
   });
@@ -17545,6 +17982,9 @@ document.addEventListener('DOMContentLoaded', function() {
       // Shift is spelled out on Windows and Linux, where the arrow glyph is
       // not a convention people read; on a Mac it is.
       else if (k === 'Shift') out.push(mac ? '\u21e7' : 'Shift');
+      // Alt is Option on a Mac and is written with its glyph there; elsewhere
+      // the word is what the keyboard says.
+      else if (k === 'Alt') out.push(mac ? '\u2325' : 'Alt');
       else if (k === 'Plus') out.push('+');
       else if (k === 'Minus') out.push('\u2212');
       else out.push(k);
@@ -17582,7 +18022,8 @@ document.addEventListener('DOMContentLoaded', function() {
     ['help.keys.edit', [
       ['Mod+Z', 'help.k.undo'], ['Mod+Y', 'help.k.redo'],
       ['Mod+C', 'help.k.copy'], ['Mod+V', 'help.k.paste'],
-      ['Delete', 'help.k.delete']
+      ['Delete', 'help.k.delete'], ['Alt+T', 'help.k.triangle'],
+      ['Tab', 'help.k.tabFields'], ['Tab', 'help.k.tabCandidates']
     ]],
     ['help.keys.present', [
       ['Esc', 'help.k.exit'],
@@ -17685,6 +18126,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var q = query.toLowerCase();
       if (t(cfg.name).toLowerCase().indexOf(q) >= 0) return true;
       if (cfg.desc && t(cfg.desc).toLowerCase().indexOf(q) >= 0) return true;
+      if (cfg.affects && t(cfg.affects).toLowerCase().indexOf(q) >= 0) return true;
       return (specialLexicon[cfg.key] || []).some(function(w) {
         return String(w).toLowerCase().indexOf(q) >= 0;
       });
@@ -17788,8 +18230,13 @@ document.addEventListener('DOMContentLoaded', function() {
             : '') +
         '</div>' +
         (descText
-          ? '<div style="font-size:12px;line-height:1.6;color:var(--ink-soft,#8a857c);margin-bottom:12px;">' +
+          ? '<div style="font-size:12px;line-height:1.6;color:var(--ink-soft,#8a857c);margin-bottom:6px;">' +
             esc(descText) + '</div>'
+          : '') +
+        (cfg.affects
+          ? '<div style="font-size:12px;line-height:1.6;color:var(--ink-soft,#8a857c);margin-bottom:12px;">' +
+            '<span style="font-weight:600;">' + esc(t('theory.affects')) + '</span>' +
+            esc(t(cfg.affects)) + '</div>'
           : '') +
         '<div data-role="chips" style="min-height:40px;margin-bottom:10px;">' + chips + '</div>' +
         '<div style="display:flex;gap:8px;">' +
@@ -17867,7 +18314,8 @@ document.addEventListener('DOMContentLoaded', function() {
         suggestedName: 'theory-settings',
         extension: 'json',
         mimeType: 'application/json',
-        description: t('theory.title')
+        description: t('theory.title'),
+        rememberAs: 'sbSettings'
       });
     }
     function importSettings() {

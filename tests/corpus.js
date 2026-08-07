@@ -32,7 +32,8 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','categoryLetterOf','
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
-'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions'];
+'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','isBoundingNode',
+'crossedBoundingNodes','collapseExtendedProjections','freeIntermediateSpec','blockingSpecId','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -54,7 +55,7 @@ function eq(label, got, want) {
 }
 
 // types: { word: 'anaphor' | 'pronoun' | 'r-expression' }
-function judge(brackets, types, mode) {
+function judge(brackets, types, mode, bounding) {
   const p = parser(brackets);
   if (p.errors.length) return { parseError: p.errors.map(e => e.key).join(', ') };
   const store = {};
@@ -65,11 +66,11 @@ function judge(brackets, types, mode) {
     n.nominalType = types[w];
   });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
-    ENGINE + '\nreturn {checkBindingConditions};')(store,
-      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'], abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'] },
-      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true);
-  return { violations: api.checkBindingConditions(), nodes: store };
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled',
+    ENGINE + '\nreturn {checkBindingConditions,checkSubjacency};')(store,
+      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'], abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'], boundingNodes: bounding || ['TP','IP','NP','DP'] },
+      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true);
+  return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store };
 }
 
 // star = the lecture's own judgement; n = expected number of violations
@@ -620,6 +621,112 @@ console.log('\n=== 隐含根节点 ===\n');
   // Serialising leaves the outermost bracket out, as the source did.
   eq('写回时不补最外层括号',
      rewriteBars("John_j is not sure [CP whether [IP PRO_j should invite Mary]]").indexOf('[?') < 0, true);
+}
+
+// ===========================================================================
+// SUBJACENCY. Each tree below is written to match the handout's own figure
+// node for node, so the counts the checker produces can be compared with the
+// counts the handout states in its prose. `sub` names the bounding nodes the
+// handout says the step crosses, in the order the steps are taken (innermost
+// first), and asserts both the count and the labels.
+//
+// The subordinator of an adjunct clause sits in SPEC of CP, not in C-zero:
+// that is what the figures show, and it is the whole reason the adjunct clause
+// is an island. Writing it as [C after] would leave the specifier free and the
+// arithmetic would no longer match the handout.
+// ===========================================================================
+console.log('\n=== Subjacency：界限节点与孤岛 ===\n');
+
+// steps: array of expected crossed-label lists, innermost step first.
+// A step is a violation when its list is longer than one.
+function sub(name, brackets, steps, bounding) {
+  const r = judge(brackets, null, 'gc', bounding);
+  if (r.parseError) { fail++; bad.push('  FAIL  ' + name + '\n           parse error: ' + r.parseError); return; }
+  const got = r.violations.filter(v => v.condition === 'subjacency');
+  const want = steps.filter(a => a.length > 1);
+  eq(name + ' [违规数]', got.length, want.length);
+  for (let i = 0; i < want.length && i < got.length; i++) {
+    eq(name + ' [跨过几个]', got[i].crossedCount, want[i].length);
+    eq(name + ' [跨过哪些]', got[i].crossedLabels, want[i].join(', '));
+  }
+}
+
+sub('(1a) * wh-孤岛，why 占据中间 Spec-CP',
+  "[CP [NP Who_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V ask] [CP [AdvP why_k] [C' [C \u2205] [TP [Spec t_j] [T' [T will] [VP [V' [V' [V read] [NP [Det this] [N' [N novel]]]] [AdvP t_k]]]]]]]]]]]]]",
+  [['TP', 'TP']]);
+
+sub('(2b) ? 名词补语从句，中间 Spec-CP 可用',
+  "[CP [NP Who_j] [C' [C have] [TP [NP you] [T' [T \u2205] [VP [V' [V heard] [NP [Det the] [N' [N rumor] [CP [Spec t_j] [C' [C that] [TP [NP Paul] [T' [T would] [VP [V' [V' [V meet] [NP t_j]] [AdvP tomorrow]]]]]]]]]]]]]]]",
+  [['TP'], ['NP', 'TP']]);
+
+sub('(3b) * 关系从句，关系代词 who 占据 Spec-CP',
+  "[CP [NP Which novel_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V meet] [NP [Det the] [N' [N' [N writer]] [CP [NP who_i] [C' [C \u2205] [TP [Spec t_i] [T' [T \u2205] [VP [V' [V wrote] [NP t_j]]]]]]]]]]]]]]]",
+  [['TP', 'NP', 'TP']]);
+
+sub('(4b) * 关系从句，分析一：中间落点可用，违规在第二步',
+  "[CP [NP Which author_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V read] [NP [Det the] [N' [N' [N novel]] [CP [Spec t_j] [C' [C that] [TP [Spec t_j] [T' [T \u2205] [VP [V' [V wrote] [NP \u2205]]]]]]]]]]]]]]]",
+  [['TP'], ['NP', 'TP']]);
+
+sub('(4b) * 关系从句，分析二：空算子 Op 占据 Spec-CP',
+  "[CP [NP Which author_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V read] [NP [Det the] [N' [N' [N novel_i]] [CP [NP Op_i] [C' [C that] [TP [Spec t_j] [T' [T \u2205] [VP [V' [V wrote] [NP t_i]]]]]]]]]]]]]]]",
+  [['TP', 'NP', 'TP']]);
+
+sub('(5)  * 附加语从句，after 占据 Spec-CP',
+  "[CP [NP Which book_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V' [V visit] [NP Japan]] [CP [AdvP after] [C' [C \u2205] [TP [NP you] [T' [T \u2205] [VP [V' [V read] [NP t_j]]]]]]]]]]]]]",
+  [['TP', 'TP']]);
+
+sub('(6)  * 附加语从句，when 占据 Spec-CP',
+  "[CP [NP Who_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V' [V visit] [NP Boston]] [CP [AdvP when] [C' [C \u2205] [TP [Spec t_j] [T' [T \u2205] [VP [V' [V' [V graduated]] [PP [P' [P from] [NP MIT]]]]]]]]]]]]]]]",
+  [['TP', 'TP']]);
+
+sub('(8b) * 句子性主语',
+  "[CP [NP Which book_j] [C' [C did] [TP [NP [N' [N \u2205] [CP [Spec t_j] [C' [C that] [TP [NP Mary] [T' [T \u2205] [VP [V' [V finished] [NP t_j]]]]]]]]] [T' [T \u2205] [VP [V' [V surprise] [NP John]]]]]]]",
+  [['TP'], ['NP', 'TP']]);
+
+sub('(15)   动词补语从句是唯一的非孤岛：循环移位，合法',
+  "[CP [NP Which book_j] [C' [C do] [TP [NP you] [T' [T \u2205] [VP [V' [V think] [CP [Spec t_j] [C' [C that] [TP [NP Paul] [T' [T \u2205] [VP [V' [V pretended] [CP [Spec t_j] [C' [C that] [TP [NP his daughter] [T' [T would] [VP [V' [V read] [NP t_j]]]]]]]]]]]]]]]]]]]",
+  [['TP'], ['TP'], ['TP']]);
+
+// The same sentence with the intermediate traces left undrawn. The step is now
+// long and the verdict is a violation — which is right, since successive-cyclic
+// movement is required, not optional — but the message must say that a landing
+// site was free rather than blaming an island.
+{
+  const lazy = "[CP [NP Which book_j] [C' [C do] [TP [NP you] [T' [T \u2205] [VP [V' [V think] [CP [C' [C that] [TP [NP Mary] [T' [T \u2205] [VP [V' [V read] [NP t_j]]]]]]]]]]]]]";
+  const r = judge(lazy, null, 'gc');
+  const v = r.violations.filter(x => x.condition === 'subjacency');
+  eq('(7) 未画中间语迹：仍判违规', v.length, 1);
+  eq('(7) 未画中间语迹：措辞为「中间落点空着」', v[0] && v[0].reason, 'movement.violation.subjacencyFree');
+  const r2 = judge(
+    "[CP [NP Who_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V ask] [CP [AdvP why_k] [C' [C \u2205] [TP [Spec t_j] [T' [T will] [VP [V' [V' [V read] [NP [Det this] [N' [N novel]]]] [AdvP t_k]]]]]]]]]]]]]",
+    null, 'gc');
+  const r2nodes = r2.nodes;
+  const blocked = r2.violations.filter(x => x.condition === 'subjacency');
+  eq('(1a) 中间落点被占：措辞为「无落点」', blocked[0] && blocked[0].reason, 'movement.violation.subjacencyBlocked');
+  eq('(1a) 且指名占位者',
+     blocked[0] && r2nodes[blocked[0].blockerId] && r2nodes[blocked[0].blockerId].word, 'why');
+}
+
+// The parameter. Italian bounds on NP(DP) and CP, not on TP, which is why the
+// wh-island effect is absent there. The same tree, judged under two settings.
+{
+  const italian = "[CP [NP a cui_j] [C' [C \u2205] [TP [NP mi] [T' [T \u2205] [VP [V' [V domando] [CP [NP che storie_i] [C' [C \u2205] [TP [NP pro] [T' [T abbiano] [VP [V' [V' [V raccontato] [NP t_i]] [NP t_j]]]]]]]]]]]]]";
+  const en = judge(italian, null, 'gc', ['TP','IP','NP','DP']).violations.filter(v => v.condition === 'subjacency');
+  eq('(16) 按英语界限节点：违反（跨两个 TP）', en.length, 1);
+  const it = judge(italian, null, 'gc', ['NP','DP','CP']).violations.filter(v => v.condition === 'subjacency');
+  eq('(16) 按意大利语界限节点：不违反', it.length, 0);
+}
+
+// The same nominal drawn both ways must give the same count. This is what the
+// collapse rule buys: the verdict follows the theory, not the notation.
+{
+  const shell = "[CP [DP What_j] [C' [C did] [TP [DP you] [T' [T \u2205] [VP [V' [V see] [DP [D a] [NP [N' [N picture] [PP [P' [P of] [DP t_j]]]]]]]]]]]]";
+  const bare  = "[CP [NP What_j] [C' [C did] [TP [NP you] [T' [T \u2205] [VP [V' [V see] [NP [Det a] [N' [N picture] [PP [P' [P of] [NP t_j]]]]]]]]]]]";
+  const a = judge(shell, null, 'gc').violations.filter(v => v.condition === 'subjacency');
+  const b = judge(bare,  null, 'gc').violations.filter(v => v.condition === 'subjacency');
+  eq('DP 壳写法：跨过 2 个', a.length && a[0].crossedCount, 2);
+  eq('无壳写法：跨过 2 个', b.length && b[0].crossedCount, 2);
+  eq('两种画法数目一致', a.length && a[0].crossedCount, b.length && b[0].crossedCount);
 }
 
 console.log('\n' + '='.repeat(62));

@@ -22,24 +22,28 @@ const NAMES = [
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
   'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'chainLandingKinds', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
-  'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators'
+  'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
+  'isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
+  'blockingSpecId', 'collapseExtendedProjections', 'checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],
                   bindingDomainLabels: ['TP','IP'], abarHeads: ['C','Top','Foc'],
-                  complementisers: ['that','if','whether','for'] };
+                  complementisers: ['that','if','whether','for'],
+                  boundingNodes: ['TP','IP','NP','DP'] };
 const LEXICAL_CATEGORIES = ['V','N','A','Adj','P','Adv'];
 
 function load(text, mode, switches) {
   const { store, rootId } = parseTree(text);
   const f = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
-    'dfcCheckEnabled','opCheckEnabled',
+    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled',
     BODY + '\nreturn {' + NAMES.join(',') + '};');
   const api = f(store, LEXICON, LEXICAL_CATEGORIES, mode || 'gc',
     switches ? switches.abc !== false : true, switches ? switches.pro !== false : true,
     switches ? switches.imp !== false : true,
-    switches ? switches.dfc !== false : true, switches ? switches.op !== false : true);
+    switches ? switches.dfc !== false : true, switches ? switches.op !== false : true,
+    switches ? switches.subj !== false : true);
   return {
     api: api, store: store, rootId: rootId,
     word: w => Object.values(store).find(n => n.word === w),
@@ -639,8 +643,9 @@ section('Shift+M picks the holding-area piece to merge');
   // checked here even though the keystroke itself cannot.
   const L = require('fs').readFileSync(FILE, 'utf8').split('\n');
   const pick = (nodes, selected) => new Function('nodes', 'selectedIds',
-    ['getRootIds', 'findMainTreeId', 'stashNodeForQuickMerge'].map(grab).join('\n') +
-    '\nreturn { stash: stashNodeForQuickMerge(), main: findMainTreeId() };')(nodes, selected);
+    ['getRootIds', 'findMainTreeId', 'stashIdsInOrder', 'stashNodeForQuickMerge'].map(grab).join('\n') +
+    '\nreturn { stash: stashNodeForQuickMerge(), main: findMainTreeId(),' +
+    ' order: stashIdsInOrder() };')(nodes, selected);
   const tree = { 1: { id: 1, label: 'TP', parentId: null, children: [2], isLeaf: false },
                  2: { id: 2, label: 'V', parentId: 1, children: [], isLeaf: true } };
   // A PASTED subtree carries isStashRoot so it stays put despite being an
@@ -669,6 +674,23 @@ section('Shift+M picks the holding-area piece to merge');
      pick(Object.assign({}, tree, pasted(9)), []).stash, 9);
   eq('两者混在一起、选中其一时听用户的',
      pick(Object.assign({}, tree, stash(9), pasted(10)), [10]).stash, 10);
+
+  // With NOTHING on the canvas there is no tree to merge into, and the piece
+  // to take is not one but two. The order is the order the holding area shows,
+  // which is the order the pieces were made.
+  eq('画布上没有树时 main 为 null',
+     String(pick(Object.assign({}, stash(9), stash(10)), []).main), 'null');
+  eq('暂存区顺序即创建顺序',
+     pick(Object.assign({}, stash(11), stash(9), stash(10)), []).order.join(','), '9,10,11');
+  eq('画布为空、暂存区三个：取最前面两个',
+     pick(Object.assign({}, stash(9), stash(10), stash(11)), []).order.slice(0, 2).join(','), '9,10');
+  eq('画布为空、暂存区只有一个：不足以合并',
+     pick(Object.assign({}, stash(9)), []).order.length, 1);
+  // findMainTreeId falls back to a lone leaf, so one piece alone is NOT the
+  // empty-canvas case — it is a tree of one node. Guarding on that is what
+  // keeps the new branch from firing when there is nothing to pair it with.
+  eq('暂存区只有一个时它被当作主树',
+     pick(Object.assign({}, stash(9)), []).main, 9);
 }
 
 
@@ -696,6 +718,122 @@ section('shortcut labels read the same as the keyboard in front of you');
      win.shortcutKeys('Mod+Shift+P').join('|'), 'Ctrl|Shift|P');
   eq('单键不产生空项', win.shortcutKeys('Esc').join('|'), 'Esc');
   eq('箭头原样保留', win.shortcutKeys('\u2192').join('|'), '\u2192');
+}
+
+section('Subjacency：界限节点、跨越计数与开关');
+{
+  // isBoundingNode matches the WHOLE label. N-bar sharing a category letter
+  // with NP must not make it a bounding node, or every complex NP would be
+  // counted twice and the handout's arithmetic would never come out.
+  const r = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:hear ; NP[ D:the ; N'[ N:rumor ; CP[ DP:{mg=j,trace} ; C'[ C:that ; " +
+    "IP[ DP:Mary ; I'[ I:0 ; VP[ V'[ V:met ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  const byLabel = l => Object.values(r.store).find(n => n.label === l);
+  eq('NP 是界限节点', r.api.isBoundingNode(byLabel('NP')), true);
+  eq("N\u2032 不是界限节点", r.api.isBoundingNode(byLabel("N'")), false);
+  eq('IP 是界限节点', r.api.isBoundingNode(byLabel('IP')), true);
+  eq("I\u2032 不是界限节点", r.api.isBoundingNode(byLabel("I'")), false);
+  eq('CP 默认不是界限节点（英语）', r.api.isBoundingNode(byLabel('CP')), false);
+
+  // Two steps: the inner one crosses IP alone, the outer one NP and IP.
+  const chain = r.api.chainLandingKinds('j');
+  const lo = chain[0].node, mid = chain[1].node, hi = chain[2].node;
+  eq('第一步跨过 1 个',
+     r.api.crossedBoundingNodes(lo.id, mid.id).map(n => n.label).join(','), 'IP');
+  eq('第二步跨过 2 个',
+     r.api.crossedBoundingNodes(mid.id, hi.id).map(n => n.label).join(','), 'NP,IP');
+  const v = r.api.checkSubjacency();
+  eq('只报第二步', v.length, 1);
+  eq('报在该步的落点上', v[0].nodeId, hi.id);
+  // The step runs from one Spec-CP straight to another: there IS a CP here,
+  // but not an intermediate one to touch down in. Three cases, not two.
+  eq('无中间落点可停靠', v[0].reason, 'movement.violation.subjacencyNoLanding');
+  eq('这一类不指名占位者', v[0].blockerId, null);
+}
+{
+  // The landing site's own containing phrase is not crossed. Without this a
+  // subject raised to Spec-IP would count its own IP and every raising tree
+  // would be reported.
+  const r = load("IP[ DP:Mary{mg=j,copy} ; I'[ I:0 ; VP[ V'[ V:seems ; " +
+    "IP[ DP:{mg=j,trace} ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ] ] ] ]");
+  const ch = r.api.chainLandingKinds('j');
+  eq('提升一步只跨 1 个',
+     r.api.crossedBoundingNodes(ch[0].node.id, ch[1].node.id).map(n => n.label).join(','), 'IP');
+  eq('A 移位本版不查', r.api.checkSubjacency().length, 0);
+}
+{
+  // Head movement is out of scope here as it is for improper movement.
+  const r = load("CP[ C:did{mg=h,copy} ; IP[ DP:John ; I'[ I:{mg=h,trace} ; " +
+    "VP[ V'[ V:leave ] ] ] ] ]");
+  eq('中心语移位不查', r.api.checkSubjacency().length, 0);
+}
+{
+  // The parameter. The same wh-island tree is a violation under the English
+  // setting and none under the Italian one, which is the whole point of
+  // making the list a theory setting rather than a constant.
+  const island = "CP[ DP:whoj{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:ask ; CP[ AdvP:why{mg=k,copy} ; C'[ C:0 ; IP[ DP:{mg=j,trace} ; " +
+    "I'[ I:will ; VP[ V'[ V:read ; AdvP:{mg=k,trace} ] ] ] ] ] ] ] ] ] ] ] ]";
+  const en = load(island);
+  eq('英语界限节点：违反', en.api.checkSubjacency().length, 1);
+  const it = load(island);
+  it.api.isBoundingNode && (LEXICON.boundingNodes = ['NP', 'DP', 'CP']);
+  const it2 = load(island);
+  eq('意大利语界限节点：不违反', it2.api.checkSubjacency().length, 0);
+  LEXICON.boundingNodes = ['TP', 'IP', 'NP', 'DP'];
+}
+{
+  // The switch is honoured by the caller, so the check itself is unconditional;
+  // what the switch must not do is change any OTHER verdict.
+  const r = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:hear ; NP[ D:the ; N'[ N:rumor ; CP[ C'[ C:that ; " +
+    "IP[ DP:Mary ; I'[ I:0 ; VP[ V'[ V:met ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]]",
+    'gc', { subj: false });
+  eq('关掉开关后其余判定不变', r.violations().filter(v => v.condition === 'subjacency').length, 0);
+  const on = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:hear ; NP[ D:the ; N'[ N:rumor ; CP[ C'[ C:that ; " +
+    "IP[ DP:Mary ; I'[ I:0 ; VP[ V'[ V:met ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]]");
+  const vs = on.api.checkSubjacency();
+  eq('Spec-CP 未画，判为落点空着', vs.length && vs[0].reason, 'movement.violation.subjacencyFree');
+  eq('落点空着时不指名占位者', vs.length && vs[0].blockerId, null);
+}
+
+section('一个扩展投射只贡献一个界限节点');
+{
+  // A DP shell over an NP is two layers of one nominal. Counting both would
+  // let an ordinary object DP exhaust the Subjacency budget by itself.
+  const r = load("CP[ DP:what{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:see ; DP[ D:a ; NP[ N'[ N:picture ; PP[ P'[ P:of ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ]");
+  const ch = r.api.chainLandingKinds('j');
+  const raw = r.api.crossedBoundingNodes(ch[0].node.id, ch[1].node.id);
+  eq('折叠前数出三个', raw.map(n => n.label).join(','), 'NP,DP,IP');
+  eq('折叠后只剩两个',
+     r.api.collapseExtendedProjections(raw).map(n => n.label).join(','), 'DP,IP');
+}
+{
+  // The specifier clause. A nominal in Spec-IP is its own domain, not a layer
+  // of the clause — which is the whole reason a sentential subject is an
+  // island. Collapsing here would silently un-island it.
+  const r = load("CP[ DP:what{mg=j,copy} ; C'[ C:did ; IP[ NP[ N'[ N:0 ; " +
+    "CP[ DP:{mg=j,trace} ; C'[ C:that ; IP[ DP:Mary ; I'[ I:0 ; " +
+    "VP[ V'[ V:finished ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ; I'[ I:0 ; " +
+    "VP[ V'[ V:surprise ; DP:John ] ] ] ] ] ] ");
+  const ch = r.api.chainLandingKinds('j');
+  const raw = r.api.crossedBoundingNodes(ch[1].node.id, ch[2].node.id);
+  eq('句子性主语：折叠前 NP,IP', raw.map(n => n.label).join(','), 'NP,IP');
+  eq('经标志语抵达，不折叠',
+     r.api.collapseExtendedProjections(raw).map(n => n.label).join(','), 'NP,IP');
+  eq('仍判违反', r.api.checkSubjacency().length, 1);
+}
+{
+  // Two clauses are two projections however the path runs between them.
+  const r = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:ask ; CP[ AdvP:why ; C'[ C:0 ; IP[ DP:{mg=j,trace} ; " +
+    "I'[ I:will ; VP[ V'[ V:read ; DP:it ] ] ] ] ] ] ] ] ] ] ] ]");
+  const ch = r.api.chainLandingKinds('j');
+  const raw = r.api.crossedBoundingNodes(ch[0].node.id, ch[1].node.id);
+  eq('两个 IP 不折叠',
+     r.api.collapseExtendedProjections(raw).map(n => n.label).join(','), 'IP,IP');
 }
 
 console.log('\n' + '='.repeat(62));
