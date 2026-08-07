@@ -1,0 +1,470 @@
+{
+ "version": 1,
+ "app": "merge-syntax-tree",
+ "savedAt": "2026-08-07T08:04:13.266Z",
+ "docName": "Tuo fratello, a cui temo la possibilita che abbiano raccontato tutto t",
+ "data": {
+  "nextId": 32,
+  "nodes": {
+   "1": {
+    "id": 1,
+    "label": "NP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": null,
+    "children": [
+     2,
+     3
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "2": {
+    "id": 2,
+    "label": "NP",
+    "word": "Tuo fratello",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "3": {
+    "id": 3,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [
+     4,
+     5
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "4": {
+    "id": 4,
+    "label": "PP",
+    "word": "a cui",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "movementGroup": "j",
+    "isCopy": true
+   },
+   "5": {
+    "id": 5,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [
+     6,
+     7
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "6": {
+    "id": 6,
+    "label": "C",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "7": {
+    "id": 7,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [
+     8,
+     9
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "8": {
+    "id": 8,
+    "label": "NP",
+    "word": "pro",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "9": {
+    "id": 9,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [
+     10,
+     11
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "10": {
+    "id": 10,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "11": {
+    "id": 11,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [
+     12
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "12": {
+    "id": 12,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [
+     13,
+     14
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "13": {
+    "id": 13,
+    "label": "V",
+    "word": "temo",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 12,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "14": {
+    "id": 14,
+    "label": "NP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 12,
+    "children": [
+     15,
+     16
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "15": {
+    "id": 15,
+    "label": "D",
+    "word": "la",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 14,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "16": {
+    "id": 16,
+    "label": "N'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 14,
+    "children": [
+     17,
+     18
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "17": {
+    "id": 17,
+    "label": "N",
+    "word": "possibilità",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 16,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "18": {
+    "id": 18,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 16,
+    "children": [
+     19,
+     20
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "19": {
+    "id": 19,
+    "label": "PP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 18,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "j"
+   },
+   "20": {
+    "id": 20,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 18,
+    "children": [
+     21,
+     22
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "21": {
+    "id": 21,
+    "label": "C",
+    "word": "che",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 20,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "22": {
+    "id": 22,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 20,
+    "children": [
+     23,
+     24
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "23": {
+    "id": 23,
+    "label": "NP",
+    "word": "pro",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 22,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "24": {
+    "id": 24,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 22,
+    "children": [
+     25,
+     26
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "25": {
+    "id": 25,
+    "label": "T",
+    "word": "abbiano",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 24,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "26": {
+    "id": 26,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 24,
+    "children": [
+     27
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "27": {
+    "id": 27,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 26,
+    "children": [
+     28,
+     31
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "28": {
+    "id": 28,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 27,
+    "children": [
+     29,
+     30
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "29": {
+    "id": 29,
+    "label": "V",
+    "word": "raccontato",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 28,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "30": {
+    "id": 30,
+    "label": "NP",
+    "word": "tutto",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 28,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "31": {
+    "id": 31,
+    "label": "PP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 27,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "j"
+   }
+  },
+  "firstSide": "left",
+  "movementMeta": {},
+  "annotations": [],
+  "nextAnnotationId": 1
+ }
+}

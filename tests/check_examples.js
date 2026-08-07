@@ -15,7 +15,7 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','categoryLetterOf','sameCat
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
-'isComplementiserWord','movementKindOf','isBoundingNode','crossedBoundingNodes','collapseExtendedProjections',
+'isComplementiserWord','movementKindOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','islandKindOf',
 'freeIntermediateSpec','blockingSpecId','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
@@ -77,6 +77,71 @@ EXPECT.forEach(([base, n, kind]) => {
     ' Subjacency ' + got + (got ? ' 跨' + v[0].crossedCount + '[' + v[0].crossedLabels + '] ' + gotKind : '') +
     '   染色 ' + (painted.length ? paintedLabels : '无') +
     '   其他检查 ' + other);
+  pass ? ok++ : bad++;
+});
+
+// The Italian relative, which is what the parameter is argued from: the same
+// tree is a violation under the English list and none under the Italian one.
+// Note that the handout's own subscripts cannot be transcribed literally here.
+// It writes j on the antecedent, on the relative pronoun and on the trace, but
+// the antecedent did not move; a subscript that reaches a trace is read as a
+// chain, so copying all three would build a three-member chain topped by an
+// A-position and the step would not be examined at all.
+{
+  const f = path.join(__dirname, '..', 'examples', 'subjacency_italian_parameter.json');
+  const en = load(f).api.checkSubjacency();
+  const it = load(f, ['NP', 'DP', 'CP']).api.checkSubjacency();
+  const pass = en.length === 1 && en[0].crossedCount === 2 &&
+               en[0].crossedLabels === 'TP, TP' && it.length === 0;
+  console.log((pass ? '  正确  ' : '  不符  ') + '意大利语关系从句：英语名单违反、意大利语名单不违反'.padEnd(30) +
+    '  英语 ' + en.length + (en.length ? ' 跨' + en[0].crossedCount + '[' + en[0].crossedLabels + ']' : '') +
+    '   意大利语 ' + it.length);
+  pass ? ok++ : bad++;
+}
+
+// WHICH ISLAND. Only what a drawing settles: the pair that a tree cannot tell
+// apart — a relative clause and a complement clause of a noun, when the
+// specifier holds nothing but this chain's own trace — is expected to come back
+// as the generic complex NP, which is true of both. A test that demanded the
+// finer answer there would be demanding a guess.
+[['subjacency_wh_island',             'whIsland'],
+ ['subjacency_complement_of_noun',    'complexNP'],
+ ['subjacency_relative_clause',       'complexNPRelative'],
+ ['subjacency_relative_clause_trace', 'complexNP'],
+ ['subjacency_relative_clause_op',    'complexNPRelative'],
+ ['subjacency_adjunct_after',         'adjunct'],
+ ['subjacency_adjunct_when',          'adjunct'],
+ ['subjacency_sentential_subject',    'sententialSubject'],
+ ['subjacency_no_intermediate_trace', null],
+ ['subjacency_dp_shell',              null],
+ ['subjacency_italian_np_bounding',   'complexNP'],
+ // Drawn on the canvas rather than imported: the subordinator carries a word
+ // and no label, and the clause hangs off VP. The kind still follows, because
+ // it is read from the attachment and not from how the word was labelled.
+ ['subjacency_adjunct_unlabelled',    'adjunct']].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const vs = load(f).api.checkSubjacency();
+  const got = vs.length ? (vs[0].island || null) : null;
+  const pass = got === row[1];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('孤岛类型 ' + row[0]).padEnd(44) +
+    ' ' + String(got) + (pass ? '' : '   应为 ' + String(row[1])));
+  pass ? ok++ : bad++;
+});
+
+// (17a) and (17b): the two arguments for what bounds in Italian. Between them
+// they are why the collapse rule needs the functional-projection clause — the
+// complement clause of a noun is a domain of its own, not a layer of the noun,
+// and where CP bounds that decides the verdict and not merely the count.
+[['subjacency_italian_cp_bounding', 'i', ['TP, TP, TP', 'CP, CP']],
+ ['subjacency_italian_np_bounding', 'j', ['NP, TP',     'CP, NP']]].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const en = load(f).api.checkSubjacency();
+  const it = load(f, ['NP', 'DP', 'CP']).api.checkSubjacency();
+  const pass = en.length === 1 && it.length === 1 &&
+               en[0].crossedLabels === row[2][0] && it[0].crossedLabels === row[2][1];
+  console.log((pass ? '  正确  ' : '  不符  ') + row[0].padEnd(36) +
+    ' 英语 [' + (en[0] ? en[0].crossedLabels : '') + ']' +
+    '   意大利语 [' + (it[0] ? it[0].crossedLabels : '') + ']');
   pass ? ok++ : bad++;
 });
 

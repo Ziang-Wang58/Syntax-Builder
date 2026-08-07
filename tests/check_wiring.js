@@ -10,6 +10,16 @@ t('菜单渲染读的是 subjacencyCheckEnabled',
   /data-toggle="subjacency-check"[\s\S]{0,200}subjacencyCheckEnabled \? /.test(S));
 t('菜单项文案键存在于两语', (S.match(/'menu\.movement\.subjacencyCheck': /g)||[]).length===2);
 t('局部性分节标题两语', (S.match(/'menu\.movement\.locality\.section': /g)||[]).length===2);
+// The Locality heading must not name islands. CED is about islands, but ECP and
+// Relativized Minimality are not — ECP is the asymmetry INSIDE an island, and
+// intervention is not an impenetrable domain at all. A heading that said islands
+// would go stale the day the next item lands under it, which is what the
+// Binding prefix on the violation notice did (§5.5). The phenomenon belongs on
+// the item, where it stays true.
+t('Locality 小标题不写死「孤岛」',
+  !/'menu\.movement\.locality\.section': '[^']*([Ii]sland|孤岛)/.test(S));
+t('Subjacency 这一项点明孤岛',
+  /'menu\.movement\.subjacencyCheck': '[^']*(island effects|孤岛效应)/.test(S));
 t('点击处理调用 setSubjacencyCheckEnabled',
   /closest\('\[data-toggle="subjacency-check"\]'\)[\s\S]{0,120}setSubjacencyCheckEnabled\(!subjacencyCheckEnabled\)/.test(S));
 t('op-check 分支已补 return（否则会连带触发下一分支）',
@@ -58,7 +68,17 @@ t('Present 模式也着色',
     !/subjacencyCrossedIds\[[^\]]+\][\s\S]{0,200}(<polygon|<rect|<circle|<line)/.test(S));
 }
 t('跨越集合只收主树的违规', /vr\.id !== mainTreeId\) continue;/.test(S));
-t('违规标签认得 subjacency', /v\.condition === 'subjacency'\) return t\('movement\.tag\.subjacency'\)/.test(S));
+t('违规标签认得 subjacency', /v\.condition === 'subjacency'\) \{/.test(S));
+// The kind is appended only when islandKindOf settled it. A relative clause and
+// a complement clause of a noun are drawn alike unless the specifier holds a
+// relative pronoun or an operator, so an unconditional label would sometimes be
+// false — and a reader cannot tell that the program was guessing.
+t('孤岛类型只在判定出来时才附上',
+  /v\.island\s*\n?\s*\? t\('movement\.tag\.subjacency'\) \+ t\('movement\.island\.sep'\)/.test(S));
+t('判不出来时退回通用的 Subjacency', /: t\('movement\.tag\.subjacency'\);/.test(S));
+t('islandKindOf 判不出来时返回 null', /\n    return null;\n  \}\n\n  function checkSubjacency/.test(S));
+t('五种类型的文案中英各一份',
+  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length===10);
 t('文案层解析 blockerId', /v\.blockerId !== undefined && v\.blockerId !== null/.test(S));
 t('引擎不含 DOM 调用', !/function (isBoundingNode|crossedBoundingNodes|freeIntermediateSpec|blockingSpecId|checkSubjacency)[\s\S]{0,1600}?document\./.test(S));
 t('开关有 localStorage 键并默认开',
@@ -108,7 +128,22 @@ t('Shift+M 的说明提到画布为空的情形',
 // The remembered save folder. Whether the browser honours the id cannot be
 // checked here; that every save path asks for one, and that they are grouped
 // by kind rather than sharing one, can be.
-t('选择器收到 id', /if \(opts\.rememberAs\) pickerOpts\.id = opts\.rememberAs;/.test(S));
+t('选择器同时收到 id 与 startIn',
+  /pickerOpts\.id = opts\.rememberAs;[\s\S]{0,200}pickerOpts\.startIn = known;/.test(S));
+t('保存成功后记住句柄', /if \(opts\.rememberAs\) rememberSaveLocation\(opts\.rememberAs, handle\);/.test(S));
+t('句柄失效时忘掉，不永久卡住',
+  /if \(opts\.rememberAs && pickerOpts\.startIn\) forgetSaveLocation\(opts\.rememberAs\);/.test(S));
+t('启动时预读句柄', /loadRememberedSaveLocations\(\);/.test(S));
+// The gesture constraint. showSaveFilePicker needs live user activation, so the
+// click path must not await anything before it. Reading IndexedDB inside
+// saveBlob would spend the gesture and the picker would be refused outright.
+{
+  const i = S.indexOf('function saveBlob(');
+  const body = S.slice(i, i + 3000);
+  t('saveBlob 里不读 IndexedDB（否则手势失效）',
+    !/withSaveLocStore\('readonly'/.test(body) && !/indexedDB\.open/.test(body));
+  t('saveBlob 只查内存缓存', /rememberedSaveHandles\[opts\.rememberAs\]/.test(body));
+}
 {
   const kinds = (S.match(/rememberAs: '(sb[A-Za-z]+)'/g) || []);
   t('五个保存点全部带上记忆键', kinds.length === 5);

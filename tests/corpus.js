@@ -33,7 +33,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','categoryLetterOf','
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','isBoundingNode',
-'crossedBoundingNodes','collapseExtendedProjections','freeIntermediateSpec','blockingSpecId','checkSubjacency'];
+'crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','islandKindOf','freeIntermediateSpec','blockingSpecId','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();

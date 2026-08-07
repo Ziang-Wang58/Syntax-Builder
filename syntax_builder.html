@@ -1902,6 +1902,12 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Merge] build v222b (2026-08-04) — An adjunct clause is now recognised however its subordinator was labelled. v222 asked whether the phrase in Spec-CP was an AdvP, which held for the trees written out as brackets and failed on one drawn on the canvas, where after carried a word and no label at all and the kind came back unnamed. The test was wrong in principle as well as in practice: whether a clause is an adjunct or a complement is a fact about ATTACHMENT, not about the word introducing it. An adjunct clause is adjoined and its sister is a bar level or a phrase; a complement clause is the sister of the head that selects it. That is visible in any drawing of either, needs no word list, and asks nothing of the reader about labelling. The alternative would have been a list of subordinators, which is a lexicon masquerading as a rule. The unlabelled drawing joins the example trees so the case stays covered.');
+  console.log('[Merge] build v222a (2026-08-04) — The Subjacency item now says what it catches rather than what it consults: island effects, not bounding nodes. A reader scanning the menu is looking for the phenomenon they were taught, and the parameter is not lost by this — the setting is called Bounding nodes and carries a line saying this check reads it, so the two point at each other from both ends. The word stays off the LOCALITY heading, which is the part worth recording: CED is about islands, but the ECP is about the asymmetry INSIDE one, and intervention is not an impenetrable domain at all, so a heading naming islands would go stale the day either lands under it — exactly as the Binding prefix on the violation notice did once it had to describe movement. A name that will not hold for the next occupant does not belong on shared furniture.');
+  console.log('[Merge] build v222 (2026-08-04) — THE NOTICE NOW NAMES THE ISLAND. A wh-island, an adjunct clause, a sentential subject and a complex NP are all told apart by the drawing: a nominal on the path that is itself a specifier is a sentential subject, a nominal with the clause inside it is a complex NP, and otherwise whatever stands in the way in Spec-CP names the kind — a phrase moved there from elsewhere, or an adverbial subordinator. Until now the reader was told a step crossed two bounding nodes and left to work out which of the five configurations they were looking at. ONE DISTINCTION IS NOT GUESSED. Inside a complex NP, a relative clause and a complement clause of a noun are drawn identically whenever the specifier holds nothing but this chain own intermediate trace; what separates them is whether something in the clause is bound by the head noun, which is a fact about the reading and not about the shape. A relative pronoun or an operator there does settle it and is named; otherwise the message says complex NP, which is true of both. Naming the wrong one would teach the wrong thing, and nothing in the display would tell the reader that a guess had been made. The classifier was measured against all eleven example trees before being written in, and the gate now checks the kind on each of them, including the two where the right answer is to stay silent.');
+  console.log('[Merge] build v221 (2026-08-04) — A COMPLEMENT CLAUSE OF A NOUN IS NOT A LAYER OF THE NOUN. The rule added in v218 folds a bounding node into the one above it when it is reached as a complement, which is right for a determiner over its noun — one nominal drawn in two layers — and wrong for a noun over the clause it selects, which is a second domain and the very reason a complex NP is an island. Both are complements, so the complement test could not tell them apart; what does is that D is functional and N is lexical, and the category list the program already carries says which is which. In English the fault only corrupted a count, since CP does not bound there and the verdict came out right for the wrong reason. It was found in Italian, where CP does bound: the handout argues that NP bounds in Italian from a relative extracted past the possibility that..., and the program called that sentence well formed. Two more example trees, and the gate now judges each under both bounding lists: three TPs in English against two CPs in Italian for one, NP and TP against CP and NP for the other. Found the way the four faults of v187 to v195 were found, by running the handout examples rather than by reading the code.');
+  console.log('[Merge] build v220a (2026-08-04) — The Italian relative that the bounding-node parameter is argued from is now one of the example trees, and the example gate judges it under both lists: two crossed TPs and a violation under the English one, none under the Italian one, which is the contrast the whole parameter rests on. Building it turned up a notational trap worth recording. The handout writes the same subscript on the antecedent, on the relative pronoun and on the trace, since all three are about one individual; but a subscript that reaches a trace is read as a movement chain, and the antecedent did not move. Transcribed literally it made a three-member chain topped by an A-position, which was then reported as improper movement, while Subjacency skipped the chain entirely because its top was not an A-bar position. The antecedent is left unsubscripted. Two index systems that a handout is free to spell alike have to be told apart in a tree.');
+  console.log('[Merge] build v220 (2026-08-04) — THE SAVE DIALOG NOW REALLY DOES OPEN WHERE IT LAST DID. v219f asked the browser to remember, by giving the picker an id, which is what the id is for; on a page opened from a file it does not survive a reload, and the dialog went back to the default folder every time. Tested rather than assumed this time, and the program remembers instead. What is kept is the HANDLE of the file last saved for that kind, never a path, since a page is never told a path; passing it as startIn opens the dialog in the folder that file sits in. Handles are not JSON, so localStorage cannot hold them and IndexedDB does, which makes this the one piece of state in the program not kept alongside the rest. THE HANDLES ARE READ AT STARTUP AND HELD IN MEMORY, and this is the part that matters: reading IndexedDB is asynchronous and the picker demands a live user gesture, so awaiting anything between the click and the call would spend the gesture and the dialog would be refused outright. The click path stays synchronous and reads the cache. A remembered file can be moved or deleted afterwards, and then startIn is the thing that broke, so a failure drops it and the next save starts clean rather than failing the same way for ever. The id is kept too: it costs nothing and does work when the page is served over http.');
   console.log('[Merge] build v219f (2026-08-04) — THE SAVE DIALOG OPENS WHERE IT LAST DID. The picker was already being used and was already the right one; it was simply never told which drawer it was opening. It takes an id, and the browser keeps one remembered directory per id, so the memory sits where the knowledge does: a page cannot read a path and cannot set one, and now it does not need to. The ids are per KIND rather than one for the lot. Trees are kept together somewhere; images are made to hand to someone else; a settings file is exported once in a while. One shared id would let a single image export drag the folder that trees open in, which is the opposite of what a remembered folder is for. Firefox and Safari have refused this API and no mobile browser has it, so the download fallback stays and is not going away; the comment above it, which had guessed that Chromium might block the picker on a page opened from a file, is corrected to say what was found by opening one.');
   console.log('[Merge] build v219e (2026-08-04) — SHIFT+M NOW WORKS ON AN EMPTY CANVAS: it joins the first two pieces in the holding area. Building a tree begins by putting two pieces together while both are still in the holding area, and until now the shortcut for merging did nothing in exactly that situation except explain why it could not help. First two means first as shown, which is the order the pieces were made; if two are selected those are taken instead, since selecting is the reader saying which and should not be overruled by age. One piece alone is not this case: a lone root is already read as the tree, which is what keeps the branch from firing when there is nothing to pair. TAB IS NOW IN HELP, as two entries rather than one, because it does two different things: in the node popup it moves to the next field, label then word then the triangle button; in the merge and project popups it steps through the suggested labels. A single line would have been wrong about one of them. It was always bound and never written down, so it could only be found by accident.');
   console.log('[Merge] build v219d (2026-08-04) — ALT+T TURNS THE TRIANGLE ON AND OFF in the node popup, creating or editing alike. Alt rather than the usual modifier: the fields in that popup are text, so a plain letter types itself, and the modifier is already spoken for there by bold, italic and underline. The browser new-tab shortcut cannot be reliably intercepted; Alt is claimed by nobody. The handler is scoped to the popup rather than the document, ignores the key when the other modifiers are held, and does nothing at all when there is no triangle button to press, so it never swallows a keystroke that was meant for something else. It calls preventDefault for two reasons, not one: on a Mac, Option and a letter inserts a character, and these fields would take it. TAB FROM THE WORD FIELD NOW LANDS ON THE TRIANGLE. The button was always reachable by Tab, since a button is reachable by default, but only after every other control in the dialog. The label field already hands Tab to the word field, so this continues a chain the popup had already begun rather than forcing the order with tabindex, which would have thrown the button ahead of everything else in the document. The shortcut is on the button as a hint and in Help under Editing, and Alt now renders as the Option glyph on a Mac and as the word elsewhere, like every other modifier.');
@@ -2384,7 +2390,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.section': 'Chain shape',
       'menu.movement.improperCheck': 'Check for improper movement (A-bar → A)',
       'menu.movement.locality.section': 'Locality',
-      'menu.movement.subjacencyCheck': 'Check Subjacency (bounding nodes)',
+      'menu.movement.subjacencyCheck': 'Check Subjacency (island effects)',
       'menu.movement.comp.section': 'The C system',
       'menu.movement.dfcCheck': 'Check the doubly filled COMP filter',
       'menu.movement.opCheck': 'Check null operators (Op)',
@@ -2475,6 +2481,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.tag.dfc': 'Doubly filled COMP',
       'movement.tag.op': 'Null operator',
       'movement.tag.subjacency': 'Subjacency',
+      'movement.island.sep': ': ',
+      'movement.island.whIsland': 'wh-island',
+      'movement.island.adjunct': 'adjunct clause',
+      'movement.island.sententialSubject': 'sentential subject',
+      'movement.island.complexNP': 'complex NP',
+      'movement.island.complexNPRelative': 'complex NP, relative clause',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': 'crossed by the step reported',
       'legend.subjacency.note': 'A single step may cross only one bounding node.',
@@ -2793,7 +2805,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.section': '链的形状',
       'menu.movement.improperCheck': '检查不当移位（A′ → A）',
       'menu.movement.locality.section': '局部性',
-      'menu.movement.subjacencyCheck': '检查 Subjacency（界限节点）',
+      'menu.movement.subjacencyCheck': '检查 Subjacency（孤岛效应）',
       'menu.movement.comp.section': 'C 系统',
       'menu.movement.dfcCheck': '检查双重填充 COMP 过滤器',
       'menu.movement.opCheck': '检查空算子（Op）',
@@ -2884,6 +2896,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.tag.dfc': '双重填充 COMP',
       'movement.tag.op': '空算子',
       'movement.tag.subjacency': 'Subjacency',
+      'movement.island.sep': '\uff1a',
+      'movement.island.whIsland': 'wh-孤岛',
+      'movement.island.adjunct': '附加语从句',
+      'movement.island.sententialSubject': '句子性主语',
+      'movement.island.complexNP': '复杂名词短语',
+      'movement.island.complexNPRelative': '复杂名词短语・关系从句',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': '被所报的那一步跨过的界限节点',
       'legend.subjacency.note': '一步只能跨过一个界限节点。',
@@ -5462,16 +5480,34 @@ document.addEventListener('DOMContentLoaded', function() {
   // projection is one domain however many layers are drawn.
   //
   // A lower bounding node belongs to the extended projection of the one above
-  // it when it is reached as a COMPLEMENT rather than through a SPECIFIER, with
-  // nothing of another category in between. The specifier clause is what keeps
-  // a sentential subject counting: an NP sitting in Spec-TP is its own domain,
-  // not a layer of the clause, which is exactly why extraction out of it is
-  // blocked.
+  // it when THREE things hold: the higher one is a FUNCTIONAL projection, the
+  // lower is reached as a COMPLEMENT rather than through a SPECIFIER, and
+  // nothing of another category lies in between.
+  //
+  // The functional clause is what separates a shell from an argument. D over NP
+  // is one nominal drawn in two layers. N over CP is a noun and the clause it
+  // selects, which is a second domain and has to be counted: it is the whole
+  // reason a complex NP is an island, and in a language where CP bounds, the
+  // difference decides the verdict rather than merely the arithmetic.
+  //
+  // The specifier clause is what keeps a sentential subject counting: an NP in
+  // Spec-TP is its own domain, not a layer of the clause, which is exactly why
+  // extraction out of it is blocked.
+  // Is this category letter a LEXICAL one? A functional head projects a shell
+  // over a lexical projection; a lexical head selects arguments.
+  function isLexicalCategoryLetter(letter) {
+    if (!letter) return false;
+    for (var i = 0; i < LEXICAL_CATEGORIES.length; i++) {
+      if (sameCategory(letter, LEXICAL_CATEGORIES[i])) return true;
+    }
+    return false;
+  }
+
   function collapseExtendedProjections(list) {
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var lower = list[i], higher = list[i + 1];
-      if (higher) {
+      if (higher && !isLexicalCategoryLetter(categoryLetterOf(higher))) {
         var cat = categoryLetterOf(higher), same = true, c = lower.id;
         while (c !== null && c !== undefined && c !== higher.id) {
           var par = nodes[c] ? nodes[c].parentId : null;
@@ -5531,6 +5567,83 @@ document.addEventListener('DOMContentLoaded', function() {
     return null;
   }
 
+  // WHICH ISLAND, when the tree settles it.
+  //
+  // Four kinds can be read off a drawing. A nominal on the path that is itself
+  // a specifier is a sentential subject. A nominal with the clause inside it is
+  // a complex NP. Otherwise, whatever sits in the way in Spec-CP names the
+  // kind: a phrase moved there from elsewhere makes it a wh-island, an adverbial
+  // subordinator an adjunct clause.
+  //
+  // ONE DISTINCTION CANNOT BE READ OFF A TREE and is deliberately not guessed.
+  // Inside a complex NP, a relative clause and a complement clause of a noun are
+  // drawn alike whenever the specifier holds nothing but this chain's own
+  // intermediate trace; they differ in whether anything inside the clause is
+  // bound by the head noun, which is a fact about the reading and not about the
+  // shape. A relative pronoun or an operator in that specifier does settle it,
+  // and only then is it named. Otherwise the message says complex NP, which is
+  // true of both. Saying the wrong one would teach the wrong thing, and a
+  // reader has no way to tell that the program was guessing.
+  function pathNodesBetween(lowId, highId) {
+    var above = {}, h = highId;
+    while (h !== null && h !== undefined && nodes[h]) { above[h] = true; h = nodes[h].parentId; }
+    var out = [], c = nodes[lowId] ? nodes[lowId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (above[c]) break;
+      out.push(nodes[c]);
+      c = nodes[c].parentId;
+    }
+    return out;
+  }
+
+  function islandKindOf(lowId, highId, group) {
+    var path = pathNodesBetween(lowId, highId);
+    var i, q, blockedCP = null, nominal = null, clauseInside = null;
+    for (i = 0; i < path.length; i++) {
+      var n = path[i];
+      if (categoryLetterOf(n) === 'C' && (n.children || []).length > 1) {
+        var sp = nodes[n.children[0]];
+        if (sp && categoryLetterOf(sp) !== 'C' && hasOvertContent(sp) &&
+            sp.movementGroup !== group && !blockedCP) blockedCP = n;
+      }
+      if (!nominal && isBoundingNode(n) && categoryLetterOf(n) === 'N') {
+        // The clause sits below a bar level, so look down the path rather than
+        // at the previous element. A nominal with no clause in it is not a
+        // complex NP at all: a picture of t crosses one and is no such island.
+        for (q = 0; q < i; q++) {
+          if (categoryLetterOf(path[q]) === 'C' && isAncestor(n.id, path[q].id)) {
+            nominal = n; clauseInside = path[q]; break;
+          }
+        }
+      }
+    }
+    if (nominal) {
+      var par = nodes[nominal.parentId];
+      if (par && (par.children || [])[0] === nominal.id) return 'sententialSubject';
+      if (blockedCP && isAncestor(nominal.id, blockedCP.id)) return 'complexNPRelative';
+      return 'complexNP';
+    }
+    if (blockedCP) {
+      // ADJUNCT OR COMPLEMENT IS A FACT ABOUT ATTACHMENT, not about the word in
+      // the specifier. An adjunct clause is adjoined — its sister is a bar level
+      // or a phrase; a complement clause is the sister of the head that selects
+      // it. Testing the subordinator instead would have meant either a word list
+      // or a demand that the reader label `after` as an AdvP, and a node built
+      // on the canvas often carries a word and no label at all.
+      var par2 = nodes[blockedCP.parentId], sisterIsHead = false;
+      if (par2) {
+        var kids = par2.children || [];
+        for (var w = 0; w < kids.length; w++) {
+          if (kids[w] !== blockedCP.id && nodes[kids[w]] && isSyntacticHead(nodes[kids[w]])) sisterIsHead = true;
+        }
+      }
+      if (par2 && !sisterIsHead) return 'adjunct';
+      var sp2 = nodes[blockedCP.children[0]];
+      if (sp2 && sp2.movementGroup) return 'whIsland';
+    }
+    return null;
+  }
+
   function checkSubjacency() {
     var out = [], seen = {}, keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
@@ -5564,6 +5677,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var why = free ? 'movement.violation.subjacencyFree'
                 : (blocker === null ? 'movement.violation.subjacencyNoLanding'
                                     : 'movement.violation.subjacencyBlocked');
+        var island = islandKindOf(low.id, high.id, n.movementGroup);
         var crossedIds = [];
         for (var q = 0; q < crossed.length; q++) crossedIds.push(crossed[q].id);
         out.push({
@@ -5571,6 +5685,7 @@ document.addEventListener('DOMContentLoaded', function() {
           reason: why,
           crossedCount: crossed.length, crossedLabels: labels.join(', '),
           crossedIds: crossedIds,
+          island: island,
           blockerId: blocker
         });
       }
@@ -5846,7 +5961,12 @@ document.addEventListener('DOMContentLoaded', function() {
     if (v.condition === 'improper') return t('movement.tag.improper');
     if (v.condition === 'dfc') return t('movement.tag.dfc');
     if (v.condition === 'op') return t('movement.tag.op');
-    if (v.condition === 'subjacency') return t('movement.tag.subjacency');
+    if (v.condition === 'subjacency') {
+      // The kind is appended only when the tree settled it; see islandKindOf.
+      return v.island
+        ? t('movement.tag.subjacency') + t('movement.island.sep') + t('movement.island.' + v.island)
+        : t('movement.tag.subjacency');
+    }
     return v.condition;
   }
 
@@ -6422,6 +6542,82 @@ document.addEventListener('DOMContentLoaded', function() {
   // the user pick path and filename via a native dialog. Falls back to a prompt +
   // <a download> for other browsers, or for file:// origins where the API is blocked.
   // opts: { suggestedName, mimeType, extension, description }
+  // ============================================================
+  // WHERE THE SAVE DIALOG OPENS
+  // ============================================================
+  // The picker takes an id and the browser is supposed to keep a remembered
+  // directory per id. It does not survive on a page opened from a file, which
+  // is how this program is normally run: the dialog came back to the default
+  // folder every time. So the program remembers instead.
+  //
+  // What is remembered is the HANDLE of the file last saved for that kind, not
+  // a path — a page is never told a path. Passing it as startIn opens the
+  // dialog in the folder that file is in.
+  //
+  // Handles are not JSON, so localStorage cannot hold them; IndexedDB can,
+  // because it stores structured clones. Everything else in this program is
+  // kept in localStorage, and this is the one thing that could not be.
+  //
+  // THE HANDLES ARE READ AT STARTUP AND HELD IN MEMORY. Reading IndexedDB is
+  // asynchronous, and showSaveFilePicker requires a live user gesture: awaiting
+  // anything between the click and the call spends the gesture and the picker
+  // is refused. So the click path stays synchronous and consults the cache.
+  var SAVE_LOC_DB = 'merge.saveLocations';
+  var SAVE_LOC_STORE = 'handles';
+  var rememberedSaveHandles = {};
+
+  function withSaveLocStore(mode, fn) {
+    return new Promise(function(resolve, reject) {
+      var req;
+      try { req = indexedDB.open(SAVE_LOC_DB, 1); }
+      catch (e) { reject(e); return; }
+      req.onupgradeneeded = function() {
+        if (!req.result.objectStoreNames.contains(SAVE_LOC_STORE)) {
+          req.result.createObjectStore(SAVE_LOC_STORE);
+        }
+      };
+      req.onsuccess = function() {
+        var db = req.result, out;
+        try {
+          var tx = db.transaction(SAVE_LOC_STORE, mode);
+          out = fn(tx.objectStore(SAVE_LOC_STORE));
+          tx.oncomplete = function() { db.close(); resolve(out && out.result); };
+          tx.onerror = function() { db.close(); reject(tx.error); };
+        } catch (e) { db.close(); reject(e); }
+      };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+
+  function loadRememberedSaveLocations() {
+    if (typeof indexedDB === 'undefined' || !indexedDB) return;
+    withSaveLocStore('readonly', function(st) { return st.getAllKeys ? st.getAllKeys() : null; })
+      .then(function(keys) {
+        if (!keys || !keys.length) return;
+        keys.forEach(function(k) {
+          withSaveLocStore('readonly', function(st) { return st.get(k); })
+            .then(function(h) { if (h) rememberedSaveHandles[k] = h; })
+            .catch(function() {});
+        });
+      })
+      .catch(function() { /* no memory yet, or none possible here */ });
+  }
+
+  function rememberSaveLocation(kind, handle) {
+    if (!kind || !handle) return;
+    rememberedSaveHandles[kind] = handle;
+    if (typeof indexedDB === 'undefined' || !indexedDB) return;
+    withSaveLocStore('readwrite', function(st) { return st.put(handle, kind); })
+      .catch(function() { /* the in-memory copy still helps this session */ });
+  }
+
+  function forgetSaveLocation(kind) {
+    if (!kind) return;
+    delete rememberedSaveHandles[kind];
+    if (typeof indexedDB === 'undefined' || !indexedDB) return;
+    withSaveLocStore('readwrite', function(st) { return st.delete(kind); }).catch(function() {});
+  }
+
   function saveBlob(blob, opts) {
     opts = opts || {};
     var suggestedName = opts.suggestedName || 'tree';
@@ -6456,12 +6652,19 @@ document.addEventListener('DOMContentLoaded', function() {
           accept: {}
         }]
       };
-      if (opts.rememberAs) pickerOpts.id = opts.rememberAs;
+      // id is kept as well: it costs nothing and does work when the page is
+      // served over http, where startIn is the belt and id the braces.
+      if (opts.rememberAs) {
+        pickerOpts.id = opts.rememberAs;
+        var known = rememberedSaveHandles[opts.rememberAs];
+        if (known) pickerOpts.startIn = known;
+      }
       pickerOpts.types[0].accept[opts.mimeType || 'application/octet-stream'] = ext ? ['.' + ext] : [];
 
       try {
         window.showSaveFilePicker(pickerOpts).then(function(handle) {
           if (handle && handle.name && opts.onSaved) opts.onSaved(handle.name);
+          if (opts.rememberAs) rememberSaveLocation(opts.rememberAs, handle);
           return handle.createWritable().then(function(writable) {
             return writable.write(blob).then(function() {
               return writable.close();
@@ -6470,6 +6673,10 @@ document.addEventListener('DOMContentLoaded', function() {
         }).catch(function(err) {
           // User cancelled — silently ignore.
           if (err && err.name === 'AbortError') return;
+          // A remembered file can be moved or deleted, and then startIn is the
+          // thing that broke. Drop it so the next save starts clean rather than
+          // failing the same way for ever.
+          if (opts.rememberAs && pickerOpts.startIn) forgetSaveLocation(opts.rememberAs);
           // Other errors fall back to prompt + download.
           console.warn('showSaveFilePicker failed, falling back to prompt:', err);
           legacyPromptDownload(blob, fullName, opts.onSaved);
@@ -18685,6 +18892,10 @@ document.addEventListener('DOMContentLoaded', function() {
   applyI18nToDOM();
 
   window.addEventListener('resize', function() { render(); });
+
+  // Read the remembered save folders now, long before any Save is clicked:
+  // the click itself cannot afford to wait for them (see saveBlob).
+  loadRememberedSaveLocations();
 
   // Try to restore from autosave first; if nothing there, start with empty state
   var restored = loadAutosave();

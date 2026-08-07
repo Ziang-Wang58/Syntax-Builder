@@ -24,7 +24,7 @@ const NAMES = [
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'blockingSpecId', 'collapseExtendedProjections', 'checkSubjacency'
+  'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'islandKindOf', 'checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],
@@ -824,6 +824,23 @@ section('一个扩展投射只贡献一个界限节点');
   eq('经标志语抵达，不折叠',
      r.api.collapseExtendedProjections(raw).map(n => n.label).join(','), 'NP,IP');
   eq('仍判违反', r.api.checkSubjacency().length, 1);
+}
+{
+  // A COMPLEMENT CLAUSE OF A NOUN IS NOT A LAYER OF THE NOUN. Both are reached
+  // as complements, so the complement test alone folded the CP into the NP;
+  // what separates them is that D is functional and N is lexical. In English
+  // this only corrupted the count, since CP does not bound; where CP bounds it
+  // decides the verdict, and that is how it was found.
+  const r = load("CP[ DP:who{mg=j,copy} ; C'[ C:0 ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:fear ; NP[ D:the ; N'[ N:possibility ; CP[ DP:{mg=j,trace} ; C'[ C:that ; " +
+    "IP[ DP:they ; I'[ I:0 ; VP[ V'[ V:told ; DP:all ] ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  const ch = r.api.chainLandingKinds('j');
+  const raw = r.api.crossedBoundingNodes(ch[0].node.id, ch[1].node.id);
+  eq('N 是词汇范畴，不折叠它的补语从句',
+     r.api.collapseExtendedProjections(raw).map(n => n.label).join(','),
+     raw.map(n => n.label).join(','));
+  eq('D 是功能范畴', r.api.isLexicalCategoryLetter('D'), false);
+  eq('N 是词汇范畴', r.api.isLexicalCategoryLetter('N'), true);
 }
 {
   // Two clauses are two projections however the path runs between them.
