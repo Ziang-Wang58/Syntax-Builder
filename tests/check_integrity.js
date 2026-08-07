@@ -18,9 +18,14 @@ want('exactly one document <html>', opensLine('html') === 1, opensLine('html') +
 want('exactly one <head> and one <body>',
      opensLine('head') === 1 && opensLine('body') === 1);
 want('exactly one script block', (s.match(/<script\b/gi) || []).length === 1);
+// Both prefixes count. The program was called Merge and the notes written then
+// keep that name; nothing reads the marker, so the old ones were relabelled with
+// the rest, but a check that insists on exactly one spelling would break again
+// the next time the product is renamed.
+const NOTE = /console\.log\('\[(?:Merge|Syntax Builder)\] build v/g;
 want('one build-note line per version',
-     (s.match(/console\.log\('\[Merge\] build v/g) || []).length >= 1,
-     (s.match(/console\.log\('\[Merge\] build v/g) || []).length + ' notes');
+     (s.match(NOTE) || []).length >= 1,
+     (s.match(NOTE) || []).length + ' notes');
 const size = Buffer.byteLength(s, 'utf8');
 want('size within a plausible band', size > 400000 && size < 2000000, size + ' bytes');
 console.log(bad ? '\nINTEGRITY: ' + bad + ' problem(s)' : '\nINTEGRITY: file structure intact');

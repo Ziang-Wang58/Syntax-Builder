@@ -720,6 +720,21 @@ section('shortcut labels read the same as the keyboard in front of you');
   eq('箭头原样保留', win.shortcutKeys('\u2192').join('|'), '\u2192');
 }
 
+section('存档标识：改了名字，但老文件还得打得开');
+{
+  const L2 = require('fs').readFileSync(FILE, 'utf8').split('\n');
+  const api = new Function(
+    ['isKnownAppId'].map(grab).join('\n') +
+    "\nvar KNOWN_APP_IDS = ['syntax-builder', 'merge-syntax-tree'];" +
+    '\nreturn { isKnownAppId };')();
+  eq('新标识', api.isKnownAppId('syntax-builder'), true);
+  // Every tree saved before this build carries the old name. A check that
+  // compared against the current one would have shut all of them out.
+  eq('旧标识仍接受', api.isKnownAppId('merge-syntax-tree'), true);
+  eq('没有该字段也接受（从前就不看它）', api.isKnownAppId(undefined), true);
+  eq('别的程序的文件不接受', api.isKnownAppId('some-other-app'), false);
+}
+
 section('Subjacency：界限节点、跨越计数与开关');
 {
   // isBoundingNode matches the WHOLE label. N-bar sharing a category letter

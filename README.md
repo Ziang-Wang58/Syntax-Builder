@@ -92,7 +92,7 @@ both test suites (see §5b).
 ## Versions
 
 The version number and change log live in `syntax_builder.html`, in
-`console.log('[Merge] build …')`.
+`console.log('[Syntax Builder] build …')`.
 
 Whether to increment the integer or add a letter suffix is settled by one
 question (§0): **would this change alter the verdict or the appearance of an

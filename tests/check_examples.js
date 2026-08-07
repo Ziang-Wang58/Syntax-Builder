@@ -22,7 +22,11 @@ const BODY = NAMES.map(grab).join('\n');
 
 function load(file, bounding) {
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (doc.app !== 'merge-syntax-tree' || doc.version !== 1) throw new Error('存档头不对: ' + file);
+  // Both spellings: the fixtures predate the rename and are not regenerated
+  // for it, which is the same situation every tree on the reader's disk is in.
+  if (['syntax-builder', 'merge-syntax-tree'].indexOf(doc.app) < 0 || doc.version !== 1) {
+    throw new Error('存档头不对: ' + file + ' (' + doc.app + ')');
+  }
   const store = {};
   Object.keys(doc.data.nodes).forEach(k => { store[k] = doc.data.nodes[k]; });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
