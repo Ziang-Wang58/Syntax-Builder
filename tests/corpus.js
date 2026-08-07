@@ -24,11 +24,11 @@ function mapBlock(name) {
   return SRC.slice(a, b + 5);
 }
 
-const IMPORTER = ['plainLabelOf', 'categoryLetterOf', 'escapeXml', 'bareSymbolOf'].map(grab).join('\n') + '\n' +
+const IMPORTER = ['plainLabelOf', 'stripZeroMarks', 'categoryLetterOf', 'escapeXml', 'bareSymbolOf'].map(grab).join('\n') + '\n' +
   mapBlock('SMALLCAPS_MAP') + '\n' + mapBlock('SUBSCRIPT_MAP') + '\n' +
   region('  // Uppercase letters written as Unicode small caps', '  // Merge a parsed tree into the document');
-const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','categoryLetterOf','sameCategory','plainWordOf',
-'maxProjectionOf','mCommands','isSyntacticHead','isContentfulGovernor','cpBlocksGovernment','lowestCommonNode',
+const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryLetterOf','sameCategory','plainWordOf',
+'maxProjectionOf','mcommandProbeEligible','mCommands','isSyntacticHead','isContentfulGovernor','cpBlocksGovernment','lowestCommonNode',
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',

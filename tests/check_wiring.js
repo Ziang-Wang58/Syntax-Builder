@@ -152,5 +152,51 @@ t('启动时预读句柄', /loadRememberedSaveLocations\(\);/.test(S));
     kinds.filter(k => k.includes('sbImage')).length === 3 &&
     kinds.filter(k => k.includes('sbSettings')).length === 1);
 }
+// m-command. The two relations colour the same nodes from the same probe by
+// different definitions, so both on at once would put two answers on one node.
+// The exclusion is asserted in BOTH directions: one-way would let the older
+// switch quietly override the newer one.
+t('m-统制有开关且默认关', /getItem\(MCOMMAND_SHOW_KEY\)[\s\S]{0,80}v === '1' \? true : false/.test(S));
+t('开 m-统制会关掉 c-统制',
+  /if \(mcommandShowEnabled && ccommandShowEnabled\) setCcommandShowEnabled\(false\);/.test(S));
+t('开 c-统制会关掉 m-统制',
+  /if \(ccommandShowEnabled && mcommandShowEnabled\) setMcommandShowEnabled\(false\);/.test(S));
+t('Analysis 菜单有这一项', /data-toggle="mcommand-show"/.test(S));
+// PAIRED FEATURES NEED PAIRED WORDING. The m-command strings were written from
+// scratch instead of from the c-command ones beside them: the menu item was
+// phrased the other way round, the context-menu entry said something different
+// again, and the hint ran to four sentences next to a neighbour of one, which
+// made the panel twice the height of everything around it. A reader scanning a
+// menu reads the shape before the words.
+{
+  const pick = k => { const m = new RegExp("'" + k + "': '((?:[^'\\\\]|\\\\.)*)'").exec(S); return m ? m[1] : null; };
+  const cItem = pick('menu.analysis.ccommand'), mItem = pick('menu.analysis.mcommand');
+  const cHint = pick('menu.analysis.ccommand.hint'), mHint = pick('menu.analysis.mcommand.hint');
+  const cShow = pick('nodemenu.ccommand.show'), mShow = pick('nodemenu.mcommand.show');
+  t('菜单项与 c-统制同句式',
+    !!cItem && !!mItem && mItem === cItem.replace(/c-command/g, 'm-command'));
+  t('右键项与 c-统制同句式',
+    !!cShow && !!mShow && mShow === cShow.replace(/c-command/g, 'm-command'));
+  // Not identical wording — they say different things — but the same order of
+  // magnitude, which is what keeps the panel from going lopsided.
+  t('提示长度与邻居相当', !!cHint && !!mHint && mHint.length < cHint.length * 2);
+}
+t('右键菜单有这一项', /data-action="toggle-mcommand"/.test(S));
+// Declining, not guessing. A later reader will see a node that offers nothing
+// and be tempted to "fix" it; the gate says the silence is deliberate. The
+// wordings of m-command agree on a head and a bar level and part company on a
+// maximal projection, and nothing in the literature settles that case because
+// government, its only consumer, asks only about heads.
+t('探针资格＝不是最大投射',
+  /function mcommandProbeEligible[\s\S]{0,300}maxProjectionOf\(nodeId\) !== nodeId/.test(S));
+t('右键项只对合资格节点给出', /if \(mcommandProbeEligible\(id\)\) \{[\s\S]{0,300}toggle-mcommand/.test(S));
+t('悬停也受资格限制', /mcommandShowEnabled && isInMainTree\(id\) && mcommandProbeEligible\(id\)/.test(S));
+t('域函数对不合资格者返回空', /!nodes\[probeId\] \|\| !mcommandProbeEligible\(probeId\)\) return out;/.test(S));
+t('引擎里不再留有争议的取法', !/dominatingMaxProjectionOf/.test(S));
+t('悬停两侧都处理了',
+  /mcommandHoverId = id; need = true;/.test(S) &&
+  /if \(mcommandHoverId === id\) \{ mcommandHoverId = null; need = true; \}/.test(S));
+t('被 m-统制的用另一种颜色，截图可自辨',
+  /mcommandDomainSet\[n\.id\]\) \{\s*\n\s*inkColor = '#0F8A7E'/.test(S));
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
 process.exit(bad?1:0);

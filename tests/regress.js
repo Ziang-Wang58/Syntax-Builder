@@ -15,7 +15,7 @@ function grab(name) {
   throw new Error('unterminated: ' + name);
 }
 const NAMES = [
-  'isAncestor', 'getRoot', 'plainLabelOf', 'categoryLetterOf', 'sameCategory', 'plainWordOf',
+  'isAncestor', 'getRoot', 'plainLabelOf', 'stripZeroMarks', 'categoryLetterOf', 'sameCategory', 'plainWordOf',
   'maxProjectionOf', 'mCommands', 'isSyntacticHead', 'isContentfulGovernor', 'cpBlocksGovernment',
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
@@ -24,7 +24,7 @@ const NAMES = [
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'islandKindOf', 'checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'islandKindOf', 'checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],
@@ -718,6 +718,106 @@ section('shortcut labels read the same as the keyboard in front of you');
      win.shortcutKeys('Mod+Shift+P').join('|'), 'Ctrl|Shift|P');
   eq('单键不产生空项', win.shortcutKeys('Esc').join('|'), 'Esc');
   eq('箭头原样保留', win.shortcutKeys('\u2192').join('|'), '\u2192');
+}
+
+section('零级记号的三种写法都要认，杠号一个都不能剥');
+{
+  // A head is written X0, X° or X⁰ depending on the keyboard and on what was
+  // copied from where — handouts print the superscript, keyboards give the
+  // digit. Reading only one of them made the label a category of its own: V⁰
+  // had no projection line, so everything that asks what category a node
+  // belongs to answered wrongly for it. Thirty call sites; the one that showed
+  // was that hovering V⁰ produced no m-command domain.
+  const mk = lab => "VP[ V'[ " + lab + ":eat ; DP:x ] ]";
+  ['V', 'V\u00b0', 'V\u2070', 'V0'].forEach(lab => {
+    const r = load(mk(lab));
+    const h = Object.values(r.store).find(n => n.label === lab);
+    eq(lab + ' 读作范畴 V', r.api.categoryLetterOf(h), 'V');
+    eq(lab + ' 是中心语位', r.api.isSyntacticHead(h), true);
+    eq(lab + ' 的最大投射是 VP', r.store[r.api.maxProjectionOf(h.id)].label, 'VP');
+    eq(lab + ' 可探 m-统制', r.api.mcommandProbeEligible(h.id), true);
+  });
+  // A BAR MARK IS NOT A ZERO MARK. Stripping primes alongside would make every
+  // bar level look like a head position, which is how the first attempt broke
+  // four existing checks.
+  const r2 = load("VP[ V'[ V:eat ; DP:x ] ]");
+  const bar = Object.values(r2.store).find(n => n.label === "V'");
+  eq("V' 属于范畴 V", r2.api.categoryLetterOf(bar), 'V');
+  eq("V' 不是中心语位", r2.api.isSyntacticHead(bar), false);
+  // A label genuinely named with a number keeps it.
+  eq('X2 不被当作 X', r2.api.stripZeroMarks('X2'), 'X2');
+  eq('X0 被当作 X',   r2.api.stripZeroMarks('X0'), 'X');
+}
+
+section('m-统制：与 c-统制差在哪');
+{
+  // [TP DP:Mary [T' T:will [VP V'[ V:see ; DP:John ]]]]
+  const r = load("TP[ DP:Mary ; T'[ T:will ; VP[ V'[ V:see ; DP:John ] ] ] ]");
+  const id = w => r.word(w).id;
+  const T = Object.values(r.store).find(n => n.label === 'T');
+  const subj = id('Mary'), obj = id('John');
+
+  // THE DIFFERENCE THAT MATTERS. A head does not c-command the specifier of its
+  // own projection — its first branching node is the bar level, which does not
+  // contain the specifier. It does m-command it, because the maximal projection
+  // does. Government is stated over m-command for exactly this reason: without
+  // it, T could not govern the subject it agrees with and assigns Case to.
+  eq('T 不 c-统制主语', r.api.cCommands(T.id, subj), false);
+  eq('T m-统制主语',    r.api.mCommands(T.id, subj), true);
+  // Below the head, the two agree.
+  eq('T c-统制宾语', r.api.cCommands(T.id, obj), true);
+  eq('T m-统制宾语', r.api.mCommands(T.id, obj), true);
+  // Neither relation holds between a node and its own ancestors or itself.
+  eq('不自我统制', r.api.mCommands(subj, subj), false);
+
+  // WHAT THE DEFINITION SETTLES, AND WHAT IT DOES NOT. Sources word m-command
+  // as the smallest maximal projection CONTAINING a, or as every maximal
+  // projection DOMINATING a. The two agree on a head and on a bar level, and
+  // part company on a node that is itself a maximal projection: the first makes
+  // VP its own domain, the second sends it one up. Nothing settles it, because
+  // government — the only consumer — asks only about heads. So the program
+  // answers the two settled cases and declines the third.
+  const VP = Object.values(r.store).find(n => n.label === 'VP');
+  const Tbar = Object.values(r.store).find(n => n.label === "T'");
+  const TP = Object.values(r.store).find(n => n.label === 'TP');
+  // A bar level reaches the specifier and nothing else: its maximal projection
+  // is XP, and everything else XP holds is inside the bar level already. Both
+  // wordings give this.
+  eq("T' m-统制主语", r.api.mCommands(Tbar.id, subj), true);
+  eq("T' 不 m-统制宾语（在自己内部）", r.api.mCommands(Tbar.id, obj), false);
+  // Eligibility is exactly the split above.
+  eq('中心语可探',   r.api.mcommandProbeEligible(T.id), true);
+  eq("X' 可探",      r.api.mcommandProbeEligible(Tbar.id), true);
+  eq('XP 不可探',    r.api.mcommandProbeEligible(VP.id), false);
+  eq('根节点不可探', r.api.mcommandProbeEligible(TP.id), false);
+  eq('主语 DP 不可探（它也是最大投射）', r.api.mcommandProbeEligible(subj), false);
+  // Declining means an empty domain, not a wrong one.
+  eq('不可探者的域为空', r.api.mcommandDomainOf(VP.id).length, 0);
+
+  // THE INVARIANT, over the nodes the definition settles: m-command is the
+  // broader relation there — a node m-commands everything it c-commands, and
+  // the specifier besides. Checked exhaustively over every ordered pair with an
+  // eligible probe, rather than at sample points. Maximal projections are left
+  // out on purpose: that is the case no wording settles, and asserting the
+  // invariant there would be asserting one of the two readings.
+  [["TP[ DP:Mary ; T'[ T:will ; VP[ V'[ V:see ; DP:John ] ] ] ]", '简单及物句'],
+   ["CP[ DP:who ; C'[ C:did ; TP[ DP:you ; T'[ T:0 ; VP:see ] ] ] ]", '嵌套 CP'],
+   ["VP[ DP:Mary ; V'[ V:make ; VP[ DP:John ; V'[ V:leave ] ] ] ]", 'VP 壳']
+  ].forEach(function (row) {
+    const t = load(row[0]);
+    const ids = Object.keys(t.store).map(Number);
+    let broken = 0;
+    ids.forEach(a2 => ids.forEach(b2 => {
+      if (a2 !== b2 && t.api.mcommandProbeEligible(a2) &&
+          t.api.cCommands(a2, b2) && !t.api.mCommands(a2, b2)) broken++;
+    }));
+    eq('m-统制包含 c-统制：' + row[1], broken, 0);
+  });
+
+  // The displayed domain is the whole set, computed the same way as c-command's.
+  const dom = r.api.mcommandDomainOf(T.id).map(i => r.store[i].label).sort().join(',');
+  eq('T 的 m-统制域含主语与宾语', dom.indexOf('DP') >= 0, true);
+  eq('m-统制域不含自己', r.api.mcommandDomainOf(T.id).indexOf(T.id) < 0, true);
 }
 
 section('存档标识：改了名字，但老文件还得打得开');
