@@ -24,7 +24,7 @@ const NAMES = [
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],

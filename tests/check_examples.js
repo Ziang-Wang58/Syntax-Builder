@@ -16,7 +16,7 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryL
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
 'isComplementiserWord','movementKindOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
-'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','checkSubjacency','checkBindingConditions','checkImproperMovement',
+'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','typedInterveners','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
 
@@ -32,7 +32,7 @@ function load(file, bounding) {
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','dfcCheckEnabled',
     'opCheckEnabled','subjacencyCheckEnabled',
-    BODY + '\nreturn {checkSubjacency, checkOtherIslands, checkBindingConditions, checkImproperMovement,' +
+    BODY + '\nreturn {checkSubjacency, checkOtherIslands, checkECP, checkCED, checkBindingConditions, checkImproperMovement,' +
     ' checkDoublyFilledComp, checkNullOperators};')(
     store,
     { nonfiniteT: ['to'], complementisers: ['that','if','whether','for'], abarHeads: ['C','Top','Foc'],
@@ -162,6 +162,198 @@ EXPECT.forEach(([base, n, kind]) => {
   const pass = got === row[1];
   console.log((pass ? '  正确  ' : '  不符  ') + ('其他孤岛 ' + row[0]).padEnd(44) +
     ' ' + String(got) + (pass ? '' : '   应为 ' + String(row[1])));
+  pass ? ok++ : bad++;
+});
+
+// THE ECP CONTRASTS, as trees a reader can open. The three-way split is the
+// point: an object trace is theta-governed and never violates, a subject and an
+// adjunct have only the antecedent route and die when the intermediate Spec-CP
+// is taken. The last two are the Relativized Minimality payoff — `that` is a
+// head and does not block an A-bar dependency.
+[['ecp_object_extraction',    0, null],
+ ['ecp_subject_extraction',   1, 'what'],
+ ['ecp_adjunct_extraction',   1, 'who'],
+ ['ecp_adjunct_across_that',  0, null],
+ ['ecp_subject_across_that',  0, null]].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const r = load(f);
+  const v = r.api.checkECP();
+  const blocker = v.length && v[0].blockerId !== null && r.store[String(v[0].blockerId)]
+    ? (r.store[String(v[0].blockerId)].word || r.store[String(v[0].blockerId)].label) : null;
+  const pass = v.length === row[1] && blocker === row[2];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('ECP ' + row[0]).padEnd(44) +
+    ' 违规=' + v.length + (blocker ? ' 拦路者=' + blocker : '') +
+    (pass ? '' : '   应为 ' + row[1] + (row[2] ? '/' + row[2] : '')));
+  pass ? ok++ : bad++;
+});
+
+// THE CED, and the handout's own six-way list is the acceptance test. The
+// subject of the condition is the DOMAIN — the container extracted out of — not
+// the element taken from it, which is the ECP's business. Proper government of
+// a domain is complement-hood, so the whole condition reduces to a question
+// already answered: is the domain a complement, or a specifier or an adjunct?
+// This is the weak/strong island split that Subjacency cannot draw, since
+// Subjacency counts the same for all six.
+[['subjacency_complement_of_noun',   0, '名词补语从句：N⁰ 的补语'],
+ ['subjacency_wh_island',            0, 'wh-孤岛：动词的补语'],
+ ['subjacency_successive_cyclic_ok', 0, '动词补语从句：非孤岛'],
+ ['subjacency_sentential_subject',   1, '句子性主语：Spec-TP'],
+ ['subjacency_adjunct_after',        1, '附加语从句：附加于 V′'],
+ ['subjacency_relative_clause',      1, '关系从句：附加于 N′'],
+ ['subjacency_relative_clause_op',   1, '关系从句（Op 分析）'],
+ // The two island types held back from section 5, which the CED turns out to
+ // cover without a line of their own: a nominal in Spec-TP and a PP adjoined to
+ // V-bar are improperly governed domains for exactly the reason a sentential
+ // subject and an adjunct clause are. The second is the more telling — it
+ // crosses only one bounding node, so Subjacency says nothing and the CED is
+ // the whole of the explanation.
+ ['island_subject_nonclausal',       1, '主语孤岛（非小句）：Spec-TP 的 NP'],
+ ['island_adjunct_nonclausal',       1, '附加语孤岛（非小句）：附加于 V′ 的 PP'],
+ // (20a-c): the STRONG island row. All three extractions out of one relative
+ // clause, and the point is that they come out alike — an object no better than
+ // a subject or an adjunct. That is what the CED contributes and Subjacency
+ // cannot: Subjacency counts the same for a weak island, where the object IS
+ // better. Each of the three violates Subjacency and the CED and nothing else.
+ ['island_relclause_object',         1, '(20a) 关系从句·提取宾语'],
+ ['island_relclause_subject',        1, '(20b) 关系从句·提取主语'],
+ ['island_relclause_adjunct',        1, '(20c) 关系从句·提取状语']].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const v = load(f).api.checkCED();
+  const pass = v.length === row[1];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('CED ' + row[2]).padEnd(44) +
+    ' ' + v.length + (pass ? '' : '   应为 ' + row[1]));
+  pass ? ok++ : bad++;
+});
+
+// THE CED NAMES THE ISLAND TOO, since it is the only reporter for two of the
+// five in section 5 — a nominal in Spec-TP and a phrase adjoined to V-bar are
+// caught by nothing else, and one of them crosses too few bounding nodes for
+// Subjacency to say anything at all. The names are positions, which is what the
+// handout's names for these islands are. Clausal and non-clausal share a name:
+// they are one configuration, and two names would suggest two mechanisms.
+[['island_subject_nonclausal',      'subjectIsland'],
+ ['island_adjunct_nonclausal',      'adjunctIsland'],
+ ['subjacency_sentential_subject',  'subjectIsland'],
+ ['subjacency_adjunct_after',       'adjunctIsland'],
+ ['subjacency_relative_clause',     'complexNPRelative']].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const v = load(f).api.checkCED();
+  const got = v.length ? v[0].island : null;
+  const pass = got === row[1];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('CED 域类型 ' + row[0]).padEnd(44) +
+    ' ' + String(got) + (pass ? '' : '   应为 ' + row[1]));
+  pass ? ok++ : bad++;
+});
+
+// A SISTERLESS BAR LEVEL IS NOTATION, NOT STRUCTURE. Writing V-bar under a VP
+// that has no specifier is strict X-bar bookkeeping; leaving it out does not
+// claim it is absent, only that it was not worth drawing. So every judgement
+// must come out the same either way, and this checks it over every example
+// tree by stripping the sisterless bar levels and re-judging.
+//
+// A bar level WITH a sister is a different matter and must not be touched: in
+// [N-bar [N-bar books] [CP ...]] the inner one is what makes the clause a
+// relative clause rather than a complement of the noun, and removing it flips
+// the CED. The test below removes only nodes that are their parent's only child.
+{
+  let same = 0; const drifted = [];
+  fs.readdirSync(path.join(__dirname, '..', 'examples'))
+    .filter(f => f.endsWith('.json')).sort().forEach(function (f) {
+    const file = path.join(__dirname, '..', 'examples', f);
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const mk = () => { const o = {}; Object.keys(doc.data.nodes)
+      .forEach(k => o[k] = JSON.parse(JSON.stringify(doc.data.nodes[k]))); return o; };
+    const A = mk(), B = mk();
+    let n = 0;
+    Object.keys(B).slice().forEach(function (k) {
+      const nd = B[k]; if (!nd) return;
+      if (!/[\u2032\u2033']$/.test(String(nd.label || ''))) return;
+      const par = B[String(nd.parentId)];
+      if (!par || (par.children || []).length !== 1) return;   // only child: no sister
+      (nd.children || []).forEach(c => { B[String(c)].parentId = par.id; });
+      par.children = nd.children.slice();
+      delete B[k]; n++;
+    });
+    if (!n) return;
+    const judge2 = st => {
+      const api2 = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
+        BODY + '\nreturn {checkSubjacency, checkCED, checkECP, checkOtherIslands};')(
+        st, { nonfiniteT:['to'], abarHeads:['C','Top','Foc'],
+              complementisers:['that','if','whether','for'],
+              boundingNodes:['TP','IP','NP','DP'],
+              coordinationLabels:['&P','ConjP','CoordP','&'],
+              bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'] },
+        ['V','N','A','Adj','P','Adv'], 'gc');
+      return [api2.checkSubjacency().length, api2.checkCED().length,
+              api2.checkECP().length, api2.checkOtherIslands().length].join('/');
+    };
+    const a4 = judge2(A), b4 = judge2(B);
+    if (a4 === b4) same++; else drifted.push(f + ' ' + a4 + '→' + b4);
+  });
+  const pass = drifted.length === 0;
+  console.log((pass ? '  正确  ' : '  不符  ') + '省略无姐妹的杠层不改变任何判定'.padEnd(40) +
+    ' ' + same + ' 棵一致' + (pass ? '' : '   变了：' + drifted.join(', ')));
+  pass ? ok++ : bad++;
+}
+
+// THE HANDOUT'S OWN TABLE, section 4. Ten rows of three columns and a total,
+// and the best acceptance test there is: it fixes not only how many constraints
+// each sentence violates but WHICH, so a total that comes out right for the
+// wrong reasons is caught.
+//
+// A caveat that belongs with it. The table is stated before Relativized
+// Minimality is introduced, so its ECP column assumes the rigid version, under
+// which C-that blocks. The program follows section 6 instead. The two agree on
+// every row here anyway, because a relative clause has an operator in Spec-CP
+// and an operator blocks under either version — but a bare complement clause
+// with nothing in its specifier would part company, and that is the that-trace
+// effect, which the handout itself says needs another account.
+[['island_relclause_object',       1, 1, 0, 2, '(20a) 关系从句·宾语'],
+ ['island_relclause_subject',      1, 1, 1, 3, '(20b) 关系从句·主语'],
+ ['island_relclause_adjunct',      1, 1, 1, 3, '(20c) 关系从句·状语'],
+ ['subjacency_wh_island',          1, 0, 1, 2, '(18b) wh-孤岛·主语'],
+ ['subjacency_complement_of_noun', 1, 0, 0, 1, '(19a) 名词补语从句·宾语'],
+ ['subjacency_adjunct_when',       1, 1, 1, 3, '(21b) 附加语从句·主语'],
+ ['subjacency_sentential_subject', 1, 1, 0, 2, '(22a) 句子性主语·宾语']].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const a3 = load(f).api;
+  const sj = a3.checkSubjacency().length, ced = a3.checkCED().length, ecp = a3.checkECP().length;
+  const pass = sj === row[1] && ced === row[2] && ecp === row[3] && (sj + ced + ecp) === row[4];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('教案表 ' + row[5]).padEnd(40) +
+    ' S-j=' + sj + ' CED=' + ced + ' ECP=' + ecp + ' 合计=' + (sj + ced + ecp) +
+    (pass ? '' : '   应为 ' + row[1] + '/' + row[2] + '/' + row[3] + ' 共 ' + row[4]));
+  pass ? ok++ : bad++;
+});
+
+// HOW MANY CONSTRAINTS EACH TREE VIOLATES. Three is the handout's `horrible`
+// band: extraction of a subject out of an adjunct clause violates Subjacency
+// (two bounding nodes), the CED (an adjoined domain) and the ECP (a subject is
+// not theta-governed and the specifier it would have escaped through is taken). This is the raw material of the
+// handout's grading in section 4 — one violation is marginal, two is out — and
+// the reason the checks have to stay separate rather than merge into a single
+// locality verdict. The grammatical long extraction must come out at zero, and
+// it is the case worth guarding: an earlier version had `that` blocking its
+// antecedent-government, which is precisely what Relativized Minimality exists
+// to prevent.
+[['island_relclause_object',  2],
+ ['island_relclause_subject', 3],
+ ['island_relclause_adjunct', 3],
+ ['subjacency_successive_cyclic_ok', 0],
+ ['subjacency_wh_island',            2],
+ ['subjacency_adjunct_when',         3],
+ ['subjacency_relative_clause_op',   3],
+ ['island_coordinate_first',         1],
+ ['island_freezing_topicalised',     3]].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const a2 = load(f).api;
+  // Every constraint, CED included — it was added after this counter was
+  // written and the totals were quietly short by one wherever a strong island
+  // was involved.
+  const n = a2.checkSubjacency().length + a2.checkECP().length +
+            a2.checkOtherIslands().length + a2.checkCED().length;
+  const pass = n === row[1];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('违规条数 ' + row[0]).padEnd(44) +
+    ' ' + n + (pass ? '' : '   应为 ' + row[1]));
   pass ? ok++ : bad++;
 });
 

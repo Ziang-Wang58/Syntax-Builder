@@ -1,0 +1,337 @@
+{
+ "version": 1,
+ "app": "syntax-builder",
+ "savedAt": "2026-08-09T08:11:26.162Z",
+ "docName": "(21b) * Who did you visit Japan because t had a great plan   [wh-subject]",
+ "data": {
+  "nextId": 24,
+  "nodes": {
+   "1": {
+    "id": 1,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": null,
+    "children": [
+     2,
+     3
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "2": {
+    "id": 2,
+    "label": "NP",
+    "word": "Who",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "movementGroup": "i",
+    "isCopy": true
+   },
+   "3": {
+    "id": 3,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [
+     4,
+     5
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "4": {
+    "id": 4,
+    "label": "C",
+    "word": "did",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "5": {
+    "id": 5,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [
+     6,
+     7
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "6": {
+    "id": 6,
+    "label": "NP",
+    "word": "you",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "7": {
+    "id": 7,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [
+     8,
+     9
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "8": {
+    "id": 8,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "9": {
+    "id": 9,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [
+     11,
+     14
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "11": {
+    "id": 11,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [
+     12,
+     13
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "12": {
+    "id": 12,
+    "label": "V",
+    "word": "visit",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "13": {
+    "id": 13,
+    "label": "NP",
+    "word": "Japan",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "14": {
+    "id": 14,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [
+     15,
+     16
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "15": {
+    "id": 15,
+    "label": "AdvP",
+    "word": "because",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 14,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "16": {
+    "id": 16,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 14,
+    "children": [
+     17,
+     18
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "17": {
+    "id": 17,
+    "label": "C",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 16,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "18": {
+    "id": 18,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 16,
+    "children": [
+     19,
+     20
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "19": {
+    "id": 19,
+    "label": "NP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 18,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "i"
+   },
+   "20": {
+    "id": 20,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 18,
+    "children": [
+     21,
+     22
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "21": {
+    "id": 21,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 20,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "22": {
+    "id": 22,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 20,
+    "children": [
+     23
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "23": {
+    "id": 23,
+    "label": "V",
+    "word": "had a great plan",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 22,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   }
+  },
+  "firstSide": "left",
+  "movementMeta": {},
+  "annotations": [],
+  "nextAnnotationId": 1
+ }
+}

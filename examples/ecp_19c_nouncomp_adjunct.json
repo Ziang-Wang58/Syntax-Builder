@@ -1,0 +1,411 @@
+{
+ "version": 1,
+ "app": "syntax-builder",
+ "savedAt": "2026-08-09T08:11:26.161Z",
+ "docName": "(19c) * When did you hear the rumor that Sue scolded Mary t   [wh-adjunct]",
+ "data": {
+  "nextId": 29,
+  "nodes": {
+   "1": {
+    "id": 1,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": null,
+    "children": [
+     2,
+     3
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "2": {
+    "id": 2,
+    "label": "AdvP",
+    "word": "When",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "movementGroup": "j",
+    "isCopy": true
+   },
+   "3": {
+    "id": 3,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 1,
+    "children": [
+     4,
+     5
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "4": {
+    "id": 4,
+    "label": "C",
+    "word": "did",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "5": {
+    "id": 5,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 3,
+    "children": [
+     6,
+     7
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "6": {
+    "id": 6,
+    "label": "NP",
+    "word": "you",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "7": {
+    "id": 7,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 5,
+    "children": [
+     8,
+     9
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "8": {
+    "id": 8,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "9": {
+    "id": 9,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 7,
+    "children": [
+     10,
+     11
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "10": {
+    "id": 10,
+    "label": "V",
+    "word": "hear",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "11": {
+    "id": 11,
+    "label": "NP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 9,
+    "children": [
+     12,
+     13
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "12": {
+    "id": 12,
+    "label": "Det",
+    "word": "the",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "13": {
+    "id": 13,
+    "label": "N'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 11,
+    "children": [
+     14,
+     15
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "14": {
+    "id": 14,
+    "label": "N",
+    "word": "rumor",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 13,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "15": {
+    "id": 15,
+    "label": "CP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 13,
+    "children": [
+     16,
+     17
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "16": {
+    "id": 16,
+    "label": "AdvP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 15,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "j"
+   },
+   "17": {
+    "id": 17,
+    "label": "C'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 15,
+    "children": [
+     18,
+     19
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "18": {
+    "id": 18,
+    "label": "C",
+    "word": "that",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 17,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "19": {
+    "id": 19,
+    "label": "TP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 17,
+    "children": [
+     20,
+     21
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "20": {
+    "id": 20,
+    "label": "NP",
+    "word": "Sue",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 19,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "21": {
+    "id": 21,
+    "label": "T'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 19,
+    "children": [
+     22,
+     23
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "22": {
+    "id": 22,
+    "label": "T",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 21,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "23": {
+    "id": 23,
+    "label": "VP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 21,
+    "children": [
+     25,
+     28
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "25": {
+    "id": 25,
+    "label": "V'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 23,
+    "children": [
+     26,
+     27
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "26": {
+    "id": 26,
+    "label": "V",
+    "word": "scolded",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 25,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "27": {
+    "id": 27,
+    "label": "NP",
+    "word": "Mary",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": true,
+    "triangleScale": 1,
+    "parentId": 25,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
+   },
+   "28": {
+    "id": 28,
+    "label": "AdvP",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 23,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true,
+    "isTrace": true,
+    "movementGroup": "j"
+   }
+  },
+  "firstSide": "left",
+  "movementMeta": {},
+  "annotations": [],
+  "nextAnnotationId": 1
+ }
+}

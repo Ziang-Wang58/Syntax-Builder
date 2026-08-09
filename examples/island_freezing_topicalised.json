@@ -4,7 +4,7 @@
  "savedAt": "2026-08-08T05:38:07.413Z",
  "docName": "Whose books do you think that reviews of t John never reads  (topicalised, frozen)",
  "data": {
-  "nextId": 32,
+  "nextId": 34,
   "nodes": {
    "1": {
     "id": 1,
@@ -223,7 +223,7 @@
     "parentId": 13,
     "children": [
      16,
-     23
+     32
     ],
     "isLeaf": false,
     "isHead": false
@@ -341,7 +341,7 @@
     "belowWords": [],
     "triangle": false,
     "triangleScale": 1,
-    "parentId": 15,
+    "parentId": 32,
     "children": [
      24,
      25
@@ -464,6 +464,35 @@
     "isHead": true,
     "isTrace": true,
     "movementGroup": "j"
+   },
+   "32": {
+    "id": 32,
+    "label": "Top'",
+    "word": "",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 15,
+    "children": [
+     33,
+     23
+    ],
+    "isLeaf": false,
+    "isHead": false
+   },
+   "33": {
+    "id": 33,
+    "label": "Top",
+    "word": "∅",
+    "aboveWords": [],
+    "belowWords": [],
+    "triangle": false,
+    "triangleScale": 1,
+    "parentId": 32,
+    "children": [],
+    "isLeaf": true,
+    "isHead": true
    }
   },
   "firstSide": "left",

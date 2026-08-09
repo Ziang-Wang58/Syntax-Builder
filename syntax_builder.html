@@ -187,6 +187,12 @@
   /* Explanatory line under a menu item. Some options cannot be understood
      from a name alone; showing the two resulting shapes is more direct than
      describing them. */
+  .menu-dropdown-sub { padding-left: 30px; }
+  /* WITH THE MASTER SWITCH OFF, a sub-item keeps its tick but stops doing
+     anything, and an untouched tick reads as `this is in effect`. Greyed, the
+     tick still records the choice — it comes back when islands are switched on
+     again — while saying plainly that it is not doing anything now. */
+  .menu-dropdown-sub.is-inactive { opacity: 0.42; }
   .menu-dropdown-hint {
     font-size: 11px;
     line-height: 1.55;
@@ -1902,6 +1908,24 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v233e (2026-08-07) — COLOURING FOLLOWS THE LISTING, and the legend follows the colouring. With a principle switched off its violations were no longer listed and drew no star, but the tree stayed painted and the legend went on explaining a colour for something that was not being reported. The colour sets are now filled only for principles being listed, which takes the legend with them without needing a rule of its own — it exists to explain colours, so it disappears when they do. The gate that forbids a sub-switch from deciding whether anything is LOOKED FOR had to learn the difference between that and deciding what is SHOWN; it was checked afterwards by putting a sub-switch back into a real gating condition, which it caught.');
+  console.log('[Syntax Builder] build v233d (2026-08-07) — The island really is found under the master switch now. v233a freed the PIPELINE from the sub-switches and left three other places gated by them: the pass that runs before the tree is drawn, which is where Subjacency and the ECP are actually computed so the labels know what to colour; the test for whether anything is worth checking at all; and the question the CED asks about whether Subjacency has already named the island. With the three principles switched off those arrays came back empty and nothing was reported, which is exactly the fault v233a set out to fix. The gate now forbids a sub-switch from appearing in any condition that decides whether something is LOOKED FOR — they may appear only where what is LISTED is chosen, and on the tick in the menu. Also: a locality report with no island name no longer gets an island heading. A long movement drawn without its intermediate trace, or an extraction from an object nominal, are reported by Subjacency without being island effects, and heading them `Island` would assert something the program did not find.');
+  console.log('[Syntax Builder] build v233c (2026-08-07) — With the island check off, the three principles under it go grey. They kept a tick identical to the one above them while doing nothing at all, and a tick that looks the same in both states reads as `this is in effect`. Greying keeps the choice recorded — the ticks come back untouched when islands are switched on again — while saying plainly that they are not doing anything at the moment. The alternative, giving sub-items a different symbol altogether, marks the level but not the state, and the state is what was misleading.');
+  console.log('[Syntax Builder] build v233b (2026-08-07) — The notice says what it is talking about. It opened with the name of the island — complex NP, relative clause — and a reader had no way to know the line was about an island at all, since the word appeared nowhere in it. It now leads with Island. And the three sub-items lose their parentheses: each had a gloss saying what it was for, written when the four checks sat side by side and each had to introduce itself, but the heading above them now reads check for islands and the gloss said it a second and third and fourth time. A name is enough once the structure places it.');
+  console.log('[Syntax Builder] build v233a (2026-08-07) — THE ISLAND IS FOUND UNDER THE MASTER SWITCH, whatever the three beneath it say. v233 gated detection on the sub-switches, so turning all three off reported nothing at all — on a tree with a plain relative-clause island. That is backwards: switching the explanations off asks to see the island without the reasons, not to see no island. The island is the phenomenon and the principles are accounts of it, which was the whole point of putting one above the other. All four checks now run whenever the master switch is on; a sub-switch decides only whether its principle is LISTED, and a silenced one still contributes the name and draws no mark on the tree. The explanatory paragraph under the menu item is gone: a hint that has to explain the structure of the menu is a sign the structure was not clear, and now that it is, the words were only taking up room.');
+  console.log('[Syntax Builder] build v233 (2026-08-07) — AN ISLAND IS A PHENOMENON AND THE THREE PRINCIPLES ARE EXPLANATIONS OF IT, and the menu now says so. Four switches side by side had put the two on one level, and the fourth of them was named by exclusion from its neighbours — other island constraints, though all four were about islands. Checking for islands is the master switch; Subjacency, the CED and the ECP sit under it and each gives a reason. The Left Branch Condition, the Coordinate Structure Constraint and freezing belong to the phenomenon rather than to any principle, since the handout states them as configurations rather than deriving them, so they come on with the island check and have no switch of their own — which is what dissolves the residual category. THE NOTICE FOLLOWS THE SAME SHAPE: the island, then the principles it falls foul of, then the nodes. Listing every violation side by side made one island read as several problems and repeated its name once per constraint. A configurational constraint has no principle to list and the middle is simply left out. Only locality reads this way; the binding conditions share this notice and keep the plain list, being about something else.');
+  console.log('[Syntax Builder] build v232e (2026-08-07) — THE CED NAMES THE ISLAND IT FOUND. Two of the five island types in section 5 had no name in the interface: a nominal in Spec-TP and a phrase adjoined to V-bar are caught by the CED and by nothing else, and one of them crosses too few bounding nodes for Subjacency to say anything at all, so a reader saw only that some domain was improperly governed. The names are positions, which is what the names for these islands are in the first place: a subject island is a domain in a specifier, an adjunct island an adjoined one, a relative clause a clause adjoined inside a nominal. THE NAME IS APPENDED ONLY WHERE SUBJACENCY HAS NOT ALREADY GIVEN ONE. Sixteen of the example trees are named by both constraints and three by the CED alone; showing one island twice in one line would read as two. Clausal and non-clausal share a name, since they are one configuration and a reader is looking at one tree — two names would suggest two mechanisms where the handout has one, listing them separately only because its sections are organised by example.');
+  console.log('[Syntax Builder] build v232d (2026-08-07) — A SISTERLESS BAR LEVEL IS NOTATION, NOT STRUCTURE, and there is now a test saying so. Writing V-bar under a VP with no specifier is strict X-bar bookkeeping; leaving it out does not claim the level is absent, only that it was not worth drawing, and no judgement should turn on the difference. Checked over every example tree by stripping the sisterless bar levels and judging again: thirty-two trees, not one verdict moves. A bar level WITH a sister is a different matter and must be drawn, because it carries a distinction the theory makes: in the nominal of a relative clause the inner bar level is what makes the clause adjoined rather than the complement of the noun, and removing it flips the CED from violated to satisfied. The two cases look alike on a page and are told apart by whether the node has a sister, which is what the test uses.');
+  console.log('[Syntax Builder] build v232c (2026-08-07) — THE TABLE IN SECTION 4 IS NOW AN ACCEPTANCE TEST. It is the best one available: ten rows fixing not only how many constraints each sentence violates but WHICH, so a total that comes out right for the wrong reasons is caught. Seven rows have trees and all seven agree, column by column. Getting there needed one correction and one caveat. THE RELATIVE CLAUSES HAD NO OPERATOR. They were drawn from the bare bracket strings in (20), which show only that and the clause, and without something in Spec-CP there is no A-bar intervener, so the ECP came out satisfied where the table says violated. A relative clause has an operator in its specifier — the handout draws one in its own second analysis of (20c) — and with it the numbers agree. Adding it exposed the coreference confusion for the third time: an operator and the noun it is coindexed with must not share a MOVEMENT index, or the noun joins the chain and the clause reports itself as an extraction domain. THE CAVEAT is that the table predates Relativized Minimality, so its ECP column assumes the rigid version under which C-that blocks, while the program follows section 6. They agree on every row here because an operator blocks under either version; a bare complement clause with an empty specifier would part company, and that is the that-trace effect, which the handout says needs another account anyway.');
+  console.log('[Syntax Builder] build v232b (2026-08-07) — The three extractions out of one relative clause join the example trees, and they are the row that makes the case for the CED: an object, a subject and an adjunct taken out of the same strong island, all coming out alike at two violations each, Subjacency and the CED. Subjacency alone counts the same for a weak island, where the object IS better, so the strong island effect is the CED\'s to explain and this is what that looks like. Two things surfaced while checking them. The violation counter had been adding Subjacency, the ECP and the other islands but not the CED, which was written after it, so every total involving a strong island had been quietly one short. And the topicalisation fixture had a TopP with two daughters and no head layer, which made its TP read as adjoined rather than as the complement of Top, so the CED reported it twice over; the tree was at fault, not the check. Three of the trees turn out to sit in the handout\'s third band — subject out of an adjunct clause violates Subjacency, the CED and the ECP together — which is what `horrible` means there.');
+  console.log('[Syntax Builder] build v232a (2026-08-07) — The two island types held back from section 5 turn out to need no code of their own: the CED already covers them, and they are now example trees rather than a pending task. A nominal in Spec-TP and a PP adjoined to V-bar are improperly governed domains for exactly the reason a sentential subject and an adjunct clause are, which is why the handout lists all four together. This is a consequence of what counts as a DOMAIN here — every maximal projection on the path from the trace to its antecedent, not only the clauses — and the handout supports that reading by putting non-clausal cases in the same list. Most of those projections are complements and pass without comment; only one in a specifier or an adjunct position reports. The adjunct case is the more telling of the two: it crosses a single bounding node, so Subjacency says nothing at all, and before the CED the program was silent on a sentence the handout stars. That silence is now filled by the constraint that was meant to fill it.');
+  console.log('[Syntax Builder] build v232 (2026-08-07) — THE CONDITION ON EXTRACTION DOMAIN, which completes the locality lecture apart from the two island types held back for it. A phrase may be extracted from a domain only if the DOMAIN is properly governed, and the subject of the condition is the container, not the thing taken out of it — where the element sat inside is the ECP business, and confusing the two is the easiest mistake here. Proper government of a domain is theta-government and theta-government is complement-hood, so the condition reduces to a question already answered for the ECP: complement, or specifier or adjunct? The handout six cases fall straight out of it — complement clause of a verb, wh-island and complement clause of a noun are properly governed; sentential subject, adjunct clause and relative clause are not — and that is the weak against strong island split, which is exactly what Subjacency could not draw, counting the same for all six while the object extractions differ. Two corrections while building it. A specifier is at the EDGE of its domain, not inside it, so the projection an antecedent lands in is not crossed; without that a relative clause reported itself as an extraction domain for its own operator. And one report per chain rather than per step, since the grading counts constraints violated and a long movement passes the same bad domain once. A fixture was wrong too: the operator and the noun it is coindexed with were sharing a movement index, so coreference read as movement — the same confusion of the two index systems as the Italian relative, and again the tree was at fault rather than the engine.');
+  console.log('[Syntax Builder] build v231d (2026-08-07) — The violation star is MEASURED rather than estimated. Three builds went into placing it and each got closer without arriving: the node footprint is max(label, word, 24) and can carry a triangle base, so it was far too wide; labelWidth is taken from the stored label, which for a trace under the t style is the original one while the canvas draws a single italic t; and an estimate plus a guessed allowance for the subscript came back only nearly right. It now asks measureTextReal for the real glyph width of the text that will actually be drawn, italics and subscript included — the same machinery the layout uses, with the same fallback where there is no canvas. The gate forbids going back to a footprint or an estimate. Geometry cannot be verified here, so this is described as a change of method and not as a fix; the reader has the last word on it.');
+  console.log('[Syntax Builder] build v231c (2026-08-07) — The violation star is placed by the width of what is DRAWN, which is the fix v231b should have been. That build moved it from the node footprint to labelWidth, and labelWidth is measured on node.label — which for a trace is the ORIGINAL label. Under the t trace style the canvas draws one italic t and a subscript while the stored label may still read AdvP, four characters wide, so the star stayed out to the left of the very nodes the branch exists to serve. It now measures the text the canvas will actually put there, and adds the subscript. Also: the ECP legend note said neither route to proper government is open, which is chattier than the rest of the interface; it now states the fact — theta-government does not hold either, the trace is not the complement of a head. Geometry cannot be checked without a browser, and saying it was fixed once already without being able to see it is what produced this second build.');
+  console.log('[Syntax Builder] build v231b (2026-08-07) — Three things a reader saw and the tests could not. THE VIOLATION STAR SAT OUT IN EMPTY SPACE beside a trace: with no word it hugged the node footprint, which is max(label, word, 24) and may carry a triangle base, so on a label as narrow as a t and a subscript it was pushed half a node to the left. It hugs the label width now. THE TRACE IS CALLED WHAT THE CANVAS CALLS IT — t with the chain index as a subscript, not `trace of why`, which read well but matched nothing on screen; the notice exists to send a reader to a node. AND THE ECP HAS ITS OWN LEGEND SECTION, so a tree violating both constraints no longer shows only the Subjacency one. Giving it a section meant giving it something to explain, so the element that blocks the antecedent-government is now coloured on the tree: the message names it and a reader should not have to hunt for it. Computed before the tree is drawn and reused by the pipeline, as Subjacency is, so what is coloured and what is reported cannot drift apart. All three are display, and display is the part the gates cannot see — every one of these came from someone looking at the screen.');
+  console.log('[Syntax Builder] build v231a (2026-08-07) — A TRACE IS NAMED AFTER ITS CHAIN in the violation notice, not after its label. The notice took each node word and fell back to its label, and a trace has no word, so a reader saw `AdvP (ECP)` — uninformative, since a tree may hold several, and inconsistent with the entry beside it: Subjacency reports on the landing site and said `why` while the ECP reports on the trace, though the two concern one and the same movement. It now reads `trace of why`, so both entries name the same thing and the pair reads as what it is, one movement violating two constraints. This was not a decision anyone made — it fell out of where each check happens to report — which is why it took a reader looking at the notice to see it.');
+  console.log('[Syntax Builder] build v231 (2026-08-07) — THE EMPTY CATEGORY PRINCIPLE. A wh-trace must be properly governed, which is theta-government or antecedent-government, and one route is enough. THETA-GOVERNMENT TURNED OUT TO BE COMPLEMENT-HOOD and nothing more: the handout draws the three positions and gives each its reason — an object is governed by the verb and takes a theta role from it, a subject in Spec-TP takes a role but is not governed, being outside VP, an adjunct is governed but takes no role. Only the complement has both, and complement-hood is on the page, so no lexicon of theta grids was needed and the ECP came in far lighter than estimated. That split IS the handout table: an object trace is never an ECP violation, a subject or adjunct trace lives or dies by its antecedent, which is why an object out of a weak island is merely marginal while a subject or adjunct is out. Antecedent-government is v230 machinery, so the whole of it rests on Relativized Minimality rather than on the rigid version the handout states and then disowns. One fault found on the way, and it is the third of its kind: an intermediate trace drawn with the bare label Spec has no prime and no P, so it read as a HEAD, the antecedent came out typed as a head, every head in the tree became a potential intervener, and that blocked the handout own grammatical long extraction. A moved head is still a head — have in C must be blocked by could — so the fix is not to exclude traces wholesale but to type a trace by the position it SITS IN. isSyntacticHead is untouched: thirty call sites depend on it, and the exclusion belongs where the question is asked. Nothing already judged changes. The example gate now also counts how many constraints each tree violates, which is the raw material of the grading in section 4 and the reason these checks must stay separate.');
+  console.log('[Syntax Builder] build v230 (2026-08-07) — RELATIVIZED MINIMALITY, as machinery, judging nothing yet. The handout divides locality in two: island effects stated over impenetrable domains, which are done, and intervention effects stated over intervening categories, which start here and which the ECP will rest on. The rigid version of Minimality — any closer potential governor blocks — cannot be what is meant, and the handout says so three times while using it: an adjunct crosses that, an intermediate trace is reached past four heads, a raised subject past to and be likely. Implemented literally, almost no antecedent-government would survive; a reader found the third of those and it was confirmed by measuring the tree. The relativized version asks what an intervener could ITSELF have been. A head blocks head-government, an A-specifier blocks from an A-position, an A-bar specifier from an A-bar position. The type of a position was already being computed for other purposes, so this is that answer used as a filter rather than anything new. Only specifiers can intervene: a complement is not a landing site. All nine examples of the handout section 6 are in the corpus, across all three dependency types, and each checks not only the verdict but WHICH element does the blocking — could, it, what, because, how — since the handout names one every time and being right for the wrong reason is worth nothing. Nothing already judged changes: no check consults any of this yet.');
   console.log('[Syntax Builder] build v229a (2026-08-07) — A LEFT BRANCH IS RECOGNISED WHEN ITS TRACE CARRIES NO LABEL, which is how the handout draws it: a bare t sits under N-bar with nothing written above it. An unlabelled node reads as a head, so the trace of the very modifier the constraint is about was being excluded as though it were the noun itself, and the handout\'s own adjective example went unreported. A trace is never a head position; the test now says so. This is the same shape of fault as the unlabelled subordinator in v222b, found the same way — by a reader drawing the handout\'s tree rather than the bracket string that had been written to match it — and both come of asking what a node is LABELLED when the question is what it IS. The handout\'s drawing joins the example trees.');
   console.log('[Syntax Builder] build v229 (2026-08-07) — THREE MORE ISLANDS, NAMED RATHER THAN DERIVED: the Left Branch Condition, the Coordinate Structure Constraint, and the freezing effect. Each is stated over a configuration, so each is visible in a drawing without appeal to proper government — which matters, because the CED rests on proper government, proper government on Minimality, and the handout revises its own Minimality two sections after stating it. Naming what is on the page costs nothing a later revision could take back. A left branch is the first daughter of a nominal when it is not the head and not a bar level; the bar mark is what separates the two, since category will not (a possessive is itself nominal) and neither will asking for a maximal projection, because maxProjectionOf walks up through same-category parents and reads a possessive and the nominal above it as one line. Both readings of the handout count here: it moves the whole modifier in both of its examples while its prose says extraction FROM one, and covering only the prose would have caught neither example. Coordinate labels are a theory setting, since the notation varies and none of the spellings is the correct one. Freezing needs no new machinery at all: a trace inside a constituent that is itself the moved member of another chain. One switch for the three, not three: they are one body of description, and the interface should not give a display detail more weight than the theory does. Six example trees, including the pair that isolates freezing — the same extraction, fine until the phrase around it is topicalised.');
   console.log('[Syntax Builder] build v228 (2026-08-07) — A RELATIVE CLAUSE AND A COMPLEMENT CLAUSE OF A NOUN ARE NOW TOLD APART, and the earlier claim that a tree cannot tell them apart was wrong. It was based on what sits in Spec-CP, which says nothing when the specifier holds only the chain own trace — the case of the handout first analysis of (4b), a relative clause that the program could describe only as a complex NP. The difference is in the ATTACHMENT: a complement clause is the sister of the noun, a relative clause adjoins to the bar level. That is the structural face of the difference a reader is taught to hear, since a relative clause has a gap inside it bound by the head noun and so modifies rather than completes, and modifiers adjoin. The information was on the page the whole time and was being looked for in the wrong place. It is the SAME test that separates an adjunct clause from a complement clause over a verb, so there is now one function doing both rather than two that could drift. Where a drawing does not make the distinction — a clause with no sister at all — the answer goes back to the general one, which is true of either.');
@@ -2399,7 +2423,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.section': 'Chain shape',
       'menu.movement.improperCheck': 'Check for improper movement (A-bar → A)',
       'menu.movement.locality.section': 'Locality',
-      'menu.movement.subjacencyCheck': 'Check Subjacency (island effects)',
+      'menu.movement.subjacencyCheck': 'Check Subjacency',
       'menu.movement.comp.section': 'The C system',
       'menu.movement.dfcCheck': 'Check the doubly filled COMP filter',
       'menu.movement.opCheck': 'Check null operators (Op)',
@@ -2501,10 +2525,20 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.island.complexNP': 'complex NP',
       'movement.island.complexNPRelative': 'complex NP, relative clause',
       'movement.island.complexNPComplement': 'complex NP, complement clause of a noun',
+      'movement.island.subjectIsland': 'subject island',
+      'movement.island.adjunctIsland': 'adjunct island',
+      'movement.tag.ecp': 'ECP',
+      'movement.tag.ced': 'CED',
+      'menu.movement.cedCheck': 'Check the CED',
+      'movement.violation.cedSpecifier': 'CED: nothing may be extracted from {blocker}, which sits in a specifier position. A domain has to be properly governed to be extracted from, and a specifier is not. This is what makes a strong island strong: the object comes out no better than the subject or the adjunct.',
+      'movement.violation.cedAdjunct': 'CED: nothing may be extracted from {blocker}, which is adjoined. A domain has to be properly governed to be extracted from, and an adjunct is not. This is what makes a strong island strong: the object comes out no better than the subject or the adjunct.',
+      'menu.movement.ecpCheck': 'Check the ECP',
+      'movement.violation.ecpBlocked': 'ECP: this trace is neither theta-governed nor antecedent-governed. It is not the complement of a head, so no head theta-governs it, and {blocker} stands between it and its antecedent — an intervener of the same kind, which is what Relativized Minimality lets block.',
+      'movement.violation.ecpUngoverned': 'ECP: this trace is neither theta-governed nor antecedent-governed. It is not the complement of a head, so no head theta-governs it, and its antecedent does not c-command it from close enough to govern it.',
       'movement.island.leftBranch': 'Left Branch Condition',
       'movement.island.coordinate': 'Coordinate Structure Constraint',
       'movement.island.freezing': 'Freezing effect',
-      'menu.movement.otherIslands': 'Check the other island constraints',
+      'menu.movement.islandCheck': 'Check for islands',
       'movement.violation.leftBranch': 'Left Branch Condition: a modifier on the left branch of the noun it modifies cannot be extracted, nor can anything be extracted out of one.',
       'movement.violation.coordinate': 'Coordinate Structure Constraint: nothing can be extracted out of one conjunct of a coordinate structure.',
       'movement.violation.freezing': 'Freezing: this constituent has itself been moved, and a moved constituent is an island — nothing can be extracted out of it in its derived position.',
@@ -2512,6 +2546,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.coordinationLabels.desc': 'Which labels name a coordinate structure. Notation varies and none is more correct than the others, so edit the list to match how you draw. Matched on the whole label.',
       'lexicon.coordinationLabels.affects': 'the Coordinate Structure Constraint',
       'lexicon.coordinationLabels.ph': 'e.g. &P',
+      'legend.ecp.title': 'ECP',
+      'legend.ecp.blocker': 'blocks the antecedent-government',
+      'legend.ecp.note': 'Theta-government does not hold either: the trace is not the complement of a head.',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': 'crossed by the step reported',
       'legend.subjacency.note': 'A single step may cross only one bounding node.',
@@ -2525,6 +2562,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.violation.A': 'Condition A: the anaphor {word}ᵢ is not bound in its {domain} (no coindexed c-commanding antecedent inside that domain).',
       'binding.violation.B': 'Condition B: the pronoun {word}ᵢ is bound in its {domain} (it must be free there).',
       'binding.violation.C': 'Condition C: the R-expression {word}ᵢ is bound (it must be free everywhere — no coindexed c-commander anywhere).',
+      'island.notice': 'Island: {island} — violates {principles} — {list}',
+      'island.notice.noPrinciple': 'Island: {island} — {list}',
+      'island.notice.sep': ', ',
       'binding.notice.one': '1 violation — {list}',
       'binding.notice.many': '{n} violations — {list}',
       'binding.notice.pending': '{n} constituent(s) are still unlabelled (?), so the checks are suspended.',
@@ -2830,7 +2870,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.section': '链的形状',
       'menu.movement.improperCheck': '检查不当移位（A′ → A）',
       'menu.movement.locality.section': '局部性',
-      'menu.movement.subjacencyCheck': '检查 Subjacency（孤岛效应）',
+      'menu.movement.subjacencyCheck': '检查 Subjacency',
       'menu.movement.comp.section': 'C 系统',
       'menu.movement.dfcCheck': '检查双重填充 COMP 过滤器',
       'menu.movement.opCheck': '检查空算子（Op）',
@@ -2932,10 +2972,20 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.island.complexNP': '复杂名词短语',
       'movement.island.complexNPRelative': '复杂名词短语・关系从句',
       'movement.island.complexNPComplement': '复杂名词短语・名词补语从句',
+      'movement.island.subjectIsland': '主语孤岛',
+      'movement.island.adjunctIsland': '附加语孤岛',
+      'movement.tag.ecp': 'ECP',
+      'movement.tag.ced': 'CED',
+      'menu.movement.cedCheck': '检查 CED',
+      'movement.violation.cedSpecifier': 'CED：不能从 {blocker} 中提取成分，它处在标志语位。一个域要能往外提取，必须受恰当管辖，而标志语位不受。强孤岛之所以强就在这里：提取宾语并不比提取主语或状语好。',
+      'movement.violation.cedAdjunct': 'CED：不能从 {blocker} 中提取成分，它是附加上去的。一个域要能往外提取，必须受恰当管辖，而附加语位不受。强孤岛之所以强就在这里：提取宾语并不比提取主语或状语好。',
+      'menu.movement.ecpCheck': '检查 ECP',
+      'movement.violation.ecpBlocked': 'ECP：该语迹既不受题元管辖，也不受先行词管辖。它不是任何中心语的补语，所以没有中心语题元管辖它；而 {blocker} 横在它与先行词之间——那是一个同类的干预成分，正是相对最简性允许拦路的那一种。',
+      'movement.violation.ecpUngoverned': 'ECP：该语迹既不受题元管辖，也不受先行词管辖。它不是任何中心语的补语，而它的先行词也没有从足够近的地方 c-统制它。',
       'movement.island.leftBranch': '左分支条件',
       'movement.island.coordinate': '并列结构约束',
       'movement.island.freezing': '冻结效应',
-      'menu.movement.otherIslands': '检查其他孤岛约束',
+      'menu.movement.islandCheck': '检查孤岛',
       'movement.violation.leftBranch': '左分支条件：位于所修饰名词左分支上的修饰语不能被提取，也不能从其内部提取。',
       'movement.violation.coordinate': '并列结构约束：不能从并列结构的某一个并列项中提取成分。',
       'movement.violation.freezing': '冻结效应：该成分自身已经移位，而移位过的成分就是孤岛——在它的派生位置上不能再往外提取。',
@@ -2943,6 +2993,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.coordinationLabels.desc': '哪些标签表示并列结构。记法各家不同，也没有哪一种更正确，按你自己的画法编辑即可。按整个标签匹配。',
       'lexicon.coordinationLabels.affects': '并列结构约束',
       'lexicon.coordinationLabels.ph': '例如 &P',
+      'legend.ecp.title': 'ECP',
+      'legend.ecp.blocker': '挡住了先行词管辖',
+      'legend.ecp.note': '题元管辖同样不成立：该语迹不是中心语的补语。',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': '被所报的那一步跨过的界限节点',
       'legend.subjacency.note': '一步只能跨过一个界限节点。',
@@ -2956,6 +3009,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.violation.A': '条件 A：照应语 {word}ᵢ 在其{domain}内未被约束（该域内没有与之同标且 c-统制它的先行词）。',
       'binding.violation.B': '条件 B：代词 {word}ᵢ 在其{domain}内被约束（它在该域内本应自由）。',
       'binding.violation.C': '条件 C：指称语 {word}ᵢ 被约束（它本应处处自由——任何位置都不得被同标成分 c-统制）。',
+      'island.notice': '孤岛：{island} — 违反 {principles} — {list}',
+      'island.notice.noPrinciple': '孤岛：{island} — {list}',
+      'island.notice.sep': '\u3001',
       'binding.notice.one': '1 处违反 — {list}',
       'binding.notice.many': '{n} 处违反 — {list}',
       'binding.notice.pending': '树中还有 {n} 个未标注的成分（?），判定暂不进行。',
@@ -3315,19 +3371,50 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof render === 'function') render();
   }
 
-  // The Ross-style island constraints, under one switch rather than three.
-  // They are one body of description — configurations that block extraction,
-  // each with its own name — and three menu items would give a display detail
-  // more weight in the interface than it carries in the theory.
-  var OTHER_ISLANDS_KEY = 'merge.syntaxtree.otherIslands.v1';
-  var otherIslandsCheckEnabled = (function() {
+  // AN ISLAND IS A PHENOMENON; SUBJACENCY, THE CED AND THE ECP ARE EXPLANATIONS
+  // OF IT. Four switches side by side put the two on one level, and made the
+  // fourth of them a residue — `other island constraints` named by exclusion
+  // from its neighbours, though all four are about islands. The island check is
+  // the master switch; the three principles sit under it and say why.
+  //
+  // The Left Branch Condition, the Coordinate Structure Constraint and freezing
+  // belong to the phenomenon rather than to any of the three: the handout does
+  // not derive them from a principle, it states them as configurations. They
+  // come on with the island check and have no switch of their own, which is
+  // what dissolves the residual category.
+  var ISLAND_CHECK_KEY = 'merge.syntaxtree.islandCheck.v1';
+  var islandCheckEnabled = (function() {
     var v = null;
-    try { v = localStorage.getItem(OTHER_ISLANDS_KEY); } catch (e) {}
+    try { v = localStorage.getItem(ISLAND_CHECK_KEY); } catch (e) {}
     return v === '0' ? false : true;   // default ON
   })();
-  function setOtherIslandsCheckEnabled(v) {
-    otherIslandsCheckEnabled = !!v;
-    try { localStorage.setItem(OTHER_ISLANDS_KEY, v ? '1' : '0'); } catch (e) {}
+  function setIslandCheckEnabled(v) {
+    islandCheckEnabled = !!v;
+    try { localStorage.setItem(ISLAND_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  var CED_CHECK_KEY = 'merge.syntaxtree.cedCheck.v1';
+  var cedCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(CED_CHECK_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setCedCheckEnabled(v) {
+    cedCheckEnabled = !!v;
+    try { localStorage.setItem(CED_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  var ECP_CHECK_KEY = 'merge.syntaxtree.ecpCheck.v1';
+  var ecpCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(ECP_CHECK_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setEcpCheckEnabled(v) {
+    ecpCheckEnabled = !!v;
+    try { localStorage.setItem(ECP_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
     if (typeof render === 'function') render();
   }
 
@@ -3401,6 +3488,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // any of those would need positions, and positions cannot be checked without
   // a browser (§5.3). The arrow can follow once this much is confirmed by eye.
   var subjacencyCrossedIds = {};
+
+  // WHICH ELEMENT BLOCKS AN ANTECEDENT-GOVERNMENT, for the same reason the
+  // crossed bounding nodes are marked: the message names it, and a reader
+  // should not have to hunt for it on a tree of thirty nodes.
+  var ecpBlockerIds = {};
 
   // gcActiveDomainRoot = the TP subtree id to shade, computed each render.
   var gcProbeId = null;
@@ -5878,6 +5970,296 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // ============================================================
+  // RELATIVIZED MINIMALITY (Rizzi 1990)
+  // ============================================================
+  // The handout divides locality in two. Island effects are stated over
+  // IMPENETRABLE DOMAINS — Subjacency, the CED — and those are done. Intervention
+  // effects are stated over INTERVENING CATEGORIES, and this is the machinery
+  // for those: the ECP rests on it, and so does everything after it.
+  //
+  // The rigid version says any closer potential governor blocks. It cannot be
+  // what the handout means, and the handout says so three times over while
+  // using it: the trace of an adjunct across `that` is fine although C-that
+  // intervenes; an intermediate trace is antecedent-governed from the matrix
+  // Spec-CP although four heads intervene; a raised subject reaches its trace
+  // although `to` and `be likely` intervene. Implemented literally, almost no
+  // antecedent-government would survive.
+  //
+  // The relativized version: AN INTERVENER BLOCKS ONLY WHAT IT COULD ITSELF HAVE
+  // BEEN. A head blocks head-government. An A-specifier blocks antecedent-
+  // government from an A-position. An A-bar specifier blocks it from an A-bar
+  // position. So `that` — a head — does not block an A-bar dependency, while
+  // `what` in Spec-CP does; and `to` does not block an A-dependency, while the
+  // expletive subject of super-raising does.
+  //
+  // The type of a position is already computed for other purposes:
+  // landingKindOf answers A or A-bar for any node, and isSyntacticHead answers
+  // the third. Relativized Minimality is that answer used as a filter.
+
+  // Which class of dependency does a position belong to, for intervention:
+  // 'head', 'A', or 'A-bar'.
+  function interventionTypeOf(nodeId) {
+    var n = nodes[nodeId];
+    if (!n) return null;
+    // A TRACE IS NEVER A HEAD POSITION, whatever its label happens to be. An
+    // intermediate trace is often drawn with the bare label `Spec`, which has
+    // no prime and no P and so reads as a head; the antecedent then came out
+    // typed as `head`, every head in the tree became a potential intervener,
+    // and `that` blocked the very dependency Relativized Minimality exists to
+    // let through. isSyntacticHead is not changed for this — thirty other call
+    // sites depend on it — the exclusion belongs where the question is asked.
+    // A MOVED HEAD IS STILL A HEAD — the antecedent in (39c) is `have` in C, and
+    // `could` must block it. What must NOT count as a head is a trace that only
+    // looks like one: an intermediate trace is often drawn with the bare label
+    // `Spec`, which carries no prime and no P and so reads as a head position.
+    // The two are told apart by the head test on the node the trace SITS IN,
+    // not by the label the trace itself happens to carry.
+    if (n.isCopy && isSyntacticHead(n)) return 'head';
+    if (!n.isTrace && isSyntacticHead(n)) return 'head';
+    if (n.isTrace) {
+      var par = nodes[n.parentId];
+      // A head position has a head sister only in the sense that it IS the head
+      // slot: its parent is a bar level and it is the first daughter.
+      if (par && barLevelOfLabel(plainLabelOf(par)) === 1 &&
+          (par.children || [])[0] === n.id) return 'head';
+    }
+    return landingKindOf(nodeId) === 'A-bar' ? 'A-bar' : 'A';
+  }
+
+  // Is this node in a position that could host an antecedent of the given type?
+  // A head for head-government; otherwise a SPECIFIER of the matching type — a
+  // complement or an adjunct is not a landing site and cannot be an intervener.
+  function isPotentialAntecedentFor(nodeId, kind) {
+    var n = nodes[nodeId];
+    if (!n) return false;
+    if (kind === 'head') return isSyntacticHead(n);
+    if (isSyntacticHead(n)) return false;
+    var par = nodes[n.parentId];
+    if (!par || (par.children || [])[0] !== n.id) return false;
+    // A SPECIFIER, WHICH IS NOT THE SAME AS A FIRST DAUGHTER. The first daughter
+    // of a BAR LEVEL is the head, not a specifier: in [C' [C that] [TP ...]],
+    // `that` came out as an A-bar specifier and blocked the very dependency
+    // Relativized Minimality exists to let through — it reported the handout's
+    // own grammatical long extraction as an ECP violation. A specifier sits
+    // under the maximal projection.
+    if (barLevelOfLabel(plainLabelOf(par)) !== 2) return false;
+    return interventionTypeOf(nodeId) === kind;
+  }
+
+  // The interveners of the given kind that stand between an antecedent and its
+  // trace: nodes that c-command the trace without c-commanding the antecedent —
+  // the handout's own configuration (23) — restricted to the matching type.
+  function typedInterveners(antecedentId, traceId) {
+    var kind = interventionTypeOf(antecedentId);
+    var out = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var id = parseInt(keys[i], 10);
+      if (id === antecedentId || id === traceId) continue;
+      if (!isPotentialAntecedentFor(id, kind)) continue;
+      if (!cCommands(id, traceId)) continue;
+      if (cCommands(id, antecedentId)) continue;
+      out.push(nodes[id]);
+    }
+    return out;
+  }
+
+  // Antecedent-government in the relativized sense: the antecedent c-commands
+  // the trace and nothing of its own type stands in between.
+  function antecedentGoverns(antecedentId, traceId) {
+    if (!nodes[antecedentId] || !nodes[traceId]) return false;
+    if (!cCommands(antecedentId, traceId)) return false;
+    return typedInterveners(antecedentId, traceId).length === 0;
+  }
+
+  // ============================================================
+  // THE EMPTY CATEGORY PRINCIPLE
+  // ============================================================
+  // A wh-trace must be PROPERLY GOVERNED, which is theta-government or
+  // antecedent-government. Two routes; one is enough.
+  //
+  // THETA-GOVERNMENT IS BEING THE COMPLEMENT OF A HEAD. The handout draws the
+  // three positions and gives each its reason: an object is governed by the verb
+  // and gets a theta role from it, so it is theta-governed; a subject in Spec-TP
+  // gets a theta role but the verb does not govern it, being outside VP; an
+  // adjunct is governed but gets no theta role. Only the complement has both,
+  // and complement-hood is on the page. No lexicon of theta grids is needed for
+  // this, which is why the ECP turned out far lighter than first estimated.
+  //
+  // This is why an object trace is never an ECP violation and a subject or
+  // adjunct trace lives or dies by its antecedent — the left/right split of the
+  // handout's own table, and the reason an object extracted from a weak island
+  // is merely marginal while a subject or adjunct is out.
+  function isComplementOfHead(nodeId) {
+    var n = nodes[nodeId];
+    if (!n) return false;
+    var par = nodes[n.parentId];
+    if (!par) return false;
+    var kids = par.children || [];
+    if (kids.length < 2) return false;
+    if (kids[0] === n.id) return false;              // a specifier is not a complement
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] !== n.id && nodes[kids[i]] && isSyntacticHead(nodes[kids[i]])) return true;
+    }
+    return false;                                    // sister is a phrase: adjoined
+  }
+
+  // Proper government, and WHY — the reason is what a reader needs, since the
+  // two routes fail for different reasons and the message should say which.
+  function properGovernmentOf(traceId, group) {
+    if (isComplementOfHead(traceId)) return { ok: true, via: 'theta' };
+    var chain = chainLandingKinds(group);
+    if (chain) {
+      for (var i = 0; i < chain.length - 1; i++) {
+        if (chain[i].node.id !== traceId) continue;
+        var up = chain[i + 1].node;
+        if (antecedentGoverns(up.id, traceId)) return { ok: true, via: 'antecedent' };
+        var blockers = typedInterveners(up.id, traceId);
+        return { ok: false, via: null, blockerId: blockers.length ? blockers[0].id : null };
+      }
+    }
+    return { ok: false, via: null, blockerId: null };
+  }
+
+  function checkECP() {
+    var out = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.isTrace || !n.movementGroup) continue;
+      // Wh-traces only: the handout states the ECP over these. A head trace is
+      // covered by the Head Movement Constraint, which it derives from the ECP
+      // but states separately, and an NP-trace is Condition A's business.
+      if (movementKindOf(n.id) !== 'A-bar') continue;
+      var r = properGovernmentOf(n.id, n.movementGroup);
+      if (r.ok) continue;
+      out.push({
+        nodeId: n.id, condition: 'ecp', group: n.movementGroup,
+        reason: r.blockerId !== null ? 'movement.violation.ecpBlocked'
+                                     : 'movement.violation.ecpUngoverned',
+        blockerId: r.blockerId
+      });
+    }
+    return out;
+  }
+
+  // ============================================================
+  // THE CONDITION ON EXTRACTION DOMAIN
+  // ============================================================
+  // A phrase may be extracted out of a domain only if that DOMAIN is properly
+  // governed. The subject of the condition is the container, not the thing
+  // taken out of it: where the extracted element sat inside is the ECP's
+  // business, and confusing the two is the easiest mistake to make here.
+  //
+  // Proper government of a domain is theta-government, and theta-government is
+  // complement-hood, so the whole condition reduces to a question already
+  // answered elsewhere in this file: is the domain the complement of a head, or
+  // is it a specifier or an adjunct?
+  //
+  // The handout lists the six cases and they come out of that one test:
+  //   complement clause of a verb   complement of V   properly governed
+  //   wh-island                     complement of V   properly governed
+  //   complement clause of a noun   complement of N   properly governed
+  //   sentential subject            Spec-TP           NOT
+  //   adjunct clause                adjoined to V'    NOT
+  //   relative clause               adjoined to N'    NOT
+  //
+  // This is the distinction between weak and strong islands, and it is what
+  // Subjacency could not draw: Subjacency counts the same for all six, while
+  // the object extractions differ — marginal out of the first three, out of
+  // the question out of the last three.
+  //
+  // WHAT COUNTS AS THE DOMAIN. Every maximal projection on the path from the
+  // trace up to its antecedent is one, so a step out of a relative clause is
+  // caught by the relative CP itself. Bar levels are not domains, and neither
+  // is the projection the antecedent lands in.
+  function extractionDomainsOn(traceId, antecedentId) {
+    var above = {}, h = antecedentId;
+    while (h !== null && h !== undefined && nodes[h]) { above[h] = true; h = nodes[h].parentId; }
+    // The projection the antecedent SITS IN is not crossed. A specifier is at
+    // the edge of its own domain, not inside it: an operator in Spec-CP has not
+    // come out of that CP, and counting it did make the relative clause report
+    // itself as an extraction domain for its own operator.
+    var landingHost = nodes[antecedentId] ? nodes[antecedentId].parentId : null;
+    while (landingHost !== null && landingHost !== undefined && nodes[landingHost] &&
+           barLevelOfLabel(plainLabelOf(nodes[landingHost])) !== 2) {
+      landingHost = nodes[landingHost].parentId;
+    }
+    var out = [], c = nodes[traceId] ? nodes[traceId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (above[c]) break;
+      if (c !== landingHost && barLevelOfLabel(plainLabelOf(nodes[c])) === 2) out.push(nodes[c]);
+      c = nodes[c].parentId;
+    }
+    return out;
+  }
+
+  // WHAT KIND OF DOMAIN THIS IS, for the message. The CED knows WHERE the domain
+  // sits — a specifier or an adjunct — and that is enough to name it, since the
+  // handout's names for these islands ARE positions: a subject island is a
+  // domain in Spec-TP, an adjunct island is an adjoined one, a relative clause
+  // is a clause adjoined inside a nominal.
+  //
+  // Clausal and non-clausal are not distinguished. The handout lists a
+  // sentential subject in section 1 and a non-sentential subject island in
+  // section 5, but they are one configuration and a reader looking at a tree is
+  // being shown one thing; two names for it would suggest two mechanisms.
+  function cedIslandKindOf(domainId) {
+    var d = nodes[domainId];
+    if (!d) return null;
+    var par = nodes[d.parentId];
+    var isSpec = par && (par.children || [])[0] === d.id;
+    if (isSpec) return 'subjectIsland';
+    // Adjoined. A clause adjoined inside a nominal is a relative clause; a
+    // clause or phrase adjoined elsewhere is an adjunct island.
+    var host = par;
+    while (host && barLevelOfLabel(plainLabelOf(host)) !== 2) host = nodes[host.parentId];
+    if (host && sameCategory(categoryLetterOf(host), 'N') && categoryLetterOf(d) === 'C') {
+      return 'complexNPRelative';
+    }
+    return 'adjunctIsland';
+  }
+
+  function checkCED() {
+    var out = [], seen = {}, keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.movementGroup || seen[n.movementGroup]) continue;
+      seen[n.movementGroup] = true;
+      var chain = chainLandingKinds(n.movementGroup);
+      if (!chain || chain.length < 2) continue;
+      var mover = null;
+      for (var c = 0; c < chain.length; c++) if (chain[c].node.isCopy) mover = chain[c].node;
+      if (!mover || isSyntacticHead(mover)) continue;
+      if (landingKindOf(mover.id) !== 'A-bar') continue;
+      // ONE REPORT PER CHAIN, not per step. A long movement passes the same bad
+      // domain once on the way out, and the handout counts the extraction, not
+      // the number of steps that touch it — the grading in section 4 counts
+      // constraints violated, so a chain reporting twice would make a sentence
+      // look worse than the handout says it is.
+      var reported = false;
+      for (var k = 0; k < chain.length - 1 && !reported; k++) {
+        var low = chain[k].node, high = chain[k + 1].node;
+        var domains = extractionDomainsOn(low.id, high.id);
+        for (var d = 0; d < domains.length; d++) {
+          if (isComplementOfHead(domains[d].id)) continue;
+          // A domain in a specifier or an adjunct position is not properly
+          // governed, and nothing may be taken out of it.
+          var par = nodes[domains[d].parentId];
+          var isSpec = par && (par.children || [])[0] === domains[d].id;
+          out.push({
+            nodeId: low.id, condition: 'ced', group: n.movementGroup,
+            reason: isSpec ? 'movement.violation.cedSpecifier' : 'movement.violation.cedAdjunct',
+            island: cedIslandKindOf(domains[d].id),
+            blockerId: domains[d].id
+          });
+          reported = true;
+          break;   // the innermost bad domain is the one to name
+        }
+      }
+    }
+    return out;
+  }
+
+  // ============================================================
   // ISLANDS THAT ARE NOT COUNTED, BUT RECOGNISED
   // ============================================================
   // Three constraints from the Ross tradition, each stated over a configuration
@@ -6152,6 +6534,9 @@ document.addEventListener('DOMContentLoaded', function() {
   // <title> so hovering shows the specific condition + explanation.
   function renderBindingMarkers(violations) {
     if (!violations || !violations.length) return '';
+    // A silenced check contributes a name, not a mark on the tree.
+    violations = violations.filter(function(v) { return !v.silent; });
+    if (!violations.length) return '';
     // A node may have more than one violation (e.g. both A and C). Group by
     // node so we draw a single * with a combined tooltip.
     var byNode = {};
@@ -6182,7 +6567,27 @@ document.addEventListener('DOMContentLoaded', function() {
         starX = n.x - wHalf + 3;                       // hug the word's left edge closely
         starY = n.y + getMainWordTopOffset(n) + 5;     // near the word's top (superscript)
       } else {
-        var lHalf = (n.nodeFootprint || 24) / 2;
+        // MEASURED, NOT ESTIMATED, AND MEASURED ON WHAT IS ACTUALLY DRAWN.
+        //
+        // Three things had to go. The node footprint is max(label, word, 24)
+        // and can carry a triangle's base, so it is far wider than a narrow
+        // label. labelWidth is taken from node.label, which for a trace is the
+        // ORIGINAL label — under the `t` style the canvas draws one italic t
+        // and a subscript while the stored label may still read AdvP. And an
+        // estimate plus a guessed allowance for the subscript is how this came
+        // back a second time only nearly right.
+        //
+        // measureTextReal asks the canvas for the real glyph width and falls
+        // back to the estimate where there is no canvas, which is the same
+        // machinery the layout itself uses.
+        var drawnLabel, drawnItalic = false;
+        if (n.isTrace && currentTraceStyle === 't') { drawnLabel = 't'; drawnItalic = true; }
+        else drawnLabel = richToPlain(n.label || '');
+        var lw = measureTextReal(drawnLabel, LABEL_FONT_SIZE, drawnItalic, false);
+        if (n.isTrace && n.movementGroup) {
+          lw += measureTextReal(String(n.movementGroup), LABEL_FONT_SIZE * 0.7, false, false);
+        }
+        var lHalf = (lw || 24) / 2;
         starX = n.x - lHalf - 1;
         starY = n.y + 2;                               // just above the label top
       }
@@ -6257,6 +6662,17 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
 
+    var blockerAny = false;
+    for (var bk in ecpBlockerIds) { blockerAny = true; break; }
+    if (blockerAny) {
+      sections.push({
+        title: t('legend.ecp.title'),
+        rows: [{ color: '#8E44AD', text: t('legend.ecp.blocker') }],
+        note: t('legend.ecp.note'),
+        noteIsViolation: true
+      });
+    }
+
     if (!sections.length) { if (existing) existing.remove(); return; }
 
     var html = '';
@@ -6320,6 +6736,20 @@ document.addEventListener('DOMContentLoaded', function() {
     if (v.condition === 'improper') return t('movement.tag.improper');
     if (v.condition === 'dfc') return t('movement.tag.dfc');
     if (v.condition === 'op') return t('movement.tag.op');
+    if (v.condition === 'ced') {
+      // The name is appended only where Subjacency has not already given one.
+      // The two constraints are about one island, and a reader seeing it twice
+      // in one line would take it for two.
+      // Subjacency runs whether or not it is being listed, so the question is
+      // simply whether it found a name — not whether its switch is on.
+      var namedBySubjacency = false;
+      var sv = checkSubjacency();
+      for (var q = 0; q < sv.length; q++) if (sv[q].island) { namedBySubjacency = true; break; }
+      return (!namedBySubjacency && v.island)
+        ? t('movement.tag.ced') + t('movement.island.sep') + t('movement.island.' + v.island)
+        : t('movement.tag.ced');
+    }
+    if (v.condition === 'ecp') return t('movement.tag.ecp');
     if (v.condition === 'otherIsland') return t('movement.island.' + v.island);
     if (v.condition === 'subjacency') {
       // The kind is appended only when the tree settled it; see islandKindOf.
@@ -6409,17 +6839,98 @@ document.addEventListener('DOMContentLoaded', function() {
       if (existing) existing.remove();
       return;
     }
-    // Build a short list like "himselfᵢ (A), him (B)".
-    var parts = [];
+    // WHAT TO CALL THE NODE A VIOLATION IS REPORTED ON.
+    //
+    // A trace has no word, so falling back to its label named it `AdvP`, which
+    // tells a reader nothing — a tree may hold several. It is also inconsistent
+    // with the violation beside it: Subjacency reports on the landing site and
+    // says `why`, the ECP reports on the trace and said `AdvP`, though the two
+    // are about one and the same movement. A trace is named after its chain.
+    function violationSubjectName(n) {
+      if (!n) return '?';
+      var own = richToPlain(n.word || '');
+      if (own) return own;
+      // Called what the canvas calls it: `t` with the chain's index as a
+      // subscript. Naming it after the moved word instead read fine but did not
+      // match anything on screen, and the point of the notice is to send the
+      // reader to a node. A subscript with no mapping falls back to `t_j` so
+      // nothing comes out blank.
+      if (n.isTrace && n.movementGroup) {
+        var g = String(n.movementGroup), sub = '';
+        for (var c = 0; c < g.length; c++) {
+          sub += SUBSCRIPT_MAP[g[c]] || '';
+        }
+        return sub.length === g.length ? 't' + sub : 't_' + g;
+      }
+      return richToPlain(n.label || '') || '?';
+    }
+
+    // THE ISLAND FIRST, THEN WHY, THEN WHERE.
+    //
+    // An island is one thing a reader is looking at, and the constraints are
+    // reasons for it. Listing every violation side by side — `Who (Subjacency:
+    // relative clause), t (CED)` — made one island read as several problems and
+    // repeated its name. It now reads: the island, the principles it falls foul
+    // of, the nodes involved.
+    //
+    // Only for locality. This notice also carries the binding conditions and
+    // the rest, which are not about islands and keep the plain list.
+    var islandNames = [], principles = [], seenName = {}, seenPrin = {};
+    var localityCount = 0;
     for (var i = 0; i < violations.length; i++) {
-      var n = nodes[violations[i].nodeId];
-      var w = n ? (richToPlain(n.word || '') || richToPlain(n.label || '') || '?') : '?';
-      parts.push(w + ' (' + violationTagText(violations[i]) + ')');
+      var v = violations[i];
+      var isLocality = v.condition === 'subjacency' || v.condition === 'ced' ||
+                       v.condition === 'ecp' || v.condition === 'otherIsland';
+      if (!isLocality) continue;
+      localityCount++;
+      if (v.island && !seenName[v.island]) {
+        seenName[v.island] = true;
+        islandNames.push(t('movement.island.' + v.island));
+      }
+      // The Left Branch Condition and its neighbours are stated as
+      // configurations, not derived from a principle, so they contribute a name
+      // and nothing to this list — which is why it is allowed to come out empty.
+      var pr = v.condition === 'subjacency' ? 'movement.tag.subjacency'
+             : (v.condition === 'ced' ? 'movement.tag.ced'
+             : (v.condition === 'ecp' ? 'movement.tag.ecp' : null));
+      // A silenced principle still contributes the island's name, since the
+      // island is what the master switch is about; it simply is not listed.
+      if (!v.silent && pr && !seenPrin[pr]) { seenPrin[pr] = true; principles.push(t(pr)); }
+    }
+
+    var parts = [];
+    for (var k = 0; k < violations.length; k++) {
+      var vk = violations[k];
+      var isLoc2 = vk.condition === 'subjacency' || vk.condition === 'ced' ||
+                   vk.condition === 'ecp' || vk.condition === 'otherIsland';
+      var nk = nodes[vk.nodeId];
+      var wk = violationSubjectName(nk);
+      if (isLoc2) { if (parts.indexOf(wk) < 0) parts.push(wk); }
+      else parts.push(wk + ' (' + violationTagText(vk) + ')');
     }
     var listStr = parts.join(', ');
-    var msg = violations.length === 1
-      ? t('binding.notice.one', { list: listStr })
-      : t('binding.notice.many', { n: violations.length, list: listStr });
+
+    var msg;
+    // NO NAME, NO ISLAND HEADING. Some locality reports are not island effects
+    // at all: a long movement drawn without its intermediate trace, or an
+    // extraction from an object nominal, which the handout's Subjacency
+    // over-generates on. Calling those `Island: unnamed` would assert something
+    // the program did not find. They fall back to the plain list.
+    if (localityCount && localityCount === violations.length && islandNames.length) {
+      msg = t('island.notice', {
+        island: islandNames.join(t('island.notice.sep')),
+        principles: principles.join(t('island.notice.sep')),
+        list: listStr
+      });
+      if (!principles.length) msg = t('island.notice.noPrinciple', {
+        island: islandNames.join(t('island.notice.sep')),
+        list: listStr
+      });
+    } else {
+      msg = violations.length === 1
+        ? t('binding.notice.one', { list: listStr })
+        : t('binding.notice.many', { n: violations.length, list: listStr });
+    }
 
     if (existing) {
       // Update text in place.
@@ -14852,7 +15363,16 @@ document.addEventListener('DOMContentLoaded', function() {
     // so the marks and the reported violations can never disagree.
     var subjViolations = [];
     subjacencyCrossedIds = {};
-    if (subjacencyCheckEnabled && typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
+    var ecpViolations = [];
+    ecpBlockerIds = {};
+    // COMPUTED UNDER THE MASTER SWITCH ALONE. These run before the tree is
+    // drawn because the labels need to know which nodes to colour, and they
+    // must run whether or not their own principle is being listed: the island
+    // is found here, and a sub-switch decides only whether its reason appears.
+    // Leaving the sub-switch in this condition left the arrays empty and the
+    // island unreported, which is the fault v233a set out to fix and missed.
+    if (islandCheckEnabled &&
+        typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
         placeholderCount(mainTreeId) === 0) {
       subjViolations = checkSubjacency();
       for (var svi = 0; svi < subjViolations.length; svi++) {
@@ -14860,7 +15380,26 @@ document.addEventListener('DOMContentLoaded', function() {
         var vr = vn ? getRoot(vn.id) : null;
         if (!vr || vr.id !== mainTreeId) continue;      // stash fragments are not judged
         var ids = subjViolations[svi].crossedIds || [];
-        for (var ci = 0; ci < ids.length; ci++) subjacencyCrossedIds[ids[ci]] = true;
+        // COLOURING FOLLOWS THE LISTING. The check runs under the master switch
+        // so the island is always found, but a principle that is not being
+        // listed should not paint the tree either — and the legend, which
+        // exists to explain those colours, then goes with it rather than
+        // needing a rule of its own.
+        if (subjacencyCheckEnabled) {
+          for (var ci = 0; ci < ids.length; ci++) subjacencyCrossedIds[ids[ci]] = true;
+        }
+      }
+    }
+    if (islandCheckEnabled &&
+        typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
+        placeholderCount(mainTreeId) === 0) {
+      ecpViolations = checkECP();
+      for (var evi = 0; evi < ecpViolations.length; evi++) {
+        var en2 = nodes[ecpViolations[evi].nodeId];
+        var er = en2 ? getRoot(en2.id) : null;
+        if (!er || er.id !== mainTreeId) continue;
+        var bid = ecpViolations[evi].blockerId;
+        if (ecpCheckEnabled && bid !== null && bid !== undefined) ecpBlockerIds[bid] = true;
       }
     }
 
@@ -14897,9 +15436,10 @@ document.addEventListener('DOMContentLoaded', function() {
       // Binding check is enabled.
       // A ? placeholder governs, so it unsettles the PRO Theorem exactly as it
       // unsettles Conditions A/B/C; the suspension covers whichever is on.
+      // The island check counts as one switch here, not four: its sub-switches
+      // choose what is listed, never whether anything is looked for.
       var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
-                            dfcCheckEnabled || opCheckEnabled || subjacencyCheckEnabled ||
-                            otherIslandsCheckEnabled;
+                            dfcCheckEnabled || opCheckEnabled || islandCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.
@@ -14909,8 +15449,27 @@ document.addEventListener('DOMContentLoaded', function() {
         if (improperCheckEnabled) bindViolations = bindViolations.concat(checkImproperMovement());
         if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
         if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
-        if (subjacencyCheckEnabled) bindViolations = bindViolations.concat(subjViolations);
-        if (otherIslandsCheckEnabled) bindViolations = bindViolations.concat(checkOtherIslands());
+        if (islandCheckEnabled) {
+          // THE ISLAND IS FOUND UNDER THE MASTER SWITCH, whichever explanations
+          // are on. Turning all three principles off asks to be shown the
+          // island without the reasons, not to be shown nothing: the island is
+          // the phenomenon and they are accounts of it. Every check therefore
+          // runs, and the sub-switches decide only which of them are LISTED.
+          var allIsland = subjViolations
+            .concat(checkCED())
+            .concat(ecpViolations)
+            .concat(checkOtherIslands());
+          for (var ai = 0; ai < allIsland.length; ai++) {
+            var av = allIsland[ai];
+            var wanted =
+              (av.condition === 'subjacency' && subjacencyCheckEnabled) ||
+              (av.condition === 'ced' && cedCheckEnabled) ||
+              (av.condition === 'ecp' && ecpCheckEnabled) ||
+              av.condition === 'otherIsland';       // stated as a configuration
+            av.silent = !wanted;                    // still names the island
+            bindViolations.push(av);
+          }
+        }
         // Keep only violations whose node is in the MAIN tree (stash nodes are
         // fragments, not a clause to evaluate).
         var mainViolations = [];
@@ -15336,6 +15895,8 @@ document.addEventListener('DOMContentLoaded', function() {
           inkColor = '#D90B91';           // GOVERNOR of alpha — vivid magenta
         } else if (gcSubjectId !== null && n.id === gcSubjectId) {
           inkColor = '#008000';  // SUBJECT (the specifier the definition requires) — vivid green
+        } else if (ecpBlockerIds[n.id]) {
+          inkColor = '#8E44AD';  // blocks an antecedent-government — its own colour
         } else if (subjacencyCrossedIds[n.id]) {
           inkColor = '#C0392B';  // a bounding node the reported step crossed
         }
@@ -18404,16 +18965,28 @@ document.addEventListener('DOMContentLoaded', function() {
         '</span>' +
       '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.locality.section') + '</div>' +
-      '<div class="menu-dropdown-item" data-toggle="subjacency-check">' +
+      '<div class="menu-dropdown-item" data-toggle="island-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (islandCheckEnabled ? '✓' : '') + '</span>' +
+          t('menu.movement.islandCheck') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-item menu-dropdown-sub' + (islandCheckEnabled ? '' : ' is-inactive') + '" data-toggle="subjacency-check">' +
         '<span class="label-with-check">' +
           '<span class="check">' + (subjacencyCheckEnabled ? '\u2713' : '') + '</span>' +
           t('menu.movement.subjacencyCheck') +
         '</span>' +
       '</div>' +
-      '<div class="menu-dropdown-item" data-toggle="other-islands">' +
+      '<div class="menu-dropdown-item menu-dropdown-sub' + (islandCheckEnabled ? '' : ' is-inactive') + '" data-toggle="ced-check">' +
         '<span class="label-with-check">' +
-          '<span class="check">' + (otherIslandsCheckEnabled ? '✓' : '') + '</span>' +
-          t('menu.movement.otherIslands') +
+          '<span class="check">' + (cedCheckEnabled ? '✓' : '') + '</span>' +
+          t('menu.movement.cedCheck') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-item menu-dropdown-sub' + (islandCheckEnabled ? '' : ' is-inactive') + '" data-toggle="ecp-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (ecpCheckEnabled ? '✓' : '') + '</span>' +
+          t('menu.movement.ecpCheck') +
         '</span>' +
       '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.comp.section') + '</div>' +
@@ -18457,9 +19030,19 @@ document.addEventListener('DOMContentLoaded', function() {
         setSubjacencyCheckEnabled(!subjacencyCheckEnabled);
         return;
       }
-      if (ev.target.closest('[data-toggle="other-islands"]')) {
+      if (ev.target.closest('[data-toggle="island-check"]')) {
         closeActiveMenu();
-        setOtherIslandsCheckEnabled(!otherIslandsCheckEnabled);
+        setIslandCheckEnabled(!islandCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="ecp-check"]')) {
+        closeActiveMenu();
+        setEcpCheckEnabled(!ecpCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="ced-check"]')) {
+        closeActiveMenu();
+        setCedCheckEnabled(!cedCheckEnabled);
       }
     });
   });

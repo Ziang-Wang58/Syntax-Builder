@@ -239,9 +239,7 @@
     "parentId": 15,
     "children": [],
     "isLeaf": true,
-    "isHead": true,
-    "movementGroup": "i",
-    "isCopy": true
+    "isHead": true
    },
    "17": {
     "id": 17,

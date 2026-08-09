@@ -33,7 +33,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','isBoundingNode',
-'crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','checkSubjacency'];
+'interventionTypeOf','isPotentialAntecedentFor','typedInterveners','antecedentGoverns','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -71,6 +71,28 @@ function judge(brackets, types, mode, bounding) {
       { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'], abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'], boundingNodes: bounding || ['TP','IP','NP','DP'], coordinationLabels: ['&P','ConjP','CoordP','&'] },
       ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true);
   return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store };
+}
+
+// Relativized Minimality has no verdict of its own yet — it is the machinery the
+// ECP will rest on — so it gets its own entry point exposing just those pieces.
+function judgeECP(brackets) {
+  const r = judgeRM(brackets);
+  return r.parseError ? r : r;
+}
+
+function judgeRM(brackets) {
+  const p = parser(brackets);
+  if (p.errors.length) return { parseError: p.errors.map(e => e.key).join(', ') };
+  const store = {};
+  Object.keys(p.nodes).forEach(k => { store[k] = p.nodes[k]; });
+  const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled',
+    ENGINE + '\nreturn {chainLandingKinds, antecedentGoverns, typedInterveners, interventionTypeOf, checkECP, properGovernmentOf, isComplementOfHead};')(store,
+      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'],
+        abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'],
+        boundingNodes:['TP','IP','NP','DP'], coordinationLabels:['&P','ConjP','CoordP','&'] },
+      ['V','N','A','Adj','P','Adv'], 'gc', true, true, true, true);
+  return { api: api, nodes: store };
 }
 
 // star = the lecture's own judgement; n = expected number of violations
@@ -727,6 +749,100 @@ sub('(15)   动词补语从句是唯一的非孤岛：循环移位，合法',
   eq('DP 壳写法：跨过 2 个', a.length && a[0].crossedCount, 2);
   eq('无壳写法：跨过 2 个', b.length && b[0].crossedCount, 2);
   eq('两种画法数目一致', a.length && a[0].crossedCount, b.length && b[0].crossedCount);
+}
+
+// ===========================================================================
+// RELATIVIZED MINIMALITY. Every example of the handout's section 6, all three
+// dependency types. The rigid version of Minimality blocks on any closer head
+// and would leave almost none of these standing — `that` intervenes in (42a),
+// `to` and `be likely` in (41a), and the handout calls both licit. The
+// relativized version asks what the intervener could ITSELF have been.
+//
+// Nothing is judged here yet: this is the machinery the ECP will rest on, put
+// under test before anything is built on it.
+// ===========================================================================
+console.log('\n=== 相对最简性：同类才拦 ===\n');
+{
+  const E = '\u2205';
+  const CASES = [
+  ['(39b) ✓ could 提升到 C',
+   "[CP [C could_i] [IP [NP you] [I' [I t_i] [VP [V' [V' [V have]] [VP [V' [V done] [NP such a thing]]]]]]]]",
+   'i', true],
+  ['(39c) * have 越过 could',
+   "[CP [C Have_j] [IP [NP you] [I' [I could] [VP [V' [V t_j] [VP [V' [V done] [NP such a thing]]]]]]]]",
+   'j', false],
+  ['(41a) ✓ 提升，中间无主语',
+   "[IP [NP John_i] [I' [I " + E + "] [VP [V' [V seems] [IP [NP t_i] [I' [I to] [VP [V' [V be likely] [IP [NP t_i] [I' [I to] [VP [V' [V win]]]]]]]]]]]]]",
+   'i', true],
+  ['(41b) * 超级提升，it 挡在中间',
+   "[IP [NP John_i] [I' [I " + E + "] [VP [V' [V seems] [CP [C that] [IP [NP it] [I' [I is] [VP [V' [V likely] [IP [NP t_i] [I' [I to] [VP [V' [V win]]]]]]]]]]]]]]",
+   'i', false],
+  ['(42a) ✓ how 跨 that',
+   "[CP [AdvP How_j] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V think] [CP [AdvP t_j] [C' [C that] [IP [NP John] [I' [I could] [VP [V' [V' [V solve] [NP this problem]] [AdvP t_j]]]]]]]]]]]]]",
+   'j', true],
+  ['(42b) * how 越过 what',
+   "[CP [AdvP How_j] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V wonder] [CP [NP what_i] [C' [C " + E + "] [IP [NP John] [I' [I could] [VP [V' [V' [V solve] [NP t_i]] [AdvP t_j]]]]]]]]]]]]]",
+   'j', false],
+  ['(42c) * who 越过 because',
+   "[CP [NP Who_j] [C' [C will] [IP [NP you] [I' [I " + E + "] [VP [V' [V' [V go to Japan]] [CP [AdvP because] [C' [C " + E + "] [IP [NP t_j] [I' [I " + E + "] [VP [V' [V had a great plan]]]]]]]]]]]]]",
+   'j', false],
+  ['(43a) ✓ why 跨 that，低位解读可得',
+   "[CP [AdvP Why_j] [C' [C did] [IP [NP they] [I' [I " + E + "] [VP [V' [V say] [CP [AdvP t_j] [C' [C that] [IP [NP John] [I' [I was] [VP [V' [V' [V fired]] [AdvP t_j]]]]]]]]]]]]]",
+   'j', true],
+  ['(43b) * why 越过 how',
+   "[CP [AdvP Why_j] [C' [C did] [IP [NP they] [I' [I " + E + "] [VP [V' [V ask] [CP [AdvP how_i] [C' [C " + E + "] [IP [NP John] [I' [I was] [VP [V' [V' [V' [V fired]] [AdvP t_i]] [AdvP t_j]]]]]]]]]]]]]",
+   'j', false],
+  ];
+  CASES.forEach(function (c) {
+    const r = judgeRM(c[1]);
+    if (r.parseError) { fail++; bad.push('  FAIL  ' + c[0] + '\n           parse error: ' + r.parseError); return; }
+    const ch = r.api.chainLandingKinds(c[2]);
+    if (!ch || ch.length < 2) { fail++; bad.push('  FAIL  ' + c[0] + '\n           no chain'); return; }
+    eq(c[0], r.api.antecedentGoverns(ch[1].node.id, ch[0].node.id), c[3]);
+  });
+}
+
+// ===========================================================================
+// THE ECP. Two routes to proper government and one is enough: theta-government,
+// which is being the complement of a head, or antecedent-government, which is
+// Relativized Minimality. That split IS the handout's table: an object is the
+// complement of the verb and so is never an ECP violation, while a subject and
+// an adjunct have only the second route and die when the intermediate Spec-CP
+// is taken. Marginal on the left of the table, out on the right.
+// ===========================================================================
+console.log('\n=== ECP：恰当管辖 ===\n');
+{
+  const E = '\u2205';
+  const CASES = [['(18a) ? 提取宾语：受题元管辖',
+  "[CP [NP What_i] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V wonder] [CP [AdvP why_k] [C' [C " + E + "] [IP [NP John] [I' [I " + E + "] [VP [V' [V' [V bought] [NP t_i]] [AdvP t_k]]]]]]]]]]]]]", false],
+ // (18b) * subject — no theta-government, and the intermediate Spec-CP is taken
+ ['(18b) * 提取主语：中间落点被占',
+  "[CP [NP Who_i] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V wonder] [CP [NP what_k] [C' [C " + E + "] [IP [NP t_i] [I' [I " + E + "] [VP [V' [V bought] [NP t_k]]]]]]]]]]]]]", true, 'what'],
+ // (18c) * adjunct
+ ['(18c) * 提取状语：中间落点被占',
+  "[CP [AdvP Why_j] [C' [C did] [IP [NP he] [I' [I " + E + "] [VP [V' [V ask] [CP [NP who_i] [C' [C " + E + "] [IP [NP t_i] [I' [I will] [VP [V' [V' [V read] [NP this novel]] [AdvP t_j]]]]]]]]]]]]]", true, 'who'],
+ // A clean long extraction: object of an embedded complement clause
+ ['✓ 无孤岛，提取宾语',
+  "[CP [NP What_i] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V think] [CP [NP t_i] [C' [C that] [IP [NP John] [I' [I " + E + "] [VP [V' [V bought] [NP t_i]]]]]]]]]]]]]", false],
+ // Adjunct across `that`, with the intermediate trace drawn: RM lets it through
+ ['✓ 状语跨 that，画了中间语迹',
+  "[CP [AdvP How_j] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V think] [CP [AdvP t_j] [C' [C that] [IP [NP John] [I' [I could] [VP [V' [V' [V solve] [NP this problem]] [AdvP t_j]]]]]]]]]]]]]", false],
+ // Subject across `that` with the intermediate trace: also fine under RM
+ ['✓ 主语跨 that，画了中间语迹',
+  "[CP [NP Who_i] [C' [C do] [IP [NP you] [I' [I " + E + "] [VP [V' [V think] [CP [NP t_i] [C' [C that] [IP [NP t_i] [I' [I " + E + "] [VP [V' [V left]]]]]]]]]]]]]", false]
+];
+  CASES.forEach(function (c) {
+    const r = judgeECP(c[1]);
+    if (r.parseError) { fail++; bad.push('  FAIL  ' + c[0] + '\n           parse error: ' + r.parseError); return; }
+    const v = r.api.checkECP();
+    eq(c[0], v.length > 0, c[2]);
+    // Being right for the wrong reason is worth nothing: where the handout
+    // names the intervener, check that it is the one reported.
+    if (c[3]) {
+      const b = v.length && v[0].blockerId !== null ? (r.nodes[v[0].blockerId].word || r.nodes[v[0].blockerId].label) : null;
+      eq(c[0] + ' [拦路者]', b, c[3]);
+    }
+  });
 }
 
 console.log('\n' + '='.repeat(62));
