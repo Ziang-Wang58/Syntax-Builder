@@ -15,8 +15,8 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryL
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
-'isComplementiserWord','movementKindOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','islandKindOf',
-'freeIntermediateSpec','blockingSpecId','checkSubjacency','checkBindingConditions','checkImproperMovement',
+'isComplementiserWord','movementKindOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
+'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
 
@@ -32,11 +32,12 @@ function load(file, bounding) {
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','dfcCheckEnabled',
     'opCheckEnabled','subjacencyCheckEnabled',
-    BODY + '\nreturn {checkSubjacency, checkBindingConditions, checkImproperMovement,' +
+    BODY + '\nreturn {checkSubjacency, checkOtherIslands, checkBindingConditions, checkImproperMovement,' +
     ' checkDoublyFilledComp, checkNullOperators};')(
     store,
     { nonfiniteT: ['to'], complementisers: ['that','if','whether','for'], abarHeads: ['C','Top','Foc'],
       boundingNodes: bounding || ['TP','IP','NP','DP'],
+      coordinationLabels: ['&P','ConjP','CoordP','&'],
       bindingLabels: ['DP','NP','D','N','PRO','pro'], bindingDomainLabels: ['TP','IP'] },
     ['V','N','A','Adj','P','Adv','D','T','C'], 'gc', true, true, true, true, true, true);
   return { api, store, doc };
@@ -108,17 +109,24 @@ EXPECT.forEach(([base, n, kind]) => {
 // specifier holds nothing but this chain's own trace — is expected to come back
 // as the generic complex NP, which is true of both. A test that demanded the
 // finer answer there would be demanding a guess.
+// The two kinds of complex NP are told apart by ATTACHMENT: a complement
+// clause is the sister of N-zero, a relative clause adjoins to N-bar. That is
+// the structural face of the difference a reader is taught to hear — a relative
+// clause has a gap bound by the head noun, so it modifies rather than completes.
+// The handout's (4b) first analysis is the case that settles the method: its
+// Spec-CP holds nothing but the chain's own trace, so the earlier test could say
+// only `complex NP`, while the attachment names it outright.
 [['subjacency_wh_island',             'whIsland'],
- ['subjacency_complement_of_noun',    'complexNP'],
+ ['subjacency_complement_of_noun',    'complexNPComplement'],
  ['subjacency_relative_clause',       'complexNPRelative'],
- ['subjacency_relative_clause_trace', 'complexNP'],
+ ['subjacency_relative_clause_trace', 'complexNPRelative'],
  ['subjacency_relative_clause_op',    'complexNPRelative'],
  ['subjacency_adjunct_after',         'adjunct'],
  ['subjacency_adjunct_when',          'adjunct'],
  ['subjacency_sentential_subject',    'sententialSubject'],
  ['subjacency_no_intermediate_trace', null],
  ['subjacency_dp_shell',              null],
- ['subjacency_italian_np_bounding',   'complexNP'],
+ ['subjacency_italian_np_bounding',   'complexNPComplement'],
  // Drawn on the canvas rather than imported: the subordinator carries a word
  // and no label, and the clause hangs off VP. The kind still follows, because
  // it is read from the attachment and not from how the word was labelled.
@@ -128,6 +136,31 @@ EXPECT.forEach(([base, n, kind]) => {
   const got = vs.length ? (vs[0].island || null) : null;
   const pass = got === row[1];
   console.log((pass ? '  正确  ' : '  不符  ') + ('孤岛类型 ' + row[0]).padEnd(44) +
+    ' ' + String(got) + (pass ? '' : '   应为 ' + String(row[1])));
+  pass ? ok++ : bad++;
+});
+
+// THE ROSS-STYLE CONSTRAINTS, reported under their own names rather than
+// attributed to Subjacency or the CED. The last pair is the one that matters:
+// the same extraction is fine until the containing phrase is topicalised, and
+// then it is not — the constraint is about the phrase having MOVED, and nothing
+// else in the two trees differs.
+[['island_left_branch_possessive', 'leftBranch'],
+ ['island_left_branch_adjective',  'leftBranch'],
+ ['island_coordinate_first',       'coordinate'],
+ ['island_coordinate_second',      'coordinate'],
+ ['island_freezing_topicalised',   'freezing'],
+ ['island_freezing_baseline',      null],
+ // Drawn as the handout draws it: the trace under N-bar carries no label at
+ // all. A bare label reads as a head, so the modifier's own trace was being
+ // excluded as though it were the noun — the same shape of fault as the
+ // unlabelled subordinator in v222b.
+ ['island_left_branch_unlabelled',  'leftBranch']].forEach(function (row) {
+  const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
+  const vs = load(f).api.checkOtherIslands();
+  const got = vs.length ? vs[0].island : null;
+  const pass = got === row[1];
+  console.log((pass ? '  正确  ' : '  不符  ') + ('其他孤岛 ' + row[0]).padEnd(44) +
     ' ' + String(got) + (pass ? '' : '   应为 ' + String(row[1])));
   pass ? ok++ : bad++;
 });

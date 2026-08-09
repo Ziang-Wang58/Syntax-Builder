@@ -24,7 +24,7 @@ t('点击处理调用 setSubjacencyCheckEnabled',
   /closest\('\[data-toggle="subjacency-check"\]'\)[\s\S]{0,120}setSubjacencyCheckEnabled\(!subjacencyCheckEnabled\)/.test(S));
 t('op-check 分支已补 return（否则会连带触发下一分支）',
   /setOpCheckEnabled\(!opCheckEnabled\);\s*\n\s*return;/.test(S));
-t('管线在 anyBindingCheck 里纳入了新开关', /opCheckEnabled \|\| subjacencyCheckEnabled;/.test(S));
+t('管线在 anyBindingCheck 里纳入了新开关', /opCheckEnabled \|\| subjacencyCheckEnabled \|\|/.test(S));
 t('Subjacency 在画树前先算（标签要用）',
   /subjacencyCrossedIds = \{\};[\s\S]{0,400}subjViolations = checkSubjacency\(\);/.test(S));
 t('管线复用那次结果，不重算',
@@ -76,7 +76,7 @@ t('违规标签认得 subjacency', /v\.condition === 'subjacency'\) \{/.test(S))
 t('孤岛类型只在判定出来时才附上',
   /v\.island\s*\n?\s*\? t\('movement\.tag\.subjacency'\) \+ t\('movement\.island\.sep'\)/.test(S));
 t('判不出来时退回通用的 Subjacency', /: t\('movement\.tag\.subjacency'\);/.test(S));
-t('islandKindOf 判不出来时返回 null', /\n    return null;\n  \}\n\n  function checkSubjacency/.test(S));
+t('islandKindOf 判不出来时返回 null', /\n    return null;\n  \}\n\n  \/\/ =+\n  \/\/ ISLANDS THAT ARE NOT COUNTED/.test(S));
 t('五种类型的文案中英各一份',
   (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length===10);
 t('文案层解析 blockerId', /v\.blockerId !== undefined && v\.blockerId !== null/.test(S));
@@ -93,8 +93,8 @@ t('checkSubjacency 先折叠再计数',
 t('折叠规则含标志语例外', /children \|\| \[\]\)\[0\] === c\) \{ same = false; break; \}/.test(S));
 t('设定说明不再指名具体语言',
   !/(Italian|意大利语)/.test(S.split("lexicon.boundingNodes.desc")[1].slice(0,600)));
-t('六项理论设定全部挂上 affects',
-  (S.match(/affects: 'lexicon\.[a-zA-Z]+\.affects'/g)||[]).length===6);
+t('七项理论设定全部挂上 affects',
+  (S.match(/affects: 'lexicon\.[a-zA-Z]+\.affects'/g)||[]).length===7);
 t('对话框渲染 affects 一行', /cfg\.affects[\s\S]{0,200}t\(cfg\.affects\)/.test(S));
 t('设定搜索覆盖 affects', /cfg\.affects && t\(cfg\.affects\)\.toLowerCase\(\)/.test(S));
 t('标签用平实说法，不用「读取者」', !/'theory\.affects': '(Read by|读取者)/.test(S));
@@ -198,5 +198,50 @@ t('悬停两侧都处理了',
   /if \(mcommandHoverId === id\) \{ mcommandHoverId = null; need = true; \}/.test(S));
 t('被 m-统制的用另一种颜色，截图可自辨',
   /mcommandDomainSet\[n\.id\]\) \{\s*\n\s*inkColor = '#0F8A7E'/.test(S));
+// One attachment test, used twice: over V it separates an adjunct clause from a
+// complement clause, over N a relative clause from a complement clause of a
+// noun. Two copies would drift apart, and the second copy is how the adjunct
+// case came to depend on a label the reader had not written.
+t('挂法判据只有一份', (S.match(/function clauseAttachment/g)||[]).length===1);
+t('复杂 NP 用它分两类',
+  /clauseAttachment\(clauseInside\);[\s\S]{0,220}complexNPRelative/.test(S));
+t('附加语从句也用它', /clauseAttachment\(blockedCP\) === 'adjunct'\) return 'adjunct';/.test(S));
+t('读不出挂法时退回通用档', /if \(kids\.length < 2\) return null;/.test(S));
+t('六种孤岛文案中英各一份',
+  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative|complexNPComplement)': /g)||[]).length===12);
+// The Ross-style constraints. One switch, not three: they are one body of
+// description, and three menu items would give a display detail more weight in
+// the interface than it carries in the theory (the lesson of v207/v208).
+t('其他孤岛有开关且默认开', /getItem\(OTHER_ISLANDS_KEY\)[\s\S]{0,80}v === '0' \? false : true/.test(S));
+t('管线按开关调用', /if \(otherIslandsCheckEnabled\) bindViolations = bindViolations\.concat\(checkOtherIslands\(\)\);/.test(S));
+// One rendered menu item. The attribute appears twice for any switch — once
+// where the item is drawn, once where the click is caught — so what is counted
+// is the drawn item, and that there is no per-constraint switch beside it.
+t('菜单只有一项，不是三项',
+  (S.match(/class="menu-dropdown-item" data-toggle="other-islands"/g)||[]).length===1 &&
+  !/data-toggle="(left-branch|coordinate|freezing)"/.test(S));
+t('三条约束各用自己的名字，不挂在别的原则下',
+  /v\.condition === 'otherIsland'\) return t\('movement\.island\.' \+ v\.island\);/.test(S));
+t('三条名称与文案中英各一份',
+  (S.match(/'movement\.island\.(leftBranch|coordinate|freezing)': /g)||[]).length===6 &&
+  (S.match(/'movement\.violation\.(leftBranch|coordinate|freezing)': /g)||[]).length===6);
+t('左分支排除杠层', /barLevelOfLabel\(plainLabelOf\(n\)\) !== 1;/.test(S));
+t('并列结构标签是理论设定', /key: 'coordinationLabels'/.test(S));
+// Every theory setting must also appear in the fake lexicon each harness hands
+// the engine, or the check that reads it fails silently in the tests while
+// working in the program. The coordinate-structure check did exactly that:
+// green in a probe that passed the list by hand, blind in the gate that did not.
+{
+  const fs2 = require('fs');
+  const keys = (S.match(/key: '([a-zA-Z]+)', group:/g) || [])
+    .map(m => m.replace(/key: '|', group:/g, ''));
+  const missing = [];
+  ['regress.js', 'corpus.js', 'check_examples.js'].forEach(f => {
+    const t2 = fs2.readFileSync(path.join(__dirname, f), 'utf8');
+    keys.forEach(k => { if (t2.indexOf(k) < 0) missing.push(f + ':' + k); });
+  });
+  t('每项理论设定都出现在三套 harness 的设定表里' +
+    (missing.length ? '（缺 ' + missing.join(', ') + '）' : ''), missing.length === 0);
+}
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
 process.exit(bad?1:0);

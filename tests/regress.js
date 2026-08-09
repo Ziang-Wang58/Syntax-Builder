@@ -24,13 +24,13 @@ const NAMES = [
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'islandKindOf', 'checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],
                   bindingDomainLabels: ['TP','IP'], abarHeads: ['C','Top','Foc'],
                   complementisers: ['that','if','whether','for'],
-                  boundingNodes: ['TP','IP','NP','DP'] };
+                  boundingNodes: ['TP','IP','NP','DP'], coordinationLabels: ['&P','ConjP','CoordP','&'] };
 const LEXICAL_CATEGORIES = ['V','N','A','Adj','P','Adv'];
 
 function load(text, mode, switches) {
@@ -911,6 +911,40 @@ section('Subjacency：界限节点、跨越计数与开关');
   const vs = on.api.checkSubjacency();
   eq('Spec-CP 未画，判为落点空着', vs.length && vs[0].reason, 'movement.violation.subjacencyFree');
   eq('落点空着时不指名占位者', vs.length && vs[0].blockerId, null);
+}
+
+section('复杂 NP：关系从句与名词补语从句按挂法分');
+{
+  // Complement of the noun: the clause is the sister of N-zero.
+  const comp = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:hear ; NP[ D:the ; N'[ N:rumour ; CP[ DP:{mg=j,trace} ; C'[ C:that ; " +
+    "IP[ DP:Paul ; I'[ I:0 ; VP[ V'[ V:met ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  // Relative clause: the clause adjoins to N-bar. Same words in Spec-CP — the
+  // chain's own trace — so only the attachment can tell them apart.
+  const rel = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:meet ; NP[ D:the ; N'[ N'[ N:writer ] ; CP[ DP:{mg=j,trace} ; C'[ C:that ; " +
+    "IP[ DP:Paul ; I'[ I:0 ; VP[ V'[ V:knew ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  const kindOf = r => { const v = r.api.checkSubjacency(); return v.length ? v[0].island : null; };
+  eq('N⁰ 的姐妹 → 名词补语从句', kindOf(comp), 'complexNPComplement');
+  eq("挂在 N′ 上 → 关系从句",    kindOf(rel),  'complexNPRelative');
+
+  // THE CASE THE METHOD CANNOT DECIDE, and must not pretend to: a nominal drawn
+  // without its bar level offers no attachment to read, so the answer goes back
+  // to the general one, which is true of both.
+  // A nominal whose sisters are all phrases: nothing there is a head, so the
+  // clause reads as adjoined. That is the honest answer for this drawing —
+  // whether the writer MEANT a complement is not on the page.
+  const flat = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:hear ; NP[ DP:the-rumour ; CP[ DP:{mg=j,trace} ; C'[ C:that ; " +
+    "IP[ DP:Paul ; I'[ I:0 ; VP[ V'[ V:met ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  eq('姐妹里没有中心语：读作附加，即关系从句', kindOf(flat), 'complexNPRelative');
+  // And the one place the method really does give up: a CP with no sister at
+  // all, which happens when a nominal is drawn with the clause as its only
+  // daughter. Then neither reading is on the page and the general answer stands.
+  const lone = load("CP[ DP:who{mg=j,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:hear ; NP[ CP[ DP:{mg=j,trace} ; C'[ C:that ; " +
+    "IP[ DP:Paul ; I'[ I:0 ; VP[ V'[ V:met ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  eq('CP 没有姐妹：退回通用档', kindOf(lone), 'complexNP');
 }
 
 section('一个扩展投射只贡献一个界限节点');

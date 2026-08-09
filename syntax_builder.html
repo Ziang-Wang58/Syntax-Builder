@@ -1902,6 +1902,9 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v229a (2026-08-07) — A LEFT BRANCH IS RECOGNISED WHEN ITS TRACE CARRIES NO LABEL, which is how the handout draws it: a bare t sits under N-bar with nothing written above it. An unlabelled node reads as a head, so the trace of the very modifier the constraint is about was being excluded as though it were the noun itself, and the handout\'s own adjective example went unreported. A trace is never a head position; the test now says so. This is the same shape of fault as the unlabelled subordinator in v222b, found the same way — by a reader drawing the handout\'s tree rather than the bracket string that had been written to match it — and both come of asking what a node is LABELLED when the question is what it IS. The handout\'s drawing joins the example trees.');
+  console.log('[Syntax Builder] build v229 (2026-08-07) — THREE MORE ISLANDS, NAMED RATHER THAN DERIVED: the Left Branch Condition, the Coordinate Structure Constraint, and the freezing effect. Each is stated over a configuration, so each is visible in a drawing without appeal to proper government — which matters, because the CED rests on proper government, proper government on Minimality, and the handout revises its own Minimality two sections after stating it. Naming what is on the page costs nothing a later revision could take back. A left branch is the first daughter of a nominal when it is not the head and not a bar level; the bar mark is what separates the two, since category will not (a possessive is itself nominal) and neither will asking for a maximal projection, because maxProjectionOf walks up through same-category parents and reads a possessive and the nominal above it as one line. Both readings of the handout count here: it moves the whole modifier in both of its examples while its prose says extraction FROM one, and covering only the prose would have caught neither example. Coordinate labels are a theory setting, since the notation varies and none of the spellings is the correct one. Freezing needs no new machinery at all: a trace inside a constituent that is itself the moved member of another chain. One switch for the three, not three: they are one body of description, and the interface should not give a display detail more weight than the theory does. Six example trees, including the pair that isolates freezing — the same extraction, fine until the phrase around it is topicalised.');
+  console.log('[Syntax Builder] build v228 (2026-08-07) — A RELATIVE CLAUSE AND A COMPLEMENT CLAUSE OF A NOUN ARE NOW TOLD APART, and the earlier claim that a tree cannot tell them apart was wrong. It was based on what sits in Spec-CP, which says nothing when the specifier holds only the chain own trace — the case of the handout first analysis of (4b), a relative clause that the program could describe only as a complex NP. The difference is in the ATTACHMENT: a complement clause is the sister of the noun, a relative clause adjoins to the bar level. That is the structural face of the difference a reader is taught to hear, since a relative clause has a gap inside it bound by the head noun and so modifies rather than completes, and modifiers adjoin. The information was on the page the whole time and was being looked for in the wrong place. It is the SAME test that separates an adjunct clause from a complement clause over a verb, so there is now one function doing both rather than two that could drift. Where a drawing does not make the distinction — a clause with no sister at all — the answer goes back to the general one, which is true of either.');
   console.log('[Syntax Builder] build v227 (2026-08-07) — A HEAD WRITTEN V0 OR V⁰ IS NOW READ AS V. Only the degree sign was handled, so the superscript zero that handouts print and the plain digit that keyboards give both made the label look like a category of its own: V⁰ had no projection line, and every question about what category a node belongs to — thirty call sites — was answered wrongly for it. What showed was small, that hovering V⁰ produced no m-command domain, because eligibility asks whether a node is its own maximal projection and a label with no projection line always is. Three further places stripped the degree sign by hand and had the same gap; all four now go through one helper. A BAR MARK IS NOT A ZERO MARK, and the first attempt at this stripped both: X0, X° and X⁰ name one head, but X-bar is a different node from X, and removing the prime made every bar level look like a head position. Four existing checks caught it. Bar marks are dropped only where the question is which CATEGORY a node belongs to, since a bar level belongs to the same one as its head, which is a different question from whether it IS one. A label genuinely named with a number keeps it. Nothing already judged changes: the corpus and every example tree come out as before.');
   console.log('[Syntax Builder] build v226 (2026-08-07) — THE PROGRAM DECLINES TO ANSWER WHERE THE DEFINITION DOES NOT. v225 read m-command as every maximal projection properly dominating a node, on the strength of a consequence all sources agree on — that m-command is the broader relation. Checking the sources rather than reconstructing them shows the wordings differ: the smallest maximal projection CONTAINING a, or every maximal projection DOMINATING a. They agree on a head and on a bar level, which is why both were right all along, and part company on a node that is itself a maximal projection: one makes VP its own domain, so it m-commands nothing, the other sends it one projection up. Nothing settles it, because nothing needs it — m-command exists to define government and a governor is always a head. So v225 is withdrawn: the contested reading is out of the engine, and the display refuses the case instead. A head and a bar level can be probed, a maximal projection cannot, and the right-click entry is simply not offered there, the way the binding-domain entry is offered only to nodes that have one. Choosing would have put an invented answer on screen in the one place a reader could not tell it was invented. The exhaustive invariant test is narrowed to eligible probes for the same reason: asserting it over maximal projections would be asserting one of the two readings.');
   console.log('[Syntax Builder] build v225 (2026-08-07) — M-COMMAND WAS WRONG FOR EVERYTHING THAT IS NOT A HEAD. The definition asks for the maximal projection DOMINATING a node, and domination is proper: VP does not dominate VP. The code used the top of the node own projection line, which is right for a head — T sits under TP — but for a node that is already a maximal projection it returned that node, so the test became whether VP dominates something it is forbidden to dominate, and every phrase came back m-commanding nothing at all. The projection wanted is the next one up. NO EXISTING VERDICT CHANGES, and the reason is why this survived: m-command had only one consumer, government, and government filters for a contentful head before it asks, so the phrasal cases had never once been evaluated. v224 turned m-command into something a reader can point at any node and see, which is how it came to light — a reader asked what a bar level and a phrase m-command, which the display could now be asked directly. A bar level reaches the specifier and nothing else, since everything else its projection holds is already inside it; a maximal projection reaches out of itself as far as the next one. Both are now pinned, along with the root, which reaches nothing because nothing is above it.');
@@ -2497,6 +2500,18 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.island.sententialSubject': 'sentential subject',
       'movement.island.complexNP': 'complex NP',
       'movement.island.complexNPRelative': 'complex NP, relative clause',
+      'movement.island.complexNPComplement': 'complex NP, complement clause of a noun',
+      'movement.island.leftBranch': 'Left Branch Condition',
+      'movement.island.coordinate': 'Coordinate Structure Constraint',
+      'movement.island.freezing': 'Freezing effect',
+      'menu.movement.otherIslands': 'Check the other island constraints',
+      'movement.violation.leftBranch': 'Left Branch Condition: a modifier on the left branch of the noun it modifies cannot be extracted, nor can anything be extracted out of one.',
+      'movement.violation.coordinate': 'Coordinate Structure Constraint: nothing can be extracted out of one conjunct of a coordinate structure.',
+      'movement.violation.freezing': 'Freezing: this constituent has itself been moved, and a moved constituent is an island — nothing can be extracted out of it in its derived position.',
+      'lexicon.coordinationLabels.name': 'Coordinate structure labels',
+      'lexicon.coordinationLabels.desc': 'Which labels name a coordinate structure. Notation varies and none is more correct than the others, so edit the list to match how you draw. Matched on the whole label.',
+      'lexicon.coordinationLabels.affects': 'the Coordinate Structure Constraint',
+      'lexicon.coordinationLabels.ph': 'e.g. &P',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': 'crossed by the step reported',
       'legend.subjacency.note': 'A single step may cross only one bounding node.',
@@ -2916,6 +2931,18 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.island.sententialSubject': '句子性主语',
       'movement.island.complexNP': '复杂名词短语',
       'movement.island.complexNPRelative': '复杂名词短语・关系从句',
+      'movement.island.complexNPComplement': '复杂名词短语・名词补语从句',
+      'movement.island.leftBranch': '左分支条件',
+      'movement.island.coordinate': '并列结构约束',
+      'movement.island.freezing': '冻结效应',
+      'menu.movement.otherIslands': '检查其他孤岛约束',
+      'movement.violation.leftBranch': '左分支条件：位于所修饰名词左分支上的修饰语不能被提取，也不能从其内部提取。',
+      'movement.violation.coordinate': '并列结构约束：不能从并列结构的某一个并列项中提取成分。',
+      'movement.violation.freezing': '冻结效应：该成分自身已经移位，而移位过的成分就是孤岛——在它的派生位置上不能再往外提取。',
+      'lexicon.coordinationLabels.name': '并列结构的标签',
+      'lexicon.coordinationLabels.desc': '哪些标签表示并列结构。记法各家不同，也没有哪一种更正确，按你自己的画法编辑即可。按整个标签匹配。',
+      'lexicon.coordinationLabels.affects': '并列结构约束',
+      'lexicon.coordinationLabels.ph': '例如 &P',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': '被所报的那一步跨过的界限节点',
       'legend.subjacency.note': '一步只能跨过一个界限节点。',
@@ -3285,6 +3312,22 @@ document.addEventListener('DOMContentLoaded', function() {
   function setSubjacencyCheckEnabled(v) {
     subjacencyCheckEnabled = !!v;
     try { localStorage.setItem(SUBJACENCY_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  // The Ross-style island constraints, under one switch rather than three.
+  // They are one body of description — configurations that block extraction,
+  // each with its own name — and three menu items would give a display detail
+  // more weight in the interface than it carries in the theory.
+  var OTHER_ISLANDS_KEY = 'merge.syntaxtree.otherIslands.v1';
+  var otherIslandsCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(OTHER_ISLANDS_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setOtherIslandsCheckEnabled(v) {
+    otherIslandsCheckEnabled = !!v;
+    try { localStorage.setItem(OTHER_ISLANDS_KEY, v ? '1' : '0'); } catch (e) {}
     if (typeof render === 'function') render();
   }
 
@@ -4717,6 +4760,17 @@ document.addEventListener('DOMContentLoaded', function() {
       defaults: ['C', 'Top', 'Foc']
     },
     {
+      // WHICH LABELS NAME A COORDINATE STRUCTURE. Notation varies more here
+      // than almost anywhere else — &P, ConjP, CoordP, and a bare & are all in
+      // use — and none of them is more correct than the others, so the list is
+      // editable rather than built in. Matched on the whole label.
+      key: 'coordinationLabels', group: 'movement', itemKind: 'label',
+      name: 'lexicon.coordinationLabels.name', desc: 'lexicon.coordinationLabels.desc',
+      affects: 'lexicon.coordinationLabels.affects',
+      ph: 'lexicon.coordinationLabels.ph',
+      defaults: ['&P', 'ConjP', 'CoordP', '&']
+    },
+    {
       // THE BOUNDING NODES of Subjacency. Movement may not cross more than one
       // of these in a single step. Which nodes bound is a PARAMETER, not a
       // universal: English bounds on IP(TP) and NP(DP), Italian on NP(DP) and
@@ -5752,6 +5806,31 @@ document.addEventListener('DOMContentLoaded', function() {
     return out;
   }
 
+  // IS THIS CLAUSE A COMPLEMENT OF THE HEAD, OR ADJOINED?
+  //
+  // One test, used twice. A complement clause is the sister of the head that
+  // selects it; an adjoined clause is the sister of a bar level or a phrase.
+  // Over V that separates a complement clause from an adjunct clause; over N it
+  // separates a complement clause of a noun from a relative clause, and it is
+  // the structural face of the difference a reader is taught to hear — a
+  // relative clause has a gap inside it bound by the head noun, which is why it
+  // MODIFIES rather than completes, and modifiers adjoin.
+  //
+  // Returns 'complement', 'adjunct', or null when the tree is too flat to say —
+  // a nominal drawn without its bar level gives no answer, and inventing one
+  // would be reading a distinction into a drawing that does not make it.
+  function clauseAttachment(cp) {
+    if (!cp) return null;
+    var par = nodes[cp.parentId];
+    if (!par) return null;
+    var kids = par.children || [];
+    if (kids.length < 2) return null;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] !== cp.id && nodes[kids[i]] && isSyntacticHead(nodes[kids[i]])) return 'complement';
+    }
+    return 'adjunct';
+  }
+
   function islandKindOf(lowId, highId, group) {
     var path = pathNodesBetween(lowId, highId);
     var i, q, blockedCP = null, nominal = null, clauseInside = null;
@@ -5776,28 +5855,152 @@ document.addEventListener('DOMContentLoaded', function() {
     if (nominal) {
       var par = nodes[nominal.parentId];
       if (par && (par.children || [])[0] === nominal.id) return 'sententialSubject';
-      if (blockedCP && isAncestor(nominal.id, blockedCP.id)) return 'complexNPRelative';
+      // Which kind of complex NP, read off the attachment rather than off what
+      // happens to be sitting in Spec-CP. The earlier test asked whether the
+      // specifier held something other than this chain's own trace, which said
+      // nothing at all about the relative clause of the handout's (4b) first
+      // analysis, where the specifier holds exactly that. The attachment says it
+      // in every case the tree draws the bar level.
+      var att = clauseAttachment(clauseInside);
+      if (att === 'complement') return 'complexNPComplement';
+      if (att === 'adjunct') return 'complexNPRelative';
       return 'complexNP';
     }
     if (blockedCP) {
-      // ADJUNCT OR COMPLEMENT IS A FACT ABOUT ATTACHMENT, not about the word in
-      // the specifier. An adjunct clause is adjoined — its sister is a bar level
-      // or a phrase; a complement clause is the sister of the head that selects
-      // it. Testing the subordinator instead would have meant either a word list
-      // or a demand that the reader label `after` as an AdvP, and a node built
-      // on the canvas often carries a word and no label at all.
-      var par2 = nodes[blockedCP.parentId], sisterIsHead = false;
-      if (par2) {
-        var kids = par2.children || [];
-        for (var w = 0; w < kids.length; w++) {
-          if (kids[w] !== blockedCP.id && nodes[kids[w]] && isSyntacticHead(nodes[kids[w]])) sisterIsHead = true;
-        }
-      }
-      if (par2 && !sisterIsHead) return 'adjunct';
+      // Same test as above: an adjoined clause is an adjunct clause, and
+      // testing the subordinator instead would have meant either a word list or
+      // a demand that the reader label `after` as an AdvP.
+      if (clauseAttachment(blockedCP) === 'adjunct') return 'adjunct';
       var sp2 = nodes[blockedCP.children[0]];
       if (sp2 && sp2.movementGroup) return 'whIsland';
     }
     return null;
+  }
+
+  // ============================================================
+  // ISLANDS THAT ARE NOT COUNTED, BUT RECOGNISED
+  // ============================================================
+  // Three constraints from the Ross tradition, each stated over a configuration
+  // rather than over a count of crossed nodes. They are reported under their own
+  // names and not attributed to any deeper principle: the handout derives them
+  // from Subjacency and the CED, but the CED rests on proper government, proper
+  // government rests on Minimality, and the handout's own Minimality is revised
+  // two sections later. Naming what is on the page costs nothing that a later
+  // revision could take back.
+
+  // A LEFT BRANCH: the first daughter of a nominal projection when it is not the
+  // head — a possessive phrase, an attributive adjective. A determiner is a head
+  // and so is not one; a subject is the specifier of a clause, not of a nominal,
+  // and belongs to a different constraint.
+  function isLeftBranchNode(n) {
+    if (!n) return false;
+    var par = nodes[n.parentId];
+    if (!par) return false;
+    var pc = categoryLetterOf(par);
+    if (!sameCategory(pc, 'N') && !sameCategory(pc, 'D')) return false;
+    if ((par.children || [])[0] !== n.id) return false;
+    // A TRACE IS NEVER A HEAD POSITION. A node built on the canvas often has a
+    // word and no label, and a bare label reads as a head, so the trace left by
+    // a moved modifier was being excluded as though it were the noun itself —
+    // and the handout draws exactly that, an unlabelled t under N-bar.
+    if (!n.isTrace && isSyntacticHead(n)) return false;
+    // NOT A BAR LEVEL. N-bar is the first daughter of NP and is not a head, so
+    // the shape alone would call it a left branch; but it is a link in the
+    // projection line, not something sitting on a branch beside it.
+    //
+    // Two nearby tests both fail here and are worth recording. Category will not
+    // separate them, since a possessive is itself nominal. Nor will asking
+    // whether the node is a maximal projection: maxProjectionOf walks up through
+    // same-category parents, so in [NP [NP possessive] [N-bar noun]] it reads
+    // the two independent nominals as one projection line and reports the outer
+    // NP for the inner one. What does separate them is the bar mark itself,
+    // which is the notation's own way of saying `not a maximal projection`.
+    return barLevelOfLabel(plainLabelOf(n)) !== 1;
+  }
+
+  // The left branch a node sits in, itself included. The handout's own two
+  // examples both move the WHOLE modifier, and its prose says extraction FROM
+  // one; covering only the prose would catch neither example, so both count.
+  function leftBranchContaining(nodeId) {
+    var c = nodeId;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (isLeftBranchNode(nodes[c])) return nodes[c];
+      c = nodes[c].parentId;
+    }
+    return null;
+  }
+
+  function isCoordinationNode(n) {
+    if (!n) return false;
+    var lab = plainLabelOf(n);
+    if (!lab) return false;
+    var list = specialLexicon.coordinationLabels || [];
+    for (var i = 0; i < list.length; i++) if (lab === String(list[i])) return true;
+    return false;
+  }
+
+  // The conjunct a node sits in: walk up to the coordinate structure and take
+  // the daughter we came through.
+  function conjunctContaining(nodeId) {
+    var c = nodeId, prev = null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (isCoordinationNode(nodes[c])) return { coord: nodes[c], conjunct: prev };
+      prev = nodes[c];
+      c = nodes[c].parentId;
+    }
+    return null;
+  }
+
+  // A MOVED CONSTITUENT the node sits inside: a member of some OTHER chain that
+  // is not itself a trace, i.e. the moved element in its derived position.
+  function frozenHostOf(nodeId, group) {
+    var c = nodes[nodeId] ? nodes[nodeId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      var h = nodes[c];
+      if (h.movementGroup && h.movementGroup !== group && !h.isTrace) return h;
+      c = h.parentId;
+    }
+    return null;
+  }
+
+  function checkOtherIslands() {
+    var out = [], seen = {}, keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.movementGroup || seen[n.movementGroup]) continue;
+      seen[n.movementGroup] = true;
+      var chain = chainLandingKinds(n.movementGroup);
+      if (!chain || chain.length < 2) continue;
+      var mover = null;
+      for (var c = 0; c < chain.length; c++) if (chain[c].node.isCopy) mover = chain[c].node;
+      if (!mover || isSyntacticHead(mover)) continue;
+      var low = chain[0].node;                       // deepest member
+
+      // (i) Left Branch Condition
+      var lb = leftBranchContaining(low.id);
+      if (lb && !isAncestor(lb.id, mover.id) && lb.id !== mover.id) {
+        out.push({ nodeId: low.id, condition: 'otherIsland', group: n.movementGroup,
+                   island: 'leftBranch', reason: 'movement.violation.leftBranch' });
+        continue;
+      }
+
+      // (ii) Coordinate Structure Constraint
+      var cs = conjunctContaining(low.id);
+      if (cs && cs.coord && !isAncestor(cs.coord.id, mover.id)) {
+        out.push({ nodeId: low.id, condition: 'otherIsland', group: n.movementGroup,
+                   island: 'coordinate', reason: 'movement.violation.coordinate' });
+        continue;
+      }
+
+      // (v) Freezing
+      var host = frozenHostOf(low.id, n.movementGroup);
+      if (host && !isAncestor(host.id, mover.id)) {
+        out.push({ nodeId: low.id, condition: 'otherIsland', group: n.movementGroup,
+                   island: 'freezing', reason: 'movement.violation.freezing',
+                   blockerId: host.id });
+      }
+    }
+    return out;
   }
 
   function checkSubjacency() {
@@ -6117,6 +6320,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (v.condition === 'improper') return t('movement.tag.improper');
     if (v.condition === 'dfc') return t('movement.tag.dfc');
     if (v.condition === 'op') return t('movement.tag.op');
+    if (v.condition === 'otherIsland') return t('movement.island.' + v.island);
     if (v.condition === 'subjacency') {
       // The kind is appended only when the tree settled it; see islandKindOf.
       return v.island
@@ -14694,7 +14898,8 @@ document.addEventListener('DOMContentLoaded', function() {
       // A ? placeholder governs, so it unsettles the PRO Theorem exactly as it
       // unsettles Conditions A/B/C; the suspension covers whichever is on.
       var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
-                            dfcCheckEnabled || opCheckEnabled || subjacencyCheckEnabled;
+                            dfcCheckEnabled || opCheckEnabled || subjacencyCheckEnabled ||
+                            otherIslandsCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.
@@ -14705,6 +14910,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
         if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
         if (subjacencyCheckEnabled) bindViolations = bindViolations.concat(subjViolations);
+        if (otherIslandsCheckEnabled) bindViolations = bindViolations.concat(checkOtherIslands());
         // Keep only violations whose node is in the MAIN tree (stash nodes are
         // fragments, not a clause to evaluate).
         var mainViolations = [];
@@ -18204,6 +18410,12 @@ document.addEventListener('DOMContentLoaded', function() {
           t('menu.movement.subjacencyCheck') +
         '</span>' +
       '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="other-islands">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (otherIslandsCheckEnabled ? '✓' : '') + '</span>' +
+          t('menu.movement.otherIslands') +
+        '</span>' +
+      '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.comp.section') + '</div>' +
       '<div class="menu-dropdown-item" data-toggle="dfc-check">' +
         '<span class="label-with-check">' +
@@ -18243,6 +18455,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (ev.target.closest('[data-toggle="subjacency-check"]')) {
         closeActiveMenu();
         setSubjacencyCheckEnabled(!subjacencyCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="other-islands"]')) {
+        closeActiveMenu();
+        setOtherIslandsCheckEnabled(!otherIslandsCheckEnabled);
       }
     });
   });

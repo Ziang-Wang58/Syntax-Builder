@@ -23,6 +23,29 @@ want('exactly one script block', (s.match(/<script\b/gi) || []).length === 1);
 // the rest, but a check that insists on exactly one spelling would break again
 // the next time the product is renamed.
 const NOTE = /console\.log\('\[(?:Merge|Syntax Builder)\] build v/g;
+
+// An unescaped apostrophe inside a build note breaks the whole script block:
+// the note is itself a single-quoted string literal. The syntax gate catches it,
+// but only after the fact and with a message about a missing parenthesis a
+// hundred lines away. This says which line and which word. Twice in one build
+// was twice too many.
+{
+  const bad = [];
+  s.split('\n').forEach((line, i) => {
+    if (!/console\.log\('\[(?:Merge|Syntax Builder)\] build v/.test(line)) return;
+    const body = line.slice(line.indexOf("('") + 2);
+    // every apostrophe not preceded by a backslash, except the closing one
+    const hits = [];
+    for (let k = 0; k < body.length; k++) {
+      if (body[k] === "'" && body[k - 1] !== '\\') hits.push(k);
+    }
+    if (hits.length > 1) {
+      bad.push('line ' + (i + 1) + ': …' + body.slice(Math.max(0, hits[0] - 24), hits[0] + 12) + '…');
+    }
+  });
+  want('no unescaped apostrophe in a build note',
+       bad.length === 0, bad.length ? bad[0] : 'clean');
+}
 want('one build-note line per version',
      (s.match(NOTE) || []).length >= 1,
      (s.match(NOTE) || []).length + ' notes');

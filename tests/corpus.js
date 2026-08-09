@@ -33,7 +33,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','isBoundingNode',
-'crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','islandKindOf','freeIntermediateSpec','blockingSpecId','checkSubjacency'];
+'crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -68,7 +68,7 @@ function judge(brackets, types, mode, bounding) {
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled',
     ENGINE + '\nreturn {checkBindingConditions,checkSubjacency};')(store,
-      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'], abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'], boundingNodes: bounding || ['TP','IP','NP','DP'] },
+      { nonfiniteT:['to'], bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'], abarHeads:['C','Top','Foc'], complementisers:['that','if','whether','for'], boundingNodes: bounding || ['TP','IP','NP','DP'], coordinationLabels: ['&P','ConjP','CoordP','&'] },
       ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true);
   return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store };
 }
