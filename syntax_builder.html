@@ -34,6 +34,7 @@
     --line: #E5E1D7;
     --line-strong: #C9C4B6;
     --canvas-dot: #E5E1D7;
+    --trace-grey: #888888;
     /* The ink the tree is drawn in on screen. An export uses PAPER_INK
        instead, which is this same value frozen as a literal. */
     --tree-line: #2C2A26;
@@ -179,13 +180,86 @@
     user-select: none;
   }
   .menu-dropdown-item:hover { background: var(--bg); }
+  /* pointer-events is the part that makes this honest. Greying an item that
+     still responds to a click is worse than not greying it, because the reader
+     is told the action is unavailable and then it happens anyway. */
   .menu-dropdown-item.disabled {
     color: var(--ink-faint);
     cursor: default;
     opacity: 0.55;
+    pointer-events: none;
   }
   .menu-dropdown-item.disabled:hover { background: transparent; }
   .menu-dropdown-item.danger:hover { background: var(--danger-bg); color: var(--danger-ink); }
+  /* Two rows of swatches inside a menu. Not menu items — they do not highlight
+     on hover as a row, because the target is the chip, not the line. */
+  .node-color-row {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 12px 5px 14px;
+  }
+  .node-color-caption {
+    font-size: 11.5px; color: var(--ink-soft);
+    width: 42px; flex: none;
+  }
+  .node-color-chip {
+    width: 15px; height: 15px; border-radius: 3px;
+    border: 0.5px solid var(--line-strong);
+    cursor: pointer; flex: none;
+  }
+  .node-color-chip:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .node-color-chip.is-on { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* The wheel sits in the row as one more swatch, so it is sized like one
+     rather than like a form control. */
+  .node-color-wheel {
+    width: 15px; height: 15px; padding: 0; flex: none; cursor: pointer;
+    border: 0.5px solid var(--line-strong); border-radius: 3px;
+    background: none; margin-left: 3px;
+  }
+  .node-color-wheel:hover,
+  .node-color-wheel.is-on { outline: 2px solid var(--accent); outline-offset: 1px; }
+  /* ONE BUTTON, not a row of swatches. Seven chips sitting permanently beside
+     B / I / U made the bar read as a palette with some text controls attached,
+     when colour is used far less often than any of them. The bar under the
+     letter carries the last colour used, so the button says what it will do. */
+  .fmt-color-btn { position: relative; padding-bottom: 5px; }
+  .fmt-color-bar {
+    position: absolute; left: 5px; right: 5px; bottom: 3px; height: 3px;
+    border-radius: 1px; background: var(--ink);
+  }
+  .fmt-color-menu {
+    position: fixed;
+    background: var(--surface);
+    border: 0.5px solid var(--line-strong);
+    border-radius: 5px;
+    box-shadow: 0 2px 8px var(--shadow);
+    padding: 8px; z-index: 1000; width: 176px;
+  }
+  .fmt-color-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .fmt-color {
+    width: 18px; height: 18px; border-radius: 3px;
+    border: 0.5px solid var(--line-strong); cursor: pointer;
+  }
+  .fmt-color:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fmt-color.is-default {
+    background: linear-gradient(135deg,
+      transparent 44%, var(--ink-faint) 44%, var(--ink-faint) 56%, transparent 56%);
+  }
+  .fmt-custom-row {
+    display: flex; align-items: center; gap: 7px;
+    margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--line);
+    font-size: 11.5px; color: var(--ink-soft);
+  }
+  .fmt-custom-row input[type="color"] {
+    width: 26px; height: 22px; padding: 0; cursor: pointer;
+    border: 0.5px solid var(--line-strong); border-radius: 3px; background: none;
+  }
+  .format-bar.disabled .fmt-color-btn { pointer-events: none; }
+  /* The first chip clears the override rather than setting a colour, so it
+     shows the absence of one instead of a colour that could be picked. */
+  .node-color-chip.is-default {
+    background: linear-gradient(135deg,
+      transparent 44%, var(--ink-faint) 44%, var(--ink-faint) 56%, transparent 56%);
+  }
   .menu-dropdown-item .shortcut {
     font-family: var(--mono);
     font-size: 10px;
@@ -1610,6 +1684,84 @@
     border: 0.5px solid var(--line-strong);
   }
   .popup button.btn-secondary:hover { background: var(--bg); }
+  /* The bubble shell, shared by the delete confirmation and the filename
+     prompt. Narrow, vertical, sized by its sentence rather than by a form.
+     overflow is visible because the tail hangs outside the box; .popup sets it
+     to auto, which would clip the tail off. */
+  .popup.bubble {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    min-width: 224px;
+    max-width: 264px;
+    padding: 11px 12px 10px;
+    border-radius: 7px;
+    overflow: visible;
+  }
+  .popup.bubble .confirm-msg {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  /* THE TAIL. Without it the bubble is a box that happens to be near a node;
+     with it the bubble points, which is the whole reason for not using a system
+     dialog. A rotated square rather than a border triangle, so the hairline
+     border and the surface both come from the skin and need no second colour. */
+  .popup.bubble .confirm-tail {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: var(--surface);
+    border-left: 0.5px solid var(--line-strong);
+    border-top: 0.5px solid var(--line-strong);
+    transform: rotate(45deg);
+    margin-left: -4.5px;
+  }
+  .popup.bubble.tail-up .confirm-tail { top: -5px; }
+  .popup.bubble.tail-down .confirm-tail { bottom: -5px; transform: rotate(225deg); }
+  .popup.bubble.tail-none .confirm-tail { display: none; }
+  .popup.bubble .bubble-input {
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--bg-canvas);
+    border: 0.5px solid var(--line-strong);
+    border-radius: 4px;
+  }
+  .popup.bubble .bubble-input:focus { outline: none; border-color: var(--accent); }
+  .popup.bubble .confirm-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .popup.bubble .confirm-actions button {
+    height: 26px;
+    padding: 0 11px;
+    font-size: 11.5px;
+    border-radius: 4px;
+  }
+  /* Cancel is quiet. Two buttons of equal weight make the reader stop and
+     compare them; the safe choice does not need to compete for attention, it
+     needs to be easy to hit, and Escape hits it too. */
+  .popup.bubble button.btn-quiet {
+    background: transparent;
+    border: none;
+    color: var(--ink-soft);
+  }
+  .popup.bubble button.btn-quiet:hover { background: var(--hover-tint); color: var(--ink); }
+  /* The destructive choice is the filled one, and the focused one, so Enter
+     takes it — the bubble is small enough that reaching for the mouse to
+     answer it would cost more than it saves. */
+  .popup button.danger-solid {
+    background: var(--accent);
+    color: var(--ink-inverse);
+    border: 0.5px solid var(--accent);
+  }
+  .popup button.danger-solid:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
   .popup button.btn-secondary.danger {
     color: var(--accent);
     border-color: var(--accent-tint-strong);
@@ -1804,28 +1956,28 @@
     text-align: right;
   }
   /* Labeled-bracket export dialog */
-  .brackets-overlay {
+  .dialog-overlay {
     position: fixed; inset: 0; z-index: 1000;
     background: var(--backdrop);
     display: flex; align-items: center; justify-content: center;
   }
-  .brackets-dialog {
+  .dialog-box {
     background: var(--bg-canvas, #fff);
     width: min(720px, 92vw); max-height: 86vh;
     border-radius: 12px; box-shadow: 0 12px 48px var(--shadow-strong);
     display: flex; flex-direction: column; overflow: hidden;
     font-family: Georgia, 'Times New Roman', serif;
   }
-  .brackets-head {
+  .dialog-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 18px; border-bottom: 0.5px solid var(--line, #e5e2dc);
   }
-  .brackets-title { font-size: 15px; color: var(--ink, #2c2a26); }
-  .brackets-x {
+  .dialog-title { font-size: 15px; color: var(--ink, #2c2a26); }
+  .dialog-close {
     border: none; background: none; font-size: 22px; line-height: 1;
     cursor: pointer; color: var(--ink-soft, #888); padding: 0 4px;
   }
-  .brackets-x:hover { color: var(--ink, #2c2a26); }
+  .dialog-close:hover { color: var(--ink, #2c2a26); }
   .brackets-controls { display: flex; gap: 14px; padding: 12px 18px 6px; flex-wrap: wrap; }
   .brackets-seg { display: inline-flex; border: 1px solid var(--line-strong, #d5d0c8); border-radius: 7px; overflow: hidden; }
   .brackets-seg .seg-btn {
@@ -1841,7 +1993,7 @@
     background: var(--bg-soft, #faf9f7); color: var(--ink, #2c2a26);
     white-space: pre; overflow: auto;
   }
-  .brackets-foot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 10px 18px 16px; }
+  .dialog-foot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 10px 18px 16px; }
   .brackets-input { background: var(--bg-canvas); color: inherit; }
   .brackets-report {
     max-height: 150px; overflow-y: auto; margin: 0 18px;
@@ -1867,13 +2019,13 @@
     font-size: 12px; line-height: 1.4; font-style: normal;
     color: var(--ink-soft, #8a857c); text-align: left;
   }
-  .brackets-btn {
+  .dialog-btn {
     border: 1px solid var(--line-strong, #d5d0c8); background: var(--bg-canvas, #fff);
     border-radius: 7px; padding: 7px 16px; font-size: 13px; cursor: pointer;
     font-family: inherit; color: var(--ink, #2c2a26);
   }
-  .brackets-btn.primary { background: var(--ink); color: var(--ink-inverse); border-color: var(--ink); }
-  .brackets-btn:hover { opacity: 0.88; }
+  .dialog-btn.primary { background: var(--ink); color: var(--ink-inverse); border-color: var(--ink); }
+  .dialog-btn:hover { opacity: 0.88; }
 </style>
 </head>
 <body>
@@ -1917,6 +2069,8 @@
       <span class="fmt-divider"></span>
       <button class="fmt-btn sup" data-fmt="superscript" title="Superscript">x²</button>
       <button class="fmt-btn sub" data-fmt="subscript" title="Subscript">x₂</button>
+      <span class="fmt-divider"></span>
+      <button class="fmt-btn fmt-color-btn" id="fmtColorBtn" data-i18n-title="fmt.color.title" title="Text colour">A<span class="fmt-color-bar" id="fmtColorBar"></span></button>
     </div>
     <span class="toolbar-spacer"></span>
     <div class="head-toggle" id="headToggle" data-i18n-title="head.title" title="Click to toggle which side the first-selected node goes">
@@ -1958,6 +2112,23 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v242b (2026-08-10) — THE SELECTED MARK NOW LANDS WHERE IT SHOULD, and the reason it did not is worth stating plainly: the palette was written in upper case, and every comparison against it goes through the normaliser, which lower-cases. So it matched exactly one entry — 917846, the only one with no letters in it — and choosing any other preset moved the mark onto the wheel, as though a custom colour had been picked. The palette is lower case now, both sides of every comparison are normalised so a value written by an older build still matches, and a gate holds the palette to lower case. A set of values that is compared but not normalised is a trap; normalising the values themselves removes the chance to forget. THE OTHER HALF was the wheel leaving the mark on the default. The row is deliberately not rebuilt while the wheel is in use, since rebuilding destroys the input being dragged — but that meant the mark stayed where it was and the reader was told they had chosen nothing. Classes are moved instead, which touches no element the pointer is inside. BOTH FAULTS WERE ONLY VISIBLE BY LOOKING, which is the kind this container cannot see, so they are now executed rather than read: every swatch in the row is rendered and then selected in turn, and the gate checks where the mark landed each time. Putting the upper-case palette back reports which colour broke. That is the third fault in this feature that a reading check could not have caught and a running one does.');
+  console.log('[Syntax Builder] build v242a (2026-08-10) — A COLOUR WHEEL ON THE TWO DEFAULT-COLOUR ROWS. It goes into the shared row builder, so Preferences and the per-tree defaults under Tree get it together and cannot end up disagreeing about whether a colour outside the six presets can be chosen at all. The wheel doubles as the indicator for such a colour: it shows it and carries the selected outline, so the row can always say what is currently set. A CUSTOM COLOUR WOULD HAVE BEEN THROWN AWAY ON RELOAD. The loader tested membership of the presets rather than validity, so anything off the wheel came back as nothing and the preference appeared to have forgotten it. It validates instead: any plain hex is accepted and normalised, and everything else is refused, so a stray value still cannot reach the stylesheet or the SVG. The validator is executed against its cases rather than asserted about. The wheel reports through input, which fires on every movement of the pointer, so the row is not redrawn on each one — redrawing destroys the input being dragged, which is exactly what the format bar shipped with in v240. For the per-tree colours a drag is one change rather than dozens, so the history entry is taken when the picker closes. THE NEW GATE GOT ITSELF WRONG FIRST, and in the worst way a gate can: it declared the name of the function it was about to lift and then evaluated a function of that name, which is a redeclaration, which throws. The throw was caught and the function replaced with a stub, so three real assertions failed against a correct file while the assertion checking that the function existed passed. A check that reports a fault in the program when the fault is in the check is worse than no check. It builds the function with Function now and pre-declares nothing, and both directions were confirmed: clean file all green, the old discard-the-colour bug put back reports failures.');
+  console.log('[Syntax Builder] build v242 (2026-08-10) — PREFERENCES GETS A SIDEBAR, the same shape as Theory settings. It had grown from one skin choice to four panes worth of material in a single scrolling column, and a column reaches a point where a reader has to read all of it to find any of it. Appearance, New documents, Interface, Restore defaults. THE PANES ARE DECLARED, NOT WRITTEN OUT — one list, one entry each — so adding a fifth is an entry rather than an edit in three places, and a pane cannot be half added with a name and no content or content and no way to reach it. Gated. Nothing moved in or out of the dialog and nothing changed about what any setting does. The line it exists to hold is unchanged too: Theory settings say what the grammar is, Preferences says what the program looks like and remembers, and nothing reachable from here can alter what a tree is judged to violate — the gate on the reset set still holds every judgement key out of it. One assertion moved with the code rather than being repaired: it pinned the redraw call by name, and the redraw split into a nav half and a detail half when the sidebar arrived. What it exists to guard is that Restore defaults takes two presses, which it still does.');
+  console.log('[Syntax Builder] build v241b (2026-08-10) — THE WHEEL WORKED ONLY SOMETIMES, and intermittent was the clue: there is a fifty millisecond timer in the blur handler and v241a still had it asking document.activeElement where the focus had gone. Opening a native colour picker moves focus somewhere that differs by browser and by moment — sometimes the input itself, sometimes the body once the operating system dialog takes the window — so the guard held on some occasions and let go on others, and the field being coloured was forgotten exactly when it let go. Widening what the guard would accept, which is what v241a did, could not fix a race; it only changed the odds. THE GUARD NO LONGER ASKS ABOUT FOCUS. The menu records which field it belongs to at the moment it opens, before anything can move focus, and holds that until it closes. While it is open the blur handler simply does not tear the field down, and applying a colour uses the recorded field rather than whatever holds focus now. There is no timing left in it. Verified by simulating the losing side of the race — clearing the focused-field reference entirely and applying a colour anyway, which now succeeds. Ownership blocks teardown, so the menu needed a way to close other than choosing a colour, or a reader who opened it and clicked away would leave the bar enabled over a field nobody was in. A press outside the menu and outside the button closes it and hands ownership back. THE LESSON, since this is the third time on one control: intermittent means timing, and a guard that consults state which something else is concurrently changing cannot be repaired by broadening the condition. The state had to stop being consulted.');
+  console.log('[Syntax Builder] build v241a (2026-08-10) — THE WHEEL WORKS. Why the presets did and it did not: the blur handler on a rich field waits fifty milliseconds and then, unless the focus has landed on a .fmt-btn, forgets which field was being edited and disables the bar. A preset never takes focus, because its press is prevented. A NATIVE COLOUR INPUT MUST TAKE FOCUS or the picker will not open — so the guard let go, the field was forgotten, and every colour off the wheel arrived at a function that had nothing to apply it to. The guard now asks what it means to ask: is the focus inside the formatting bar or the colour menu. TWO FAULTS THAT ONLY THE WHEEL COULD EXPOSE, both invisible while a colour was applied once per click and both certain to appear when it is applied on every movement of a pointer. The selection was reset to the whole field after applying, so the second event coloured the entire line; it now stays on what was just coloured. And each pass left the stripped span behind, so the wheel nested one empty span inside the next for the length of a drag; a span carrying nothing but a colour is now unwrapped when the colour comes off it. Four applications in a row leave one span and clearing leaves none, which is executed rather than asserted about — the repeated-application cases run in check_richtext.js against a real DOM. The blur guard itself cannot be exercised here, since it turns on real focus, so that one is pinned by reading and says so. That is the honest division: what can be run is run, what cannot is read, and which is which is written down.');
+  console.log('[Syntax Builder] build v241 (2026-08-10) — COLOURED TEXT NEVER REACHED THE NODE, and it took four builds to find because the fault was not in any of the parts. sanitizeRichHtml allows B, I, U, S, SUB and SUP and unwraps everything else, stripping attributes even from what it allows. The format bar wrote a coloured SPAN, richToRuns knew how to read one, runsToSvgTspans knew how to emit one — and between them the sanitiser threw it away on the way back into the node. The colour was applied to the editable and then removed a moment later, so the canvas never saw it. SPAN is now admitted, but ONLY when it carries a colour the program recognises, and it keeps nothing but that colour: other CSS, event attributes and colourless spans are dropped exactly as before. THE COLOUR IS READ IN EVERY SHAPE IT ARRIVES IN and stored in one. A browser rewrites style.color to rgb() the instant it is assigned, so what comes back is never the hex that was written; FONT with a colour attribute turns up in pastes and in files from other tools. Both are recognised, anything else is dropped. A TENTH GATE, AND THE FIRST ONE HERE THAT RUNS THE CODE. Every one of the four broken builds passed every gate, because the gates read the source and the source looked right — three links all present, and a pattern-matching check cannot see a missing link between two links that are there. check_richtext.js lifts the functions out of the file and executes them end to end against a DOM: editable markup in, tspans out. Restoring the old sanitiser makes it report five failures. It skips, loudly, when jsdom is absent, so a bare checkout still runs. Its own first run reported bold as broken, and the expectation was wrong rather than the code: bold is emitted as font-weight 700, not as the word. Checked before assuming, again. WHAT THIS EPISODE COST, recorded because it should change how the next one goes: three of the four builds shipped a repair for a fault I had not reproduced, on a control that could not be exercised from here. Reading found the class-name fault and the propagation fault and would have found this one too — the chain was four functions long and I read three of them.');
+  console.log('[Syntax Builder] build v240b (2026-08-10) — ONE CAUSE, BOTH REMAINING FAULTS, and it was the repair in v240a that introduced it. There is a document-level mousedown that closes the active popup whenever the press lands outside it. The format bar survives that rule by stopping propagation at its own edge — which is why bold and italic never disturbed the node popup. Moving the colour menu onto the body to escape the stacking context put it OUTSIDE the bar, so every press inside it reached that listener and tore the node popup down: the editable was gone before there was anything to colour, and opening the wheel dismissed the popup. It stops propagation for itself now. This was findable by reading and I did not read far enough the first time; I changed what I could see and shipped a guess about the rest. THE ICON: v240a took the fmt-btn class away to keep the colour button out of the loop that binds every formatting button, and with the class went every bit of styling the bar gives, leaving a bare boxed letter. The class is back. The loop is scoped to .fmt-btn[data-fmt] instead, which is the real line — it exists to bind buttons that carry a command to execute, and the colour button carries none. Both faults are gated, and both gates were confirmed by reproducing the fault. A note on method: three builds in a row on this one control, and each fault was visible in the source. The container has no browser, so nothing here can be clicked; what it can do is read, and the discipline that was missing was reading the whole path a press takes before deciding what breaks it.');
+  console.log('[Syntax Builder] build v240a (2026-08-10) — COLOURING TEXT DID NOT WORK IN v240 AT ALL, and the cause was a class name. The colour button was given class fmt-btn along with its own, which put it in the loop that binds every formatting button; that loop reads data-fmt, which the colour button does not have, ran execCommand on null, and then fired the live-change handler. Live change re-renders, re-rendering replaces the editable, and the saved range was left pointing at nodes no longer in the document — so the selection restored before applying a colour was a dead one and every colour silently did nothing. It has its own class now and its own handlers, and a gate fails if it is ever made a fmt-btn again. THE WHEEL: two changes, one of which I could identify by reading and one I could not. The menu is mounted on the body and positioned from the button rectangle rather than living inside the format bar, which is absolutely positioned with a z-index of its own and therefore a stacking context — a panel hanging out of it is at the mercy of anything else the toolbar does, and that is a class of failure invisible from here. And the markup is no longer rebuilt on every input event, which was destroying the very input the reader was dragging inside. THE COLOUR ARITHMETIC IS GONE, at the request of the author, and with it the tenth gate. It measured a custom colour against the analytic set and against the grounds of each skin and advised when it came close. The argument for removing it is sound: a reader who picks the colour the engine uses has made a choice, and the legend on the canvas names every analytic colour anyway, so the reader can see exactly what a colour means there. The six presets remain the measured set; nothing recomputes that now, which is a real loss of a guarantee and the honest price of not carrying a checker for a problem the legend already answers. NOTE ON WHAT IS AND IS NOT VERIFIED: the fmt-btn fault was found by reading and is certain. The wheel could not be reproduced from here — there is no browser in this container — so the two changes to it are the causes I could identify, not a confirmed repair, and it needs trying again.');
+  console.log('[Syntax Builder] build v240 (2026-08-10) — THE SEVEN CHIPS IN THE FORMAT BAR BECOME ONE BUTTON. Colour is used far less often than bold, and a permanent row of swatches made the bar read as a palette with some text controls attached to it. The button carries a bar in the last colour used, so it says what it will do, and it opens a popup holding the six measured presets and a colour wheel. A COLOUR OFF THE WHEEL HAS PASSED NONE OF THE CHECKS THE PRESETS PASSED, so the popup says so when it matters, in a line that appears only when earned. Two things are worth saying and both are arithmetic: that the colour is within 32 dE of one of the analytic colours, NAMED, since being told it resembles something without being told what is no help; and that it falls under 3.0 contrast against the darkest or the lightest ground any skin uses, because a document colour is absolute and the ground can change under it. IT ADVISES AND DOES NOT REFUSE — a reader matching a department template or a slide deck has a reason this program cannot see — and a gate holds it to advising. A TENTH GATE. The program now does its own contrast and Delta-E, and that arithmetic has to agree with the arithmetic the palette was derived from, or the advice would contradict the presets: calling one of them too close to an analytic colour, or passing something that is. check_colormath.js lifts the six functions out of the source, runs them against reference values computed when the palette was chosen, and re-derives all three guarantees the palette carries, so editing NODE_COLORS by eye fails here rather than in a lecture. IT CAUGHT SOMETHING ON ITS FIRST RUN, and the fault was in the reference: 40.8 had been written as the distance from one colour to the blue when it is that colour minimum separation from the whole analytic set. Both sides agreed on 44.0, so the expectation was wrong and the code was right — checked before assuming, which is the whole point of having the gate compute rather than remember.');
+  console.log('[Syntax Builder] build v239 (2026-08-10) — COLOUR JOINS THE FORMAT BAR, so a selection inside a label or a word can be coloured the way it can already be made bold: only the N of an NP, one of three word lines, the moved constituent and nothing else. It rides the rich-text runs the format bar already writes, which means it is stored in the label markup, travels with the file and exports with it, and needs no field of its own. THIS DOES NOT REPLACE THE WHOLE-NODE COLOUR from v238; the two answer different questions. Marking a constituent for a class is one action over a selection of nodes, and doing it through the format bar would mean double-clicking into each node and selecting its text. Colouring one letter inside a label cannot be done per node at all. Both draw from the one measured palette. THE ANALYTIC COLOURS STILL WIN, now one level further down: the suppression is passed into the run renderer, so a coloured letter inside a label does not survive a verdict. It is a parameter rather than a global because Present and the export have no diagnostics and must NOT suppress — a coloured word has to reach the figure. Both directions are gated. NOT DONE THROUGH execCommand, deliberately. foreColor writes FONT in one browser and an inline style in another, so a document would carry two shapes, and it cannot REMOVE a colour at all, which would leave no way back to the default other than painting over it in something that looks like the default and is not. The range is wrapped by hand, one shape is written, both are read for the sake of files and pastes. extractContents rather than surroundContents, which throws as soon as a selection starts inside one element and ends inside another — the ordinary case once part of a word is bold. Two of the new assertions failed on counts and wording I had guessed instead of measuring, and one of those caught its own comment: the sentence explaining why surroundContents is wrong contains the word. It now reads code only, through the comment stripper, which is the same repair the confirm gate needed in v236 and the second time that mistake has been made.');
+  console.log('[Syntax Builder] build v238 (2026-08-10) — LABELS AND WORDS CAN BE COLOURED: a constituent marked for the class to look at, a handout that wants one colour for labels and another for words. Three layers, and which layer a value lives in is the whole design. Per node, set from the node menu and applying to the whole selection so a constituent is marked in one action. Per document, under Tree, saved in the file. And a preference that seeds a NEW document and reaches nothing else — read at exactly one call site, gated, because reading it on open would restyle a tree belonging to someone else and the same file would look different to two people. THE FIRST TWO ARE DOCUMENT DATA AND THEY EXPORT, which is the exact opposite of a skin and the reason they are not kept with one. A skin is how this reader likes to look at trees and must never reach a figure going into a paper; a colour on a node is part of what the tree says and must survive being sent to someone else. Annotation colours already worked this way. THE ANALYTIC COLOURS WIN. The variable carrying them is decided before the colour set by the reader and overrides it, so when the engine has something to say about a node it says it in the colour the legend explains, whatever that node was painted. Without this a highlight could impersonate a verdict and two trees could not be compared. Confirmed by inverting the precedence and watching the gate fail. THE SIX SWATCHES WERE MEASURED, NOT CHOSEN. Three constraints at once: at least 4.0 contrast against the canvas of EVERY skin, since document colours are absolute and only the ground moves, so a colour picked under Paper must not vanish under Dark; at least 32 dE from all eight analytic colours; at least 25 dE from each other. The hues near teal and near the vivid purple came back empty and are absent, because the engine holds them — m-command and the ECP intervener. That is the constraint working. BRANCH LINES ARE NOT INCLUDED, deliberately. Labels and words are content; lines are structure and follow the skin. Fixing them in the document at black, which is what a tool with one background can afford, would make the whole tree invisible under the dark skin. Four older assertions were repointed, not repaired: they pinned the NAME of the variable holding the analytic colour, which was renamed when a colour set by the reader became the base it overrides. What they exist to guard is that each relation still gets its own colour, so they now name the relation and the colour instead. Files written before this build carry no default colours, and absent means follow the skin, so they open looking exactly as they did.');
+  console.log('[Syntax Builder] build v237b (2026-08-10) — NO CHANGE TO THE PROGRAM. docs/ROADMAP.md is added, bilingual, holding what has been decided on and deliberately NOT done, together with the grounds for deferring each one. Grounds left unwritten decay into later, which is the same as nothing — and the converse matters more: when a ground stops applying, as cannot be verified here stops applying the moment the author has the device in hand, the entry should be taken up rather than left lying there. It also records decisions made AGAINST doing something, so that the two dialog families not being merged does not have to be argued a third time. CLAUDE.md points at it from the section a new session reads, since a plan nobody finds is not a plan. The build number moves only so that the delivered filenames stay distinct: an archive reusing a version it already used is how a reader ends up with (1), (2) and (3) and cannot tell which is which, which is the fault the naming rule exists to prevent.');
+  console.log('[Syntax Builder] build v237a (2026-08-09) — THE DIALOG SHELL STOPS BEING NAMED AFTER BRACKETS. Seven classes — the overlay, the box, its head and foot, the title, the close and the buttons — are shared by all five modals, and they were called brackets-* only because the bracket importer was written first and Help, Theory settings and Preferences borrowed its styling. Preferences was wearing a class named after a feature it has nothing to do with, which is the kind of name that teaches a later reader something false about the structure. They are dialog-* now. THE BRACKET-SPECIFIC CLASSES KEEP THEIR NAMES — the parse report, the segment controls, the error and warning lines. Those really are about brackets, and sweeping them up would have been a different and worse change: it would have replaced one misleading name with another. Both halves are gated, so an over-eager rename fails as loudly as a missed one. A rename has exactly one real failure, which is a missed occurrence leaving a dialog unstyled, and it has two shapes: markup renamed while the stylesheet is not, and one dialog of the five left behind. There is a gate for each — that every shell class the markup asks for is defined in the stylesheet, and that all five dialogs build the same overlay — and both were confirmed by producing the fault. WHAT WAS NOT DONE, deliberately: the two families are not merged. They are not two ways of writing one thing. The dialog shell is modal and covers the canvas because it speaks about the whole document or the whole program; a popup sits beside the node it speaks about and leaves the canvas visible. Merging them would dissolve a distinction that is correct. Escape is still wired separately in each of the five, which is a real duplication and the next thing worth doing here.');
+  console.log('[Syntax Builder] build v237 (2026-08-09) — SAYING SO BEFORE, AND SAYING WHAT HAPPENED AFTER. Two halves of one idea. BEFORE: four export routes and Present each discovered an empty canvas by being clicked, failing, and apologising in a notice. They now grey out, off a single predicate rather than five copies of the same test. The greying is real — .menu-dropdown-item.disabled had no pointer-events rule, so an item styled as unavailable still answered a click, which is worse than not greying it at all: the reader is told the action cannot happen and then it happens. Gated. AFTER: deleting says how many nodes went and that the shortcut takes them back. Neither is knowable from the canvas, which simply has less on it than a moment ago, and undo is discoverable only from a menu nobody opens mid-flow. This is also what lets the question BEFORE a deletion stay rare — a warning and a way back are alternatives, and the way back is the cheaper one to spend. The count is taken before the nodes are removed, which is gated, since taking it after would count an empty set every time and read as zero deleted. The shortcut goes through the existing platform formatter: a hand-written Ctrl+Z would tell every Mac reader to press a key their keyboard does not have, which is the fault v176a was built to end. A CORRECTION TO THE AUDIT that produced this list: it reported that only Merge and Project reflected availability. Undo and Redo already did, at lines the audit skipped. What was actually missing was the empty-canvas case, which is what this build fixes. One assertion was rewritten rather than repaired. It pinned the number of references to the subtree counter, so it failed the moment this build added two more callers — which said nothing about whether the counter was still shared. It now checks that there is one implementation and that nobody walks a subtree to count it by hand, which is the fact it was there to protect.');
+  console.log('[Syntax Builder] build v236 (2026-08-09) — THE LAST NATIVE DIALOG IS GONE. Saving asked for a filename through prompt(), and that is not an edge case: the File System Access API which avoids it is Chromium-only, so on Firefox, Safari and every mobile browser prompt() WAS the save path. It now asks in a bubble anchored on the document name in the toolbar, because that is the thing being named, and it selects the stem while leaving the extension alone. Both remaining natives are gated by name. THE HOLDING AREA ASKS BEFORE DELETING TOO. The main tree confirmed and the holding area did not, though it deletes SEVERAL subtrees at once — an accident of the order the two were written rather than a decision. Same threshold and same reason: only when more than one node goes. Both askers now share one counter, which the main-tree one had been carrying inline. THE GREYED TRACE STYLE FOLLOWS THE SKIN. It was #888 in every skin, and since it is faded RELATIVE TO THE INK, on a dark ground it came out darker than the text around it and the word faded meant the opposite of what it looked like. Measured onto each skin at the value that reproduces where it sits on paper: 3.79 against the dark ground where #888 gives 3.49 against paper. An export still takes the frozen paper value, by the same forExport flag as every other colour here. THE BUBBLE SHELL IS NOW SHARED. Placement, the tail and its flipping are the same problem whichever bubble is showing, and a second copy would have been a second place to get the flip wrong; Escape and Enter are wired once so the two cannot drift apart on which key does what. The assertions moved onto the shell with the code they describe. Three of them failed first on counts I had guessed rather than measured — the counts were checked against the source and corrected, not the code.');
+  console.log('[Syntax Builder] build v235d (2026-08-09) — THE CONFIRMATION BUBBLE POINTS NOW. Without a tail it was a box that happened to be near a node, which is most of what was wrong with the system dialog it replaced; a tail is the part that makes it say WHICH node, and it is function rather than decoration. Built as a rotated square rather than a border triangle, so the hairline and the fill both come from the skin and no second set of colours has to be kept in step. IT HAS TO BE PLACED AFTER positionPopup, NOT WITH IT. That function centres the bubble on the anchor, clamps it to the canvas edges, and flips it above the anchor when there is no room below, so neither which end the tail belongs on nor how far along it sits can be known until the bubble has been placed. Gated, since a later reader would reasonably assume the tail could be set where the markup is written. When the node cannot be found the bubble is centred and the tail is suppressed rather than left pointing at nothing. .popup caps its height with overflow-y:auto, which would have sliced the tail off, so the bubble overrides it — also gated, because it is the kind of inherited rule that gets restored by someone tidying up. THE REST IS WEIGHT. The buttons were the size of form controls in a bubble holding one sentence, so they come down to 26px and 11.5px type; the box tightens with them. CANCEL IS QUIET NOW. Two buttons of equal weight make a reader stop and compare them, and the safe choice does not need to compete for attention — it needs to be easy to hit, which it is, and Escape hits it too. One thing left alone deliberately: the destructive button is the accent colour, the same one Merge wears, which conflates primary with destructive. Changing it means deciding what red means across the whole program, and that is not a decision to make while adjusting the size of a button.');
+  console.log('[Syntax Builder] build v235c (2026-08-09) — DELETING A SUBTREE ASKS IN A BUBBLE BESIDE THE NODE instead of a system dialog. confirm() stops the world, opens in the middle of the screen far from the thing it is about, and cannot say WHICH node it means — the reader has to remember what they just clicked. A bubble anchored on the node says it by pointing, and it anchors on the node hit rectangle, so it follows zoom, scroll and the holding area without knowing anything about any of them. Enter takes the destructive choice and Escape cancels, since a bubble this small should not cost a reach for the mouse to dismiss. THE COST IS THAT IT IS ASYNCHRONOUS where confirm() was not, so the operation splits into an asker and a doer: deleteSubtreeFromTree now asks, performDeleteSubtree does, and the body of the second is the first one unchanged from the line the confirm() used to sit on. All three call sites still call the asker. The fault this split invites is a later call site being pointed at the doer, which would delete a subtree without asking at all, so a gate counts the references to it and was confirmed by repointing one. Nothing else may reach for confirm() either — and the first version of THAT assertion failed on the comments explaining why confirm() was dropped, so it now reads code only, through the comment stripper the repository already had rather than a second one written for the occasion. A node that cannot be found on screen gets a bubble in the middle of the canvas rather than no bubble: a destructive action must never proceed unasked, and that is gated too. Still only asked when more than the node itself goes — a leaf is cheap and undoable, and a confirmation shown every time is one that stops being read.');
   console.log('[Syntax Builder] build v235b (2026-08-09) — THE BUILD NUMBER NOW EXISTS SOMEWHERE A READER CAN SEE IT. It lived only inside the newest of these lines, which meant two things: someone using the website had no way of saying which build a bug report was against, and nothing could be checked against it. CITATION.cff was the casualty — the file GitHub hands to anyone clicking Cite this repository sat at 210e for thirty builds, offering a wrong version to anyone citing the software. One declaration now, shown in the Help footer, and gated against both the newest build note and the citation file. The gate earned itself immediately: it failed on its first run because the declaration had been bumped and this line had not yet been written. A PROMPT ON LEAVING WITH UNEXPORTED CHANGES. localStorage survives a reload and not much else — Safari clears the storage of a site left alone for seven days, and none of it follows a reader to another machine — so a tree that was never saved to a file is genuinely at risk, and closing the tab is where that becomes irreversible. This matters more now that the website is the way most people will arrive. The flag is set INSIDE scheduleAutosave rather than at each editing command, because that function is already the sole route every document change takes: pushHistory, undo and redo all call it, so anything that changes the document marks it by construction and a new command cannot forget. A gate holds the flag to that one site, since a second one would dissolve the guarantee. WHAT IT DOES NOT COVER, deliberately: a tree edited in an earlier session and never exported. The flag starts clean, so opening the program and closing it again asks nothing. A prompt that appears when nothing happened is one people learn to dismiss unread, and it would then be dismissed on the occasion that mattered. Startup clears the flag explicitly rather than relying on which function happens not to call which. Restore defaults sets a suppression flag before its reload, or a deliberate action would have been met with a browser warning telling the reader they were about to lose something they were not.');
   console.log('[Syntax Builder] build v235a (2026-08-09) — THE DOT GRID HAS ITS OWN VARIABLE. It was drawn with --line, which also draws every hairline border, and the two want opposite things: a border has to be seen and the grid has to be almost unseen. Under the high-contrast skin, whose borders are deliberately dark, that produced a dark dot every twenty pixels behind the tree. Lowering --line would have been the wrong repair, since it would have taken the borders with it and emptied out the skin that exists for contrast; splitting the two lets each have what it needs. The grid now measures 1.35 against the ground there, against 1.28 under paper, so it reads as the drawing aid it is. Two gates already covered the addition without being changed: every variable the stylesheet asks for must be defined by every skin, and the four skins must define the same set. PLAIN HAS NO HUE IN IT ANY MORE. Its greys were mixed towards blue and its accent was a slate blue, so the skin read as cool rather than as neutral, which was not what a reader asking for plain wants. Every grey is now a true grey, and the accent is graphite, which leaves the only colours on screen the ones that mean something. That is a defensible reading of plain but it does cost the Merge button its colour, and putting a colour back is one line. AND THE PREFERENCES DIALOG STOPS EXPLAINING ITSELF. Two of its three sections carried a paragraph saying what the choices below them did. Four skin names are their own explanation and so is a language, and a settings pane that narrates its own controls reads as a manual rather than a pane. Both are gone, along with their translation keys, and the spacing closes up behind them. ONE LINE SURVIVES, under Restore defaults, and it is there because that is the only control here that clicking again will not undo: it says what is restored, what is left alone, and that the program reopens.');
   console.log('[Syntax Builder] build v235 (2026-08-09) — PREFERENCES, a second settings dialog beside Theory settings, and a line between them worth stating: Theory settings say what the grammar is, Preferences says what the program looks like and remembers, and NOTHING REACHABLE FROM PREFERENCES MAY CHANGE A VERDICT. That line is not self-enforcing. The judgement switches are persisted in localStorage exactly as the skin is, so a Restore defaults that swept the namespace would turn checks on and off and quietly alter what a tree is reported to violate. There is now a gate on it. The skin moves here out of the View menu, the interface language joins it, and a Restore defaults joins them both. WHAT DID NOT MOVE: the trace style, the spacing, the arrow defaults, the rest of View and Tree. Those are adjusted while drawing a particular tree, and the test for this dialog is whether a reader sets something once and forgets it. A setting reached ten times an hour does not belong behind a dialog. EVERY STORED KEY IS NOW CLASSIFIED — document, theory, verdict, display — in one registry, which is the table that never existed: the count in the documentation read 17 for twenty builds and then 22, and was wrong both times because there was nothing to check it against. A gate now reports any key declared without a classification, and it was confirmed by adding one. RESTORE DEFAULTS REMOVES THE DISPLAY KEYS AND REOPENS THE PROGRAM rather than calling each setter with its default. Restating those defaults would put a second copy of them in the reset function, and that copy is the one nobody would remember to update — the same failure as a test harness carrying its own settings table, which this project has already had. Removing the keys makes the real loaders produce the defaults, so it stays correct however they change. The tree is written to its own key synchronously first and the reload is skipped if that write fails, since losing a tree to a preferences reset would be indefensible. Two steps to confirm, in place. The language now has two entrances, the dialog and the button at the top right, which is tolerable only because they cannot disagree: both go through setLang, and the key is written in exactly one place. Asserted. The skin assertion from v234 moved with the feature — drawing and handling together, which is what v233g got wrong by leaving a handler behind — and now names the dialog function, so a half-move that left the rows drawn and inert elsewhere would fail. Appearance still cannot be seen from here.');
@@ -2838,6 +3009,20 @@ document.addEventListener('DOMContentLoaded', function() {
       'alert.moveNotUpward': 'Head movement must be upward — the landing head has to c-command the moving head.',
       'alert.intoDescendant': 'A node cannot move into its own subtree.',
       'confirm.deleteSubtree': 'Delete this subtree? {n} nodes will be removed.',
+      'fmt.color.title': 'Text colour',
+      'fmt.color.custom': 'Custom…',
+      'nodemenu.color.label': 'Label',
+      'nodemenu.color.word': 'Word',
+      'nodemenu.color.default': 'Default (follows the skin)',
+      'tree.defaultColors': 'Default colours for this tree…',
+      'doccolor.title': 'Default colours for this tree',
+      'doccolor.note': 'Applies to every node with no colour of its own. Saved in the file and used when exporting.',
+      'prefs.newDocColors': 'New documents',
+      'prefs.newDocColors.note': 'The colours a new tree starts with. Trees already made are not touched.',
+      'confirm.delete': 'Delete',
+      'prompt.save': 'Save',
+      'notice.deleted': '{n} nodes deleted · {key} to undo',
+      'confirm.cancel': 'Cancel',
       'alert.moveRoot': 'The root of the tree cannot itself move.',
       'confirm.clear': 'Clear all nodes? You can undo this with Cmd/Ctrl+Z.',
       // misc
@@ -3287,6 +3472,20 @@ document.addEventListener('DOMContentLoaded', function() {
       'alert.moveNotUpward': '中心语移位必须向上——落点中心语要 c-统制被移动的中心语。',
       'alert.intoDescendant': '节点不能移入自己的子树。',
       'confirm.deleteSubtree': '删除这棵子树？将移除 {n} 个节点。',
+      'fmt.color.title': '文字颜色',
+      'fmt.color.custom': '自定义…',
+      'nodemenu.color.label': '标签',
+      'nodemenu.color.word': '词',
+      'nodemenu.color.default': '默认（跟随皮肤）',
+      'tree.defaultColors': '本树的默认颜色…',
+      'doccolor.title': '本树的默认颜色',
+      'doccolor.note': '对所有未单独上色的节点生效。存进文件，导出时也用它。',
+      'prefs.newDocColors': '新建文档',
+      'prefs.newDocColors.note': '新建的树以什么颜色起步。已经建好的树不受影响。',
+      'confirm.delete': '删除',
+      'prompt.save': '保存',
+      'notice.deleted': '已删除 {n} 个节点 · {key} 撤销',
+      'confirm.cancel': '取消',
       'alert.moveRoot': '树根本身不能移动。',
       'confirm.clear': '清空当前所有节点?这个操作可以用 Cmd/Ctrl+Z 撤销。',
       'btn.lang.label': '中',
@@ -3694,6 +3893,26 @@ document.addEventListener('DOMContentLoaded', function() {
           '</span>' +
         '</div>';
     }
+    // Colour applies to the whole selection when this node is part of it, so a
+    // teacher can mark a constituent in one action rather than node by node.
+    var colorTargets = (selectedIds.indexOf(id) >= 0 && selectedIds.length > 1)
+      ? selectedIds.slice() : [id];
+    function swatchRow(field) {
+      var row = '<div class="node-color-row" data-field="' + field + '">' +
+        '<span class="node-color-caption">' +
+          t(field === 'label' ? 'nodemenu.color.label' : 'nodemenu.color.word') +
+        '</span>';
+      row += '<span class="node-color-chip is-default" data-color="" title="' +
+             t('nodemenu.color.default') + '"></span>';
+      for (var ci = 0; ci < NODE_COLORS.length; ci++) {
+        row += '<span class="node-color-chip" data-color="' + NODE_COLORS[ci] +
+               '" style="background:' + NODE_COLORS[ci] + ';"></span>';
+      }
+      return row + '</div>';
+    }
+    menuHtml += '<div class="menu-dropdown-divider"></div>' +
+                swatchRow('label') + swatchRow('word');
+
     dropdown.innerHTML = menuHtml;
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -3718,6 +3937,14 @@ document.addEventListener('DOMContentLoaded', function() {
       if (actM) {
         closeActiveMenu();
         setMcommandProbe(isMProbe ? null : id);
+        return;
+      }
+      var chip = ev.target.closest('.node-color-chip');
+      if (chip) {
+        var field = chip.closest('[data-field]').getAttribute('data-field');
+        var value = chip.getAttribute('data-color') || null;
+        setNodeColor(colorTargets, field, value);
+        closeActiveMenu();
         return;
       }
       var actGc = ev.target.closest('[data-action="toggle-gcdomain"]');
@@ -3876,11 +4103,64 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v235b';
+  var BUILD_VERSION = 'v242b';
+
+  // NODE COLOUR
+  // ------------------------------------------------------------
+  // A teacher highlighting the constituent under discussion, a handout that
+  // wants the labels in one colour and the words in another. Three layers,
+  // and which layer a value lives in is not a detail:
+  //
+  //   per node   n.labelColor / n.wordColor — set on one node, overrides below
+  //   document   docLabelColor / docWordColor — this tree's defaults
+  //   preference NEW_*_COLOR_KEY — what a NEW document starts with
+  //
+  // THE FIRST TWO ARE DOCUMENT DATA AND THEY DO EXPORT, which is the opposite
+  // of a skin and is the whole reason they are not kept with one. A skin is how
+  // this reader likes to look at trees; a colour on a node is part of what the
+  // tree says, so it has to survive being sent to someone else and being put in
+  // a paper. Annotation colours already work this way.
+  //
+  // Only the third is a preference, and it is deliberately narrow: it seeds a
+  // new document and never reaches an existing one. A preference that restyled
+  // trees on opening would mean the same file looked different to two people,
+  // which is the failure this arrangement exists to avoid.
+  //
+  // THE BRANCH LINES ARE NOT INCLUDED, on purpose. Labels and words are
+  // content; the lines are structure, and structure follows the skin. Fixing
+  // them in the document at black — which is what a single-background tool can
+  // afford to do — would make the tree invisible under the dark skin.
+  var NEW_LABEL_COLOR_KEY = 'merge.syntaxtree.newLabelColor.v1';
+  var NEW_WORD_COLOR_KEY = 'merge.syntaxtree.newWordColor.v1';
+  // THE SWATCHES, ARRIVED AT BY MEASUREMENT. Three constraints at once:
+  //   - at least 4.0 contrast against the canvas of EVERY skin, so a colour
+  //     chosen under one skin does not vanish under another (document colours
+  //     are absolute; only the skin moves);
+  //   - at least 32 dE from all eight analytic colours, so a reader's
+  //     highlight cannot be mistaken for a verdict the engine reached;
+  //   - at least 25 dE from each other, so six choices stay six.
+  // The hues near teal and near the vivid purple are absent because the engine
+  // holds them — m-command and the ECP intervener. That is the constraint
+  // working, not an oversight.
+  // LOWER CASE, because every comparison against them goes through
+  // normalizeHexColor, which lower-cases. Written in upper case they matched
+  // only #917846 — the one entry with no letters in it — so choosing any other
+  // preset left the selected mark on the wheel, as though a custom colour had
+  // been picked. A palette whose values are compared but not normalised is a
+  // trap; normalising the palette itself removes the chance to forget.
+  var NODE_COLORS = ['#917846', '#61833f', '#537fac', '#b3617c', '#8c6c9d', '#7a7a7a'];
+  var docLabelColor = null;   // null = follow the skin's ink
+  var docWordColor = null;
 
   var THEME_KEY = 'merge.syntaxtree.theme.v1';
   var PAPER_INK = '#2C2A26';         // tree strokes and words in an export
   var PAPER_INK_STRONG = '#1B1A17';  // arrowheads and selection in an export
+  // The greyed trace style. Faded RELATIVE TO THE INK, so it has to move with
+  // the skin: on a dark ground #888 is darker than the surrounding text and the
+  // word faded means the opposite of what it looks like. Measured to sit where
+  // the paper value sits — 3.79 against the dark ground where #888 gives 3.49
+  // against paper.
+  var PAPER_TRACE_GREY = '#888888';
 
   var THEMES = [
     {
@@ -3891,7 +4171,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#F4F0E5',
         '--ink': '#1B1A17', '--ink-soft': '#5C5A53', '--ink-faint': '#9B9890',
         '--ink-inverse': '#ffffff',
-        '--line': '#E5E1D7', '--line-strong': '#C9C4B6', '--canvas-dot': '#E5E1D7',
+        '--line': '#E5E1D7', '--line-strong': '#C9C4B6', '--canvas-dot': '#E5E1D7', '--trace-grey': '#888888',
         '--tree-line': '#2C2A26', '--tree-ink-strong': '#1B1A17',
         '--accent': '#B5471F', '--accent-strong': '#9c3d1a', '--accent-wash': '#FBEFE8',
         '--accent-tint': 'rgba(181, 71, 31, 0.07)',
@@ -3924,7 +4204,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#F0F0F0',
         '--ink': '#1A1A1A', '--ink-soft': '#5C5C5C', '--ink-faint': '#9A9A9A',
         '--ink-inverse': '#ffffff',
-        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': '#EAEAEA',
+        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': '#EAEAEA', '--trace-grey': '#8A8A8A',
         '--tree-line': '#222222', '--tree-ink-strong': '#1A1A1A',
         '--accent': '#3A3A3A', '--accent-strong': '#1F1F1F', '--accent-wash': '#EDEDED',
         '--accent-tint': 'rgba(0, 0, 0, 0.06)',
@@ -3959,7 +4239,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#1E1B16',
         '--ink': '#EDE8DE', '--ink-soft': '#A8A196', '--ink-faint': '#6E6960',
         '--ink-inverse': '#14120F',
-        '--line': '#332F28', '--line-strong': '#4A453C', '--canvas-dot': '#2A2621',
+        '--line': '#332F28', '--line-strong': '#4A453C', '--canvas-dot': '#2A2621', '--trace-grey': '#7A736A',
         '--tree-line': '#EDE8DE', '--tree-ink-strong': '#FFFFFF',
         '--accent': '#E0703F', '--accent-strong': '#F08A5C', '--accent-wash': '#2E1F16',
         '--accent-tint': 'rgba(224, 112, 63, 0.12)',
@@ -3993,7 +4273,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#F2F2F2',
         '--ink': '#000000', '--ink-soft': '#333333', '--ink-faint': '#595959',
         '--ink-inverse': '#FFFFFF',
-        '--line': '#8C8C8C', '--line-strong': '#000000', '--canvas-dot': '#DEDEDE',
+        '--line': '#8C8C8C', '--line-strong': '#000000', '--canvas-dot': '#DEDEDE', '--trace-grey': '#767676',
         '--tree-line': '#000000', '--tree-ink-strong': '#000000',
         '--accent': '#9A3412', '--accent-strong': '#7A2A0E', '--accent-wash': '#F7E9E2',
         '--accent-tint': 'rgba(154, 52, 18, 0.10)',
@@ -4030,6 +4310,34 @@ document.addEventListener('DOMContentLoaded', function() {
   var screenGhost = '#C9C4B6';
   var screenGlass = 'rgba(252, 251, 249, 0.94)';
   var screenFaint = '#9B9890';
+  var screenTraceGrey = PAPER_TRACE_GREY;
+
+  // Accepts any hex, not only the six presets, because a colour off the wheel
+  // is a legitimate choice and was previously thrown away on reload — the
+  // preference would have appeared to forget it. Still a validator: anything
+  // that is not a plain hex colour is refused, so nothing arbitrary reaches
+  // the stylesheet or the SVG.
+  function normalizeHexColor(v) {
+    v = String(v || '').trim();
+    if (/^#[0-9A-Fa-f]{3}$/.test(v)) {
+      return ('#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]).toLowerCase();
+    }
+    if (/^#[0-9A-Fa-f]{6}$/.test(v)) return v.toLowerCase();
+    return null;
+  }
+
+  function loadStoredColor(key) {
+    try {
+      return normalizeHexColor(localStorage.getItem(key));
+    } catch (e) {}
+    return null;
+  }
+  function setNewDocColor(key, value) {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch (e) {}
+  }
 
   function themeByKey(key) {
     for (var ti = 0; ti < THEMES.length; ti++) {
@@ -4064,6 +4372,7 @@ document.addEventListener('DOMContentLoaded', function() {
     screenGhost = th.vars['--line-strong'];
     screenGlass = th.vars['--glass-strong'];
     screenFaint = th.vars['--ink-faint'];
+    screenTraceGrey = th.vars['--trace-grey'];
   }
 
   function setTheme(key) {
@@ -4116,6 +4425,10 @@ document.addEventListener('DOMContentLoaded', function() {
     { key: 'merge.syntaxtree.cedCheck.v1',            kind: 'verdict'  },
     { key: 'merge.syntaxtree.ecpCheck.v1',            kind: 'verdict'  },
     { key: 'merge.syntaxtree.theme.v1',               kind: 'display'  },
+    // Seeds a NEW document only. It never alters an existing tree, so it
+    // changes no verdict and restyles nothing already drawn.
+    { key: 'merge.syntaxtree.newLabelColor.v1',       kind: 'display'  },
+    { key: 'merge.syntaxtree.newWordColor.v1',        kind: 'display'  },
     { key: 'merge.syntaxtree.lang.v1',                kind: 'display'  },
     { key: 'merge.syntaxtree.traceStyle.v1',          kind: 'display'  },
     { key: 'merge.syntaxtree.arrowDefaults.v1',       kind: 'display'  },
@@ -4674,7 +4987,9 @@ document.addEventListener('DOMContentLoaded', function() {
         firstSide: firstSide,
         movementMeta: movementMeta,
         annotations: annotations,
-        nextAnnotationId: nextAnnotationId
+        nextAnnotationId: nextAnnotationId,
+        docLabelColor: docLabelColor,
+        docWordColor: docWordColor
       }
     };
   }
@@ -4706,6 +5021,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // Deep-clone to make sure we don't share references with the loaded object
     nodes = JSON.parse(JSON.stringify(data.nodes));
     firstSide = data.firstSide || 'left';
+    // Absent in files written before v238, and absent means follow the skin,
+    // so an older tree opens looking exactly as it did.
+    docLabelColor = data.docLabelColor || null;
+    docWordColor = data.docWordColor || null;
     movementMeta = (data.movementMeta && typeof data.movementMeta === 'object')
       ? JSON.parse(JSON.stringify(data.movementMeta))
       : {};
@@ -8006,11 +8325,14 @@ document.addEventListener('DOMContentLoaded', function() {
   // confirm/edit the filename, then trigger a normal browser download.
   // Saves to the browser's default download location.
   function legacyPromptDownload(blob, defaultName, onSaved) {
-    var userName = prompt(t('alert.saveAs'), defaultName);
-    if (userName === null) return;  // user cancelled
-    if (onSaved) onSaved((userName.trim() || defaultName));
-    if (!userName.trim()) userName = defaultName;
-    legacyDownload(blob, userName);
+    // Asynchronous now that the name is asked for in a bubble rather than a
+    // native prompt. Everything downstream was already callback-driven, so the
+    // change stops here. The download is still triggered from inside a click
+    // handler, which is what browsers require of a programmatic download.
+    promptForFilename(defaultName, function(name) {
+      if (onSaved) onSaved(name);
+      legacyDownload(blob, name);
+    });
   }
 
   function legacyDownload(blob, filename) {
@@ -9350,23 +9672,23 @@ document.addEventListener('DOMContentLoaded', function() {
   // tree is only built once the user can see what will be built.
   function showBracketImportDialog() {
     var overlay = document.createElement('div');
-    overlay.className = 'brackets-overlay';
+    overlay.className = 'dialog-overlay';
     overlay.innerHTML =
-      '<div class="brackets-dialog">' +
-        '<div class="brackets-head">' +
-          '<span class="brackets-title">' + t('brackets.import.title') + '</span>' +
-          '<button type="button" class="brackets-x" data-role="close">\u00D7</button>' +
+      '<div class="dialog-box">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('brackets.import.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">\u00D7</button>' +
         '</div>' +
         '<div class="brackets-caution">' + t('brackets.import.caution') + '</div>' +
         '<textarea class="brackets-output brackets-input" data-role="input" spellcheck="false" ' +
           'placeholder="' + escapeXml(t('brackets.import.placeholder')) + '"></textarea>' +
         '<div class="brackets-report" data-role="report"></div>' +
         '<div class="brackets-actions" data-role="actions"></div>' +
-        '<div class="brackets-foot">' +
+        '<div class="dialog-foot">' +
           '<span class="brackets-wordhint">' + t('brackets.import.hint') + '</span>' +
-          '<button type="button" class="brackets-btn primary" data-role="import" disabled>' +
+          '<button type="button" class="dialog-btn primary" data-role="import" disabled>' +
             t('brackets.import.btn') + '</button>' +
-          '<button type="button" class="brackets-btn" data-role="close2">' + t('brackets.close') + '</button>' +
+          '<button type="button" class="dialog-btn" data-role="close2">' + t('brackets.close') + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -9439,15 +9761,15 @@ document.addEventListener('DOMContentLoaded', function() {
       html += renderMessages(parsed.warnings, 'br-warn');
       lastFixes = fixes;
       if (fixes.length) {
-        actions += '<button type="button" class="brackets-btn br-fix" data-role="fix-subscripts">' +
+        actions += '<button type="button" class="dialog-btn br-fix" data-role="fix-subscripts">' +
                    escapeXml(t('brackets.import.fixSubscripts', { n: fixes.length })) + '</button>';
       }
       if (parsed.barLevels) {
-        actions += '<button type="button" class="brackets-btn br-fix" data-role="fix-barlevels">' +
+        actions += '<button type="button" class="dialog-btn br-fix" data-role="fix-barlevels">' +
                    escapeXml(t('brackets.import.fixBarLevels', { n: parsed.barLevels })) + '</button>';
       }
       if (parsed.traceNodes) {
-        actions += '<button type="button" class="brackets-btn br-fix" data-role="fix-tracenodes">' +
+        actions += '<button type="button" class="dialog-btn br-fix" data-role="fix-tracenodes">' +
                    escapeXml(t('brackets.import.fixTraceNodes', { n: parsed.traceNodes })) + '</button>';
       }
       report.innerHTML = html;
@@ -9508,12 +9830,12 @@ document.addEventListener('DOMContentLoaded', function() {
     var indent = false;     // pretty-print? (plain formats only)
 
     var overlay = document.createElement('div');
-    overlay.className = 'brackets-overlay';
+    overlay.className = 'dialog-overlay';
     overlay.innerHTML =
-      '<div class="brackets-dialog">' +
-        '<div class="brackets-head">' +
-          '<span class="brackets-title">' + t('brackets.title') + '</span>' +
-          '<button type="button" class="brackets-x" data-role="close">×</button>' +
+      '<div class="dialog-box">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('brackets.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">×</button>' +
         '</div>' +
         '<div class="brackets-controls">' +
           '<div class="brackets-seg" data-group="fmt">' +
@@ -9527,10 +9849,10 @@ document.addEventListener('DOMContentLoaded', function() {
           '</div>' +
         '</div>' +
         '<textarea class="brackets-output" data-role="output" readonly spellcheck="false"></textarea>' +
-        '<div class="brackets-foot">' +
+        '<div class="dialog-foot">' +
           '<span class="brackets-wordhint" data-role="wordhint">' + t('brackets.wordHint') + '</span>' +
-          '<button type="button" class="brackets-btn primary" data-role="copy">' + t('brackets.copy') + '</button>' +
-          '<button type="button" class="brackets-btn" data-role="close2">' + t('brackets.close') + '</button>' +
+          '<button type="button" class="dialog-btn primary" data-role="copy">' + t('brackets.copy') + '</button>' +
+          '<button type="button" class="dialog-btn" data-role="close2">' + t('brackets.close') + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -10444,7 +10766,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Use the trace node's stored data (label + movementGroup) to draw
         // the trace decoration. contentNode for forceTraceLook==true is the
         // trace itself, so this is consistent.
-        labelTspans = labelTspansForTraceNode(contentNode, LABEL_FONT_SIZE);
+        labelTspans = labelTspansForTraceNode(contentNode, LABEL_FONT_SIZE, false);
       } else {
         var labelRuns = richToRuns(contentNode.label);
         labelTspans = runsToSvgTspans(labelRuns, LABEL_FONT_SIZE, false);
@@ -14160,14 +14482,36 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Batch-delete API: deletes multiple stash subtrees as a single undoable
   // operation. Takes ONE snapshot at the end.
+  // Same shape as deleting from the main tree: an asker and a doer. The holding
+  // area used to delete without asking at all, which was an accident of history
+  // rather than a decision — a reader clearing several pieces at once has more
+  // at stake than one taking a single subtree out of the main tree, not less.
+  //
+  // The threshold is the same and for the same reason: ask only when more than
+  // one node goes. Pulling one leaf out of the holding area is cheap.
   function deleteStashSubtrees(rootIds) {
-    var anyDeleted = false;
+    var total = 0;
     for (var i = 0; i < rootIds.length; i++) {
-      if (_deleteStashSubtreeRaw(rootIds[i])) anyDeleted = true;
+      total += countSubtreeNodes(rootIds[i]);
+    }
+    if (total <= 1) { performDeleteStashSubtrees(rootIds); return; }
+    confirmAtNode(rootIds[0],
+      t('confirm.deleteSubtree', { n: total }),
+      t('confirm.delete'),
+      function() { performDeleteStashSubtrees(rootIds); });
+  }
+
+  function performDeleteStashSubtrees(rootIds) {
+    var anyDeleted = false;
+    var removed = 0;
+    for (var i = 0; i < rootIds.length; i++) {
+      var n = countSubtreeNodes(rootIds[i]);
+      if (_deleteStashSubtreeRaw(rootIds[i])) { anyDeleted = true; removed += n; }
     }
     if (anyDeleted) {
       snapshot();
       render();
+      noticeDeleted(removed);
     }
   }
 
@@ -14260,20 +14604,86 @@ document.addEventListener('DOMContentLoaded', function() {
     render();
   }
 
+  // Counts a node and everything under it. Both askers need this number to say
+  // how much is about to go, and it was written inline in one of them before
+  // the holding area needed it too.
+  // Is there anything to export, present or save a picture of? Asked in several
+  // places that used to each find out by trying and then apologising.
+  function hasDrawableTree() {
+    return findMainTreeId() !== null;
+  }
+
+  // WHERE A NODE'S COLOUR COMES FROM, in order. The diagnostic colours are not
+  // in this chain: they are applied AFTER it, in the renderer, so that they win.
+  // When the engine has something to say about a node it says it in the colour
+  // the legend explains, whatever the reader painted that node — otherwise two
+  // trees could not be compared, and a highlight would be able to impersonate a
+  // verdict.
+  // null clears the override and the node goes back to the document's default.
+  function setNodeColor(ids, field, value) {
+    var key = (field === 'label') ? 'labelColor' : 'wordColor';
+    var changed = false;
+    for (var i = 0; i < ids.length; i++) {
+      var n = nodes[ids[i]];
+      if (!n) continue;
+      if (value === null) { if (n[key]) { delete n[key]; changed = true; } }
+      else if (n[key] !== value) { n[key] = value; changed = true; }
+    }
+    if (changed) { snapshot(); render(); }
+  }
+
+  function labelColorOf(n, forExport) {
+    return n.labelColor || docLabelColor || treeInk(forExport);
+  }
+  function wordColorOf(n, forExport) {
+    return n.wordColor || docWordColor || treeInk(forExport);
+  }
+
+  function countSubtreeNodes(id) {
+    var n = nodes[id];
+    if (!n) return 0;
+    var c = 1;
+    if (n.children) {
+      for (var i = 0; i < n.children.length; i++) c += countSubtreeNodes(n.children[i]);
+    }
+    return c;
+  }
+
+  // THE ASKER. Split from the doer below because the confirmation is a bubble
+  // beside the node now rather than a system dialog, and a bubble cannot hand
+  // an answer back on the same line the way confirm() did. The three call sites
+  // are unchanged and still call this one.
   function deleteSubtreeFromTree(nodeId) {
     var node = nodes[nodeId];
     if (!node) return;
     // Confirm only when this actually destroys more than the node itself.
     // Deleting a single leaf is cheap and undoable; wiping a whole subtree by
     // a misclick is the case worth guarding, and until now nothing did.
-    var descCount = (function count(id) {
-      var n = nodes[id];
-      if (!n || !n.children) return 0;
-      var c = 0;
-      for (var i = 0; i < n.children.length; i++) c += 1 + count(n.children[i]);
-      return c;
-    })(nodeId);
-    if (descCount > 0 && !confirm(t('confirm.deleteSubtree', { n: descCount + 1 }))) return;
+    var descCount = countSubtreeNodes(nodeId) - 1;
+    if (descCount === 0) { performDeleteSubtree(nodeId); return; }
+    confirmAtNode(nodeId,
+      t('confirm.deleteSubtree', { n: descCount + 1 }),
+      t('confirm.delete'),
+      function() { performDeleteSubtree(nodeId); });
+  }
+
+  // THE DOER. Everything below this point is what used to follow the confirm()
+  // call and is unchanged; it must stay callable on its own, since the asker
+  // skips straight to it when nothing but the node itself is at stake.
+  // AFTER, NOT BEFORE. A reader who has just deleted something wants to know
+  // two things: how much went, and that it can come back. Neither is knowable
+  // from the canvas, which simply has less on it than a moment ago, and undo is
+  // discoverable only from a menu nobody opens mid-flow. Saying it here is also
+  // what makes the question before the deletion able to stay rare — a warning
+  // and a way back are alternatives, and the way back is the cheaper one.
+  function noticeDeleted(n) {
+    showNotice(t('notice.deleted', { n: n, key: fmtShortcut('Mod+Z') }));
+  }
+
+  function performDeleteSubtree(nodeId) {
+    var node = nodes[nodeId];
+    if (!node) return;
+    var removed = countSubtreeNodes(nodeId);
     var parentId = node.parentId;
 
     // Collect all descendants
@@ -14305,6 +14715,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     snapshot();
     render();
+    noticeDeleted(removed);
   }
 
   // Move an entire main-tree to the holding area, clearing it from the
@@ -16236,6 +16647,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.getElementById('btnMerge').disabled = selectedIds.length !== 2;
     document.getElementById('btnProject').disabled = selectedIds.length !== 1;
+    // Present opens a full-screen view of the main tree; with no tree it used
+    // to open, find nothing and close again with an apology.
+    document.getElementById('btnPresent').disabled = !hasDrawableTree();
     document.getElementById('btnUndo').disabled = historyIndex <= 0;
     document.getElementById('btnRedo').disabled = historyIndex >= history.length - 1;
     hint.style.display = Object.keys(nodes).length === 0 ? 'block' : 'none';
@@ -16321,28 +16735,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
       // c-command text coloring (screen only). The probe node is amber; every
       // node it c-commands is blue; everything else keeps the default ink.
-      var inkColor = treeInk(forExport);
+      // THE DIAGNOSTIC COLOUR IS DECIDED FIRST AND WINS. A reader may paint any
+      // node, but when the engine has something to say about that node it says
+      // it in the colour the legend explains. Otherwise a highlight could
+      // impersonate a verdict, and two trees could not be compared.
+      var diag = null;
       if (!forExport) {
         if (ccommandActiveProbe !== null && n.id === ccommandActiveProbe) {
-          inkColor = '#E8730C';           // c-command probe — vivid orange
+          diag = '#E8730C';           // c-command probe — vivid orange
         } else if (mcommandActiveProbe !== null && n.id === mcommandActiveProbe) {
-          inkColor = '#E8730C';           // m-command probe — same orange as the other probe
+          diag = '#E8730C';           // m-command probe — same orange as the other probe
         } else if (mcommandDomainSet[n.id]) {
-          inkColor = '#0F8A7E';           // m-commanded — teal, so a screenshot says which relation
+          diag = '#0F8A7E';           // m-commanded — teal, so a screenshot says which relation
         } else if (ccommandDomainSet[n.id]) {
-          inkColor = '#1565D8';           // c-commanded — vivid blue
+          diag = '#1565D8';           // c-commanded — vivid blue
         } else if (gcActiveProbeNode !== null && n.id === gcActiveProbeNode) {
-          inkColor = '#E65100';           // alpha (the probe/bindee) — deep orange
+          diag = '#E65100';           // alpha (the probe/bindee) — deep orange
         } else if (gcGovernorId !== null && n.id === gcGovernorId) {
-          inkColor = '#D90B91';           // GOVERNOR of alpha — vivid magenta
+          diag = '#D90B91';           // GOVERNOR of alpha — vivid magenta
         } else if (gcSubjectId !== null && n.id === gcSubjectId) {
-          inkColor = '#008000';  // SUBJECT (the specifier the definition requires) — vivid green
+          diag = '#008000';  // SUBJECT (the specifier the definition requires) — vivid green
         } else if (ecpBlockerIds[n.id]) {
-          inkColor = '#8E44AD';  // blocks an antecedent-government — its own colour
+          diag = '#8E44AD';  // blocks an antecedent-government — its own colour
         } else if (subjacencyCrossedIds[n.id]) {
-          inkColor = '#C0392B';  // a bounding node the reported step crossed
+          diag = '#C0392B';  // a bounding node the reported step crossed
         }
       }
+      var inkColor = diag || labelColorOf(n, forExport);
+      var wordInk = diag || wordColorOf(n, forExport);
       if (!forExport) {
         var halfW = Math.max(n.nodeFootprint / 2, 14);
         var hitX = n.x - halfW - 4;
@@ -16360,10 +16780,10 @@ document.addEventListener('DOMContentLoaded', function() {
       // If this is a trace AND it has no word, decorate the label instead
       // (e.g. ⟨XP⟩_i for a moved phrase)
       if (n.isTrace) {
-        labelTspans = labelTspansForTraceNode(n, LABEL_FONT_SIZE);
+        labelTspans = labelTspansForTraceNode(n, LABEL_FONT_SIZE, forExport);
       } else {
         var labelRuns = richToRuns(n.label);
-        labelTspans = runsToSvgTspans(labelRuns, LABEL_FONT_SIZE, false);
+        labelTspans = runsToSvgTspans(labelRuns, LABEL_FONT_SIZE, false, !!diag);
         // When a node has NO main word, any index subscripts must go on the
         // LABEL instead (otherwise wordTspansForNode never runs and they'd be
         // lost). This covers:
@@ -16403,9 +16823,9 @@ document.addEventListener('DOMContentLoaded', function() {
           for (var ai = 0; ai < aboveLines.length; ai++) {
             var aY = n.y + getAboveTopOffset(n) + ai * WORD_LINE_HEIGHT + WORD_FONT_SIZE - 4;
             var aRuns = richToRuns(aboveLines[ai]);
-            var aTspans = runsToSvgTspans(aRuns, WORD_FONT_SIZE, false);
+            var aTspans = runsToSvgTspans(aRuns, WORD_FONT_SIZE, false, !!diag);
             nodeMarkup += '<text x="' + n.x + '" y="' + aY + '" text-anchor="middle" ' +
-              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + treeInk(forExport) + '" ' +
+              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + wordColorOf(n, forExport) + '" ' +
               'style="pointer-events:none;user-select:none;">' + aTspans + '</text>';
           }
 
@@ -16431,9 +16851,9 @@ document.addEventListener('DOMContentLoaded', function() {
           // (so the user can toggle it off via Cmd+I)
           if (hasMainWord(n)) {
             var mY = n.y + mainTopOff + WORD_FONT_SIZE - 4;
-            var mTspans = wordTspansForNode(n, WORD_FONT_SIZE, false);
+            var mTspans = wordTspansForNode(n, WORD_FONT_SIZE, false, !!diag);
             nodeMarkup += '<text x="' + n.x + '" y="' + mY + '" text-anchor="middle" ' +
-              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + inkColor + '" ' +
+              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + wordInk + '" ' +
               'style="pointer-events:none;user-select:none;">' + mTspans + '</text>';
           }
 
@@ -16442,9 +16862,9 @@ document.addEventListener('DOMContentLoaded', function() {
           for (var bi = 0; bi < belowLines.length; bi++) {
             var bY = n.y + belowStart + bi * WORD_LINE_HEIGHT + WORD_FONT_SIZE - 4;
             var bRuns = richToRuns(belowLines[bi]);
-            var bTspans = runsToSvgTspans(bRuns, WORD_FONT_SIZE, false);
+            var bTspans = runsToSvgTspans(bRuns, WORD_FONT_SIZE, false, !!diag);
             nodeMarkup += '<text x="' + n.x + '" y="' + bY + '" text-anchor="middle" ' +
-              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + treeInk(forExport) + '" ' +
+              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + wordColorOf(n, forExport) + '" ' +
               'style="pointer-events:none;user-select:none;">' + bTspans + '</text>';
           }
         }
@@ -16480,6 +16900,140 @@ document.addEventListener('DOMContentLoaded', function() {
   // actual width is read from getBoundingClientRect after the popup is in the
   // DOM, so it's still accurate even if the popup turned out larger/smaller
   // than expected.
+  // A CONFIRMATION ANCHORED TO THE THING IT IS ABOUT, rather than a system
+  // dialog. confirm() stops the world, appears in the middle of the screen far
+  // from the node in question, and cannot say WHICH node it means — the reader
+  // has to remember what they just clicked. A bubble beside the node says it by
+  // pointing.
+  //
+  // The cost is that this is asynchronous where confirm() was not, so any
+  // caller has to be split into an asker and a doer. That split is worth making
+  // explicit rather than hiding behind a promise, because the doer is the part
+  // that must remain callable on its own.
+  //
+  // Anchors on the node's own hit rectangle, so it follows zoom, scroll and the
+  // holding area without knowing anything about them. If the node cannot be
+  // found on screen the bubble is centred on the canvas instead of not
+  // appearing — a destructive action must never proceed unasked.
+  // THE BUBBLE SHELL. Placement, the tail and its flipping are the same problem
+  // whichever bubble is being shown, so they live here once. anchorEl may be
+  // any element on screen; when it is missing the bubble is centred and the
+  // tail is suppressed, because a tail pointing at nothing is worse than none.
+  function openBubble(anchorEl, innerHTML) {
+    closeActivePopup();
+    var wrapRect = canvasWrap.getBoundingClientRect();
+    var clientX, clientY;
+    if (anchorEl) {
+      var r = anchorEl.getBoundingClientRect();
+      clientX = r.left + r.width / 2;
+      clientY = r.bottom + 6;
+    } else {
+      clientX = wrapRect.left + wrapRect.width / 2;
+      clientY = wrapRect.top + wrapRect.height / 3;
+    }
+
+    var popup = document.createElement('div');
+    popup.className = 'popup bubble';
+    popup.innerHTML = '<div class="confirm-tail"></div>' + innerHTML;
+    canvasWrap.appendChild(popup);
+    activePopup = popup;
+    positionPopup(popup, clientX, clientY, 240);
+
+    // THE TAIL HAS TO BE PLACED AFTER POSITIONING, not with it. positionPopup
+    // centres the bubble on the anchor and then clamps it to the canvas edges,
+    // and it flips the bubble above the anchor when there is no room below. So
+    // neither which end the tail belongs on nor how far along it sits can be
+    // known until the bubble has been placed.
+    var tail = popup.querySelector('.confirm-tail');
+    if (!anchorEl) {
+      popup.classList.add('tail-none');
+    } else {
+      var localAnchorX = clientX - wrapRect.left;
+      var localAnchorY = clientY - wrapRect.top;
+      var leftPx = parseFloat(popup.style.left) || 0;
+      var topPx = parseFloat(popup.style.top) || 0;
+      var pw = popup.offsetWidth;
+      popup.classList.add(topPx >= localAnchorY - 2 ? 'tail-up' : 'tail-down');
+      var tx = localAnchorX - leftPx;
+      if (tx < 14) tx = 14;
+      if (tx > pw - 14) tx = pw - 14;
+      tail.style.left = tx + 'px';
+    }
+    return popup;
+  }
+
+  // Escape always cancels and Enter always takes the affirmative choice. Wired
+  // once here so the two bubbles cannot drift apart on it.
+  function wireBubbleKeys(popup, onEnter) {
+    var onKey = function(e) {
+      if (e.key === 'Escape') { closeActivePopup(); }
+      else if (e.key === 'Enter') { closeActivePopup(); onEnter(); }
+    };
+    document.addEventListener('keydown', onKey);
+    popup._onClose = function() { document.removeEventListener('keydown', onKey); };
+  }
+
+  function confirmAtNode(nodeId, message, confirmLabel, onConfirm) {
+    var el = canvasWrap.querySelector('.node-hit[data-id="' + nodeId + '"]');
+    var popup = openBubble(el,
+      '<div class="confirm-msg"></div>' +
+      '<div class="confirm-actions">' +
+        '<button type="button" class="btn-quiet" data-role="cancel">' + t('confirm.cancel') + '</button>' +
+        '<button type="button" class="danger-solid" data-role="ok">' + confirmLabel + '</button>' +
+      '</div>');
+    // Assigned rather than interpolated: the message carries a count and a
+    // translated string, and neither should be able to reach innerHTML.
+    popup.querySelector('.confirm-msg').textContent = message;
+
+    popup.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-role="cancel"]')) { closeActivePopup(); return; }
+      if (ev.target.closest('[data-role="ok"]')) {
+        closeActivePopup();
+        onConfirm();
+      }
+    });
+    wireBubbleKeys(popup, onConfirm);
+    var okBtn = popup.querySelector('[data-role="ok"]');
+    if (okBtn) okBtn.focus();
+  }
+
+  // The filename bubble, which replaces the last native dialog in the program.
+  // It anchors on the document name in the toolbar, because that is the thing
+  // being named — the bubble reads as an edit of what is already shown there.
+  //
+  // This path is not an edge case. The File System Access API that avoids it is
+  // Chromium-only, so on Firefox, Safari and every mobile browser this IS how
+  // saving asks for a name.
+  function promptForFilename(defaultName, onOk) {
+    var anchor = document.querySelector('.doc-name');
+    var popup = openBubble(anchor,
+      '<div class="confirm-msg"></div>' +
+      '<input type="text" class="bubble-input" data-role="name">' +
+      '<div class="confirm-actions">' +
+        '<button type="button" class="btn-quiet" data-role="cancel">' + t('confirm.cancel') + '</button>' +
+        '<button type="button" data-role="ok">' + t('prompt.save') + '</button>' +
+      '</div>');
+    popup.querySelector('.confirm-msg').textContent = t('alert.saveAs');
+    var input = popup.querySelector('[data-role="name"]');
+    input.value = defaultName;
+
+    function commit() {
+      var v = input.value.trim();
+      closeActivePopup();
+      onOk(v || defaultName);
+    }
+    popup.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-role="cancel"]')) { closeActivePopup(); return; }
+      if (ev.target.closest('[data-role="ok"]')) commit();
+    });
+    wireBubbleKeys(popup, commit);
+    input.focus();
+    // Select the stem and leave the extension alone — the extension is the part
+    // a reader almost never wants to retype.
+    var dot = input.value.lastIndexOf('.');
+    input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+  }
+
   function positionPopup(popup, clientX, clientY, expectedW) {
     var rect = canvasWrap.getBoundingClientRect();
     // We want the popup to be inside the canvasWrap region. Tentatively set
@@ -16540,12 +17094,48 @@ document.addEventListener('DOMContentLoaded', function() {
   // A plain string like "TP" is also valid HTML — no harm in mixing.
   // For rendering to SVG we parse the HTML and convert to <tspan> elements.
 
+  // Reads a colour off an element in any of the shapes it can arrive in, and
+  // returns it as hex or not at all. Browsers normalise style.color to
+  // rgb(r, g, b) the moment it is assigned, so what comes back is never the
+  // hex that was written; FONT with a colour attribute turns up in pastes and
+  // in documents written by other tools.
+  //
+  // Anything it does not recognise returns null and is dropped, which is what
+  // keeps the sanitiser a sanitiser: only a colour, never arbitrary CSS.
+  function richColorOf(el) {
+    var v = '';
+    if (el.style && el.style.color) v = el.style.color;
+    else if (el.tagName === 'FONT' && el.getAttribute('color')) v = el.getAttribute('color');
+    v = String(v).trim();
+    if (/^#[0-9A-Fa-f]{3}$/.test(v)) {
+      return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    }
+    if (/^#[0-9A-Fa-f]{6}$/.test(v)) return v.toLowerCase();
+    var m = v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/);
+    if (m) {
+      var hex = '#';
+      for (var i = 1; i <= 3; i++) {
+        var n = Math.max(0, Math.min(255, parseInt(m[i], 10)));
+        hex += (n < 16 ? '0' : '') + n.toString(16);
+      }
+      return hex;
+    }
+    return null;
+  }
+
   function sanitizeRichHtml(html) {
     // Allow only specific tags. Use a temp DOM to parse.
     if (!html) return '';
     var tmp = document.createElement('div');
     tmp.innerHTML = html;
     var ALLOWED = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, SUB: 1, SUP: 1 };
+    // SPAN is not in the list above and must not be: it would let anything
+    // through. It is admitted below ONLY when it carries a colour this
+    // function recognises, and it keeps nothing but that colour.
+    //
+    // Without this, colouring text did nothing at all — the colour was applied
+    // to the editable and then stripped on the way back into the node, so the
+    // canvas never saw it. That was the v238 to v240b fault.
 
     // When the browser copies content out of contentEditable, formatting is
     // often expressed as inline CSS on <span> elements rather than as
@@ -16583,9 +17173,26 @@ document.addEventListener('DOMContentLoaded', function() {
         var c = children[i];
         if (c.nodeType === 3) continue; // text — keep
         if (c.nodeType === 1) {
-          if (ALLOWED[c.tagName]) {
-            // strip attributes; allowed tag carries its own semantics
+          var keepColor = richColorOf(c);
+          if (ALLOWED[c.tagName] || keepColor) {
+            // Strip everything, then put back the one attribute that carries
+            // meaning here. An allowed tag carries its own semantics in its
+            // name; a colour has nowhere else to live.
             while (c.attributes.length) c.removeAttribute(c.attributes[0].name);
+            if (keepColor) {
+              if (!ALLOWED[c.tagName] && c.tagName !== 'SPAN') {
+                // A FONT, or anything else that arrived carrying a colour:
+                // rewrite it as the one shape this program writes.
+                var span = document.createElement('span');
+                span.style.color = keepColor;
+                while (c.firstChild) span.appendChild(c.firstChild);
+                c.parentNode.insertBefore(span, c);
+                c.parentNode.removeChild(c);
+                walk(span);
+                continue;
+              }
+              c.style.color = keepColor;
+            }
             walk(c);
           } else {
             // Before unwrapping, see if inline style implied semantic
@@ -16712,7 +17319,8 @@ document.addEventListener('DOMContentLoaded', function() {
             italic: ctx.italic,
             underline: ctx.underline,
             strike: ctx.strike,
-            baseline: ctx.baseline
+            baseline: ctx.baseline,
+            color: ctx.color
           });
         } else if (c.nodeType === 1) {
           var newCtx = {
@@ -16720,8 +17328,17 @@ document.addEventListener('DOMContentLoaded', function() {
             italic: ctx.italic,
             underline: ctx.underline,
             strike: ctx.strike,
-            baseline: ctx.baseline
+            baseline: ctx.baseline,
+            color: ctx.color
           };
+          // Colour on a run comes from the markup the format bar wrote. Both
+          // shapes are read: the inline style this program writes, and the
+          // FONT element some browsers still produce from a paste or an
+          // execCommand elsewhere.
+          if (c.style && c.style.color) newCtx.color = c.style.color;
+          else if (c.tagName === 'FONT' && c.getAttribute('color')) {
+            newCtx.color = c.getAttribute('color');
+          }
           var t = c.tagName;
           if (t === 'B' || t === 'STRONG') newCtx.bold = true;
           else if (t === 'I' || t === 'EM') newCtx.italic = true;
@@ -16754,7 +17371,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Render runs to SVG <tspan> elements relative to a center anchor.
   // Returns an SVG string for the <text> element's innerHTML.
-  function runsToSvgTspans(runs, baseFontSize, baseItalic) {
+  // suppressColor is set when a diagnostic colour applies to the node. The run
+  // colours are the reader talking about the text; a diagnostic is the engine
+  // talking about the node, and the engine wins — otherwise a coloured letter
+  // inside a label would survive a verdict and the legend would be lying about
+  // that node. It is a parameter rather than a global because the same runs are
+  // drawn by Present and by the export, which have no diagnostics at all.
+  function runsToSvgTspans(runs, baseFontSize, baseItalic, suppressColor) {
     var out = '';
     var pendingDyCompensation = 0;  // dy to apply to the NEXT tspan to
                                     // bring the baseline back after a
@@ -16774,6 +17397,7 @@ document.addEventListener('DOMContentLoaded', function() {
       else if (r.underline) deco = 'underline';
       else if (r.strike) deco = 'line-through';
       if (deco) attrs += ' text-decoration="' + deco + '"';
+      if (r.color && !suppressColor) attrs += ' fill="' + escapeXml(r.color) + '"';
       // Total dy = compensation from previous sup/sub (if any) + this
       // run's own shift. We bake them together rather than emitting a
       // separate compensator tspan, since empty tspans don't always
@@ -16794,9 +17418,9 @@ document.addEventListener('DOMContentLoaded', function() {
   // node is a copy. Traces don't have a main word in the new design (their
   // word/aboveWords/belowWords are cleared), so this only adds the subscript
   // for copies.
-  function wordTspansForNode(node, baseFontSize, baseItalic) {
+  function wordTspansForNode(node, baseFontSize, baseItalic, suppressColor) {
     var runs = richToRuns(effectiveWordHtml(node));
-    var coreTspans = runsToSvgTspans(runs, baseFontSize, baseItalic);
+    var coreTspans = runsToSvgTspans(runs, baseFontSize, baseItalic, suppressColor);
 
     // Subscript AFTER the word. Two independent index systems can both apply:
     //   - movementGroup : chain index (XPᵢ … tᵢ), for moved constituents
@@ -16824,7 +17448,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // For a trace node: render the LABEL with the current trace style
   // (strikethrough / angle brackets / t letter / grey / plain) + subscript.
   // Returns the inner <tspan>...</tspan> markup for placing inside <text>.
-  function labelTspansForTraceNode(node, baseFontSize) {
+  function labelTspansForTraceNode(node, baseFontSize, forExport) {
     var style = currentTraceStyle || 'strikethrough';
     var subFs = baseFontSize * 0.7;
     var dy = baseFontSize * 0.18;
@@ -16851,7 +17475,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return '<tspan>⟨</tspan>' + coreTspans + '<tspan>⟩</tspan>' + subscript;
     }
     if (style === 'grey') {
-      return '<tspan fill="#888">' + coreTspans + '</tspan>' + subscript;
+      return '<tspan fill="' + (forExport ? PAPER_TRACE_GREY : screenTraceGrey) + '">' + coreTspans + '</tspan>' + subscript;
     }
     // 'plain' (or any unknown fallback)
     return coreTspans + subscript;
@@ -16904,6 +17528,13 @@ document.addEventListener('DOMContentLoaded', function() {
   // FORMAT BAR
   // ============================================================
   var richEditFocusedEl = null;
+  // WHICH FIELD THE COLOUR MENU BELONGS TO, held for as long as it is open.
+  // Asking document.activeElement instead was a race: opening a native colour
+  // picker moves focus, and where it lands differs by browser and by timing —
+  // sometimes the input, sometimes the body once the operating system dialog
+  // takes over. That is why the wheel worked intermittently. Ownership is
+  // recorded when the menu opens and does not depend on focus at all.
+  var colorMenuOwnerEl = null;
 
   // saved selection range, kept across button clicks
   var savedRange = null;
@@ -16946,7 +17577,11 @@ document.addEventListener('DOMContentLoaded', function() {
     bar.addEventListener('mousedown', function(e) { e.stopPropagation(); });
     bar.addEventListener('click', function(e) { e.stopPropagation(); });
 
-    var btns = bar.querySelectorAll('.fmt-btn');
+    // SCOPED TO BUTTONS THAT CARRY A COMMAND. Excluding the colour button by
+    // taking its class away cost it every bit of styling the bar gives; the
+    // real distinction is that this loop is for buttons with a data-fmt to
+    // execute, and the colour button has none.
+    var btns = bar.querySelectorAll('.fmt-btn[data-fmt]');
     for (var i = 0; i < btns.length; i++) {
       (function(btn) {
         // mousedown: prevent focus shift AND save selection
@@ -16983,6 +17618,195 @@ document.addEventListener('DOMContentLoaded', function() {
         });
       })(btns[i]);
     }
+
+    // COLOUR IS NOT DONE THROUGH execCommand. foreColor writes a different
+    // shape in every browser — FONT here, an inline style there — and it
+    // cannot REMOVE a colour at all, so there would be no way back to the
+    // default. The range is wrapped and unwrapped by hand instead, which also
+    // means exactly one shape is ever written into a document.
+    // ONE BUTTON opening a popup, rather than seven chips living in the bar.
+    // The popup holds the measured presets and a colour wheel, because a
+    // teacher matching a department template or a slide deck needs a colour
+    // this program cannot have guessed.
+    // NOT A .fmt-btn. It carries no data-fmt, and the generic loop above would
+    // have run execCommand(null) on it and then fired the live-change handler,
+    // which re-renders and replaces the editable — leaving the saved range
+    // pointing at detached nodes, so every later colour did nothing at all.
+    // That was the v240 fault. It gets its own class and its own handlers.
+    var colorBtn = document.getElementById('fmtColorBtn');
+    var colorBar = document.getElementById('fmtColorBar');
+    var colorMenu = null;
+
+    function closeColorMenu() {
+      if (colorMenu && colorMenu.parentNode) colorMenu.parentNode.removeChild(colorMenu);
+      colorMenu = null;
+      colorMenuOwnerEl = null;
+    }
+
+    // MOUNTED ON THE BODY, not inside the bar. The format bar is absolutely
+    // positioned with a z-index of its own, which makes it a stacking context;
+    // a panel hanging out of it is at the mercy of whatever else the toolbar
+    // does. Positioned from the button rectangle instead, so nothing above it
+    // in the tree can clip it or cover it.
+    function openColorMenu() {
+      closeColorMenu();
+      // Recorded BEFORE anything can move focus.
+      colorMenuOwnerEl = richEditFocusedEl;
+      if (!colorMenuOwnerEl) return;
+      var m = document.createElement('div');
+      m.className = 'fmt-color-menu';
+      var html = '<div class="fmt-color-grid">' +
+        '<span class="fmt-color is-default" data-color="" title="' +
+          t('nodemenu.color.default') + '"></span>';
+      for (var ci = 0; ci < NODE_COLORS.length; ci++) {
+        html += '<span class="fmt-color" data-color="' + NODE_COLORS[ci] +
+                '" style="background:' + NODE_COLORS[ci] + ';"></span>';
+      }
+      html += '</div>' +
+        '<label class="fmt-custom-row">' +
+          '<input type="color" data-role="wheel">' +
+          '<span>' + t('fmt.color.custom') + '</span>' +
+        '</label>';
+      m.innerHTML = html;
+      document.body.appendChild(m);
+      var r = colorBtn.getBoundingClientRect();
+      var left = Math.min(r.left, window.innerWidth - m.offsetWidth - 8);
+      m.style.left = Math.max(8, left) + 'px';
+      m.style.top = (r.bottom + 4) + 'px';
+      colorMenu = m;
+      bindColorMenu(m);
+    }
+
+    function commitColor(value) {
+      var el = richEditFocusedEl || colorMenuOwnerEl;
+      if (!el) return;
+      richEditFocusedEl = el;
+      setFormatBarEnabled(true);
+      el.focus();
+      if (savedRange) {
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+      }
+      applyRunColor(value);
+      saveSelection();
+      colorBar.style.background = value || 'var(--ink)';
+      updateFormatBarStates();
+      if (el._onLiveChange) el._onLiveChange();
+    }
+
+    function bindColorMenu(m) {
+      m.addEventListener('mousedown', function(e) {
+        // STOPPING PROPAGATION IS WHAT KEEPS THE NODE POPUP ALIVE. There is a
+        // document-level mousedown that closes the active popup whenever the
+        // press lands outside it, and this menu is mounted on the body, so it
+        // IS outside it. The format bar survives that rule by stopping
+        // propagation at its own edge; a panel that leaves the bar has to do
+        // the same for itself. Without this, pressing anywhere in here tore
+        // down the editable before there was anything left to colour — which
+        // is why no colour applied AND why opening the wheel dismissed the
+        // popup. One cause, both faults.
+        e.stopPropagation();
+        // The wheel keeps its default or the native picker never opens.
+        // Everything else must not take focus off the editable.
+        if (!e.target.closest('[data-role="wheel"]')) e.preventDefault();
+      });
+      m.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var sw = e.target.closest('.fmt-color');
+        if (!sw) return;
+        commitColor(sw.getAttribute('data-color') || null);
+        closeColorMenu();
+      });
+      // The markup is NOT rebuilt here. Rebuilding it destroys the input the
+      // reader is still dragging inside, which is why the wheel could not be
+      // used once opened.
+      m.addEventListener('input', function(e) {
+        var wheel = e.target.closest('[data-role="wheel"]');
+        if (wheel) commitColor(wheel.value);
+      });
+    }
+
+    // Ownership blocks the field from being torn down, so the menu must have a
+    // way to close other than choosing a colour; otherwise a reader who opens
+    // it and clicks away leaves the bar enabled over a field nobody is in.
+    document.addEventListener('mousedown', function(e) {
+      if (!colorMenu) return;
+      if (colorMenu.contains(e.target) || colorBtn.contains(e.target)) return;
+      closeColorMenu();
+    });
+
+    colorBtn.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      saveSelection();
+    });
+    colorBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (colorMenu) { closeColorMenu(); return; }
+      openColorMenu();
+    });
+  }
+
+  // Wraps the current selection in one span, or strips colour from it when the
+  // value is null. extractContents is used rather than surroundContents, which
+  // throws whenever a selection starts inside one element and ends inside
+  // another — the ordinary case when part of a word is already bold.
+  function applyRunColor(color) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    var range = sel.getRangeAt(0);
+    var frag = range.extractContents();
+
+    // Whatever was inside loses its own colour first; otherwise a nested span
+    // written earlier would keep winning over the new one.
+    var holder = document.createElement('div');
+    holder.appendChild(frag);
+    var inner = holder.querySelectorAll('[style], font');
+    for (var i = 0; i < inner.length; i++) {
+      var e = inner[i];
+      if (e.style) e.style.color = '';
+      if (e.tagName === 'FONT') e.removeAttribute('color');
+      // A SPAN that carried nothing but a colour has no reason to exist once
+      // the colour is off it, and leaving it behind means the wheel nests one
+      // empty span inside another on every movement of the pointer.
+      if (e.tagName === 'SPAN' && !e.getAttribute('style') && e.attributes.length === 0) {
+        while (e.firstChild) e.parentNode.insertBefore(e.firstChild, e);
+        e.parentNode.removeChild(e);
+      } else if (e.tagName === 'SPAN' && e.getAttribute('style') === '') {
+        e.removeAttribute('style');
+        while (e.firstChild) e.parentNode.insertBefore(e.firstChild, e);
+        e.parentNode.removeChild(e);
+      }
+    }
+
+    var out, firstNode, lastNode;
+    if (color) {
+      out = document.createElement('span');
+      out.style.color = color;
+      while (holder.firstChild) out.appendChild(holder.firstChild);
+      firstNode = lastNode = out;
+    } else {
+      out = document.createDocumentFragment();
+      while (holder.firstChild) out.appendChild(holder.firstChild);
+      firstNode = out.firstChild;
+      lastNode = out.lastChild;
+    }
+    range.insertNode(out);
+
+    // THE SELECTION STAYS ON WHAT WAS JUST COLOURED. It used to be reset to
+    // the whole field, which no one noticed while a colour was applied once
+    // per click — but the wheel fires on every movement, so the second event
+    // coloured everything and the third confirmed it.
+    var after = document.createRange();
+    if (firstNode && lastNode) {
+      after.setStartBefore(firstNode);
+      after.setEndAfter(lastNode);
+    } else {
+      after = range;
+    }
+    sel.removeAllRanges();
+    sel.addRange(after);
   }
 
   function makeRichEditable(div, opts) {
@@ -16997,7 +17821,14 @@ document.addEventListener('DOMContentLoaded', function() {
     div.addEventListener('blur', function() {
       // delay so click on format bar doesn't lose focus first
       setTimeout(function() {
-        if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('fmt-btn')) return;
+        // THE GUARD IS ABOUT INTENT: reaching for the formatting controls must
+        // not count as leaving the field. While the colour menu is open the
+        // answer is simply yes, with no question about focus — a native colour
+        // picker moves focus somewhere that differs by browser and by timing,
+        // and testing for it made the wheel work only sometimes.
+        if (colorMenuOwnerEl) return;
+        var ae = document.activeElement;
+        if (ae && ae.closest && ae.closest('#formatBar')) return;
         if (richEditFocusedEl === div) {
           // keep enabled if popup still shows another rich field
           var stillFocused = activePopup && activePopup.querySelector('.rich-input:focus');
@@ -18690,6 +19521,11 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function newDocument() {
+    // The ONLY point the preference is read. Anywhere else and opening a file
+    // would restyle someone else's tree, which is what keeping these in the
+    // document was for.
+    docLabelColor = loadStoredColor(NEW_LABEL_COLOR_KEY);
+    docWordColor = loadStoredColor(NEW_WORD_COLOR_KEY);
     // No confirmation. Starting a new tree is frequent enough that a prompt
     // costs more than the occasional mistake, and the mistake is recoverable:
     // the clear goes through snapshot(), so undo brings the tree back.
@@ -18716,18 +19552,22 @@ document.addEventListener('DOMContentLoaded', function() {
     var dropdown = document.createElement('div');
     dropdown.className = 'menu-dropdown';
     dropdown.style.left = rect.left + 'px';
+    var noTree = hasDrawableTree() ? '' : ' disabled';
     dropdown.innerHTML =
       '<div class="menu-dropdown-item" data-action="new">' + t('file.new') + ' <span class="shortcut">' + fmtShortcut('Mod+N') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-item" data-action="open">' + t('file.open') + ' <span class="shortcut">' + fmtShortcut('Mod+O') + '</span></div>' +
       '<div class="menu-dropdown-item" data-action="save">' + t('file.save') + ' <span class="shortcut">' + fmtShortcut('Mod+S') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
-      '<div class="menu-dropdown-item" data-action="export-png">' + t('file.exportPNG') + '</div>' +
-      '<div class="menu-dropdown-item" data-action="export-jpeg">' + t('file.exportJPEG') + '</div>' +
-      '<div class="menu-dropdown-item" data-action="export-svg">' + t('file.exportSVG') + '</div>' +
-      '<div class="menu-dropdown-item" data-action="export-pdf">' + t('file.exportPDF') + '</div>' +
+      // AN EXPORT OF AN EMPTY CANVAS CANNOT WORK, and until now each of these
+      // found that out after being clicked and then apologised in a notice.
+      // Telling the reader beforehand costs one class.
+      '<div class="menu-dropdown-item' + noTree + '" data-action="export-png">' + t('file.exportPNG') + '</div>' +
+      '<div class="menu-dropdown-item' + noTree + '" data-action="export-jpeg">' + t('file.exportJPEG') + '</div>' +
+      '<div class="menu-dropdown-item' + noTree + '" data-action="export-svg">' + t('file.exportSVG') + '</div>' +
+      '<div class="menu-dropdown-item' + noTree + '" data-action="export-pdf">' + t('file.exportPDF') + '</div>' +
       '<div class="menu-dropdown-divider"></div>' +
-      '<div class="menu-dropdown-item" data-action="export-brackets">' + t('file.exportBrackets') + '</div>' +
+      '<div class="menu-dropdown-item' + noTree + '" data-action="export-brackets">' + t('file.exportBrackets') + '</div>' +
       '<div class="menu-dropdown-item" data-action="import-brackets">' + t('file.importBrackets') + '</div>' +
       '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-item" data-action="preferences">' + t('menu.preferences') + '</div>' +
@@ -19195,7 +20035,12 @@ document.addEventListener('DOMContentLoaded', function() {
           '<span class="check">' + (collapseHideSilent ? '✓' : '') + '</span>' +
           t('tree.collapse.hideSilent') +
         '</span>' +
-      '</div>';
+      '</div>' +
+      // Belongs to the Tree menu, not to Preferences: it is a property OF THIS
+      // TREE, saved in the file and used when exporting. Preferences only says
+      // what a NEW tree starts with.
+      '<div class="menu-dropdown-divider"></div>' +
+      '<div class="menu-dropdown-item" data-action="doc-colors">' + t('tree.defaultColors') + '</div>';
 
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -19205,6 +20050,11 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdown.style.top = top + 'px';
 
     dropdown.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-action="doc-colors"]')) {
+        closeActiveMenu();
+        showDocColorsDialog();
+        return;
+      }
       var adjTarget = ev.target.closest('[data-adj-order]');
       if (adjTarget) {
         var ao = adjTarget.getAttribute('data-adj-order');
@@ -19571,7 +20421,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Special-lexicon editor dialog. Lets the user view/add/remove the word
   // lists that drive theory-sensitive judgements (currently: non-finite T).
-  // Reuses the brackets-dialog visual shell.
+  // Reuses the dialog-box visual shell.
   // Help dialog. Reuses the master-detail shell of Theory settings so the two
   // read as one family. Content is data, not markup: each section is an i18n
   // key pair, and the shortcut table is generated from a list, so keeping it
@@ -19658,24 +20508,24 @@ document.addEventListener('DOMContentLoaded', function() {
     function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
     var overlay = document.createElement('div');
-    overlay.className = 'brackets-overlay';
+    overlay.className = 'dialog-overlay';
     overlay.innerHTML =
-      '<div class="brackets-dialog" style="max-width:780px;width:min(780px,94vw);">' +
-        '<div class="brackets-head">' +
-          '<span class="brackets-title">' + t('help.title') + '</span>' +
-          '<button type="button" class="brackets-x" data-role="close">\u00d7</button>' +
+      '<div class="dialog-box" style="max-width:780px;width:min(780px,94vw);">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('help.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
         '</div>' +
         '<div style="display:flex;height:min(460px,64vh);border-top:1px solid var(--line,#e6e1d8);">' +
           '<div style="width:190px;flex:none;border-right:1px solid var(--line,#e6e1d8);overflow:auto;padding:10px 8px;" data-role="nav"></div>' +
           '<div data-role="detail" style="flex:1;overflow:auto;padding:18px 20px;line-height:1.75;font-size:13.5px;"></div>' +
         '</div>' +
-        '<div class="brackets-foot" style="justify-content:space-between;">' +
+        '<div class="dialog-foot" style="justify-content:space-between;">' +
           // A reader on the website has no other way of telling which build
           // they are on, and a bug report without it cannot be placed.
           '<span style="font-size:12px;color:var(--ink-faint);">' +
             'Syntax Builder ' + BUILD_VERSION +
           '</span>' +
-          '<button type="button" class="brackets-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
+          '<button type="button" class="dialog-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -19749,70 +20599,76 @@ document.addEventListener('DOMContentLoaded', function() {
   // the rest of the View and Tree menus. Those are adjusted while drawing a
   // particular tree, and a setting reached ten times an hour does not belong
   // behind a dialog. The test is whether a reader sets it once and forgets it.
-  function showPreferencesDialog() {
-    function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    var resetArmed = false;
+  // Reusable swatch row, shared by this dialog and Preferences so the two
+  // cannot drift on which colours exist or how clearing one is offered.
+  // Shared by Preferences and by the per-tree defaults, so the two cannot drift
+  // on which colours exist, how the default is cleared, or whether a colour
+  // outside the presets can be chosen at all.
+  function colorSwatchRow(field, current, captionKey) {
+    var cur = normalizeHexColor(current);
+    var isPreset = cur !== null && NODE_COLORS.indexOf(cur) >= 0;
+    var html = '<div class="node-color-row" data-field="' + field + '" style="padding:4px 0;">' +
+      '<span class="node-color-caption" style="width:56px;">' + t(captionKey) + '</span>' +
+      '<span class="node-color-chip is-default' + (cur ? '' : ' is-on') +
+        '" data-color="" title="' + t('nodemenu.color.default') + '"></span>';
+    for (var ci = 0; ci < NODE_COLORS.length; ci++) {
+      html += '<span class="node-color-chip' + (cur === NODE_COLORS[ci] ? ' is-on' : '') +
+              '" data-color="' + NODE_COLORS[ci] + '" style="background:' + NODE_COLORS[ci] + ';"></span>';
+    }
+    // The wheel sits at the end of the row and doubles as the indicator for a
+    // colour that is not one of the presets: it shows that colour and carries
+    // the selected outline, so the row can always say what is currently set.
+    html += '<input type="color" class="node-color-wheel' +
+            (cur && !isPreset ? ' is-on' : '') + '" data-role="wheel" title="' +
+            t('fmt.color.custom') + '" value="' + (cur || '#537fac') + '">';
+    return html + '</div>';
+  }
 
+  // MOVES THE SELECTED MARK WITHOUT REDRAWING THE ROW. The row cannot be
+  // rebuilt while the wheel is in use — that destroys the input being dragged —
+  // but leaving the mark where it was told the reader they had chosen nothing.
+  // Classes are moved instead, which touches no element the pointer is inside.
+  function markRowSelection(row, value) {
+    if (!row) return;
+    var v = normalizeHexColor(value);
+    var chips = row.querySelectorAll('.node-color-chip');
+    for (var i = 0; i < chips.length; i++) {
+      // Normalised on both sides: a colour written by an older build, or typed
+      // into a file by hand, can be in either case.
+      var c = normalizeHexColor(chips[i].getAttribute('data-color'));
+      chips[i].classList.toggle('is-on', c === v);
+    }
+    var wheel = row.querySelector('.node-color-wheel');
+    if (wheel) {
+      // The wheel is the mark for anything that is not one of the presets, so
+      // a reader can always see that a colour is set and which one.
+      wheel.classList.toggle('is-on', !!v && NODE_COLORS.indexOf(v) < 0);
+    }
+  }
+
+  function showDocColorsDialog() {
     var overlay = document.createElement('div');
-    overlay.className = 'brackets-overlay';
+    overlay.className = 'dialog-overlay';
     overlay.innerHTML =
-      '<div class="brackets-dialog" style="max-width:560px;width:min(560px,94vw);">' +
-        '<div class="brackets-head">' +
-          '<span class="brackets-title">' + t('prefs.title') + '</span>' +
-          '<button type="button" class="brackets-x" data-role="close">\u00d7</button>' +
+      '<div class="dialog-box" style="max-width:460px;width:min(460px,94vw);">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('doccolor.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
         '</div>' +
-        '<div data-role="body" style="border-top:1px solid var(--line);padding:14px 18px 16px;' +
-          'max-height:min(460px,64vh);overflow:auto;"></div>' +
-        '<div class="brackets-foot">' +
-          '<button type="button" class="brackets-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
+        '<div data-role="body" style="border-top:1px solid var(--line);padding:14px 18px 16px;"></div>' +
+        '<div class="dialog-foot">' +
+          '<button type="button" class="dialog-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
-
     var body = overlay.querySelector('[data-role="body"]');
 
-    function groupHead(text) {
-      return '<div style="font-weight:700;font-size:12.5px;color:var(--ink);' +
-             'margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid var(--line);">' +
-             esc(text) + '</div>';
-    }
-    // THE ONLY EXPLANATORY LINE LEFT IN THIS DIALOG, and it is under the one
-    // control here that cannot be undone by clicking it again. A preferences
-    // pane does not narrate what its own choices do; four skin names are their
-    // own explanation, and so is a language.
-    function note(text) {
-      return '<div style="font-size:12px;line-height:1.55;color:var(--ink-soft);margin:2px 0 8px;">' +
-             esc(text) + '</div>';
-    }
-    // One row per choice, the same shape the menus use for a single choice.
-    function choiceRow(group, value, label, active) {
-      return '<div data-choice="' + group + '" data-value="' + value + '" ' +
-             'style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;' +
-             'cursor:pointer;font-size:13px;' + (active ? 'background:var(--accent-tint);' : '') + '">' +
-               '<span style="width:14px;display:inline-block;color:var(--accent);">' +
-                 (active ? '\u2713' : '') +
-               '</span>' + esc(label) +
-             '</div>';
-    }
-
     function draw() {
-      var html = '';
-      html += groupHead(t('prefs.appearance'));
-      for (var i = 0; i < THEMES.length; i++) {
-        html += choiceRow('theme', THEMES[i].key, t('view.theme.' + THEMES[i].key),
-                          currentTheme === THEMES[i].key);
-      }
-      html += '<div style="height:14px;"></div>';
-      html += groupHead(t('prefs.interface'));
-      html += choiceRow('lang', 'en', 'English', currentLang === 'en');
-      html += choiceRow('lang', 'zh', '\u4e2d\u6587', currentLang === 'zh');
-      html += '<div style="height:14px;"></div>';
-      html += groupHead(t('prefs.reset'));
-      html += note(t('prefs.reset.note'));
-      html += '<button type="button" class="brackets-btn" data-role="reset"' +
-              (resetArmed ? ' style="border-color:var(--accent);color:var(--accent);"' : '') +
-              '>' + esc(resetArmed ? t('prefs.reset.confirm') : t('prefs.reset.button')) + '</button>';
-      body.innerHTML = html;
+      body.innerHTML =
+        '<div style="font-size:12px;line-height:1.55;color:var(--ink-soft);margin:0 0 10px;">' +
+          t('doccolor.note') + '</div>' +
+        colorSwatchRow('label', docLabelColor, 'nodemenu.color.label') +
+        colorSwatchRow('word', docWordColor, 'nodemenu.color.word');
     }
     draw();
 
@@ -19823,11 +20679,182 @@ document.addEventListener('DOMContentLoaded', function() {
     function onKey(e) { if (e.key === 'Escape') close(); }
     document.addEventListener('keydown', onKey);
 
+    // Same as in Preferences: input rather than click, and no redraw while the
+    // pointer is still inside the picker.
+    overlay.addEventListener('input', function(ev) {
+      var wheel = ev.target.closest('[data-role="wheel"]');
+      if (!wheel) return;
+      var row = wheel.closest('[data-field]');
+      var f = row.getAttribute('data-field');
+      var v = normalizeHexColor(wheel.value);
+      if (f === 'label') docLabelColor = v; else docWordColor = v;
+      markRowSelection(row, v);
+      render();
+    });
+    // A drag through the picker is one change, not one per movement, so the
+    // history entry is taken when the picker closes rather than on each event.
+    overlay.addEventListener('change', function(ev) {
+      if (ev.target.closest('[data-role="wheel"]')) snapshot();
+    });
+
+    overlay.addEventListener('click', function(ev) {
+      if (ev.target === overlay || ev.target.closest('[data-role="close"]') ||
+          ev.target.closest('[data-role="close2"]')) { close(); return; }
+      var chip = ev.target.closest('.node-color-chip');
+      if (!chip) return;
+      var field = chip.closest('[data-field]').getAttribute('data-field');
+      var value = chip.getAttribute('data-color') || null;
+      if (field === 'label') docLabelColor = value; else docWordColor = value;
+      snapshot();
+      render();
+      draw();
+    });
+  }
+
+  // PREFERENCES — settings about the PROGRAM, kept apart from Theory settings,
+  // which are settings about the GRAMMAR. The line between them is that
+  // nothing reachable from here can change what a tree is judged to violate.
+  //
+  // Laid out with a sidebar, the same shape as Theory settings, because one
+  // scrolling column had reached the point where a reader had to read all of
+  // it to find any of it. Panes are declared in a list rather than written
+  // out, so adding one is one entry.
+  //
+  // What is NOT here: the trace style, the spacing, the arrow defaults, and
+  // the rest of the View and Tree menus. Those are adjusted while drawing a
+  // particular tree, and a setting reached ten times an hour does not belong
+  // behind a dialog. The test is whether a reader sets it once and forgets it.
+  function showPreferencesDialog() {
+    function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    var resetArmed = false;
+
+    var PREF_PANES = [
+      { key: 'appearance', name: 'prefs.appearance' },
+      { key: 'newdoc',     name: 'prefs.newDocColors' },
+      { key: 'interface',  name: 'prefs.interface' },
+      { key: 'reset',      name: 'prefs.reset' }
+    ];
+    var selectedPane = PREF_PANES[0].key;
+
+    var overlay = document.createElement('div');
+    overlay.className = 'dialog-overlay';
+    overlay.innerHTML =
+      '<div class="dialog-box" style="max-width:640px;width:min(640px,94vw);">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('prefs.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
+        '</div>' +
+        '<div style="display:flex;height:min(360px,58vh);border-top:1px solid var(--line);">' +
+          '<div data-role="nav" style="width:176px;flex:none;border-right:1px solid var(--line);' +
+            'overflow:auto;padding:10px 8px;"></div>' +
+          '<div data-role="detail" style="flex:1;overflow:auto;padding:16px 18px;"></div>' +
+        '</div>' +
+        '<div class="dialog-foot">' +
+          '<button type="button" class="dialog-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var navBox = overlay.querySelector('[data-role="nav"]');
+    var detail = overlay.querySelector('[data-role="detail"]');
+
+    function note(text) {
+      return '<div style="font-size:12px;line-height:1.55;color:var(--ink-soft);margin:0 0 12px;">' +
+             esc(text) + '</div>';
+    }
+    // One row per choice, the same shape the menus use for a single choice.
+    function choiceRow(group, value, label, active) {
+      return '<div data-choice="' + group + '" data-value="' + value + '" ' +
+             'style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;' +
+             'cursor:pointer;font-size:13px;' + (active ? 'background:var(--accent-tint);' : '') + '">' +
+               '<span style="width:14px;display:inline-block;color:var(--accent);">' +
+                 (active ? '\u2713' : '') +
+               '</span>' + esc(label) +
+             '</div>';
+    }
+
+    function renderNav() {
+      var html = '';
+      PREF_PANES.forEach(function(pane) {
+        var on = (pane.key === selectedPane);
+        html += '<button type="button" data-navkey="' + pane.key + '" ' +
+          'style="display:block;width:100%;text-align:left;border:none;cursor:pointer;' +
+          'border-radius:6px;padding:7px 8px;font-size:13px;font-family:inherit;margin-bottom:2px;' +
+          'background:' + (on ? 'var(--ink)' : 'transparent') + ';' +
+          'color:' + (on ? 'var(--ink-inverse)' : 'var(--ink)') + ';">' +
+          esc(t(pane.name)) + '</button>';
+      });
+      navBox.innerHTML = html;
+    }
+
+    function renderDetail() {
+      var html = '';
+      if (selectedPane === 'appearance') {
+        for (var i = 0; i < THEMES.length; i++) {
+          html += choiceRow('theme', THEMES[i].key, t('view.theme.' + THEMES[i].key),
+                            currentTheme === THEMES[i].key);
+        }
+      } else if (selectedPane === 'newdoc') {
+        html += note(t('prefs.newDocColors.note'));
+        html += colorSwatchRow('newlabel', loadStoredColor(NEW_LABEL_COLOR_KEY), 'nodemenu.color.label');
+        html += colorSwatchRow('newword', loadStoredColor(NEW_WORD_COLOR_KEY), 'nodemenu.color.word');
+      } else if (selectedPane === 'interface') {
+        html += choiceRow('lang', 'en', 'English', currentLang === 'en');
+        html += choiceRow('lang', 'zh', '\u4e2d\u6587', currentLang === 'zh');
+      } else {
+        // THE ONLY EXPLANATORY LINE IN THIS DIALOG, and it is under the one
+        // control here that cannot be undone by clicking it again.
+        html += note(t('prefs.reset.note'));
+        html += '<button type="button" class="dialog-btn" data-role="reset"' +
+                (resetArmed ? ' style="border-color:var(--accent);color:var(--accent);"' : '') +
+                '>' + esc(resetArmed ? t('prefs.reset.confirm') : t('prefs.reset.button')) + '</button>';
+      }
+      detail.innerHTML = html;
+    }
+
+    function draw() { renderNav(); renderDetail(); }
+    draw();
+
+    function close() {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+
+    // The wheel reports through input, not click, and fires on every movement
+    // of the pointer inside the picker. The row is NOT redrawn on each one:
+    // redrawing would destroy the input being dragged.
+    overlay.addEventListener('input', function(ev) {
+      var wheel = ev.target.closest('[data-role="wheel"]');
+      if (!wheel) return;
+      var row = wheel.closest('[data-field]');
+      var f = row.getAttribute('data-field');
+      var v = normalizeHexColor(wheel.value);
+      setNewDocColor(f === 'newlabel' ? NEW_LABEL_COLOR_KEY : NEW_WORD_COLOR_KEY, v);
+      markRowSelection(row, v);
+    });
+
     overlay.addEventListener('click', function(ev) {
       if (ev.target === overlay ||
           ev.target.closest('[data-role="close"]') ||
           ev.target.closest('[data-role="close2"]')) {
         close();
+        return;
+      }
+      var nav = ev.target.closest('[data-navkey]');
+      if (nav) {
+        selectedPane = nav.getAttribute('data-navkey');
+        resetArmed = false;
+        draw();
+        return;
+      }
+      var chip = ev.target.closest('.node-color-chip');
+      if (chip) {
+        var f = chip.closest('[data-field]').getAttribute('data-field');
+        var v = chip.getAttribute('data-color') || null;
+        setNewDocColor(f === 'newlabel' ? NEW_LABEL_COLOR_KEY : NEW_WORD_COLOR_KEY, v);
+        renderDetail();
         return;
       }
       var row = ev.target.closest('[data-choice]');
@@ -19846,7 +20873,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (ev.target.closest('[data-role="reset"]')) {
         // Two steps, in place. A reset is recoverable but tedious to undo by
         // hand, and the button is a few pixels from the choices above it.
-        if (!resetArmed) { resetArmed = true; draw(); return; }
+        if (!resetArmed) { resetArmed = true; renderDetail(); return; }
         resetDisplayPreferences();
       }
     });
@@ -19870,12 +20897,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     var overlay = document.createElement('div');
-    overlay.className = 'brackets-overlay';
+    overlay.className = 'dialog-overlay';
     overlay.innerHTML =
-      '<div class="brackets-dialog" style="max-width:780px;width:min(780px,94vw);">' +
-        '<div class="brackets-head">' +
-          '<span class="brackets-title">' + t('theory.title') + '</span>' +
-          '<button type="button" class="brackets-x" data-role="close">\u00d7</button>' +
+      '<div class="dialog-box" style="max-width:780px;width:min(780px,94vw);">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('theory.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
         '</div>' +
         '<div style="display:flex;height:min(440px,60vh);border-top:1px solid var(--line,#e6e1d8);">' +
           '<div style="width:236px;flex:none;border-right:1px solid var(--line,#e6e1d8);display:flex;flex-direction:column;">' +
@@ -19888,12 +20915,12 @@ document.addEventListener('DOMContentLoaded', function() {
           '</div>' +
           '<div data-role="detail" style="flex:1;overflow:auto;padding:16px 18px;"></div>' +
         '</div>' +
-        '<div class="brackets-foot">' +
+        '<div class="dialog-foot">' +
           '<span style="margin-right:auto;display:flex;gap:8px;">' +
-            '<button type="button" class="brackets-btn" data-role="export">' + t('theory.export') + '</button>' +
-            '<button type="button" class="brackets-btn" data-role="import">' + t('theory.import') + '</button>' +
+            '<button type="button" class="dialog-btn" data-role="export">' + t('theory.export') + '</button>' +
+            '<button type="button" class="dialog-btn" data-role="import">' + t('theory.import') + '</button>' +
           '</span>' +
-          '<button type="button" class="brackets-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
+          '<button type="button" class="dialog-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -19964,7 +20991,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">' +
           '<div style="font-weight:600;font-size:15px;flex:1;">' + esc(t(cfg.name)) + '</div>' +
           (lexiconCategoryModified(cfg)
-            ? '<button type="button" class="brackets-btn" data-role="reset" style="padding:4px 10px;font-size:12px;">' +
+            ? '<button type="button" class="dialog-btn" data-role="reset" style="padding:4px 10px;font-size:12px;">' +
               t('theory.reset') + '</button>'
             : '') +
         '</div>' +
@@ -19982,7 +21009,7 @@ document.addEventListener('DOMContentLoaded', function() {
           '<input type="text" data-role="lexinput" placeholder="' + t(cfg.ph) + '" ' +
             'style="flex:1;border:1px solid var(--line,#d5d0c8);border-radius:6px;padding:6px 10px;font-size:14px;' +
             'background:var(--bg-canvas,#fff);" />' +
-          '<button type="button" class="brackets-btn" data-role="lexadd">' + t('lexicon.add') + '</button>' +
+          '<button type="button" class="dialog-btn" data-role="lexadd">' + t('lexicon.add') + '</button>' +
         '</div>';
     }
 
@@ -20256,7 +21283,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var tag = t.tagName ? t.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
       if (t.isContentEditable) return true;
-      if (document.querySelector('.brackets-overlay')) return true;
+      if (document.querySelector('.dialog-overlay')) return true;
       if (typeof activePopup !== 'undefined' && activePopup) return true;
       return false;
     })();

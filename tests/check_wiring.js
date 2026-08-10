@@ -45,8 +45,12 @@ function inFunction(name, re) {
   if (i < 0) return false;
   return re.test(S.slice(i, i + 12000));
 }
+// The variable holding the diagnostic colour was renamed to diag in v238, when
+// a reader-set colour became the base it overrides. What these three assertions
+// exist to guard is that the RELATION still gets ITS colour, so they name the
+// colour and the set, not the variable that happened to carry it.
 t('主画布着色链含被跨界限节点',
-  inFunction('renderSubtreeSVG', /subjacencyCrossedIds\[n\.id\]\) \{\s*\n\s*inkColor = '#C0392B'/));
+  inFunction('renderSubtreeSVG', /subjacencyCrossedIds\[n\.id\]\) \{\s*\n\s*diag = '#C0392B'/));
 // No tooltip anywhere on a node. v219a hung one on the label and had to give
 // the label pointer events to open it; the label then covered the invisible
 // hit rectangle that every node is selected by, and the node stopped being
@@ -211,7 +215,7 @@ t('悬停两侧都处理了',
   /mcommandHoverId = id; need = true;/.test(S) &&
   /if \(mcommandHoverId === id\) \{ mcommandHoverId = null; need = true; \}/.test(S));
 t('被 m-统制的用另一种颜色，截图可自辨',
-  /mcommandDomainSet\[n\.id\]\) \{\s*\n\s*inkColor = '#0F8A7E'/.test(S));
+  /mcommandDomainSet\[n\.id\]\) \{\s*\n\s*diag = '#0F8A7E'/.test(S));
 // One attachment test, used twice: over V it separates an adjunct clause from a
 // complement clause, over N a relative clause from a complement clause of a
 // noun. Two copies would drift apart, and the second copy is how the adjunct
@@ -346,7 +350,7 @@ t('不再退回节点占位宽度或估算',
   !/lHalf = \(n\.nodeFootprint/.test(S) && !/lHalf = \(estimateRichWidth/.test(S));
 // The ECP gets its own legend section, so a tree violating both does not show
 // only the Subjacency one, and the blocker the message names is visible.
-t('拦路者被标色', /ecpBlockerIds\[n\.id\]\) \{\s*\n\s*inkColor = '#8E44AD'/.test(S));
+t('拦路者被标色', /ecpBlockerIds\[n\.id\]\) \{\s*\n\s*diag = '#8E44AD'/.test(S));
 t('拦路者集合每次渲染重算', /ecpBlockerIds = \{\};/.test(S));
 t('ECP 有自己的图例一节',
   /sections\.push\(\{\s*\n\s*title: t\('legend\.ecp\.title'\)/.test(S));
@@ -547,7 +551,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // The canvas renderer must ask, not restate. A literal here would mean one
   // of the two renderers quietly stayed on paper ink, which is the v219 fault.
   t('主画布的默认墨色走存取器，不写字面量',
-    inFunction('renderSubtreeSVG', /var inkColor = treeInk\(forExport\);/) &&
+    inFunction('renderSubtreeSVG', /var inkColor = diag \|\| labelColorOf\(n, forExport\);/) &&
     inFunction('renderSubtreeSVG', /var lc1 = treeInk\(forExport\)/) &&
     inFunction('renderSubtreeSVG', /var lc2 = treeInk\(forExport\)/));
 
@@ -647,7 +651,33 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
      'prefs.reset.note','prefs.reset.button','prefs.reset.confirm','menu.preferences'
     ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
   t('恢复默认要两步确认',
-    inFunction('showPreferencesDialog', /if \(!resetArmed\) \{ resetArmed = true; draw\(\); return; \}/));
+    inFunction('showPreferencesDialog', /if \(!resetArmed\) \{ resetArmed = true; renderDetail\(\); return; \}/));
+  // Laid out with a sidebar now, the same shape as Theory settings: one
+  // scrolling column had reached the point where a reader had to read all of
+  // it to find any of it. The panes are declared rather than written out, so
+  // adding one is one entry and cannot be half-added.
+  t('偏好设置分版面，且版面是声明式的',
+    /var PREF_PANES = \[/.test(S) &&
+    inFunction('showPreferencesDialog', /data-navkey="' \+ pane\.key/) &&
+    inFunction('showPreferencesDialog', /selectedPane = nav\.getAttribute\('data-navkey'\)/));
+  // The wheel lives in the shared row builder, so Preferences and the per-tree
+  // defaults get it together and cannot drift on whether a colour outside the
+  // presets can be chosen at all.
+  t('两处色板行都带色轮，且出自同一个构造函数',
+    inFunction('colorSwatchRow', /class="node-color-wheel/) &&
+    (S.match(/colorSwatchRow\(/g) || []).length >= 5);
+  // input, not click, and no redraw while the pointer is still in the picker —
+  // redrawing destroys the input being dragged, which is the fault the format
+  // bar shipped with in v240.
+  t('色轮走 input 且拖动时不重绘',
+    /overlay\.addEventListener\('input', function\(ev\) \{[\s\S]{0,320}setNewDocColor/.test(S) &&
+    /overlay\.addEventListener\('input', function\(ev\) \{[\s\S]{0,320}docLabelColor = v/.test(S));
+  t('本树默认色的拖动只记一次历史',
+    /overlay\.addEventListener\('change', function\(ev\) \{\s*\n\s*if \(ev\.target\.closest\('\[data-role="wheel"\]'\)\) snapshot\(\);/.test(S));
+
+  t('四个版面各有一份中英名称',
+    ['prefs.appearance','prefs.newDocColors','prefs.interface','prefs.reset'
+    ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
 }
 
 
@@ -710,6 +740,341 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('恢复默认时抑制离开提示',
     /if \(suppressUnloadPrompt\) return;/.test(S) &&
     inFunction('resetDisplayPreferences', /suppressUnloadPrompt = true;/));
+}
+
+
+// ============================================================
+// DESTRUCTIVE CONFIRMATION
+// ------------------------------------------------------------
+// Deleting a subtree asks in a bubble beside the node rather than in a system
+// dialog. The bubble is asynchronous where confirm() was not, so the operation
+// is split into an asker and a doer — and the fault that split invites is that
+// some later caller reaches the doer directly and the question disappears.
+{
+  // Comments below discuss confirm() by name, so this has to look at code only
+  // — the first version of this assertion failed on its own explanation.
+  const codeOnly = require('./srcprep').stripNonCode(S)
+    .replace(/confirmAtNode/g, '').replace(/promptForFilename/g, '').replace(/legacyPromptDownload/g, '');
+  t('不再使用系统 confirm', !/[^.\w]confirm\s*\(/.test(codeOnly));
+  // The last native dialog in the program. It was not an edge case: the API
+  // that avoids it is Chromium-only, so this was the save path on Firefox,
+  // Safari and every mobile browser.
+  t('不再使用系统 prompt', !/[^.\w]prompt\s*\(/.test(codeOnly));
+
+  // The asker must be the only route in. If a call site is ever repointed at
+  // performDeleteSubtree, a subtree goes without being asked about.
+  const callers = (S.match(/performDeleteSubtree\(/g) || []).length;
+  t('删除的执行体只被询问方调用（含定义共 3 处）' + (callers !== 3 ? '（实为 ' + callers + '）' : ''),
+    callers === 3 &&
+    inFunction('deleteSubtreeFromTree', /if \(descCount === 0\) \{ performDeleteSubtree\(nodeId\); return; \}/) &&
+    inFunction('deleteSubtreeFromTree', /confirmAtNode\(nodeId,/));
+
+  // Only when more than the node itself goes. A leaf is cheap and undoable,
+  // and asking every time is how a confirmation stops being read.
+  t('只有子树才问，单节点直接删', inFunction('deleteSubtreeFromTree', /descCount === 0/));
+
+  // A destructive action must never proceed unasked, so a node that cannot be
+  // located on screen gets a centred bubble rather than no bubble.
+  t('锚点找不到时仍然弹出气泡，不静默执行',
+    inFunction('openBubble', /if \(anchorEl\) \{[\s\S]{0,220}\} else \{[\s\S]{0,200}wrapRect/));
+
+  t('确认文案不经由 innerHTML', inFunction('confirmAtNode', /\.textContent = message;/));
+  // The tail is what makes the bubble point rather than merely sit nearby, and
+  // it can only be placed after positionPopup has run: that function centres
+  // the bubble on the anchor, clamps it to the canvas edges, and flips it above
+  // the anchor when there is no room below, so neither the tail's end nor its
+  // offset is known before then.
+  // The shell is shared by both bubbles now, so these move to it. Two copies of
+  // the tail logic would be two places for it to be got wrong.
+  t('尾巴在定位之后才计算朝向与位置',
+    inFunction('openBubble', /positionPopup\(popup[\s\S]{0,1400}tail-up' : 'tail-down'/));
+  t('没有锚点时不画尾巴，不指向空处',
+    inFunction('openBubble', /if \(!anchorEl\) \{[\s\S]{0,160}tail-none/));
+  t('两个气泡共用同一个外壳与同一套按键',
+    (S.match(/openBubble\(/g) || []).length === 3 &&
+    (S.match(/wireBubbleKeys\(popup/g) || []).length === 3);
+  t('暂存区批量删除也会确认',
+    inFunction('deleteStashSubtrees', /confirmAtNode\(rootIds\[0\]/) &&
+    inFunction('deleteStashSubtrees', /if \(total <= 1\) \{ performDeleteStashSubtrees/));
+  // Pinned to the fact rather than to a number: an exact count of references
+  // fails every time a new caller appears, which says nothing about whether the
+  // counter is still shared. What matters is that nobody counts a subtree by
+  // walking it themselves again.
+  t('子树计数只有一个实现，没人再自己走一遍',
+    (S.match(/function countSubtreeNodes\(/g) || []).length === 1 &&
+    (S.match(/countSubtreeNodes\(/g) || []).length >= 4 &&
+    !/c \+= 1 \+ count\(n\.children\[i\]\)/.test(S));
+  t('灰色语迹跟着皮肤走，导出仍取纸面值',
+    /forExport \? PAPER_TRACE_GREY : screenTraceGrey/.test(S) &&
+    /var PAPER_TRACE_GREY = '#888888';/.test(S));
+  // .popup caps its height and sets overflow-y:auto, which would cut the tail
+  // off, since the tail hangs outside the box on purpose.
+  t('气泡的溢出是可见的，否则尾巴会被裁掉',
+    /\.popup\.bubble \{[\s\S]{0,400}overflow: visible;/.test(S));
+  t('确认按钮两语各一份',
+    ["confirm.delete", "confirm.cancel"].every(function (k) {
+      return S.split("'" + k + "': ").length - 1 === 2;
+    }));
+}
+
+
+// ============================================================
+// TELLING THE READER BEFORE, AND AFTER
+// ------------------------------------------------------------
+// Two halves of the same idea. Before: an action that cannot work should say so
+// rather than be clicked and then apologise. After: an action that did work
+// should say what it did and that it can be taken back.
+{
+  // Greying an item that still answers a click is worse than not greying it —
+  // the reader is told the action is unavailable and it happens anyway.
+  t('变灰的菜单项真的不可点，不只是看起来灰',
+    /\.menu-dropdown-item\.disabled \{[\s\S]{0,260}pointer-events: none;/.test(S));
+
+  // One predicate. Four export routes and Present each used to discover the
+  // empty canvas by trying, and five copies of that test would drift.
+  t('有没有树只有一个判断依据',
+    (S.match(/function hasDrawableTree\(/g) || []).length === 1 &&
+    (S.match(/hasDrawableTree\(\)/g) || []).length >= 3);
+  t('空画布时导出各项与演示都事先变灰',
+    /var noTree = hasDrawableTree\(\) \? '' : ' disabled';/.test(S) &&
+    (S.match(/'\+ noTree \+'|' \+ noTree \+ '/g) || []).length === 5 &&
+    /btnPresent'\)\.disabled = !hasDrawableTree\(\)/.test(S));
+
+  // The undo hint is what lets the question before a deletion stay rare: a
+  // warning and a way back are alternatives, and the way back costs less.
+  t('两处删除之后都告知数量与撤销',
+    (S.match(/noticeDeleted\(/g) || []).length === 3 &&
+    inFunction('performDeleteSubtree', /noticeDeleted\(removed\)/) &&
+    inFunction('performDeleteStashSubtrees', /noticeDeleted\(removed\)/));
+  // The count has to be taken before the nodes are gone.
+  t('删除前先取数，事后取会数到空',
+    inFunction('performDeleteSubtree', /var removed = countSubtreeNodes\(nodeId\);[\s\S]{0,4000}noticeDeleted\(removed\)/));
+  // Cmd on a Mac, Ctrl elsewhere. The formatter already existed; a second
+  // hand-written label would tell half the readers to press a key they lack.
+  t('撤销键的写法走既有的平台格式化，不手写',
+    inFunction('noticeDeleted', /fmtShortcut\('Mod\+Z'\)/));
+  t('删除提示两语各一份', S.split("'notice.deleted': ").length - 1 === 2);
+}
+
+
+// ============================================================
+// THE DIALOG SHELL
+// ------------------------------------------------------------
+// Two families of floating thing, and they are not two ways of writing one
+// thing: the dialog shell is modal and covers the canvas, because it speaks
+// about the whole document or the whole program, while a popup sits beside the
+// node it speaks about and leaves the canvas visible. That distinction is worth
+// keeping, so this checks the shell is coherent, NOT that the two are merged.
+{
+  // The shell was called brackets-* because the bracket importer was written
+  // first and everything else borrowed its styling, which left Preferences
+  // wearing a class named after brackets. A rename's only real risk is a missed
+  // occurrence leaving one dialog unstyled, so both halves are pinned.
+  t('外壳类不再叫 brackets-',
+    !/\bbrackets-(overlay|dialog|head|foot|title|x|btn)\b/.test(S));
+
+  // Bracket-specific classes keep their names because they really are about
+  // brackets — a rename that swept those too would have been a different and
+  // worse change.
+  t('括号专属的类保留原名',
+    /\bbrackets-report\b/.test(S) && /\bbrackets-seg\b/.test(S) && /\bbr-err\b/.test(S));
+
+  // Every dialog must use the same shell. A missed rename shows up here as a
+  // dialog that no longer builds an overlay.
+  const shellUsers = ['showBracketImportDialog', 'showBracketExportDialog',
+                      'showHelpDialog', 'showPreferencesDialog', 'showSpecialLexiconDialog'];
+  const missing = shellUsers.filter(function (fn) {
+    return !inFunction(fn, /className = 'dialog-overlay'/);
+  });
+  t('五个对话框都用同一个外壳' + (missing.length ? '（' + missing[0] + ' 没有）' : ''),
+    missing.length === 0);
+
+  // The CSS has to define what the markup asks for. This is the failure a
+  // rename actually produces: markup renamed, stylesheet not, dialog unstyled.
+  const cssEnd = S.indexOf('</style>');
+  const css = S.slice(0, cssEnd);
+  const needed = ['dialog-overlay', 'dialog-box', 'dialog-head', 'dialog-foot',
+                  'dialog-title', 'dialog-close', 'dialog-btn'];
+  const undefinedCls = needed.filter(function (c) { return css.indexOf('.' + c) < 0; });
+  t('外壳的每个类样式表里都有定义' + (undefinedCls.length ? '（缺 .' + undefinedCls[0] + '）' : ''),
+    undefinedCls.length === 0);
+}
+
+
+// ============================================================
+// NODE COLOUR
+// ------------------------------------------------------------
+// A reader may paint labels and words: a teacher marking the constituent under
+// discussion, a handout that wants one colour for labels and another for words.
+// Three layers — per node, per document, and a preference that seeds a NEW
+// document — and which layer a value lives in decides whether it exports and
+// whether it can restyle somebody else's tree.
+{
+  // THE ONE THAT MATTERS MOST. When the engine has something to say about a
+  // node it says it in the colour the legend explains, whatever the reader
+  // painted that node. Otherwise a highlight could impersonate a verdict.
+  t('诊断色压过用户色',
+    inFunction('renderSubtreeSVG', /var inkColor = diag \|\| labelColorOf\(n, forExport\);/) &&
+    inFunction('renderSubtreeSVG', /var wordInk = diag \|\| wordColorOf\(n, forExport\);/));
+  t('诊断色仍只在屏幕上出现', inFunction('renderSubtreeSVG', /var diag = null;\s*\n\s*if \(!forExport\) \{/));
+
+  // Document data, so it exports — the opposite of a skin, and the reason
+  // these are not kept with one. There is no forExport branch in the chain.
+  t('用户色属于文档，导出照用',
+    /return n\.labelColor \|\| docLabelColor \|\| treeInk\(forExport\);/.test(S) &&
+    /return n\.wordColor \|\| docWordColor \|\| treeInk\(forExport\);/.test(S));
+  t('文档默认色随文件存取',
+    /docLabelColor: docLabelColor,/.test(S) &&
+    /docLabelColor = data\.docLabelColor \|\| null;/.test(S));
+
+  // Reading the preference anywhere else would restyle a tree on opening, and
+  // the same file would look different to two people.
+  t('新建初值只在新建文档时读一次',
+    (S.match(/loadStoredColor\(NEW_LABEL_COLOR_KEY\)/g) || []).length === 2 &&
+    inFunction('newDocument', /docLabelColor = loadStoredColor\(NEW_LABEL_COLOR_KEY\);/));
+
+  // The swatches were measured, not picked: 4.0 contrast against every skin's
+  // canvas, 32 dE from all eight analytic colours, 25 dE from each other.
+  const pal = S.match(/var NODE_COLORS = \[([^\]]+)\]/);
+  t('色板是六个具名色', !!pal && (pal[1].match(/'#[0-9a-fA-F]{6}'/g) || []).length === 6);
+  // EVERY comparison against the palette goes through normalizeHexColor, which
+  // lower-cases. Written in upper case the palette matched only the one entry
+  // with no letters in it, so choosing any other preset moved the selected
+  // mark onto the wheel as though a custom colour had been picked.
+  t('色板本身是小写，否则比较对不上',
+    !!pal && (pal[1].match(/'#[0-9a-f]{6}'/g) || []).length === 6);
+  t('色板里没有任何一个诊断色',
+    !!pal && !['#E8730C','#E65100','#D90B91','#008000','#1565D8','#0F8A7E','#8E44AD','#C0392B']
+      .some(function (c) { return pal[1].toUpperCase().indexOf(c) >= 0; }));
+
+  // Branch lines are structure and follow the skin; fixing them in the document
+  // would make the tree invisible under the dark skin.
+  t('连线不随文档着色，仍跟皮肤',
+    inFunction('renderSubtreeSVG', /var lc1 = treeInk\(forExport\)/) &&
+    !/lineColor \|\| docLineColor/.test(S));
+
+  t('两处色板共用一个构造函数',
+    (S.match(/colorSwatchRow\(/g) || []).length === 5);
+  t('本树默认色在 Tree 菜单里，不在偏好设置里',
+    /data-action="doc-colors"[\s\S]{0,900}showDocColorsDialog\(\)/.test(S) &&
+    inFunction('showPreferencesDialog', /NEW_LABEL_COLOR_KEY/));
+  // Colour on part of a label — only the N of an NP, one of three word lines —
+  // rides the rich-text runs the format bar already writes, so it is stored in
+  // the label markup and exports with it, needing no field of its own.
+  t('run 携带颜色并输出到 tspan',
+    inFunction('richToRuns', /color: ctx\.color/) &&
+    inFunction('runsToSvgTspans', /if \(r\.color && !suppressColor\)/));
+
+  // The same rule as for whole nodes, one level down. Without this a coloured
+  // letter inside a label would survive a verdict and the legend would be
+  // lying about that node.
+  t('诊断色也压过 run 上的颜色',
+    (S.match(/runsToSvgTspans\([A-Za-z]+, [A-Z_]+FONT_SIZE, false, !!diag\)/g) || []).length === 3 &&
+    /wordTspansForNode\(n, WORD_FONT_SIZE, false, !!diag\)/.test(S));
+  // Present and the export have no diagnostics, so they must NOT suppress —
+  // a coloured word has to survive into the figure.
+  t('导出与演示不压制 run 颜色',
+    inFunction('buildPresentInnerSVG', /runsToSvgTspans\(labelRuns, LABEL_FONT_SIZE, false\)/));
+
+  // execCommand writes FONT in one browser and an inline style in another, and
+  // it cannot remove a colour at all, so there would be no way back to the
+  // default. One shape is written; both are read, for files and pastes.
+  t('取色不走 execCommand',
+    !/execCommand\('foreColor'|execCommand\("foreColor"/.test(S) &&
+    inFunction('applyRunColor', /out\.style\.color = color;/));
+  t('清除颜色是真的清除，不是涂成墨色',
+    inFunction('applyRunColor', /out = document\.createDocumentFragment\(\);/));
+  // surroundContents throws whenever a selection starts inside one element and
+  // ends inside another, which is the ordinary case once part of a word is bold.
+  // Code only — the comment explaining why surroundContents is wrong contains
+  // the word, and the first version of this assertion caught its own reasoning.
+  // The same mistake as the confirm() gate made in v236.
+  t('包裹选区用 extractContents，不用 surroundContents',
+    inFunction('applyRunColor', /range\.extractContents\(\)/) &&
+    !/surroundContents/.test(require('./srcprep').stripNonCode(S)));
+  // Three swatch rows now draw from the one table: the node menu, the two
+  // dialogs, and the format bar. Pinned to there being ONE table, not to a
+  // count of the places that read it, which would break on the next reader.
+  t('所有色板取自同一个色表',
+    (S.match(/var NODE_COLORS = \[/g) || []).length === 1 &&
+    (S.match(/NODE_COLORS\[ci\]/g) || []).length >= 3);
+
+  // The seven chips that used to live in the format bar are one button and a
+  // popup now: colour is used far less often than bold, and a permanent row of
+  // swatches made the bar read as a palette with some text controls attached.
+  // The menu is built at open time now, so there is no element with an id for
+  // it to find; the assertion checks the button and the absence of the old row.
+  t('格式栏里是一个颜色按钮，不是一排色块',
+    /id="fmtColorBtn"/.test(S) && !/class="fmt-colors"/.test(S) &&
+    /function openColorMenu\(/.test(S));
+  t('弹层里既有预设也有色轮',
+    inFunction('bindFormatBar', /class="fmt-color-grid"/) &&
+    inFunction('bindFormatBar', /input type="color" data-role="wheel"/));
+
+  // The advice that used to sit here — Delta-E to the analytic colours and a
+  // contrast check — was removed at the request of the author: a reader who
+  // picks the same colour the engine uses has made their own choice, and the
+  // legend names every analytic colour on the canvas anyway. The presets are
+  // still the measured six; nothing now recomputes that at build time.
+  t('自定义色不再被程序评判', !/function colorAdvice/.test(S) && !/fmt\.color\.warn/.test(S));
+  // The colour button must NOT be a .fmt-btn. The generic loop reads data-fmt,
+  // ran execCommand(null) on it and then fired the live-change handler, which
+  // re-renders and replaces the editable — after which the saved range pointed
+  // at detached nodes and every colour silently did nothing. That was v240.
+  // The fault was the colour button being bound by the loop that executes a
+  // data-fmt command: it has none, so the loop ran execCommand on null and then
+  // fired live-change, which re-renders and replaces the editable, leaving the
+  // saved range pointing at detached nodes. The first repair took the class
+  // away, which also took away every bit of styling the bar gives. The loop is
+  // scoped to buttons carrying a command instead — that is the real line.
+  t('通用循环只绑定带 data-fmt 的按钮',
+    /bar\.querySelectorAll\('\.fmt-btn\[data-fmt\]'\)/.test(S) &&
+    !/<button class="fmt-btn" id="fmtColorBtn"/.test(S));
+
+  // A document-level mousedown closes the active popup whenever the press
+  // lands outside it. The format bar survives by stopping propagation at its
+  // own edge; this menu is mounted on the body and has to do the same, or
+  // pressing in it tears down the editable being coloured.
+  // THE WHEEL MUST NOT DEPEND ON WHERE FOCUS WENT. Opening a native colour
+  // picker moves focus somewhere that differs by browser and by timing —
+  // sometimes the input, sometimes the body once the operating system dialog
+  // takes over — so a blur guard that inspects document.activeElement makes
+  // the wheel work only sometimes, which is exactly how it behaved. Ownership
+  // is recorded when the menu opens and the guard consults that instead.
+  t('菜单开着时失焦守卫不追问焦点',
+    /if \(colorMenuOwnerEl\) return;/.test(S) &&
+    !/activeElement\.classList\.contains\('fmt-btn'\)/.test(S) &&
+    !/ae\.closest\('\.fmt-color-menu'\)/.test(S));
+  t('所有权在任何东西能移动焦点之前就记下',
+    inFunction('bindFormatBar', /colorMenuOwnerEl = richEditFocusedEl;/));
+  t('上色取的是记下的字段，不是当前持有焦点的东西',
+    inFunction('bindFormatBar', /var el = richEditFocusedEl \|\| colorMenuOwnerEl;/));
+  // Ownership blocks teardown, so the menu must be dismissable some other way
+  // or the bar stays enabled over a field nobody is in.
+  t('点到别处会关掉颜色菜单并交还所有权',
+    /if \(colorMenu\.contains\(e\.target\) \|\| colorBtn\.contains\(e\.target\)\) return;/.test(S) &&
+    /colorMenuOwnerEl = null;/.test(S));
+
+  t('弹层自己拦住冒泡，否则会拆掉节点弹层',
+    /e\.stopPropagation\(\);\s*\n\s*\/\/ The wheel keeps its default/.test(S));
+  // Mounted on the body, so the stacking context the format bar creates cannot
+  // clip it or cover it.
+  t('弹层挂在 body 上并按按钮位置定位',
+    inFunction('bindFormatBar', /document\.body\.appendChild\(m\);/) &&
+    inFunction('bindFormatBar', /colorBtn\.getBoundingClientRect\(\)/));
+  // Rebuilding the markup destroys the input the reader is still dragging in.
+  // inFunction slices to the next declaration, which for a nested function
+  // runs past its own end; the check is scoped to the input handler instead.
+  t('拖动色轮时不重建弹层标记',
+    /m\.addEventListener\('input', function \(e\) \{[\s\S]{0,220}commitColor\(wheel\.value\);/.test(S.replace(/function\(e\)/g, 'function (e)')) &&
+    !/drawColorMenu/.test(S));
+  t('色轮保留自身 mousedown，其余不夺焦点',
+    inFunction('bindColorMenu', /if \(!e\.target\.closest\('\[data-role="wheel"\]'\)\) e\.preventDefault\(\);/));
+
+  t('着色文案两语各一份',
+    ['nodemenu.color.label','nodemenu.color.word','nodemenu.color.default',
+     'tree.defaultColors','doccolor.title','prefs.newDocColors'
+    ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
 }
 
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);

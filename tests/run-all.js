@@ -18,7 +18,8 @@ const gates = [
   ['regress.js',         '回归'],
   ['corpus.js',          '语料'],
   ['check_wiring.js',    '接线'],
-  ['check_examples.js',  '例句树']
+  ['check_examples.js',  '例句树'],
+  ['check_richtext.js',  '富文本链']
 ];
 
 let failed = 0;
@@ -46,4 +47,4 @@ if (failed) {
   console.log('有 ' + failed + ' 关未通过，不要交付这一版。');
   process.exit(1);
 }
-console.log('九关全部通过，可以交付。');
+console.log('十关全部通过，可以交付。');
