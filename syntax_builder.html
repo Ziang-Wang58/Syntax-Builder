@@ -8,17 +8,63 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* THE PAPER SKIN, which is also the fallback. Every value here is
+     overridden at runtime by applyTheme(); they are written out in full so
+     that the stylesheet still renders correctly if the script never runs.
+
+     WHAT IS NOT HERE: the colours that carry an analytic meaning — the probe,
+     the governor, the subject, a crossed bounding node, an intervener. Those
+     are what the legend on the canvas explains, and their separation from one
+     another was derived by measurement over several builds, so a skin must not
+     restate them. They live as literals at the point of use and are the same
+     under every skin. The colours below are surfaces and chrome, plus the ink
+     the tree is drawn in ON SCREEN; an export never reads any of them. */
   :root {
     --bg: #FAF8F4;
     --bg-canvas: #fefdfb;
     --bg-toolbar: #FAF8F4;
+    --bg-soft: #F5F2EB;
+    --surface: #ffffff;
+    --surface-strong: #1B1A17;
+    --stash-bg: #F4F0E5;
     --ink: #1B1A17;
     --ink-soft: #5C5A53;
     --ink-faint: #9B9890;
+    --ink-inverse: #ffffff;
     --line: #E5E1D7;
     --line-strong: #C9C4B6;
+    --canvas-dot: #E5E1D7;
+    /* The ink the tree is drawn in on screen. An export uses PAPER_INK
+       instead, which is this same value frozen as a literal. */
     --tree-line: #2C2A26;
+    --tree-ink-strong: #1B1A17;
     --accent: #B5471F;
+    --accent-strong: #9c3d1a;
+    --accent-wash: #FBEFE8;
+    --accent-tint: rgba(181, 71, 31, 0.07);
+    --accent-tint-soft: rgba(181, 71, 31, 0.04);
+    --accent-tint-strong: rgba(181, 71, 31, 0.35);
+    --glass: rgba(252, 251, 249, 0.88);
+    --glass-strong: rgba(252, 251, 249, 0.94);
+    --glass-soft: rgba(255, 255, 255, 0.40);
+    --hover-tint: rgba(0, 0, 0, 0.02);
+    --backdrop: rgba(20, 18, 15, 0.34);
+    --shadow: rgba(44, 42, 38, 0.10);
+    --shadow-strong: rgba(0, 0, 0, 0.28);
+    --scroll-thumb: rgba(120, 110, 95, 0.30);
+    --scroll-thumb-hover: rgba(80, 70, 55, 0.55);
+    --scroll-thumb-active: rgba(60, 50, 40, 0.75);
+    --badge: #d33;
+    --danger-bg: #fee;
+    --danger-ink: #900;
+    --danger-line: #faa;
+    --warn-bg: rgba(255, 250, 245, 0.97);
+    --warn-line: rgba(176, 106, 90, 0.45);
+    --warn-ink: #8A4B26;
+    --err-bg: rgba(255, 244, 242, 0.95);
+    --err-line: rgba(192, 57, 43, 0.40);
+    --err-ink: #922B21;
+    --ok-ink: #2F6F4E;
     --serif: 'Fraunces', Georgia, serif;
     --tree-serif: Georgia, 'Times New Roman', serif;
     --sans: 'Inter', system-ui, sans-serif;
@@ -109,10 +155,10 @@
   .menu-dropdown {
     position: absolute;
     top: 36px;
-    background: white;
+    background: var(--surface);
     border: 0.5px solid var(--line-strong);
     border-radius: 6px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 16px var(--shadow);
     padding: 3px;
     min-width: 180px;
     z-index: 30;
@@ -139,7 +185,7 @@
     opacity: 0.55;
   }
   .menu-dropdown-item.disabled:hover { background: transparent; }
-  .menu-dropdown-item.danger:hover { background: #fee; color: #900; }
+  .menu-dropdown-item.danger:hover { background: var(--danger-bg); color: var(--danger-ink); }
   .menu-dropdown-item .shortcut {
     font-family: var(--mono);
     font-size: 10px;
@@ -256,7 +302,7 @@
     padding: 0 4px;
     border-radius: 4px;
     border: 0.5px solid var(--line-strong);
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     font-family: var(--sans);
     font-size: 10.5px;
@@ -299,7 +345,7 @@
     padding: 0 14px;
     border-radius: 6px;
     border: 0.5px solid var(--line-strong);
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     font-family: var(--sans);
     font-size: 13px;
@@ -319,28 +365,28 @@
     justify-content: center;
   }
   .btn-add {
-    background: white;
+    background: var(--surface);
     color: var(--ink);
   }
   .btn-merge {
     background: var(--accent);
-    color: white;
+    color: var(--ink-inverse);
     border-color: var(--accent);
   }
   .btn-merge:hover:not(:disabled) {
-    background: #9c3d1a;
-    border-color: #9c3d1a;
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
   }
   .btn-project {
-    background: white;
+    background: var(--surface);
     color: var(--accent);
     border-color: var(--accent);
   }
   .btn-project:hover:not(:disabled) {
-    background: #FBEFE8;
+    background: var(--accent-wash);
   }
   .btn-annotation {
-    background: white;
+    background: var(--surface);
     color: var(--ink-soft);
     border-color: var(--line-strong);
   }
@@ -357,10 +403,10 @@
     position: absolute;
     top: calc(100% + 4px);
     left: 0;
-    background: white;
+    background: var(--surface);
     border: 0.5px solid var(--line-strong);
     border-radius: 5px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px var(--shadow);
     padding: 4px;
     z-index: 1000;
     min-width: 140px;
@@ -446,7 +492,7 @@
   }
   .annotation-item.editing .ann-content {
     outline: 1px dashed var(--accent);
-    background: rgba(255,255,255,0.85);
+    background: var(--glass);
     overflow: visible;  /* let text grow past the box while typing */
   }
   .annotation-item.editing [contenteditable="true"] {
@@ -466,7 +512,7 @@
     position: absolute;
     width: 9px;
     height: 9px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--accent);
     border-radius: 2px;
     pointer-events: auto;
@@ -487,7 +533,7 @@
     width: 11px;
     height: 11px;
     margin-left: -6px;
-    background: white;
+    background: var(--surface);
     border: 1px solid var(--accent);
     border-radius: 50%;
     pointer-events: auto;
@@ -515,7 +561,7 @@
     height: 11px;
     margin-left: -6px;
     margin-top: -6px;
-    background: white;
+    background: var(--surface);
     border: 1.5px solid var(--accent);
     border-radius: 50%;
     pointer-events: auto;
@@ -529,7 +575,7 @@
     margin-left: -5px;
     margin-top: -5px;
     background: var(--accent);
-    border: 1px solid white;
+    border: 1px solid var(--surface);
     border-radius: 50%;
     pointer-events: auto;
     cursor: ns-resize;
@@ -543,7 +589,7 @@
   .annotation-marquee {
     position: absolute;
     border: 1px solid var(--accent);
-    background: rgba(181, 71, 31, 0.07);
+    background: var(--accent-tint);
     pointer-events: none;
     z-index: 50;
     box-sizing: border-box;
@@ -553,7 +599,7 @@
      annotation near an alignment edge. */
   .annotation-snap-guide {
     position: absolute;
-    background: #d33;            /* a bright magenta-ish red */
+    background: var(--badge);
     pointer-events: none;
     z-index: 40;
     opacity: 0.85;
@@ -575,11 +621,11 @@
     display: flex;
     gap: 2px;
     align-items: center;
-    background: white;
+    background: var(--surface);
     border: 0.5px solid var(--line-strong);
     border-radius: 6px;
     padding: 3px 4px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 6px var(--shadow);
     pointer-events: auto;
     z-index: 10;
     font-family: var(--sans);
@@ -603,7 +649,7 @@
   .annotation-toolbar .ann-tb-btn:hover { background: var(--bg); }
   .annotation-toolbar .ann-tb-btn.active {
     background: var(--accent);
-    color: white;
+    color: var(--ink-inverse);
   }
   .annotation-toolbar .ann-tb-btn.bold-btn { font-weight: 700; }
   .annotation-toolbar .ann-tb-btn.italic-btn { font-style: italic; }
@@ -617,7 +663,7 @@
     height: 24px;
     border: 0.5px solid var(--line);
     border-radius: 4px;
-    background: white;
+    background: var(--surface);
     font-family: var(--sans);
     font-size: 11px;
     color: var(--ink);
@@ -640,7 +686,7 @@
   }
   /* "no fill" diagonal red strike for the none-fill swatch */
   .annotation-toolbar .ann-tb-color.no-fill .swatch {
-    background: white;
+    background: var(--surface);
   }
   .annotation-toolbar .ann-tb-color.no-fill::after {
     content: '';
@@ -648,7 +694,7 @@
     left: 0; right: 0;
     top: 50%;
     height: 1px;
-    background: #d33;
+    background: var(--badge);
     transform: rotate(-30deg);
   }
   .annotation-toolbar input[type="color"] {
@@ -667,12 +713,12 @@
   }
   .btn-present {
     background: var(--ink);
-    color: white;
+    color: var(--ink-inverse);
     border-color: var(--ink);
   }
   .btn-present:hover:not(:disabled) {
-    background: black;
-    border-color: black;
+    background: var(--surface-strong);
+    border-color: var(--surface-strong);
   }
   .toolbar-spacer { flex: 1; }
 
@@ -682,7 +728,7 @@
     gap: 1px;
     padding: 2px;
     border-radius: 6px;
-    background: white;
+    background: var(--surface);
     border: 0.5px solid var(--line-strong);
     height: 30px;
     /* Fixed position pinned to the right side of the toolbar so it stays
@@ -711,7 +757,7 @@
     transition: background 0.12s ease;
   }
   .fmt-btn:hover { background: var(--bg-soft, #F2EFE8); }
-  .fmt-btn.active { background: var(--ink); color: white; }
+  .fmt-btn.active { background: var(--ink); color: var(--ink-inverse); }
   .fmt-btn.bold { font-weight: 700; }
   .fmt-btn.italic { font-style: italic; }
   .fmt-btn.underline { text-decoration: underline; }
@@ -728,7 +774,7 @@
     padding: 0 12px;
     border-radius: 6px;
     border: 0.5px solid var(--line-strong);
-    background: white;
+    background: var(--surface);
     cursor: pointer;
     user-select: none;
   }
@@ -773,7 +819,7 @@
        border on the right is replaced by the splitter element. */
     flex: 0 0 220px;
     width: 220px;
-    background: #F4F0E5;
+    background: var(--stash-bg);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -831,7 +877,7 @@
     text-transform: uppercase;
     letter-spacing: 0.14em;
     user-select: none;
-    background: rgba(255,255,255,0.4);
+    background: var(--glass-soft);
   }
   .stash-pane-scroll {
     flex: 1 1 auto;
@@ -839,19 +885,19 @@
     overflow-x: hidden;
     padding: 12px 0 24px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(120, 110, 95, 0.30) transparent;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
   .stash-pane-scroll::-webkit-scrollbar { width: 8px; }
   .stash-pane-scroll::-webkit-scrollbar-track { background: transparent; }
   .stash-pane-scroll::-webkit-scrollbar-thumb {
-    background: rgba(120, 110, 95, 0.30);
+    background: var(--scroll-thumb);
     border-radius: 6px;
     background-clip: padding-box;
     border: 1px solid transparent;
     min-height: 24px;
   }
   .stash-pane-scroll::-webkit-scrollbar-thumb:hover {
-    background: rgba(80, 70, 55, 0.55);
+    background: var(--scroll-thumb-hover);
     background-clip: padding-box;
     border: 1px solid transparent;
   }
@@ -874,7 +920,7 @@
     overflow: auto;   /* scroll bars when tree exceeds viewport */
     /* Firefox: thin, two-tone amber-on-bg, matches the rest of the UI */
     scrollbar-width: thin;
-    scrollbar-color: rgba(120, 110, 95, 0.35) transparent;
+    scrollbar-color: var(--scroll-thumb) transparent;
   }
   /* Webkit / Blink (Chrome / Edge / Safari): a slim, rounded, semi-
      transparent thumb that darkens on hover. Idle = subtle; active =
@@ -889,7 +935,7 @@
     background: transparent;
   }
   .canvas-area::-webkit-scrollbar-thumb {
-    background: rgba(120, 110, 95, 0.30);
+    background: var(--scroll-thumb);
     border-radius: 8px;
     /* Inset border via background-clip — gives the thumb a "floating"
        look with a transparent gap around it instead of touching the
@@ -900,12 +946,12 @@
     min-width: 32px;
   }
   .canvas-area::-webkit-scrollbar-thumb:hover {
-    background: rgba(80, 70, 55, 0.55);
+    background: var(--scroll-thumb-hover);
     background-clip: padding-box;
     border: 2px solid transparent;
   }
   .canvas-area::-webkit-scrollbar-thumb:active {
-    background: rgba(60, 50, 40, 0.75);
+    background: var(--scroll-thumb-active);
     background-clip: padding-box;
     border: 2px solid transparent;
   }
@@ -924,7 +970,11 @@
     position: relative;
     min-width: 100%;
     min-height: 100%;
-    background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
+    /* Its own variable, not --line. The two have opposite requirements: a
+       hairline border has to be seen, and the dot grid has to be almost
+       unseen. Sharing one made the high-contrast skin, which needs dark
+       borders, print a dark dot every 20px behind the tree. */
+    background-image: radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0);
     background-size: 20px 20px;
   }
   .canvas-svg {
@@ -964,7 +1014,7 @@
     line-height: 1.85;
     color: var(--ink-soft, #8A857C);
     user-select: none;
-    background: rgba(252, 251, 249, 0.88);
+    background: var(--glass);
     border: 1px solid var(--line, #e6e1d8);
     border-radius: 10px;
     padding: 20px 26px;
@@ -981,7 +1031,7 @@
     border: 1px solid var(--line, #e6e1d8);
     border-radius: 4px;
     padding: 1px 5px;
-    background: #fff;
+    background: var(--surface);
     color: var(--ink, #2c2a26);
   }
   .canvas-notice {
@@ -990,14 +1040,14 @@
     left: 50%;
     transform: translateX(-50%);
     font-size: 11px;
-    color: #B5471F;
+    color: var(--accent);
     font-style: italic;
     pointer-events: none;
     user-select: none;
-    background: rgba(255,255,255,0.85);
+    background: var(--glass);
     padding: 4px 12px;
     border-radius: 4px;
-    border: 0.5px solid rgba(181,71,31,0.3);
+    border: 0.5px solid var(--accent-tint-strong);
     transition: opacity 0.4s ease;
     opacity: 1;
     max-width: 80%;
@@ -1021,22 +1071,22 @@
     line-height: 1.7;
     pointer-events: none;
     user-select: none;
-    background: rgba(252, 251, 249, 0.94);
+    background: var(--glass-strong);
     padding: 8px 12px;
     border-radius: 6px;
-    border: 0.5px solid rgba(44, 42, 38, 0.16);
-    box-shadow: 0 1px 5px rgba(44, 42, 38, 0.07);
+    border: 0.5px solid var(--line);
+    box-shadow: 0 1px 5px var(--shadow);
     z-index: 6;
   }
   .tree-legend-title {
     font-size: 10px;
     letter-spacing: 0.09em;
     text-transform: uppercase;
-    color: #8A857C;
+    color: var(--ink-soft);
     margin-bottom: 3px;
   }
   .tree-legend-section + .tree-legend-section {
-    margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.08);
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
   }
   .tree-legend-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
   .tree-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -1045,10 +1095,10 @@
   .tree-legend-note {
     margin-top: 4px;
     padding-top: 4px;
-    border-top: 0.5px solid rgba(44, 42, 38, 0.14);
+    border-top: 0.5px solid var(--line);
     max-width: 260px;
     white-space: normal;
-    color: #5A554C;
+    color: var(--ink-soft);
   }
   .tree-legend-note.is-violation { color: #C0392B; }
 
@@ -1067,10 +1117,10 @@
     z-index: 60;
     pointer-events: none;
     user-select: none;
-    background: rgba(255, 250, 245, 0.97);
-    color: #8A4B26;
-    border: 0.5px solid rgba(176, 106, 90, 0.45);
-    box-shadow: 0 2px 8px rgba(44, 42, 38, 0.10);
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+    border: 0.5px solid var(--warn-line);
+    box-shadow: 0 2px 8px var(--shadow);
     opacity: 0;
     transition: opacity 0.18s ease;
   }
@@ -1081,14 +1131,14 @@
     top: 14px;   /* left / transform set by layoutOverlay */
     font-size: 11.5px;
     line-height: 1.45;
-    color: #922B21;
+    color: var(--err-ink);
     pointer-events: none;
     user-select: none;
-    background: rgba(255, 244, 242, 0.95);
+    background: var(--err-bg);
     padding: 6px 14px;
     border-radius: 5px;
-    border: 0.5px solid rgba(192, 57, 43, 0.4);
-    box-shadow: 0 1px 4px rgba(146, 43, 33, 0.08);
+    border: 0.5px solid var(--err-line);
+    box-shadow: 0 1px 4px var(--shadow);
     max-width: 70%;
     text-align: center;
     z-index: 40;
@@ -1106,10 +1156,10 @@
   .movement-arrow-highlight .arrow-curve-handle {
     opacity: 1;
   }
-  .arrow-curve-handle:hover { fill: #B5471F; }
+  .arrow-curve-handle:hover { fill: var(--accent); }
   .arrow-curve-handle.dragging {
     opacity: 1 !important;
-    fill: #B5471F;
+    fill: var(--accent);
   }
 
   /* legacy class kept for the title text inside the pane header */
@@ -1127,10 +1177,10 @@
     opacity: 1;
   }
   .stash-delete-btn:hover circle {
-    fill: #1B1A17;
+    fill: var(--tree-ink-strong);
   }
   .stash-delete-btn:hover line {
-    stroke: white;
+    stroke: var(--surface);
   }
 
   .selection-order-badge {
@@ -1139,7 +1189,7 @@
     height: 18px;
     border-radius: 50%;
     background: var(--ink);
-    color: white;
+    color: var(--ink-inverse);
     font-size: 10px;
     font-weight: 500;
     font-family: var(--mono);
@@ -1152,14 +1202,14 @@
 
   .popup {
     position: absolute;
-    background: white;
+    background: var(--surface);
     border: 0.5px solid var(--line-strong);
     border-radius: 8px;
     padding: 12px 10px 8px;
     display: flex;
     gap: 8px;
     align-items: flex-end;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 16px var(--shadow);
     z-index: 20;
     /* Cap height so the popup never extends past the viewport. The script also
        caps this with a more accurate value at open time. */
@@ -1253,7 +1303,7 @@
     flex: 1;
     padding: 3px 6px;
     font-size: 10px;
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     border: 0.5px solid var(--line-strong);
     border-radius: 3px;
@@ -1263,7 +1313,7 @@
   .arrow-popup-btn:hover { background: var(--bg); }
   .arrow-popup-btn.active {
     background: var(--ink);
-    color: white;
+    color: var(--ink-inverse);
     border-color: var(--ink);
   }
   .arrow-popup-label-input {
@@ -1273,7 +1323,7 @@
     border: 0.5px solid var(--line-strong);
     border-radius: 3px;
     font-family: inherit;
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     outline: none;
   }
@@ -1294,7 +1344,7 @@
     font-family: var(--mono);
   }
   .arrow-popup-quickbtn:hover {
-    background: white;
+    background: var(--surface);
     border-color: var(--line-strong);
     color: var(--ink);
   }
@@ -1309,7 +1359,7 @@
     flex: 1;
     padding: 3px 6px;
     font-size: 10px;
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     border: 0.5px solid var(--line-strong);
     border-radius: 3px;
@@ -1349,7 +1399,7 @@
     font-size: 11px;
     border: 0.5px solid var(--line-strong);
     border-radius: 3px;
-    background: white;
+    background: var(--surface);
     font-family: var(--mono);
   }
   .arrow-popup-checkbox-row {
@@ -1451,7 +1501,7 @@
   .popup .rich-input.word-input { width: 150px; font-style: italic; }
   .popup .rich-input.word-input.upright { font-style: normal; }
   .popup .rich-input.word-input.main-word {
-    background: rgba(181,71,31,0.04);   /* very subtle accent tint */
+    background: var(--accent-tint-soft);
   }
   .popup .rich-input.merge-input { width: 160px; }
   .popup .rich-input:empty:before {
@@ -1481,7 +1531,7 @@
     height: 18px;
     border-radius: 50%;
     border: 0.5px solid var(--line-strong);
-    background: white;
+    background: var(--surface);
     color: var(--ink-soft);
     font-size: 11px;
     line-height: 1;
@@ -1494,7 +1544,7 @@
   }
   .popup .word-line-remove:hover {
     background: var(--ink);
-    color: white;
+    color: var(--ink-inverse);
     border-color: var(--ink);
   }
   .popup .word-line-add {
@@ -1514,7 +1564,7 @@
   .popup .word-line-add:hover {
     border-color: var(--ink);
     color: var(--ink);
-    background: rgba(0,0,0,0.02);
+    background: var(--hover-tint);
   }
   .popup .main-word-row {
     display: flex;
@@ -1540,34 +1590,34 @@
   .popup .null-insert-btn:hover {
     border-color: var(--ink) !important;
     color: var(--ink) !important;
-    background: rgba(0,0,0,0.02) !important;
+    background: var(--hover-tint) !important;
   }
   .popup button {
     padding: 0 14px;
     border-radius: 5px;
     border: none;
     background: var(--ink);
-    color: white;
+    color: var(--ink-inverse);
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
     height: 30px;
   }
-  .popup button:hover { background: black; }
+  .popup button:hover { background: var(--surface-strong); }
   .popup button.btn-secondary {
-    background: white;
+    background: var(--surface);
     color: var(--ink);
     border: 0.5px solid var(--line-strong);
   }
   .popup button.btn-secondary:hover { background: var(--bg); }
   .popup button.btn-secondary.danger {
-    color: #B5471F;
-    border-color: rgba(181,71,31,0.35);
+    color: var(--accent);
+    border-color: var(--accent-tint-strong);
   }
   .popup button.btn-secondary.danger:hover {
-    background: #B5471F;
-    color: white;
-    border-color: #B5471F;
+    background: var(--accent);
+    color: var(--ink-inverse);
+    border-color: var(--accent);
   }
   .popup-banner {
     position: absolute;
@@ -1585,12 +1635,12 @@
 
   .err-bar {
     display: none;
-    background: #fee;
-    color: #900;
+    background: var(--danger-bg);
+    color: var(--danger-ink);
     padding: 6px 14px;
     font-family: var(--mono);
     font-size: 12px;
-    border-bottom: 1px solid #faa;
+    border-bottom: 1px solid var(--danger-line);
   }
   /* ============================================================ */
   /* PRESENT MODE                                                   */
@@ -1652,14 +1702,14 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    background: white;
+    background: var(--surface);
     border: 0.5px solid var(--line-strong);
     border-radius: 30px;
     padding: 6px 8px;
     display: flex;
     align-items: center;
     gap: 8px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 20px var(--shadow);
     z-index: 110;
     transition: opacity 0.3s ease;
   }
@@ -1686,12 +1736,12 @@
   .pc-btn:disabled { opacity: 0.3; cursor: not-allowed; }
   .pc-btn.primary {
     background: var(--ink);
-    color: white;
+    color: var(--ink-inverse);
     width: 40px;
     height: 40px;
     font-size: 14px;
   }
-  .pc-btn.primary:hover { background: black; }
+  .pc-btn.primary:hover { background: var(--surface-strong); }
   .pc-progress {
     font-family: var(--mono);
     font-size: 11px;
@@ -1756,13 +1806,13 @@
   /* Labeled-bracket export dialog */
   .brackets-overlay {
     position: fixed; inset: 0; z-index: 1000;
-    background: rgba(20,18,15,0.34);
+    background: var(--backdrop);
     display: flex; align-items: center; justify-content: center;
   }
   .brackets-dialog {
     background: var(--bg-canvas, #fff);
     width: min(720px, 92vw); max-height: 86vh;
-    border-radius: 12px; box-shadow: 0 12px 48px rgba(0,0,0,0.28);
+    border-radius: 12px; box-shadow: 0 12px 48px var(--shadow-strong);
     display: flex; flex-direction: column; overflow: hidden;
     font-family: Georgia, 'Times New Roman', serif;
   }
@@ -1783,7 +1833,7 @@
     padding: 5px 12px; font-size: 12px; font-family: inherit; color: var(--ink, #2c2a26);
   }
   .brackets-seg .seg-btn + .seg-btn { border-left: 1px solid var(--line-strong, #d5d0c8); }
-  .brackets-seg .seg-btn.active { background: var(--ink, #2c2a26); color: #fff; }
+  .brackets-seg .seg-btn.active { background: var(--ink); color: var(--ink-inverse); }
   .brackets-output {
     margin: 8px 18px; padding: 12px 14px; min-height: 180px; resize: vertical;
     font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6;
@@ -1798,12 +1848,12 @@
     font-size: 12px; line-height: 1.6;
   }
   .br-line { padding: 1px 0; }
-  .br-err  { color: #C0392B; }
-  .br-warn { color: #B7791F; }
-  .br-ok   { color: #2F6F4E; }
-  .br-note { color: #6B6459; }
+  .br-err  { color: var(--err-ink); }
+  .br-warn { color: var(--warn-ink); }
+  .br-ok   { color: var(--ok-ink); }
+  .br-note { color: var(--ink-soft); }
   .brackets-caution {
-    margin: 0 18px 8px; font-size: 11.5px; line-height: 1.6; color: #6B6459;
+    margin: 0 18px 8px; font-size: 11.5px; line-height: 1.6; color: var(--ink-soft);
   }
   /* The fix buttons sit OUTSIDE the report, which scrolls: with several
      warnings they were pushed below the fold and had to be hunted for. */
@@ -1822,7 +1872,7 @@
     border-radius: 7px; padding: 7px 16px; font-size: 13px; cursor: pointer;
     font-family: inherit; color: var(--ink, #2c2a26);
   }
-  .brackets-btn.primary { background: var(--ink, #2c2a26); color: #fff; border-color: var(--ink, #2c2a26); }
+  .brackets-btn.primary { background: var(--ink); color: var(--ink-inverse); border-color: var(--ink); }
   .brackets-btn:hover { opacity: 0.88; }
 </style>
 </head>
@@ -1908,6 +1958,12 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v235a (2026-08-09) — THE DOT GRID HAS ITS OWN VARIABLE. It was drawn with --line, which also draws every hairline border, and the two want opposite things: a border has to be seen and the grid has to be almost unseen. Under the high-contrast skin, whose borders are deliberately dark, that produced a dark dot every twenty pixels behind the tree. Lowering --line would have been the wrong repair, since it would have taken the borders with it and emptied out the skin that exists for contrast; splitting the two lets each have what it needs. The grid now measures 1.35 against the ground there, against 1.28 under paper, so it reads as the drawing aid it is. Two gates already covered the addition without being changed: every variable the stylesheet asks for must be defined by every skin, and the four skins must define the same set. PLAIN HAS NO HUE IN IT ANY MORE. Its greys were mixed towards blue and its accent was a slate blue, so the skin read as cool rather than as neutral, which was not what a reader asking for plain wants. Every grey is now a true grey, and the accent is graphite, which leaves the only colours on screen the ones that mean something. That is a defensible reading of plain but it does cost the Merge button its colour, and putting a colour back is one line. AND THE PREFERENCES DIALOG STOPS EXPLAINING ITSELF. Two of its three sections carried a paragraph saying what the choices below them did. Four skin names are their own explanation and so is a language, and a settings pane that narrates its own controls reads as a manual rather than a pane. Both are gone, along with their translation keys, and the spacing closes up behind them. ONE LINE SURVIVES, under Restore defaults, and it is there because that is the only control here that clicking again will not undo: it says what is restored, what is left alone, and that the program reopens.');
+  console.log('[Syntax Builder] build v235 (2026-08-09) — PREFERENCES, a second settings dialog beside Theory settings, and a line between them worth stating: Theory settings say what the grammar is, Preferences says what the program looks like and remembers, and NOTHING REACHABLE FROM PREFERENCES MAY CHANGE A VERDICT. That line is not self-enforcing. The judgement switches are persisted in localStorage exactly as the skin is, so a Restore defaults that swept the namespace would turn checks on and off and quietly alter what a tree is reported to violate. There is now a gate on it. The skin moves here out of the View menu, the interface language joins it, and a Restore defaults joins them both. WHAT DID NOT MOVE: the trace style, the spacing, the arrow defaults, the rest of View and Tree. Those are adjusted while drawing a particular tree, and the test for this dialog is whether a reader sets something once and forgets it. A setting reached ten times an hour does not belong behind a dialog. EVERY STORED KEY IS NOW CLASSIFIED — document, theory, verdict, display — in one registry, which is the table that never existed: the count in the documentation read 17 for twenty builds and then 22, and was wrong both times because there was nothing to check it against. A gate now reports any key declared without a classification, and it was confirmed by adding one. RESTORE DEFAULTS REMOVES THE DISPLAY KEYS AND REOPENS THE PROGRAM rather than calling each setter with its default. Restating those defaults would put a second copy of them in the reset function, and that copy is the one nobody would remember to update — the same failure as a test harness carrying its own settings table, which this project has already had. Removing the keys makes the real loaders produce the defaults, so it stays correct however they change. The tree is written to its own key synchronously first and the reload is skipped if that write fails, since losing a tree to a preferences reset would be indefensible. Two steps to confirm, in place. The language now has two entrances, the dialog and the button at the top right, which is tolerable only because they cannot disagree: both go through setLang, and the key is written in exactly one place. Asserted. The skin assertion from v234 moved with the feature — drawing and handling together, which is what v233g got wrong by leaving a handler behind — and now names the dialog function, so a half-move that left the rows drawn and inert elsewhere would fail. Appearance still cannot be seen from here.');
+  console.log('[Syntax Builder] build v234 (2026-08-09) — FOUR SKINS, and a line drawn through the middle of what colour is for in this program. The chrome, the surfaces and the ink the tree is drawn in on screen are a matter of taste and now come from a registry: paper as it was, a cool plain, a dark one, and a high-contrast one for a projector. THE ANALYTIC COLOURS ARE NOT IN THAT REGISTRY and are the same under every skin — the probe, the governor, the subject, a crossed bounding node, an intervener. They are what the legend on the canvas explains, their separation from the ink and from each other was arrived at by measurement across v173d to v173i, and two screenshots taken under different skins must be able to be compared. A gate forbids any of the eight from appearing in a skin, and was confirmed by putting one there. THE DARK SKIN COST NOTHING, which was not the expectation going in. Those colours were derived to stand off the INK rather than the ground, so they sit in the middle of the lightness range and survive an inversion: the weakest of them measures 3.02 against the dark canvas where it measures 3.00 against the paper one. That depends on the ground being dark enough — at 242019 the weakest falls to 2.76, below paper — so the value is not a preference and the reason is recorded beside it. What none of the skins can fix is that 3.00 was never good: it is WCAG large-text only, which the high-contrast skin inherits along with everything else, since it may raise the tree to 21:1 but may not touch the eight. Two sets of colours for one legend would be worse on a projector than a dim one. AN EXPORT NEVER READS A SKIN. A figure goes into a paper, so it is drawn in paper ink on a transparent ground whatever the screen is wearing, which also means the canvas previews the export under the paper skin and deliberately not under the others. This needed no new export path: renderSubtreeSVG and renderMovementArrows already take forExport, every analytic colour was already behind it, and the ink now rides the same flag. Both accessors and the absence of screen colours from the export builder are asserted. TWO GAPS SURFACED ON THE WAY, both of the same kind and both years old: --tree-line was defined and used nowhere, the tree being inked by literals in the script instead, and --bg-soft was used and defined nowhere, surviving on inline fallbacks. There is now a gate that every variable the stylesheet asks for is defined by every skin, and that the four define the same set — applyTheme sets variables and never clears them, so an omission would be inherited from whichever skin ran before, a fault visible only after switching. One assertion broke and the code was right: the Present check pinned the literal on BOTH branches of its ternary, so it failed when the default ink started coming from the skin, though what it exists to guard is that a crossed node is marked red. Narrowed to that. Colour, contrast and appearance cannot be seen from here; the contrast figures above are arithmetic and were computed, the look was not. Annotation colours are untouched: they are stored in the document, not chosen by a skin.');
+  console.log('[Syntax Builder] build v233h (2026-08-07) — Two headings in the Movement menu. Chain shape becomes Movement types: what sits under it is the improper-movement check, which asks about the ORDER of position types along a chain — an A-bar landing may not be followed by an A one — and shape suggests length or reach, which is what Subjacency counts, so the old name pointed at the wrong neighbour. And the C system loses its article, since the three headings are read as a set and the other two carry none. Both of the checks under it are two faces of one thing: the doubly filled COMP filter says Spec-CP and C-zero may not both be overt, and the null operator is what fills that specifier when the complementiser is there — so that heading, unlike the other, was right all along.');
+  console.log('[Syntax Builder] build v233g (2026-08-07) — The governing-category display moves from Binding to Analysis, where it belonged from the start — its own translation keys were already named for that menu. It is a display option, not a condition of the theory, and it had been sitting under `binding theory` beside the checks that judge a tree, next to Conditions A/B/C and the PRO Theorem. Analysis is where c-command and m-command already live and where a reader goes to look at something rather than to be told something is wrong. THE MOVE BROKE IT ONCE ON THE WAY: the item went across and the click handler stayed behind, which left the entry drawn, ticked and completely inert — the switch existed, the setter existed, every gate passed. There is now a check that every menu toggle is drawn and handled inside the same menu, and it was confirmed by disconnecting the handler again afterwards. Its first three forms were wrong in ways worth recording: counting occurrences failed on a switch caught in two places, and line distance failed on a long menu whose own handler sits hundreds of lines below its items. What it asks now is whether another menu BEGINS between the two.');
+  console.log('[Syntax Builder] build v233f (2026-08-07) — Theory-setting names are names again. Three of the seven carried their own explanation — labels that can carry a binding annotation, heads projecting an A-bar specifier — so they ran past the width of the sidebar and were cut off, while the description panel below them, whose job that is, sat half empty. A name says WHAT the list is and the description says how it is used; what the names gave up the descriptions took on, so nothing is lost, and search covers name, description, affects and the entries alike, so nothing became harder to find either. THE ITEM COUNT IS GONE from the sidebar as well: it answers how many, and the question a reader arrives with is which, which one click answers in full. The dot marking a setting as changed from its default stays, because that is not visible from the entries at any zoom.');
   console.log('[Syntax Builder] build v233e (2026-08-07) — COLOURING FOLLOWS THE LISTING, and the legend follows the colouring. With a principle switched off its violations were no longer listed and drew no star, but the tree stayed painted and the legend went on explaining a colour for something that was not being reported. The colour sets are now filled only for principles being listed, which takes the legend with them without needing a rule of its own — it exists to explain colours, so it disappears when they do. The gate that forbids a sub-switch from deciding whether anything is LOOKED FOR had to learn the difference between that and deciding what is SHOWN; it was checked afterwards by putting a sub-switch back into a real gating condition, which it caught.');
   console.log('[Syntax Builder] build v233d (2026-08-07) — The island really is found under the master switch now. v233a freed the PIPELINE from the sub-switches and left three other places gated by them: the pass that runs before the tree is drawn, which is where Subjacency and the ECP are actually computed so the labels know what to colour; the test for whether anything is worth checking at all; and the question the CED asks about whether Subjacency has already named the island. With the three principles switched off those arrays came back empty and nothing was reported, which is exactly the fault v233a set out to fix. The gate now forbids a sub-switch from appearing in any condition that decides whether something is LOOKED FOR — they may appear only where what is LISTED is chosen, and on the tick in the menu. Also: a locality report with no island name no longer gets an island heading. A long movement drawn without its intermediate trace, or an extraction from an object nominal, are reported by Subjacency without being island effects, and heading them `Island` would assert something the program did not find.');
   console.log('[Syntax Builder] build v233c (2026-08-07) — With the island check off, the three principles under it go grey. They kept a tick identical to the one above them while doing nothing at all, and a tick that looks the same in both states reads as `this is in effect`. Greying keeps the choice recorded — the ticks come back untouched when islands are switched on again — while saying plainly that they are not doing anything at the moment. The alternative, giving sub-items a different symbol altogether, marks the level but not the state, and the state is what was misleading.');
@@ -2336,6 +2392,19 @@ document.addEventListener('DOMContentLoaded', function() {
       'edit.copy.disabled': 'Copy (select one node first)',
       'edit.paste.disabled': 'Paste (clipboard is empty)',
       'menu.view': 'View',
+      'menu.preferences': 'Preferences',
+      'prefs.title': 'Preferences',
+      'prefs.appearance': 'Appearance',
+      'prefs.interface': 'Interface',
+      'prefs.reset': 'Restore defaults',
+      'prefs.reset.note': 'Appearance and interaction only; the program reopens. Your tree, theory settings and checks are untouched.',
+      'prefs.reset.button': 'Restore defaults',
+      'prefs.reset.confirm': 'Confirm restore',
+      'prefs.reset.unsafe': 'The tree could not be saved, so nothing was reset. Save the file first.',
+      'view.theme.paper': 'Paper',
+      'view.theme.plain': 'Plain',
+      'view.theme.dark': 'Dark',
+      'view.theme.contrast': 'High contrast',
       'view.traceStyle': 'Trace style',
       'view.traceStyle.strikethrough': 'Strikethrough — X̶P̶ᵢ',
       'view.traceStyle.angle': 'Angle brackets — ⟨XP⟩ᵢ',
@@ -2420,11 +2489,11 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.animation': 'Animation',
       'menu.binding': 'Binding',
       'menu.movement': 'Movement',
-      'menu.movement.section': 'Chain shape',
+      'menu.movement.section': 'Movement types',
       'menu.movement.improperCheck': 'Check for improper movement (A-bar → A)',
       'menu.movement.locality.section': 'Locality',
       'menu.movement.subjacencyCheck': 'Check Subjacency',
-      'menu.movement.comp.section': 'The C system',
+      'menu.movement.comp.section': 'C system',
       'menu.movement.dfcCheck': 'Check the doubly filled COMP filter',
       'menu.movement.opCheck': 'Check null operators (Op)',
       'menu.binding.section': 'Binding Theory',
@@ -2472,16 +2541,16 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.boundingNodes.name': 'Bounding nodes',
       'lexicon.boundingNodes.desc': 'Movement may not cross more than one of these in a single step. Which nodes bound is a parameter and languages differ, so edit the list to describe the language you are analysing. Matched on the whole label: NP does not also match N-bar. Layers of one projection count once, so a DP with an NP inside it is a single bounding node.',
       'lexicon.boundingNodes.ph': 'e.g. TP',
-      'lexicon.bindingLabels.name': 'Labels that can carry a binding annotation',
-      'lexicon.abarHeads.name': 'Heads projecting an A-bar specifier',
-      'lexicon.abarHeads.desc': 'A specifier of one of these heads is an A-bar position; every other specifier is an A-position. A movement counts as A or A-bar by where it lands.',
+      'lexicon.bindingLabels.name': 'Bindable labels',
+      'lexicon.abarHeads.name': 'A-bar heads',
+      'lexicon.abarHeads.desc': 'Heads that project an A-bar specifier. A specifier of one of these is an A-bar position; every other specifier is an A-position. A movement counts as A or A-bar by where it lands.',
       'lexicon.abarHeads.ph': 'e.g. Top',
       'lexicon.complementisers.name': 'Complementisers',
       'lexicon.complementisers.desc': 'Words that can occupy C as complementisers. The doubly filled COMP filter looks only at these, so an auxiliary raised into C is not treated as filling it.',
       'lexicon.complementisers.ph': 'e.g. that',
-      'lexicon.bindingLabels.desc': 'Double-clicking a node with one of these labels offers the referential index / nominal type fields.',
+      'lexicon.bindingLabels.desc': 'Which labels can carry a binding annotation. Double-clicking a node with one of these offers the referential index and nominal type fields.',
       'lexicon.bindingLabels.ph': 'e.g. QP',
-      'lexicon.bindingDomainLabels.name': 'Phrases that count as a binding domain',
+      'lexicon.bindingDomainLabels.name': 'Binding domains',
       'lexicon.bindingDomainLabels.desc': 'Used by the simple "binding domain" definition: the domain is the smallest phrase on this list containing the element. The Governing Category definition ignores this list — there the domain follows from the governor and the subject.',
       'lexicon.bindingDomainLabels.ph': 'e.g. CP',
       'lexicon.add': 'Add',
@@ -2542,7 +2611,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.violation.leftBranch': 'Left Branch Condition: a modifier on the left branch of the noun it modifies cannot be extracted, nor can anything be extracted out of one.',
       'movement.violation.coordinate': 'Coordinate Structure Constraint: nothing can be extracted out of one conjunct of a coordinate structure.',
       'movement.violation.freezing': 'Freezing: this constituent has itself been moved, and a moved constituent is an island — nothing can be extracted out of it in its derived position.',
-      'lexicon.coordinationLabels.name': 'Coordinate structure labels',
+      'lexicon.coordinationLabels.name': 'Coordination labels',
       'lexicon.coordinationLabels.desc': 'Which labels name a coordinate structure. Notation varies and none is more correct than the others, so edit the list to match how you draw. Matched on the whole label.',
       'lexicon.coordinationLabels.affects': 'the Coordinate Structure Constraint',
       'lexicon.coordinationLabels.ph': 'e.g. &P',
@@ -2783,6 +2852,19 @@ document.addEventListener('DOMContentLoaded', function() {
       'edit.copy.disabled': '复制（先选中一个节点）',
       'edit.paste.disabled': '粘贴（剪贴板为空）',
       'menu.view': '视图',
+      'menu.preferences': '偏好设置',
+      'prefs.title': '偏好设置',
+      'prefs.appearance': '外观',
+      'prefs.interface': '界面',
+      'prefs.reset': '恢复默认',
+      'prefs.reset.note': '仅限外观与交互，程序会重新打开。树、理论设定与各项检查均不受影响。',
+      'prefs.reset.button': '恢复默认设置',
+      'prefs.reset.confirm': '确认恢复',
+      'prefs.reset.unsafe': '当前的树未能保存，因此没有执行恢复。请先把文件存下来。',
+      'view.theme.paper': '纸面',
+      'view.theme.plain': '素白',
+      'view.theme.dark': '深色',
+      'view.theme.contrast': '高对比',
       'view.traceStyle': 'Trace 风格',
       'view.traceStyle.strikethrough': '划线 — X̶P̶ᵢ',
       'view.traceStyle.angle': '尖括号 — ⟨XP⟩ᵢ',
@@ -2867,7 +2949,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.animation': '动画',
       'menu.binding': '约束',
       'menu.movement': '移位',
-      'menu.movement.section': '链的形状',
+      'menu.movement.section': '移位类型',
       'menu.movement.improperCheck': '检查不当移位（A′ → A）',
       'menu.movement.locality.section': '局部性',
       'menu.movement.subjacencyCheck': '检查 Subjacency',
@@ -2919,16 +3001,16 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.boundingNodes.name': '界限节点',
       'lexicon.boundingNodes.desc': '一步移位不能跨过一个以上的界限节点。哪些节点算界限节点是一个参数，各语言不同——按你要描述的语言编辑这份名单即可。按整个标签匹配：写 NP 不会连带匹配 N′。同一个投射的各层只计一次，所以 DP 套着 NP 只算一个界限节点。',
       'lexicon.boundingNodes.ph': '例如 TP',
-      'lexicon.bindingLabels.name': '可添加约束标注的节点标签',
-      'lexicon.abarHeads.name': '投射 A′ 标志语的中心语',
-      'lexicon.abarHeads.desc': '这些中心语的标志语位为 A′ 位置，其余标志语位为 A 位置。移位算 A 还是 A′，取决于落点。',
+      'lexicon.bindingLabels.name': '可标注约束的标签',
+      'lexicon.abarHeads.name': 'A′ 中心语',
+      'lexicon.abarHeads.desc': '投射 A′ 标志语的中心语。它们的标志语位为 A′ 位置，其余标志语位为 A 位置。移位算 A 还是 A′，取决于落点。',
       'lexicon.abarHeads.ph': '例如 Top',
       'lexicon.complementisers.name': '补语标句词',
       'lexicon.complementisers.desc': '可以作为补语标句词占据 C 的词。双重填充 COMP 过滤器只看这些词，因此移入 C 的助动词不算填充。',
       'lexicon.complementisers.ph': '例如 that',
-      'lexicon.bindingLabels.desc': '双击这些标签的节点时，才会出现指称索引 / 名词类型字段。',
+      'lexicon.bindingLabels.desc': '哪些标签可以标注约束关系。双击这些标签的节点时，才会出现指称索引 / 名词类型字段。',
       'lexicon.bindingLabels.ph': '如 QP',
-      'lexicon.bindingDomainLabels.name': '可作为约束域的短语',
+      'lexicon.bindingDomainLabels.name': '约束域的标签',
       'lexicon.bindingDomainLabels.desc': '供简化的「约束域」定义使用：域取包含该成分的、此列表中最小的短语。「管辖范畴」定义不看这个列表——那边的域由管辖语和主语决定。',
       'lexicon.bindingDomainLabels.ph': '如 CP',
       'lexicon.add': '添加',
@@ -2989,7 +3071,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.violation.leftBranch': '左分支条件：位于所修饰名词左分支上的修饰语不能被提取，也不能从其内部提取。',
       'movement.violation.coordinate': '并列结构约束：不能从并列结构的某一个并列项中提取成分。',
       'movement.violation.freezing': '冻结效应：该成分自身已经移位，而移位过的成分就是孤岛——在它的派生位置上不能再往外提取。',
-      'lexicon.coordinationLabels.name': '并列结构的标签',
+      'lexicon.coordinationLabels.name': '并列结构标签',
       'lexicon.coordinationLabels.desc': '哪些标签表示并列结构。记法各家不同，也没有哪一种更正确，按你自己的画法编辑即可。按整个标签匹配。',
       'lexicon.coordinationLabels.affects': '并列结构约束',
       'lexicon.coordinationLabels.ph': '例如 &P',
@@ -3767,6 +3849,319 @@ document.addEventListener('DOMContentLoaded', function() {
   applyLangToRoot();
   currentTraceStyle = loadStoredTraceStyle();
   loadArrowDefaults();
+
+  // ============================================================
+  // SKINS
+  // ------------------------------------------------------------
+  // A skin sets surfaces, chrome and the ink the tree is drawn in ON SCREEN.
+  // It does NOT set the analytic colours — the probe, the governor, the
+  // subject, a crossed bounding node, an intervener. Those are what the legend
+  // explains, their separation from one another was arrived at by measurement,
+  // and a reader comparing two screenshots must be able to rely on them
+  // meaning the same thing under either skin. They stay literals at the point
+  // of use. checkWiring enforces both halves of this.
+  //
+  // AN EXPORT NEVER READS A SKIN. A figure goes into a paper, so it is drawn
+  // in paper ink on a transparent ground whatever the screen is showing, which
+  // also means the canvas is a preview of the export under the paper skin and
+  // deliberately not under the others. The seam this rides on already existed:
+  // renderSubtreeSVG and renderMovementArrows both take forExport, and every
+  // analytic colour was already behind it.
+  //
+  // Adding a skin means adding one entry here. The variable names are the ones
+  // the stylesheet asks for, so nothing else has to change.
+  var THEME_KEY = 'merge.syntaxtree.theme.v1';
+  var PAPER_INK = '#2C2A26';         // tree strokes and words in an export
+  var PAPER_INK_STRONG = '#1B1A17';  // arrowheads and selection in an export
+
+  var THEMES = [
+    {
+      key: 'paper', name: 'theme.paper',
+      vars: {
+        '--bg': '#FAF8F4', '--bg-canvas': '#fefdfb', '--bg-toolbar': '#FAF8F4',
+        '--bg-soft': '#F5F2EB', '--surface': '#ffffff', '--surface-strong': '#1B1A17',
+        '--stash-bg': '#F4F0E5',
+        '--ink': '#1B1A17', '--ink-soft': '#5C5A53', '--ink-faint': '#9B9890',
+        '--ink-inverse': '#ffffff',
+        '--line': '#E5E1D7', '--line-strong': '#C9C4B6', '--canvas-dot': '#E5E1D7',
+        '--tree-line': '#2C2A26', '--tree-ink-strong': '#1B1A17',
+        '--accent': '#B5471F', '--accent-strong': '#9c3d1a', '--accent-wash': '#FBEFE8',
+        '--accent-tint': 'rgba(181, 71, 31, 0.07)',
+        '--accent-tint-soft': 'rgba(181, 71, 31, 0.04)',
+        '--accent-tint-strong': 'rgba(181, 71, 31, 0.35)',
+        '--glass': 'rgba(252, 251, 249, 0.88)', '--glass-strong': 'rgba(252, 251, 249, 0.94)',
+        '--glass-soft': 'rgba(255, 255, 255, 0.40)',
+        '--hover-tint': 'rgba(0, 0, 0, 0.02)', '--backdrop': 'rgba(20, 18, 15, 0.34)',
+        '--shadow': 'rgba(44, 42, 38, 0.10)', '--shadow-strong': 'rgba(0, 0, 0, 0.28)',
+        '--scroll-thumb': 'rgba(120, 110, 95, 0.30)',
+        '--scroll-thumb-hover': 'rgba(80, 70, 55, 0.55)',
+        '--scroll-thumb-active': 'rgba(60, 50, 40, 0.75)',
+        '--badge': '#d33',
+        '--danger-bg': '#fee', '--danger-ink': '#900', '--danger-line': '#faa',
+        '--warn-bg': 'rgba(255, 250, 245, 0.97)', '--warn-line': 'rgba(176, 106, 90, 0.45)',
+        '--warn-ink': '#8A4B26',
+        '--err-bg': 'rgba(255, 244, 242, 0.95)', '--err-line': 'rgba(192, 57, 43, 0.40)',
+        '--err-ink': '#922B21', '--ok-ink': '#2F6F4E'
+      }
+    },
+    {
+      // Neutral: white ground, greys with no hue in them, and a graphite accent
+      // rather than a coloured one, so the only colours on screen are the ones
+      // that mean something. For a reader who finds the warm ground distracting
+      // or wants a screenshot that sits quietly in a document.
+      key: 'plain', name: 'theme.plain',
+      vars: {
+        '--bg': '#F7F7F7', '--bg-canvas': '#FFFFFF', '--bg-toolbar': '#F7F7F7',
+        '--bg-soft': '#F2F2F2', '--surface': '#ffffff', '--surface-strong': '#1A1A1A',
+        '--stash-bg': '#F0F0F0',
+        '--ink': '#1A1A1A', '--ink-soft': '#5C5C5C', '--ink-faint': '#9A9A9A',
+        '--ink-inverse': '#ffffff',
+        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': '#EAEAEA',
+        '--tree-line': '#222222', '--tree-ink-strong': '#1A1A1A',
+        '--accent': '#3A3A3A', '--accent-strong': '#1F1F1F', '--accent-wash': '#EDEDED',
+        '--accent-tint': 'rgba(0, 0, 0, 0.06)',
+        '--accent-tint-soft': 'rgba(0, 0, 0, 0.04)',
+        '--accent-tint-strong': 'rgba(0, 0, 0, 0.30)',
+        '--glass': 'rgba(255, 255, 255, 0.90)', '--glass-strong': 'rgba(255, 255, 255, 0.95)',
+        '--glass-soft': 'rgba(255, 255, 255, 0.45)',
+        '--hover-tint': 'rgba(0, 0, 0, 0.03)', '--backdrop': 'rgba(20, 20, 20, 0.34)',
+        '--shadow': 'rgba(0, 0, 0, 0.10)', '--shadow-strong': 'rgba(0, 0, 0, 0.26)',
+        '--scroll-thumb': 'rgba(0, 0, 0, 0.22)',
+        '--scroll-thumb-hover': 'rgba(0, 0, 0, 0.42)',
+        '--scroll-thumb-active': 'rgba(0, 0, 0, 0.60)',
+        '--badge': '#D64545',
+        '--danger-bg': '#FDECEC', '--danger-ink': '#8E1F1F', '--danger-line': '#F3B5B5',
+        '--warn-bg': 'rgba(253, 248, 240, 0.97)', '--warn-line': 'rgba(180, 140, 80, 0.45)',
+        '--warn-ink': '#7A5320',
+        '--err-bg': 'rgba(253, 240, 240, 0.95)', '--err-line': 'rgba(192, 57, 43, 0.40)',
+        '--err-ink': '#8E1F1F', '--ok-ink': '#26654A'
+      }
+    },
+    {
+      // Dark throughout, canvas included. The analytic colours sit in the
+      // middle of the lightness range because they were derived to stand off
+      // the ink rather than the ground, so they survive the inversion: the
+      // weakest of them measures 3.02 against this canvas, against 3.00 under
+      // the paper skin. The ground is what makes that true, so it must stay
+      // this dark — at #242019 the weakest falls to 2.76, below paper.
+      key: 'dark', name: 'theme.dark',
+      vars: {
+        '--bg': '#141210', '--bg-canvas': '#1A1815', '--bg-toolbar': '#141210',
+        '--bg-soft': '#211E19', '--surface': '#232019', '--surface-strong': '#EDE8DE',
+        '--stash-bg': '#1E1B16',
+        '--ink': '#EDE8DE', '--ink-soft': '#A8A196', '--ink-faint': '#6E6960',
+        '--ink-inverse': '#14120F',
+        '--line': '#332F28', '--line-strong': '#4A453C', '--canvas-dot': '#2A2621',
+        '--tree-line': '#EDE8DE', '--tree-ink-strong': '#FFFFFF',
+        '--accent': '#E0703F', '--accent-strong': '#F08A5C', '--accent-wash': '#2E1F16',
+        '--accent-tint': 'rgba(224, 112, 63, 0.12)',
+        '--accent-tint-soft': 'rgba(224, 112, 63, 0.07)',
+        '--accent-tint-strong': 'rgba(224, 112, 63, 0.40)',
+        '--glass': 'rgba(26, 24, 21, 0.90)', '--glass-strong': 'rgba(26, 24, 21, 0.95)',
+        '--glass-soft': 'rgba(40, 36, 30, 0.50)',
+        '--hover-tint': 'rgba(255, 255, 255, 0.05)', '--backdrop': 'rgba(0, 0, 0, 0.55)',
+        '--shadow': 'rgba(0, 0, 0, 0.45)', '--shadow-strong': 'rgba(0, 0, 0, 0.65)',
+        '--scroll-thumb': 'rgba(200, 190, 170, 0.22)',
+        '--scroll-thumb-hover': 'rgba(210, 200, 180, 0.42)',
+        '--scroll-thumb-active': 'rgba(220, 210, 190, 0.60)',
+        '--badge': '#E5544B',
+        '--danger-bg': '#3A1E1C', '--danger-ink': '#F5A9A0', '--danger-line': '#6B2E2A',
+        '--warn-bg': 'rgba(46, 33, 24, 0.97)', '--warn-line': 'rgba(200, 130, 90, 0.40)',
+        '--warn-ink': '#E0A472',
+        '--err-bg': 'rgba(48, 26, 24, 0.95)', '--err-line': 'rgba(200, 80, 70, 0.45)',
+        '--err-ink': '#F0928A', '--ok-ink': '#6BBF8F'
+      }
+    },
+    {
+      // For a projector, where a washed-out image costs more than a plain one.
+      // The tree goes to 21:1. THE ANALYTIC COLOURS DO NOT MOVE, so the
+      // weakest of them stays at 3.05 and this skin cannot fix that; the
+      // alternative would be a second set of them, and two sets of colours
+      // for one legend is worse on a projector than a dim one.
+      key: 'contrast', name: 'theme.contrast',
+      vars: {
+        '--bg': '#FFFFFF', '--bg-canvas': '#FFFFFF', '--bg-toolbar': '#FFFFFF',
+        '--bg-soft': '#F2F2F2', '--surface': '#FFFFFF', '--surface-strong': '#000000',
+        '--stash-bg': '#F2F2F2',
+        '--ink': '#000000', '--ink-soft': '#333333', '--ink-faint': '#595959',
+        '--ink-inverse': '#FFFFFF',
+        '--line': '#8C8C8C', '--line-strong': '#000000', '--canvas-dot': '#DEDEDE',
+        '--tree-line': '#000000', '--tree-ink-strong': '#000000',
+        '--accent': '#9A3412', '--accent-strong': '#7A2A0E', '--accent-wash': '#F7E9E2',
+        '--accent-tint': 'rgba(154, 52, 18, 0.10)',
+        '--accent-tint-soft': 'rgba(154, 52, 18, 0.06)',
+        '--accent-tint-strong': 'rgba(154, 52, 18, 0.45)',
+        '--glass': 'rgba(255, 255, 255, 0.96)', '--glass-strong': 'rgba(255, 255, 255, 1)',
+        '--glass-soft': 'rgba(255, 255, 255, 0.60)',
+        '--hover-tint': 'rgba(0, 0, 0, 0.06)', '--backdrop': 'rgba(0, 0, 0, 0.45)',
+        '--shadow': 'rgba(0, 0, 0, 0.22)', '--shadow-strong': 'rgba(0, 0, 0, 0.40)',
+        '--scroll-thumb': 'rgba(0, 0, 0, 0.35)',
+        '--scroll-thumb-hover': 'rgba(0, 0, 0, 0.55)',
+        '--scroll-thumb-active': 'rgba(0, 0, 0, 0.75)',
+        '--badge': '#B00020',
+        '--danger-bg': '#FBE3E3', '--danger-ink': '#8E0000', '--danger-line': '#D98A8A',
+        '--warn-bg': 'rgba(252, 246, 232, 0.98)', '--warn-line': 'rgba(120, 80, 20, 0.55)',
+        '--warn-ink': '#6B4A10',
+        '--err-bg': 'rgba(251, 233, 233, 0.98)', '--err-line': 'rgba(140, 20, 20, 0.55)',
+        '--err-ink': '#8E0000', '--ok-ink': '#155D3C'
+      }
+    }
+  ];
+
+  var currentTheme = 'paper';
+  // The screen ink, kept in a variable so the render path does not have to ask
+  // the DOM for a computed style once per node.
+  var screenInk = PAPER_INK;
+  var screenInkStrong = PAPER_INK_STRONG;
+  // Chrome drawn INTO the canvas SVG rather than by the stylesheet: the fill
+  // behind a hollow arrowhead, a drag handle, the pill behind an arrow label.
+  // Screen only — every use is already inside a !forExport branch, or is made
+  // so below.
+  var screenSurface = '#fefdfb';
+  var screenAccent = '#B5471F';
+  var screenGhost = '#C9C4B6';
+  var screenGlass = 'rgba(252, 251, 249, 0.94)';
+  var screenFaint = '#9B9890';
+
+  function themeByKey(key) {
+    for (var ti = 0; ti < THEMES.length; ti++) {
+      if (THEMES[ti].key === key) return THEMES[ti];
+    }
+    return null;
+  }
+
+  function loadStoredTheme() {
+    try {
+      var v = localStorage.getItem(THEME_KEY);
+      if (v && themeByKey(v)) return v;
+    } catch (e) {}
+    return 'paper';
+  }
+
+  // Writes the skin onto the document element. Called at startup and on every
+  // change; it does not render, so startup can use it before render exists.
+  function applyTheme(key) {
+    var th = themeByKey(key) || themeByKey('paper');
+    currentTheme = th.key;
+    var root = document.documentElement;
+    for (var name in th.vars) {
+      if (Object.prototype.hasOwnProperty.call(th.vars, name)) {
+        root.style.setProperty(name, th.vars[name]);
+      }
+    }
+    screenInk = th.vars['--tree-line'];
+    screenInkStrong = th.vars['--tree-ink-strong'];
+    screenSurface = th.vars['--bg-canvas'];
+    screenAccent = th.vars['--accent'];
+    screenGhost = th.vars['--line-strong'];
+    screenGlass = th.vars['--glass-strong'];
+    screenFaint = th.vars['--ink-faint'];
+  }
+
+  function setTheme(key) {
+    if (!themeByKey(key)) return;
+    applyTheme(key);
+    try { localStorage.setItem(THEME_KEY, key); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
+  // THE TWO ACCESSORS THE RENDER PATH USES. forExport is the same flag that
+  // already suppresses every analytic colour, so an export is paper ink by the
+  // same mechanism rather than by a second one.
+  function treeInk(forExport) { return forExport ? PAPER_INK : screenInk; }
+  function treeInkStrong(forExport) { return forExport ? PAPER_INK_STRONG : screenInkStrong; }
+
+  applyTheme(loadStoredTheme());
+
+  // ============================================================
+  // STORED PREFERENCES
+  // ------------------------------------------------------------
+  // EVERY localStorage key the program writes, classified. There was no such
+  // table for a long time and the count in the documentation was wrong for
+  // twenty builds because nobody could check it. The classification is what
+  // Preferences acts on, and the four kinds are not decoration:
+  //
+  //   document — the tree itself. Never touched by a reset.
+  //   theory   — a claim about the grammar. Belongs to Theory settings, and a
+  //              reset in Preferences must not reach it.
+  //   verdict  — decides whether a check RUNS, so it can change what a tree is
+  //              reported to violate. Preferences may not touch these either:
+  //              the whole point of the split is that Preferences cannot alter
+  //              a judgement. A gate asserts none of them is in the reset set.
+  //   display  — appearance and interaction. This is the reset set.
+  //
+  // Adding a key without classifying it here fails the gate.
+  var STORAGE_KEY_REGISTRY = [
+    { key: 'merge.syntaxtree.autosave.v1',            kind: 'document' },
+    { key: 'merge.specialLexicon.v1',                 kind: 'theory'   },
+    { key: 'merge.bindingDomainMode.v1',              kind: 'verdict'  },
+    // X-bar against Bare Phrase Structure is a position on projection, not a
+    // preference about looks, so it sits with the theory and a reset leaves it.
+    { key: 'merge.syntaxtree.projectionMode.v1',      kind: 'theory'   },
+    { key: 'merge.syntaxtree.bindingCheck.v1',        kind: 'verdict'  },
+    { key: 'merge.syntaxtree.proTheoremCheck.v1',     kind: 'verdict'  },
+    { key: 'merge.syntaxtree.improperCheck.v1',       kind: 'verdict'  },
+    { key: 'merge.syntaxtree.dfcCheck.v1',            kind: 'verdict'  },
+    { key: 'merge.syntaxtree.opCheck.v1',             kind: 'verdict'  },
+    { key: 'merge.syntaxtree.islandCheck.v1',         kind: 'verdict'  },
+    { key: 'merge.syntaxtree.subjacencyCheck.v1',     kind: 'verdict'  },
+    { key: 'merge.syntaxtree.cedCheck.v1',            kind: 'verdict'  },
+    { key: 'merge.syntaxtree.ecpCheck.v1',            kind: 'verdict'  },
+    { key: 'merge.syntaxtree.theme.v1',               kind: 'display'  },
+    { key: 'merge.syntaxtree.lang.v1',                kind: 'display'  },
+    { key: 'merge.syntaxtree.traceStyle.v1',          kind: 'display'  },
+    { key: 'merge.syntaxtree.arrowDefaults.v1',       kind: 'display'  },
+    { key: 'merge.syntaxtree.treeSpacing.v1',         kind: 'display'  },
+    { key: 'merge.syntaxtree.adjunctionOrder.v1',     kind: 'display'  },
+    { key: 'merge.syntaxtree.collapseHideSilent.v1',  kind: 'display'  },
+    { key: 'merge.syntaxtree.snapEnabled.v1',         kind: 'display'  },
+    { key: 'merge.syntaxtree.viewZoom.v1',            kind: 'display'  },
+    { key: 'merge.syntaxtree.stashWidth.v1',          kind: 'display'  },
+    { key: 'merge.syntaxtree.presentMovementAnim.v1', kind: 'display'  },
+    { key: 'merge.syntaxtree.autoSpeed.v1',           kind: 'display'  },
+    // Whether a relation is DRAWN on the canvas. These show something; they do
+    // not decide anything, which is why they are display and the checks above
+    // are not.
+    { key: 'merge.syntaxtree.ccommandShow.v1',        kind: 'display'  },
+    { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display'  },
+    { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display'  }
+  ];
+
+  function storageKeysOfKind(kind) {
+    var out = [];
+    for (var si = 0; si < STORAGE_KEY_REGISTRY.length; si++) {
+      if (STORAGE_KEY_REGISTRY[si].kind === kind) out.push(STORAGE_KEY_REGISTRY[si].key);
+    }
+    return out;
+  }
+
+  // RESTORES DEFAULTS BY REMOVING THE KEYS AND RELOADING, rather than by
+  // calling each setter with its default value. Writing those defaults out a
+  // second time would create a second source of truth for them, and the one in
+  // the reset function is the one nobody would remember to update — the same
+  // failure as a test harness carrying its own copy of a settings table.
+  // Removing the keys makes the real loaders produce the defaults, so this
+  // stays correct however the defaults change.
+  //
+  // The tree survives: it is written to its own key synchronously first, and
+  // that key is not in the display set. The reload is skipped if the write
+  // fails, because losing a tree to a preferences reset would be indefensible.
+  function resetDisplayPreferences() {
+    var saved = false;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
+      saved = true;
+    } catch (e) {}
+    if (!saved && Object.keys(nodes).length > 0) {
+      showNotice(t('prefs.reset.unsafe'));
+      return;
+    }
+    var keys = storageKeysOfKind('display');
+    for (var ki = 0; ki < keys.length; ki++) {
+      try { localStorage.removeItem(keys[ki]); } catch (e) {}
+    }
+    location.reload();
+  }
 
   // ============================================================
   // CONSTANTS
@@ -9939,7 +10334,7 @@ document.addEventListener('DOMContentLoaded', function() {
                (extraAttrs || '') + ' style="opacity:0;transition:opacity 0.4s ease;">' +
                '<text x="' + (posNode.x + width / 2 + 1) + '" y="' + (anchorY + baseFs * 0.18) + '" ' +
                  'text-anchor="start" font-family="Georgia, Times New Roman, serif" ' +
-                 'font-size="' + (baseFs * 0.7) + '" fill="#2C2A26">' +
+                 'font-size="' + (baseFs * 0.7) + '" fill="' + screenInk + '">' +
                  escapeXml(String(groupKey)) +
                '</text>' +
              '</g>';
@@ -10016,7 +10411,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var wasCrossed = !forceTraceLook && subjacencyCrossedIds[contentNode.id];
       var labelMarkup = '<text x="' + x + '" y="' + labelY + '" text-anchor="middle" ' +
         'font-family="Georgia, Times New Roman, serif" font-size="' + LABEL_FONT_SIZE + '" ' +
-        'fill="' + (wasCrossed ? '#C0392B' : '#2C2A26') + '">' +
+        'fill="' + (wasCrossed ? '#C0392B' : screenInk) + '">' +
         labelTspans + '</text>';
 
       var wordMarkup = '';
@@ -10029,7 +10424,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var paRuns = richToRuns(pAboveLines[pai]);
           var paTspans = runsToSvgTspans(paRuns, WORD_FONT_SIZE, false);
           wordMarkup += '<text x="' + x + '" y="' + paY + '" text-anchor="middle" ' +
-            'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="#2C2A26">' +
+            'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + screenInk + '">' +
             paTspans + '</text>';
         }
 
@@ -10039,7 +10434,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var triPoints = x + ',' + (geom.apexY + dyShift) + ' ' +
                           (x - geom.halfBase) + ',' + (geom.baseY + dyShift) + ' ' +
                           (x + geom.halfBase) + ',' + (geom.baseY + dyShift);
-          wordMarkup += '<polygon points="' + triPoints + '" fill="none" stroke="#2C2A26" stroke-width="0.8" stroke-linejoin="miter"/>';
+          wordMarkup += '<polygon points="' + triPoints + '" fill="none" stroke="' + screenInk + '" stroke-width="0.8" stroke-linejoin="miter"/>';
         }
 
         var pMainTopOff = getMainWordTopOffset(contentNode);
@@ -10059,7 +10454,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pmTspans = wordTspansForNode(contentNode, WORD_FONT_SIZE, false);
           }
           wordMarkup += '<text x="' + x + '" y="' + pmY + '" text-anchor="middle" ' +
-            'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="#2C2A26">' +
+            'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + screenInk + '">' +
             pmTspans + '</text>';
         }
 
@@ -10069,7 +10464,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var pbRuns = richToRuns(pBelowLines[pbi]);
           var pbTspans = runsToSvgTspans(pbRuns, WORD_FONT_SIZE, false);
           wordMarkup += '<text x="' + x + '" y="' + pbY + '" text-anchor="middle" ' +
-            'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="#2C2A26">' +
+            'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + screenInk + '">' +
             pbTspans + '</text>';
         }
       }
@@ -10107,13 +10502,13 @@ document.addEventListener('DOMContentLoaded', function() {
         var c1 = nodes[n.children[0]];
         var topY = n.y + labelHeightOf(n) + LINE_GAP_BELOW;
         var botY = c1.y - LINE_GAP_ABOVE;
-        lineMarkup += '<line x1="' + n.x + '" y1="' + topY + '" x2="' + n.x + '" y2="' + botY + '" stroke="#2C2A26" stroke-width="0.8"/>';
+        lineMarkup += '<line x1="' + n.x + '" y1="' + topY + '" x2="' + n.x + '" y2="' + botY + '" stroke="' + screenInk + '" stroke-width="0.8"/>';
       } else if (n.children && n.children.length >= 2) {
         var topY2 = n.y + labelHeightOf(n) + LINE_GAP_BELOW;
         for (var ci = 0; ci < n.children.length; ci++) {
           var c2 = nodes[n.children[ci]];
           var botY2 = c2.y - LINE_GAP_ABOVE;
-          lineMarkup += '<line x1="' + n.x + '" y1="' + topY2 + '" x2="' + c2.x + '" y2="' + botY2 + '" stroke="#2C2A26" stroke-width="0.8"/>';
+          lineMarkup += '<line x1="' + n.x + '" y1="' + topY2 + '" x2="' + c2.x + '" y2="' + botY2 + '" stroke="' + screenInk + '" stroke-width="0.8"/>';
         }
       }
 
@@ -14683,30 +15078,30 @@ document.addEventListener('DOMContentLoaded', function() {
         // Solid triangle (default, end)
         '<marker id="mv-arr-triangle-end" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="#1B1A17"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + treeInkStrong(forExport) + '"/>' +
         '</marker>' +
         // Solid triangle (start; orient="auto" so it flips with reverse direction)
         '<marker id="mv-arr-triangle-start" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="#1B1A17"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + treeInkStrong(forExport) + '"/>' +
         '</marker>' +
         // Open triangle (hollow), end
         '<marker id="mv-arr-triangle-open-end" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="#1B1A17" stroke-width="1"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + (forExport ? 'white' : screenSurface) + '" stroke="' + treeInkStrong(forExport) + '" stroke-width="1"/>' +
         '</marker>' +
         '<marker id="mv-arr-triangle-open-start" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="#1B1A17" stroke-width="1"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + (forExport ? 'white' : screenSurface) + '" stroke="' + treeInkStrong(forExport) + '" stroke-width="1"/>' +
         '</marker>' +
         // Dot
         '<marker id="mv-arr-dot-end" viewBox="0 0 10 10" refX="5" refY="5" ' +
           'markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
-          '<circle cx="5" cy="5" r="3.5" fill="#1B1A17"/>' +
+          '<circle cx="5" cy="5" r="3.5" fill="' + treeInkStrong(forExport) + '"/>' +
         '</marker>' +
         '<marker id="mv-arr-dot-start" viewBox="0 0 10 10" refX="5" refY="5" ' +
           'markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
-          '<circle cx="5" cy="5" r="3.5" fill="#1B1A17"/>' +
+          '<circle cx="5" cy="5" r="3.5" fill="' + treeInkStrong(forExport) + '"/>' +
         '</marker>' +
         // Highlight versions (red — used while editing in popup)
         '<marker id="mv-arr-triangle-end-hl" viewBox="0 0 10 10" refX="9" refY="5" ' +
@@ -14953,7 +15348,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var groupAttrs = 'class="movement-arrow' + (isGhost ? ' movement-arrow-ghost' : '') + (isHighlighted ? ' movement-arrow-highlight' : '') + '" data-group="' + escapeXml(groupKey) + '" style="cursor:pointer;"';
 
     // Ghost mode: pale grey, thinner, dashed regardless of lineStyle
-    var strokeColor = isGhost ? '#C8C4BA' : (isHighlighted ? '#B5471F' : '#1B1A17');
+    var strokeColor = forExport
+      ? (isGhost ? '#C8C4BA' : (isHighlighted ? '#B5471F' : PAPER_INK_STRONG))
+      : (isGhost ? screenGhost : (isHighlighted ? screenAccent : screenInkStrong));
     // A link with an endpoint inside a word is dashed whatever the group's own
     // line style: it is drawn from a glyph, not from a constituent, and no
     // locality or ECP check can ever reach it.
@@ -14995,7 +15392,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '<circle class="arrow-curve-handle" data-group="' + escapeXml(groupKey) + '" ' +
           'data-link="' + escapeXml(String(traceNode.id)) + '" ' +
           'cx="' + midX_default + '" cy="' + midY_default + '" r="6" ' +
-          'fill="#FAF8F4" stroke="#B5471F" stroke-width="1.2" ' +
+          'fill="' + screenSurface + '" stroke="' + screenAccent + '" stroke-width="1.2" ' +
           'style="cursor:move;"/>';
     }
 
@@ -15033,10 +15430,10 @@ document.addEventListener('DOMContentLoaded', function() {
         // White background pill
         '<rect x="' + (labelX - pillW / 2) + '" y="' + (labelY - pillH + 2) + '" ' +
           'width="' + pillW + '" height="' + pillH + '" rx="3" ' +
-          'fill="rgba(250,248,244,0.92)" stroke="none"/>' +
+          'fill="' + (forExport ? 'rgba(250,248,244,0.92)' : screenGlass) + '" stroke="none"/>' +
         '<text x="' + labelX + '" y="' + labelY + '" text-anchor="middle" ' +
           'font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="' + labelFs + '" ' +
-          'fill="#1B1A17" style="pointer-events:none;user-select:none;">' +
+          'fill="' + treeInkStrong(forExport) + '" style="pointer-events:none;user-select:none;">' +
           labelTspans +
         '</text>';
     }
@@ -15167,7 +15564,7 @@ document.addEventListener('DOMContentLoaded', function() {
       stashMarkup +=
         '<rect x="' + boxX + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" ' +
         'rx="' + STASH_BOX_RADIUS + '" ry="' + STASH_BOX_RADIUS + '" ' +
-        'fill="#FEFDFB" stroke="#C9C2B0" stroke-width="0.8" stroke-dasharray="4 3" ' +
+        'fill="' + screenSurface + '" stroke="' + screenGhost + '" stroke-width="0.8" stroke-dasharray="4 3" ' +
         'style="pointer-events:none;"/>';
 
       // Numeral in the top-left corner
@@ -15185,7 +15582,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var btnCy = boxY + 9;
       stashMarkup +=
         '<g class="stash-delete-btn" data-stash-id="' + stashRootId + '" style="cursor:pointer;">' +
-          '<circle cx="' + btnCx + '" cy="' + btnCy + '" r="8" fill="#fff" stroke="#1B1A17" stroke-width="0.8"/>' +
+          '<circle cx="' + btnCx + '" cy="' + btnCy + '" r="8" fill="' + screenSurface + '" stroke="' + screenInkStrong + '" stroke-width="0.8"/>' +
           '<line x1="' + (btnCx - 3) + '" y1="' + (btnCy - 3) + '" x2="' + (btnCx + 3) + '" y2="' + (btnCy + 3) + '" stroke="#1B1A17" stroke-width="1.2" stroke-linecap="round"/>' +
           '<line x1="' + (btnCx + 3) + '" y1="' + (btnCy - 3) + '" x2="' + (btnCx - 3) + '" y2="' + (btnCy + 3) + '" stroke="#1B1A17" stroke-width="1.2" stroke-linecap="round"/>' +
         '</g>';
@@ -15514,7 +15911,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var badgeY = selNode.y;
       var badgeMarkup =
         '<g class="sel-badge">' +
-          '<circle cx="' + (badgeX + 9) + '" cy="' + badgeY + '" r="9" fill="#1B1A17" stroke="#FAF8F4" stroke-width="1.5"/>' +
+          '<circle cx="' + (badgeX + 9) + '" cy="' + badgeY + '" r="9" fill="' + screenInkStrong + '" stroke="' + screenSurface + '" stroke-width="1.5"/>' +
           '<text x="' + (badgeX + 9) + '" y="' + (badgeY + 4) + '" text-anchor="middle" ' +
             'font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="10" font-weight="500" fill="white" ' +
             'style="pointer-events:none;user-select:none;">' + (sel + 1) + '</text>' +
@@ -15857,7 +16254,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var botY = c.y - LINE_GAP_ABOVE;
         // Line color: c-command domain → blue; binding "can-bind" positions →
         // indigo (styles A/B only; style C uses separate relation lines).
-        var lc1 = '#2C2A26', lw1 = '0.8';
+        var lc1 = treeInk(forExport), lw1 = '0.8';
         if (!forExport && ccommandDomainSet[n.id] && ccommandDomainSet[c.id]) {
           lc1 = '#1565D8'; lw1 = '1.3';
         }
@@ -15867,7 +16264,7 @@ document.addEventListener('DOMContentLoaded', function() {
         for (var i = 0; i < n.children.length; i++) {
           var c2 = nodes[n.children[i]];
           var botY2 = c2.y - LINE_GAP_ABOVE;
-          var lc2 = '#2C2A26', lw2 = '0.8';
+          var lc2 = treeInk(forExport), lw2 = '0.8';
           if (!forExport && ccommandDomainSet[n.id] && ccommandDomainSet[c2.id]) {
             lc2 = '#1565D8'; lw2 = '1.3';
           }
@@ -15879,7 +16276,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       // c-command text coloring (screen only). The probe node is amber; every
       // node it c-commands is blue; everything else keeps the default ink.
-      var inkColor = '#2C2A26';
+      var inkColor = treeInk(forExport);
       if (!forExport) {
         if (ccommandActiveProbe !== null && n.id === ccommandActiveProbe) {
           inkColor = '#E8730C';           // c-command probe — vivid orange
@@ -15909,7 +16306,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var hitH = getLeafTotalHeight(n) + 4;
         nodeMarkup += '<rect class="node-hit" data-id="' + n.id + '" x="' + hitX + '" y="' + hitY + '" width="' + hitW + '" height="' + hitH + '" rx="4" ' +
           'fill="' + (selected ? 'rgba(27,26,23,0.05)' : 'transparent') + '" ' +
-          'stroke="' + (selected ? '#1B1A17' : 'transparent') + '" ' +
+          'stroke="' + (selected ? treeInkStrong(forExport) : 'transparent') + '" ' +
           'stroke-width="1" style="cursor:pointer;"/>';
       }
 
@@ -15963,7 +16360,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var aRuns = richToRuns(aboveLines[ai]);
             var aTspans = runsToSvgTspans(aRuns, WORD_FONT_SIZE, false);
             nodeMarkup += '<text x="' + n.x + '" y="' + aY + '" text-anchor="middle" ' +
-              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="#2C2A26" ' +
+              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + treeInk(forExport) + '" ' +
               'style="pointer-events:none;user-select:none;">' + aTspans + '</text>';
           }
 
@@ -15978,8 +16375,8 @@ document.addEventListener('DOMContentLoaded', function() {
             // resize handles when this node is selected (not when exporting)
             if (selected && !forExport) {
               var handleR = 5;
-              nodeMarkup += '<circle class="triangle-handle" data-id="' + n.id + '" cx="' + (n.x - geom.halfBase) + '" cy="' + geom.baseY + '" r="' + handleR + '" fill="#fefdfb" stroke="#1B1A17" stroke-width="1.2" style="cursor:ew-resize;"/>';
-              nodeMarkup += '<circle class="triangle-handle" data-id="' + n.id + '" cx="' + (n.x + geom.halfBase) + '" cy="' + geom.baseY + '" r="' + handleR + '" fill="#fefdfb" stroke="#1B1A17" stroke-width="1.2" style="cursor:ew-resize;"/>';
+              nodeMarkup += '<circle class="triangle-handle" data-id="' + n.id + '" cx="' + (n.x - geom.halfBase) + '" cy="' + geom.baseY + '" r="' + handleR + '" fill="' + screenSurface + '" stroke="' + screenInkStrong + '" stroke-width="1.2" style="cursor:ew-resize;"/>';
+              nodeMarkup += '<circle class="triangle-handle" data-id="' + n.id + '" cx="' + (n.x + geom.halfBase) + '" cy="' + geom.baseY + '" r="' + handleR + '" fill="' + screenSurface + '" stroke="' + screenInkStrong + '" stroke-width="1.2" style="cursor:ew-resize;"/>';
             }
           }
 
@@ -16002,7 +16399,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var bRuns = richToRuns(belowLines[bi]);
             var bTspans = runsToSvgTspans(bRuns, WORD_FONT_SIZE, false);
             nodeMarkup += '<text x="' + n.x + '" y="' + bY + '" text-anchor="middle" ' +
-              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="#2C2A26" ' +
+              'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + treeInk(forExport) + '" ' +
               'style="pointer-events:none;user-select:none;">' + bTspans + '</text>';
           }
         }
@@ -16887,7 +17284,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var on = (b.getAttribute('data-ntype') || '') === currentNominalType;
         b.classList.toggle('active', on);
         b.style.background = on ? 'var(--ink)' : '';
-        b.style.color = on ? '#fff' : '';
+        b.style.color = on ? 'var(--ink-inverse)' : '';
       }
     }
     for (var qb = 0; qb < ntypeBtns.length; qb++) {
@@ -17398,7 +17795,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var on = (b.getAttribute('data-ntype') || '') === currentNominalType;
         b.classList.toggle('active', on);
         b.style.background = on ? 'var(--ink)' : '';
-        b.style.color = on ? '#fff' : '';
+        b.style.color = on ? 'var(--ink-inverse)' : '';
       }
     }
     for (var qb = 0; qb < ntypeBtns.length; qb++) {
@@ -17452,7 +17849,7 @@ document.addEventListener('DOMContentLoaded', function() {
       for (var k = 0; k < btns.length; k++) {
         var on = (k === candIndex);
         btns[k].style.background = on ? 'var(--ink)' : '';
-        btns[k].style.color = on ? '#fff' : '';
+        btns[k].style.color = on ? 'var(--ink-inverse)' : '';
       }
       syncBindingAvailability();
       liveSync();
@@ -18288,11 +18685,17 @@ document.addEventListener('DOMContentLoaded', function() {
       '<div class="menu-dropdown-item" data-action="export-brackets">' + t('file.exportBrackets') + '</div>' +
       '<div class="menu-dropdown-item" data-action="import-brackets">' + t('file.importBrackets') + '</div>' +
       '<div class="menu-dropdown-divider"></div>' +
+      '<div class="menu-dropdown-item" data-action="preferences">' + t('menu.preferences') + '</div>' +
       '<div class="menu-dropdown-item" data-action="theory-settings">' + t('menu.theorySettings') + '</div>';
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
 
     dropdown.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-action="preferences"]')) {
+        closeActiveMenu();
+        showPreferencesDialog();
+        return;
+      }
       if (ev.target.closest('[data-action="theory-settings"]')) {
         closeActiveMenu();
         showSpecialLexiconDialog();
@@ -19089,14 +19492,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // rather than let it look broken.
       (bindingDomainMode === 'simple'
         ? '<div class="menu-dropdown-hint">' + t('menu.binding.proCheck.simpleHint') + '</div>'
-        : '') +
-      '<div class="menu-dropdown-item" data-toggle="gcdomain-show">' +
-        '<span class="label-with-check">' +
-          '<span class="check">' + (gcDomainShowEnabled ? '✓' : '') + '</span>' +
-          t(bindingDomainMode === 'simple' ? 'menu.analysis.gcdomain.simple'
-                                           : 'menu.analysis.gcdomain.gc') +
-        '</span>' +
-      '</div>';
+        : '');
 
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -19122,12 +19518,6 @@ document.addEventListener('DOMContentLoaded', function() {
       if (proToggle) {
         closeActiveMenu();
         setProTheoremCheckEnabled(!proTheoremCheckEnabled);
-        return;
-      }
-      var gcToggle = ev.target.closest('[data-toggle="gcdomain-show"]');
-      if (gcToggle) {
-        closeActiveMenu();
-        setGcDomainShowEnabled(!gcDomainShowEnabled);
         return;
       }
     });
@@ -19301,6 +19691,117 @@ document.addEventListener('DOMContentLoaded', function() {
   // Theory-settings dialog: master-detail. Left = searchable, grouped nav
   // built from LEXICON_CATEGORIES; right = the selected category's editor.
   // Scales to many categories without the dialog turning into a long scroll.
+  // PREFERENCES — settings about the PROGRAM, kept apart from Theory settings,
+  // which are settings about the GRAMMAR. The line between them is that
+  // nothing reachable from here can change what a tree is judged to violate.
+  //
+  // What is NOT here: the trace style, the spacing, the arrow defaults, and
+  // the rest of the View and Tree menus. Those are adjusted while drawing a
+  // particular tree, and a setting reached ten times an hour does not belong
+  // behind a dialog. The test is whether a reader sets it once and forgets it.
+  function showPreferencesDialog() {
+    function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    var resetArmed = false;
+
+    var overlay = document.createElement('div');
+    overlay.className = 'brackets-overlay';
+    overlay.innerHTML =
+      '<div class="brackets-dialog" style="max-width:560px;width:min(560px,94vw);">' +
+        '<div class="brackets-head">' +
+          '<span class="brackets-title">' + t('prefs.title') + '</span>' +
+          '<button type="button" class="brackets-x" data-role="close">\u00d7</button>' +
+        '</div>' +
+        '<div data-role="body" style="border-top:1px solid var(--line);padding:14px 18px 16px;' +
+          'max-height:min(460px,64vh);overflow:auto;"></div>' +
+        '<div class="brackets-foot">' +
+          '<button type="button" class="brackets-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+
+    var body = overlay.querySelector('[data-role="body"]');
+
+    function groupHead(text) {
+      return '<div style="font-weight:700;font-size:12.5px;color:var(--ink);' +
+             'margin:0 0 6px;padding-bottom:5px;border-bottom:1px solid var(--line);">' +
+             esc(text) + '</div>';
+    }
+    // THE ONLY EXPLANATORY LINE LEFT IN THIS DIALOG, and it is under the one
+    // control here that cannot be undone by clicking it again. A preferences
+    // pane does not narrate what its own choices do; four skin names are their
+    // own explanation, and so is a language.
+    function note(text) {
+      return '<div style="font-size:12px;line-height:1.55;color:var(--ink-soft);margin:2px 0 8px;">' +
+             esc(text) + '</div>';
+    }
+    // One row per choice, the same shape the menus use for a single choice.
+    function choiceRow(group, value, label, active) {
+      return '<div data-choice="' + group + '" data-value="' + value + '" ' +
+             'style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;' +
+             'cursor:pointer;font-size:13px;' + (active ? 'background:var(--accent-tint);' : '') + '">' +
+               '<span style="width:14px;display:inline-block;color:var(--accent);">' +
+                 (active ? '\u2713' : '') +
+               '</span>' + esc(label) +
+             '</div>';
+    }
+
+    function draw() {
+      var html = '';
+      html += groupHead(t('prefs.appearance'));
+      for (var i = 0; i < THEMES.length; i++) {
+        html += choiceRow('theme', THEMES[i].key, t('view.theme.' + THEMES[i].key),
+                          currentTheme === THEMES[i].key);
+      }
+      html += '<div style="height:14px;"></div>';
+      html += groupHead(t('prefs.interface'));
+      html += choiceRow('lang', 'en', 'English', currentLang === 'en');
+      html += choiceRow('lang', 'zh', '\u4e2d\u6587', currentLang === 'zh');
+      html += '<div style="height:14px;"></div>';
+      html += groupHead(t('prefs.reset'));
+      html += note(t('prefs.reset.note'));
+      html += '<button type="button" class="brackets-btn" data-role="reset"' +
+              (resetArmed ? ' style="border-color:var(--accent);color:var(--accent);"' : '') +
+              '>' + esc(resetArmed ? t('prefs.reset.confirm') : t('prefs.reset.button')) + '</button>';
+      body.innerHTML = html;
+    }
+    draw();
+
+    function close() {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      document.removeEventListener('keydown', onKey);
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+
+    overlay.addEventListener('click', function(ev) {
+      if (ev.target === overlay ||
+          ev.target.closest('[data-role="close"]') ||
+          ev.target.closest('[data-role="close2"]')) {
+        close();
+        return;
+      }
+      var row = ev.target.closest('[data-choice]');
+      if (row) {
+        var group = row.getAttribute('data-choice');
+        var value = row.getAttribute('data-value');
+        // BOTH ENTRANCES DRIVE THE SAME SETTER. The language also has a button
+        // in the menubar, and two entrances that each kept their own state
+        // would be worse than one awkward entrance.
+        if (group === 'theme') setTheme(value);
+        else if (group === 'lang') setLang(value);
+        resetArmed = false;
+        draw();
+        return;
+      }
+      if (ev.target.closest('[data-role="reset"]')) {
+        // Two steps, in place. A reset is recoverable but tedious to undo by
+        // hand, and the button is a few pixels from the choices above it.
+        if (!resetArmed) { resetArmed = true; draw(); return; }
+        resetDisplayPreferences();
+      }
+    });
+  }
+
   function showSpecialLexiconDialog() {
     var selectedKey = LEXICON_CATEGORIES.length ? LEXICON_CATEGORIES[0].key : null;
     var query = '';
@@ -19368,7 +19869,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 'color:var(--ink-soft,#8a857c);margin:12px 6px 4px;">' + esc(t(g.name)) + '</div>';
         cats.forEach(function(c) {
           var on = (c.key === selectedKey);
-          var count = (specialLexicon[c.key] || []).length;
+          // No item count in the list. It answers `how many`, and the question
+          // a reader has is `which` — one click shows the whole list. The dot
+          // stays: whether a setting has been changed from its default is not
+          // visible from the entries themselves.
           var mod = lexiconCategoryModified(c);
           html += '<button type="button" data-navkey="' + c.key + '" ' +
             'style="display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:none;cursor:pointer;' +
@@ -19378,7 +19882,6 @@ document.addEventListener('DOMContentLoaded', function() {
               '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(t(c.name)) + '</span>' +
               (mod ? '<span title="' + t('theory.modified') + '" style="width:6px;height:6px;border-radius:50%;flex:none;' +
                      'background:' + (on ? '#fff' : 'var(--accent,#b06a5a)') + ';"></span>' : '') +
-              '<span style="font-size:11px;opacity:.65;flex:none;">' + count + '</span>' +
             '</button>';
         });
       });
@@ -19572,7 +20075,19 @@ document.addEventListener('DOMContentLoaded', function() {
           t('menu.analysis.mcommand') +
         '</span>' +
       '</div>' +
-      '<div class="menu-dropdown-hint">' + t('menu.analysis.mcommand.hint') + '</div>';
+      '<div class="menu-dropdown-hint">' + t('menu.analysis.mcommand.hint') + '</div>' +
+      // MOVED HERE FROM BINDING. It is a display option, not a condition of the
+      // theory, and it sat under `binding theory` beside the checks that judge
+      // a tree. Its own i18n keys were already named for this menu, which is
+      // where it belonged from the start. The wording still follows the
+      // local-domain mode, since the two definitions name different things.
+      '<div class="menu-dropdown-item" data-toggle="gcdomain-show">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (gcDomainShowEnabled ? '✓' : '') + '</span>' +
+          t(bindingDomainMode === 'simple' ? 'menu.analysis.gcdomain.simple'
+                                           : 'menu.analysis.gcdomain.gc') +
+        '</span>' +
+      '</div>';
 
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -19592,6 +20107,13 @@ document.addEventListener('DOMContentLoaded', function() {
         closeActiveMenu();
         setMcommandShowEnabled(!mcommandShowEnabled);
         return;
+      }
+      // Moved here with the item itself. A handler left behind in the menu the
+      // item came from leaves the entry looking perfectly normal and doing
+      // nothing at all, which no gate would have caught.
+      if (ev.target.closest('[data-toggle="gcdomain-show"]')) {
+        closeActiveMenu();
+        setGcDomainShowEnabled(!gcDomainShowEnabled);
       }
     });
     dropdown.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });

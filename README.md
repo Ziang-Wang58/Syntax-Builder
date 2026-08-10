@@ -98,9 +98,11 @@ Whether to increment the integer or add a letter suffix is settled by one
 question (§0): **would this change alter the verdict or the appearance of an
 existing tree?**
 
-Before the repository existed, the version number was in the filename
-(`syntax_builder_210a.html`). Git now keeps the history, so the filename is fixed
-at `syntax_builder.html`; the change log in `console.log` is unaffected.
+The filename in the repository is fixed at `syntax_builder.html`, since git
+keeps the history and the test runner defaults to that path. **A copy handed to
+someone carries the version** (`syntax_builder_v235.html`, and likewise for an
+archive of the repository): browsers save same-named downloads as `(1)`, `(2)`,
+`(3)`, and a reader then cannot tell which build is which.
 
 ## Environment
 

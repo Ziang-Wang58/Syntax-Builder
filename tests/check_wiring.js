@@ -62,8 +62,13 @@ t('图例里有 Subjacency 一节',
   inFunction('updateTreeLegend', /legend\.subjacency\.title[\s\S]{0,300}legend\.subjacency\.note/));
 t('图例分节渲染，不写死某一类的名字',
   /tree-legend-section/.test(S) && !/gc-legend/.test(S) && !/updateGcLegend/.test(S));
+// What this guards is that Present marks a crossed bounding node in the same
+// red the main canvas uses. It once pinned the LITERAL on the other branch of
+// the ternary too, and broke the day the default ink started coming from the
+// skin — the feature was untouched. The default ink is asserted separately,
+// under the skin block below, where it belongs.
 t('Present 模式也着色',
-  inFunction('buildPresentInnerSVG', /wasCrossed \? '#C0392B' : '#2C2A26'/));
+  inFunction('buildPresentInnerSVG', /wasCrossed \? '#C0392B' :/));
 // Colour only. Enumerated rather than pattern-matched: the set is consumed in
 // exactly four places (two colour sites, one tooltip, one build), and a fifth
 // would mean something other than colour started depending on it.
@@ -407,6 +412,242 @@ t('原则名去重，且静默的不算', /if \(!v\.silent && pr && !seenPrin\[p
   });
   t('子开关不出现在任何「要不要算」的条件里' + (gates.length ? '（' + gates[0] + '）' : ''),
     gates.length === 0);
+}
+
+// Theory settings sidebar. A name says WHAT the list is; the description says
+// how it is used. Three of the seven had the explanation inside the name and
+// overflowed the sidebar while the description below sat half empty. Searching
+// covers name, description, affects and the entries, so shortening a name costs
+// nothing in findability.
+{
+  const names = (S.match(/'lexicon\.\w+\.name': '([^']*)'/g) || [])
+    .map(m => m.replace(/^[^:]*: '|'$/g, ''));
+  const overlong = names.filter(n => n.length > 24);
+  t('设定名称都短到放得下' + (overlong.length ? '（' + overlong[0] + '）' : ''),
+    names.length >= 14 && overlong.length === 0);
+}
+t('搜索覆盖说明与词条，不只是名称',
+  /t\(cfg\.desc\)\.toLowerCase\(\)\.indexOf\(q\)/.test(S) &&
+  /t\(cfg\.affects\)\.toLowerCase\(\)\.indexOf\(q\)/.test(S));
+// The count went; the dot stayed. `How many` is answered by opening the item,
+// `has this been changed` is not visible from the entries at all.
+t('侧边栏不再显示词条数', !/'<span style="font-size:11px;opacity:\.65;flex:none;">' \+ count/.test(S));
+t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50%/.test(S));
+// A MENU ITEM AND ITS HANDLER MUST LIVE IN THE SAME MENU. Moving the
+// governing-category display from Binding to Analysis left the click handler
+// behind, and the entry then looked perfectly normal while doing nothing —
+// which no other gate would have caught, since the item, the switch and the
+// setter all still existed. Every data-toggle should appear twice, once drawn
+// and once caught, and the two should be near each other.
+{
+  const far = [];
+  const lines = S.split('\n');
+  const seen = {};
+  // Only keys that are actually DRAWN with data-toggle are checked; a handler
+  // may be written as closest('[data-toggle="x"]') or as a dispatch on
+  // which === 'x', and either counts.
+  const drawn = {};
+  lines.forEach(function (line, i) {
+    const m = line.match(/class="menu-dropdown-item[^"]*"[^>]*data-toggle="([a-z-]+)"/);
+    if (m) drawn[m[1]] = i + 1;
+  });
+  lines.forEach(function (line, i) {
+    let m = line.match(/closest\('\[data-toggle="([a-z-]+)"\]'\)/);
+    if (!m) m = line.match(/which === '([a-z-]+)'/);
+    if (!m || !(m[1] in drawn)) return;
+    (seen[m[1]] = seen[m[1]] || []).push(i + 1);
+  });
+  Object.keys(drawn).forEach(function (k) {
+    if (!seen[k]) far.push(k + ' 有渲染无处理');
+    else {
+      // Distance is a poor test — a long menu puts its own handler hundreds of
+      // lines below. What matters is that no OTHER menu begins in between.
+      // The nearest handler, not the first: a switch may be caught both in its
+      // own menu and by a dispatch elsewhere, and the one in its own menu is
+      // what makes the item work.
+      const nearest = seen[k].reduce(function (a2, b2) {
+        return Math.abs(b2 - drawn[k]) < Math.abs(a2 - drawn[k]) ? b2 : a2;
+      });
+      const lo = Math.min(drawn[k], nearest), hi = Math.max(drawn[k], nearest);
+      let crossed = 0;
+      for (let i = lo; i < hi - 1; i++) {
+        if (/^\s*var dropdown = document\.createElement/.test(lines[i])) crossed++;
+      }
+      if (crossed) far.push(k + ' 的渲染与处理之间隔了 ' + crossed + ' 个菜单');
+    }
+  });
+
+  t('每个菜单开关的渲染与处理成对且相邻' + (far.length ? '（' + far[0] + '）' : ''),
+    far.length === 0);
+}
+
+// ============================================================
+// SKINS
+// ------------------------------------------------------------
+// A skin sets surfaces, chrome and the screen ink. Two things it must never
+// touch, and both are asserted here rather than trusted: the analytic colours,
+// which the legend explains and which must mean the same under every skin, and
+// the export, which goes into a paper and is drawn in paper ink whatever the
+// screen shows.
+{
+  // The eight colours that carry an analytic meaning. Derived by measurement
+  // over several builds (v173d-v173i) for separation from the ink and from one
+  // another; a skin restating any of them would undo that silently.
+  const ANALYTIC = ['#E8730C','#E65100','#D90B91','#008000',
+                    '#1565D8','#0F8A7E','#8E44AD','#C0392B'];
+
+  const ti = S.indexOf('var THEMES = [');
+  const tEnd = S.indexOf('\n  ];', ti);
+  const themesSrc = ti < 0 ? '' : S.slice(ti, tEnd);
+
+  t('皮肤注册表存在且是四套', (themesSrc.match(/^      key: '/gm) || []).length === 4);
+
+  // The one that matters most. An analytic colour inside a skin means two
+  // screenshots can disagree about what magenta means.
+  t('诊断色不得出现在皮肤注册表里',
+    themesSrc !== '' && !ANALYTIC.some(function (c) {
+      return new RegExp(c, 'i').test(themesSrc);
+    }));
+
+  // applyTheme SETS variables and never clears them, so a skin that omits one
+  // inherits whatever the previous skin left behind — a fault that shows only
+  // after switching, which is the hardest kind to notice.
+  let names = null, uneven = [];
+  (themesSrc.match(/vars: \{[\s\S]*?\n      \}/g) || []).forEach(function (blk, i) {
+    const keys = (blk.match(/'--[\w-]+':/g) || []).map(function (k) { return k.slice(1, -2); }).sort();
+    if (names === null) names = keys;
+    else if (keys.join(',') !== names.join(',')) uneven.push(i);
+  });
+  t('四套皮肤定义的变量名完全一致' + (uneven.length ? '（第 ' + uneven[0] + ' 套不同）' : ''),
+    names !== null && names.length > 0 && uneven.length === 0);
+
+  // --bg-soft was referenced by the stylesheet and defined nowhere for a long
+  // time, surviving only on its inline fallback. This is that class of fault.
+  const cssEnd = S.indexOf('</style>');
+  const css = S.slice(0, cssEnd);
+  const asked = Array.from(new Set((css.match(/var\((--[\w-]+)/g) || [])
+    .map(function (m) { return m.slice(4); })))
+    .filter(function (n) { return !/^--(serif|tree-serif|sans|mono)$/.test(n); });
+  const missing = asked.filter(function (n) { return names === null || names.indexOf(n) < 0; });
+  t('样式表用到的每个颜色变量，四套皮肤都定义了' + (missing.length ? '（缺 ' + missing[0] + '）' : ''),
+    missing.length === 0);
+
+  // The export seam. Both accessors must hand back the frozen paper constant
+  // when forExport is set; this is the whole of the guarantee that a figure
+  // does not come out in whatever the screen happens to be wearing.
+  t('导出取的是冻结的纸面墨色，不是皮肤',
+    /function treeInk\(forExport\) \{ return forExport \? PAPER_INK : screenInk; \}/.test(S) &&
+    /function treeInkStrong\(forExport\) \{ return forExport \? PAPER_INK_STRONG : screenInkStrong; \}/.test(S));
+  t('纸面常量与纸面皮肤的墨色是同一个值',
+    /var PAPER_INK = '#2C2A26';/.test(S) &&
+    /var PAPER_INK_STRONG = '#1B1A17';/.test(S) &&
+    /key: 'paper'[\s\S]{0,900}'--tree-line': '#2C2A26'/.test(S) &&
+    /key: 'paper'[\s\S]{0,900}'--tree-ink-strong': '#1B1A17'/.test(S));
+
+  // The canvas renderer must ask, not restate. A literal here would mean one
+  // of the two renderers quietly stayed on paper ink, which is the v219 fault.
+  t('主画布的默认墨色走存取器，不写字面量',
+    inFunction('renderSubtreeSVG', /var inkColor = treeInk\(forExport\);/) &&
+    inFunction('renderSubtreeSVG', /var lc1 = treeInk\(forExport\)/) &&
+    inFunction('renderSubtreeSVG', /var lc2 = treeInk\(forExport\)/));
+
+  // Screen-only colours must not reach the export builder.
+  const ei = S.indexOf('function buildExportSVG(');
+  const eEnd = S.indexOf('\n  function ', ei + 10);
+  const exportSrc = ei < 0 ? '' : S.slice(ei, eEnd);
+  t('导出构建里不出现任何屏幕用颜色',
+    exportSrc !== '' && !/screen(Ink|InkStrong|Surface|Accent|Ghost|Glass|Faint)/.test(exportSrc));
+
+  t('皮肤开关有 localStorage 键并默认纸面',
+    /var THEME_KEY = 'merge\.syntaxtree\.theme\.v1';/.test(S) &&
+    /return 'paper';/.test(S));
+  // The skin moved from the View menu into Preferences in v235; drawing and
+  // handling moved together, which is the fault v233g shipped by leaving a
+  // handler behind. Asserted inside the dialog function by name, so that a
+  // half-move leaves the rows drawn and inert somewhere else and is caught.
+  t('皮肤四行画在偏好对话框里，并在同一个函数里接上 setTheme',
+    inFunction('showPreferencesDialog', /choiceRow\('theme'/) &&
+    inFunction('showPreferencesDialog', /if \(group === 'theme'\) setTheme\(value\)/));
+  t('皮肤已从 View 菜单移走，没有留下失效的行',
+    !/data-theme=/.test(S) && !/themeRow\(/.test(S));
+  t('四套皮肤名称中英各一份',
+    ['paper','plain','dark','contrast'].every(function (k) {
+      return S.split("'view.theme." + k + "': ").length - 1 === 2;
+    }));
+}
+
+
+// ============================================================
+// PREFERENCES
+// ------------------------------------------------------------
+// Theory settings say what the grammar is; Preferences says what the program
+// looks like and remembers. The line between them is that NOTHING REACHABLE
+// FROM PREFERENCES MAY CHANGE A VERDICT. That is not self-enforcing — the
+// checks are persisted in localStorage exactly as the skin is, and a reset
+// that swept the whole namespace would switch them and quietly alter what a
+// tree is reported to violate.
+{
+  const ri = S.indexOf('var STORAGE_KEY_REGISTRY = [');
+  const rEnd = S.indexOf('\n  ];', ri);
+  const regSrc = ri < 0 ? '' : S.slice(ri, rEnd);
+  const entries = (regSrc.match(/\{ key: '([^']+)',\s*kind: '(\w+)'/g) || []).map(function (m) {
+    const p2 = m.match(/\{ key: '([^']+)',\s*kind: '(\w+)'/);
+    return { key: p2[1], kind: p2[2] };
+  });
+
+  t('localStorage 键有统一的分类注册表', entries.length > 0);
+
+  // The count in the documentation was wrong for twenty builds because there
+  // was nowhere to check it against. Now there is, and this is the check.
+  const declared = Array.from(new Set(
+    (S.match(/[A-Z_]+KEY = '([^']+)'/g) || []).map(function (m) {
+      return m.match(/'([^']+)'/)[1];
+    })));
+  const unclassified = declared.filter(function (k) {
+    return !entries.some(function (e) { return e.key === k; });
+  });
+  t('每个写进 localStorage 的键都分了类' +
+    (unclassified.length ? '（漏 ' + unclassified[0] + '）' : ''),
+    declared.length > 0 && unclassified.length === 0);
+
+  // THE ONE THAT MATTERS. A judgement switch in the reset set would make
+  // Restore defaults change what a tree violates.
+  const display = entries.filter(function (e) { return e.kind === 'display'; }).map(function (e) { return e.key; });
+  const leaked = display.filter(function (k) { return /(Check|bindingDomainMode|projectionMode|specialLexicon|autosave)/.test(k); });
+  t('恢复默认的范围里没有任何判定、理论或文档的键' +
+    (leaked.length ? '（混进 ' + leaked[0] + '）' : ''),
+    display.length > 0 && leaked.length === 0);
+
+  t('恢复默认取的是 display 那一类，不是整个命名空间',
+    /storageKeysOfKind\('display'\)/.test(S) &&
+    !/localStorage\.clear\(\)/.test(S));
+
+  // Removing the keys and reloading is what keeps the defaults in ONE place.
+  // A reset that restated them would carry a second copy, and the copy in the
+  // reset function is the one that would go stale.
+  t('恢复默认靠删键重载，不第二次抄写默认值',
+    inFunction('resetDisplayPreferences', /removeItem/) &&
+    inFunction('resetDisplayPreferences', /location\.reload\(\)/));
+  t('重载前先同步存下当前的树，存不下就不重置',
+    inFunction('resetDisplayPreferences', /serializeState\(\)[\s\S]{0,200}saved = true/) &&
+    inFunction('resetDisplayPreferences', /if \(!saved[\s\S]{0,120}return;/));
+
+  // Two entrances to one setting, which is tolerable only if they cannot
+  // disagree. Both must go through setLang rather than writing the key.
+  t('语言的两个入口共用 setLang',
+    inFunction('showPreferencesDialog', /setLang\(value\)/) &&
+    (S.match(/localStorage\.setItem\(LANG_KEY/g) || []).length === 1);
+
+  t('偏好设置在 File 菜单里画出并在同处接上',
+    /data-action="preferences"[\s\S]{0,600}closest\('\[data-action="preferences"\]'\)[\s\S]{0,120}showPreferencesDialog\(\)/.test(S));
+  t('偏好设置与理论设定是两个入口，不是一个',
+    /t\('menu\.preferences'\)/.test(S) && /t\('menu\.theorySettings'\)/.test(S));
+  t('偏好设置的文案中英各一份',
+    ['prefs.title','prefs.appearance','prefs.interface','prefs.reset',
+     'prefs.reset.note','prefs.reset.button','prefs.reset.confirm','menu.preferences'
+    ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+  t('恢复默认要两步确认',
+    inFunction('showPreferencesDialog', /if \(!resetArmed\) \{ resetArmed = true; draw\(\); return; \}/));
 }
 
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);

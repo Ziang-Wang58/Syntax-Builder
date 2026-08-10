@@ -80,9 +80,10 @@ node run-all.js         # 五道检查 ＋ 回归 224 项 ＋ 语料 202 项
 版本号与变更记录写在 `syntax_builder.html` 内的 `console.log('[Syntax Builder] build …')`。
 整数递增还是字母后缀，判据见 §0「版本号」：**这次改动会不会改变既有树的判定结果或显示结果**。
 
-仓库建立之前，交付文件名带版本号（`syntax_builder_210a.html`）。
-现在版本历史由 git 提供，文件名固定为 `syntax_builder.html`，
-`console.log` 的变更记录保留不变。
+**仓库里的文件名固定为 `syntax_builder.html`**，历史由 git 负责，
+测试脚本的默认路径也指向它。**交付给别人的副本则带版本号**
+（`syntax_builder_v235.html`，仓库压缩包同理）：浏览器会把重名的下载
+存成 `(1)`、`(2)`、`(3)`，拿到的人分不出哪份是哪版。
 
 ## 环境
 
