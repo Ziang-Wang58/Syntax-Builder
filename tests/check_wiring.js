@@ -650,5 +650,67 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     inFunction('showPreferencesDialog', /if \(!resetArmed\) \{ resetArmed = true; draw\(\); return; \}/));
 }
 
+
+// ============================================================
+// THE BUILD NUMBER
+// ------------------------------------------------------------
+// It lived only inside the newest console.log line, where a reader cannot see
+// it and nothing else could be checked against it. CITATION.cff, which is what
+// GitHub hands to anyone clicking Cite this repository, therefore sat at 210e
+// for thirty builds. One declaration now, and everything else compared to it.
+{
+  const dec = S.match(/var BUILD_VERSION = '(v[\w.]+)';/);
+  t('构建号有唯一的声明', !!dec);
+
+  // The newest build note is the FIRST console.log — they are prepended.
+  const newest = S.match(/console\.log\('\[Syntax Builder\] build (v[\w.]+) /);
+  t('构建号与最新一条变更记录一致' +
+    (dec && newest && dec[1] !== newest[1] ? '（声明 ' + dec[1] + '，记录 ' + newest[1] + '）' : ''),
+    !!dec && !!newest && dec[1] === newest[1]);
+
+  t('Help 里显示构建号', inFunction('showHelpDialog', /'Syntax Builder ' \+ BUILD_VERSION/));
+
+  // Read from the repository, not from the file under test, so that checking a
+  // scratch copy still compares against the real citation file.
+  let cff = null;
+  try { cff = fs.readFileSync(path.join(__dirname, '..', 'CITATION.cff'), 'utf8'); } catch (e) {}
+  const cffVer = cff && cff.match(/^version:\s*"([^"]+)"/m);
+  t('CITATION.cff 的版本跟得上构建号' +
+    (dec && cffVer && cffVer[1] !== dec[1].slice(1) ? '（引用文件写着 ' + cffVer[1] + '，实际 ' + dec[1].slice(1) + '）' : ''),
+    !!dec && !!cffVer && cffVer[1] === dec[1].slice(1));
+}
+
+// ============================================================
+// UNEXPORTED CHANGES
+// ------------------------------------------------------------
+// localStorage survives a reload and little else — Safari clears the storage
+// of a site left alone for seven days, and none of it follows a reader to
+// another machine. Closing the tab is where an unexported tree is lost.
+{
+  // ONE PLACE. scheduleAutosave is already the sole route every document change
+  // takes, so a new editing command cannot forget to mark the document dirty.
+  // Setting the flag anywhere else would mean there are now two routes and the
+  // guarantee is gone.
+  t('脏标记只设在 scheduleAutosave 一处',
+    (S.match(/docDirty = true/g) || []).length === 1 &&
+    inFunction('scheduleAutosave', /docDirty = true/));
+
+  t('存成文件与打开文件都会清掉脏标记',
+    /onSaved: function\(finalName\) \{ setDocName\(finalName\); markDocumentSaved\(\); \}/.test(S) &&
+    /if \(file && file\.name\) setDocName\(file\.name\);\s*\n\s*markDocumentSaved\(\);/.test(S));
+
+  t('启动不算改动',
+    /snapshot\(\);\s*\n\s*render\(\);\s*\n\s*\}\s*\n[\s\S]{0,200}markDocumentSaved\(\);/.test(S));
+
+  t('空文档不提示', /if \(Object\.keys\(nodes\)\.length === 0\) return;/.test(S));
+
+  // Restore defaults reloads on purpose and has already written the tree out.
+  // Without this it would be met with a browser warning, which would make a
+  // deliberate action look like a mistake.
+  t('恢复默认时抑制离开提示',
+    /if \(suppressUnloadPrompt\) return;/.test(S) &&
+    inFunction('resetDisplayPreferences', /suppressUnloadPrompt = true;/));
+}
+
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
 process.exit(bad?1:0);

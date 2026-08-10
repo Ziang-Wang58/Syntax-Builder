@@ -1958,6 +1958,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v235b (2026-08-09) — THE BUILD NUMBER NOW EXISTS SOMEWHERE A READER CAN SEE IT. It lived only inside the newest of these lines, which meant two things: someone using the website had no way of saying which build a bug report was against, and nothing could be checked against it. CITATION.cff was the casualty — the file GitHub hands to anyone clicking Cite this repository sat at 210e for thirty builds, offering a wrong version to anyone citing the software. One declaration now, shown in the Help footer, and gated against both the newest build note and the citation file. The gate earned itself immediately: it failed on its first run because the declaration had been bumped and this line had not yet been written. A PROMPT ON LEAVING WITH UNEXPORTED CHANGES. localStorage survives a reload and not much else — Safari clears the storage of a site left alone for seven days, and none of it follows a reader to another machine — so a tree that was never saved to a file is genuinely at risk, and closing the tab is where that becomes irreversible. This matters more now that the website is the way most people will arrive. The flag is set INSIDE scheduleAutosave rather than at each editing command, because that function is already the sole route every document change takes: pushHistory, undo and redo all call it, so anything that changes the document marks it by construction and a new command cannot forget. A gate holds the flag to that one site, since a second one would dissolve the guarantee. WHAT IT DOES NOT COVER, deliberately: a tree edited in an earlier session and never exported. The flag starts clean, so opening the program and closing it again asks nothing. A prompt that appears when nothing happened is one people learn to dismiss unread, and it would then be dismissed on the occasion that mattered. Startup clears the flag explicitly rather than relying on which function happens not to call which. Restore defaults sets a suppression flag before its reload, or a deliberate action would have been met with a browser warning telling the reader they were about to lose something they were not.');
   console.log('[Syntax Builder] build v235a (2026-08-09) — THE DOT GRID HAS ITS OWN VARIABLE. It was drawn with --line, which also draws every hairline border, and the two want opposite things: a border has to be seen and the grid has to be almost unseen. Under the high-contrast skin, whose borders are deliberately dark, that produced a dark dot every twenty pixels behind the tree. Lowering --line would have been the wrong repair, since it would have taken the borders with it and emptied out the skin that exists for contrast; splitting the two lets each have what it needs. The grid now measures 1.35 against the ground there, against 1.28 under paper, so it reads as the drawing aid it is. Two gates already covered the addition without being changed: every variable the stylesheet asks for must be defined by every skin, and the four skins must define the same set. PLAIN HAS NO HUE IN IT ANY MORE. Its greys were mixed towards blue and its accent was a slate blue, so the skin read as cool rather than as neutral, which was not what a reader asking for plain wants. Every grey is now a true grey, and the accent is graphite, which leaves the only colours on screen the ones that mean something. That is a defensible reading of plain but it does cost the Merge button its colour, and putting a colour back is one line. AND THE PREFERENCES DIALOG STOPS EXPLAINING ITSELF. Two of its three sections carried a paragraph saying what the choices below them did. Four skin names are their own explanation and so is a language, and a settings pane that narrates its own controls reads as a manual rather than a pane. Both are gone, along with their translation keys, and the spacing closes up behind them. ONE LINE SURVIVES, under Restore defaults, and it is there because that is the only control here that clicking again will not undo: it says what is restored, what is left alone, and that the program reopens.');
   console.log('[Syntax Builder] build v235 (2026-08-09) — PREFERENCES, a second settings dialog beside Theory settings, and a line between them worth stating: Theory settings say what the grammar is, Preferences says what the program looks like and remembers, and NOTHING REACHABLE FROM PREFERENCES MAY CHANGE A VERDICT. That line is not self-enforcing. The judgement switches are persisted in localStorage exactly as the skin is, so a Restore defaults that swept the namespace would turn checks on and off and quietly alter what a tree is reported to violate. There is now a gate on it. The skin moves here out of the View menu, the interface language joins it, and a Restore defaults joins them both. WHAT DID NOT MOVE: the trace style, the spacing, the arrow defaults, the rest of View and Tree. Those are adjusted while drawing a particular tree, and the test for this dialog is whether a reader sets something once and forgets it. A setting reached ten times an hour does not belong behind a dialog. EVERY STORED KEY IS NOW CLASSIFIED — document, theory, verdict, display — in one registry, which is the table that never existed: the count in the documentation read 17 for twenty builds and then 22, and was wrong both times because there was nothing to check it against. A gate now reports any key declared without a classification, and it was confirmed by adding one. RESTORE DEFAULTS REMOVES THE DISPLAY KEYS AND REOPENS THE PROGRAM rather than calling each setter with its default. Restating those defaults would put a second copy of them in the reset function, and that copy is the one nobody would remember to update — the same failure as a test harness carrying its own settings table, which this project has already had. Removing the keys makes the real loaders produce the defaults, so it stays correct however they change. The tree is written to its own key synchronously first and the reload is skipped if that write fails, since losing a tree to a preferences reset would be indefensible. Two steps to confirm, in place. The language now has two entrances, the dialog and the button at the top right, which is tolerable only because they cannot disagree: both go through setLang, and the key is written in exactly one place. Asserted. The skin assertion from v234 moved with the feature — drawing and handling together, which is what v233g got wrong by leaving a handler behind — and now names the dialog function, so a half-move that left the rows drawn and inert elsewhere would fail. Appearance still cannot be seen from here.');
   console.log('[Syntax Builder] build v234 (2026-08-09) — FOUR SKINS, and a line drawn through the middle of what colour is for in this program. The chrome, the surfaces and the ink the tree is drawn in on screen are a matter of taste and now come from a registry: paper as it was, a cool plain, a dark one, and a high-contrast one for a projector. THE ANALYTIC COLOURS ARE NOT IN THAT REGISTRY and are the same under every skin — the probe, the governor, the subject, a crossed bounding node, an intervener. They are what the legend on the canvas explains, their separation from the ink and from each other was arrived at by measurement across v173d to v173i, and two screenshots taken under different skins must be able to be compared. A gate forbids any of the eight from appearing in a skin, and was confirmed by putting one there. THE DARK SKIN COST NOTHING, which was not the expectation going in. Those colours were derived to stand off the INK rather than the ground, so they sit in the middle of the lightness range and survive an inversion: the weakest of them measures 3.02 against the dark canvas where it measures 3.00 against the paper one. That depends on the ground being dark enough — at 242019 the weakest falls to 2.76, below paper — so the value is not a preference and the reason is recorded beside it. What none of the skins can fix is that 3.00 was never good: it is WCAG large-text only, which the high-contrast skin inherits along with everything else, since it may raise the tree to 21:1 but may not touch the eight. Two sets of colours for one legend would be worse on a projector than a dim one. AN EXPORT NEVER READS A SKIN. A figure goes into a paper, so it is drawn in paper ink on a transparent ground whatever the screen is wearing, which also means the canvas previews the export under the paper skin and deliberately not under the others. This needed no new export path: renderSubtreeSVG and renderMovementArrows already take forExport, every analytic colour was already behind it, and the ink now rides the same flag. Both accessors and the absence of screen colours from the export builder are asserted. TWO GAPS SURFACED ON THE WAY, both of the same kind and both years old: --tree-line was defined and used nowhere, the tree being inked by literals in the script instead, and --bg-soft was used and defined nowhere, surviving on inline fallbacks. There is now a gate that every variable the stylesheet asks for is defined by every skin, and that the four define the same set — applyTheme sets variables and never clears them, so an omission would be inherited from whichever skin ran before, a fault visible only after switching. One assertion broke and the code was right: the Present check pinned the literal on BOTH branches of its ternary, so it failed when the default ink started coming from the skin, though what it exists to guard is that a crossed node is marked red. Narrowed to that. Colour, contrast and appearance cannot be seen from here; the contrast figures above are arithmetic and were computed, the look was not. Annotation colours are untouched: they are stored in the document, not chosen by a skin.');
@@ -3870,6 +3871,13 @@ document.addEventListener('DOMContentLoaded', function() {
   //
   // Adding a skin means adding one entry here. The variable names are the ones
   // the stylesheet asks for, so nothing else has to change.
+  // THE BUILD NUMBER, in one place. It used to exist only inside the newest
+  // console.log line, where a reader cannot see it and CITATION.cff could not
+  // be checked against it — that file sat at 210e for thirty builds while
+  // GitHub offered it to anyone clicking Cite this repository. Shown in Help
+  // and asserted against both the newest build note and CITATION.cff.
+  var BUILD_VERSION = 'v235b';
+
   var THEME_KEY = 'merge.syntaxtree.theme.v1';
   var PAPER_INK = '#2C2A26';         // tree strokes and words in an export
   var PAPER_INK_STRONG = '#1B1A17';  // arrowheads and selection in an export
@@ -4156,6 +4164,7 @@ document.addEventListener('DOMContentLoaded', function() {
       showNotice(t('prefs.reset.unsafe'));
       return;
     }
+    suppressUnloadPrompt = true;
     var keys = storageKeysOfKind('display');
     for (var ki = 0; ki < keys.length; ki++) {
       try { localStorage.removeItem(keys[ki]); } catch (e) {}
@@ -4789,7 +4798,7 @@ document.addEventListener('DOMContentLoaded', function() {
       extension: 'json',
       description: 'Tree JSON file',
       rememberAs: 'sbTree',
-      onSaved: function(finalName) { setDocName(finalName); }
+      onSaved: function(finalName) { setDocName(finalName); markDocumentSaved(); }
     });
   }
 
@@ -4802,6 +4811,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // The file's own name wins over any name stored inside it — that is
         // what the user sees in their folder.
         if (file && file.name) setDocName(file.name);
+        markDocumentSaved();
       } catch (err) {
         showNotice(t('alert.loadFail', { msg: err.message }));
       }
@@ -4814,7 +4824,42 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // ----- AUTOSAVE to localStorage -----
   var autosaveTimer = null;
+  // UNEXPORTED CHANGES
+  // ------------------------------------------------------------
+  // The tree is kept in localStorage, which survives a reload but not much
+  // else: Safari clears the storage of a site left alone for seven days, and
+  // none of it follows a reader to another machine. A tree that was never
+  // saved to a file is therefore genuinely at risk, and closing the tab is
+  // where that becomes irreversible.
+  //
+  // The flag is set inside scheduleAutosave rather than at each editing
+  // command, because that function is already the one place every document
+  // change passes through — pushHistory, undo and redo all call it. Anything
+  // that changes the document schedules a save by construction, so nothing
+  // has to be remembered when a new command is added.
+  //
+  // WHAT THIS DOES NOT COVER: a tree edited in an earlier session and never
+  // exported. The flag starts clean, so opening the program and closing it
+  // again asks nothing, which is the right trade — a prompt that appears when
+  // nothing happened is a prompt people learn to dismiss unread.
+  var docDirty = false;
+  var suppressUnloadPrompt = false;
+
+  function markDocumentSaved() { docDirty = false; }
+
+  window.addEventListener('beforeunload', function(ev) {
+    // Restore defaults reloads the page on purpose and has already written the
+    // tree out, so it must not be met with a browser warning.
+    if (suppressUnloadPrompt) return;
+    if (!docDirty) return;
+    if (Object.keys(nodes).length === 0) return;
+    ev.preventDefault();
+    ev.returnValue = '';
+    return '';
+  });
+
   function scheduleAutosave() {
+    docDirty = true;
     if (autosaveTimer) clearTimeout(autosaveTimer);
     autosaveTimer = setTimeout(function() {
       try {
@@ -19624,7 +19669,12 @@ document.addEventListener('DOMContentLoaded', function() {
           '<div style="width:190px;flex:none;border-right:1px solid var(--line,#e6e1d8);overflow:auto;padding:10px 8px;" data-role="nav"></div>' +
           '<div data-role="detail" style="flex:1;overflow:auto;padding:18px 20px;line-height:1.75;font-size:13.5px;"></div>' +
         '</div>' +
-        '<div class="brackets-foot">' +
+        '<div class="brackets-foot" style="justify-content:space-between;">' +
+          // A reader on the website has no other way of telling which build
+          // they are on, and a bug report without it cannot be placed.
+          '<span style="font-size:12px;color:var(--ink-faint);">' +
+            'Syntax Builder ' + BUILD_VERSION +
+          '</span>' +
           '<button type="button" class="brackets-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
         '</div>' +
       '</div>';
@@ -20416,6 +20466,9 @@ document.addEventListener('DOMContentLoaded', function() {
     snapshot();
     render();
   }
+  // Startup is not an edit. snapshot() above goes through scheduleAutosave and
+  // would otherwise leave the flag set before the reader has touched anything.
+  markDocumentSaved();
 });
 </script>
 </body>

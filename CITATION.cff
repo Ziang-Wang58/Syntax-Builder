@@ -11,8 +11,8 @@ authors:
   - family-names: "Wang"
     given-names: "Ziang"
 
-version: "210e"
-date-released: "2026-08-04"
+version: "235b"
+date-released: "2026-08-09"
 license: CC-BY-NC-SA-4.0
 
 repository-code: "https://github.com/Ziang-Wang58/Syntax-Builder"
