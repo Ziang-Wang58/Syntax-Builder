@@ -1782,6 +1782,47 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('语言表定义早于首次使用',
     S.indexOf('var LANG_SHORT') < S.indexOf('applyI18nToDOM();'));
 
+  // THE CHANGE LOG LEFT THE HTML AT v264 AND MUST NOT SIMPLY VANISH. It is 288
+  // KB of reasoning — which alternative was rejected and why, which bug survived
+  // four builds — and this project is built across sessions by an assistant that
+  // starts each one knowing nothing. Moving it to CHANGELOG.md is fine; losing
+  // it, or leaving the file without a sign that it exists, is not.
+  //
+  // Three things are required. The build marker stays, so anyone can tell from
+  // the console which version they hold. A pointer stays where the log used to
+  // be, so a reader of the source is told where it went. And CHANGELOG.md must
+  // exist and hold at least as many entries as the file once did.
+  t('版本标记仍在 HTML 里',
+    (S.match(/console\.log\('\[Syntax Builder\] build /g) || []).length === 1);
+  t('源码里留有指向 CHANGELOG 的说明',
+    /CHANGELOG\.md in the repository/.test(S) &&
+    /IT IS NOT OPTIONAL READING/.test(S));
+  {
+    // The changelog sits beside the HTML being checked, so it is found relative
+    // to that rather than to this script — checking a delivered copy in another
+    // directory should look for the changelog there too.
+    const log = path.join(path.dirname(path.resolve(target)), 'CHANGELOG.md');
+    let entries = -1;
+    try {
+      entries = (fs.readFileSync(log, 'utf8').match(/^## v/gm) || []).length;
+    } catch (e) { entries = -1; }
+    // NOT PRESENT IS NOT A FAILURE. The changelog is git-ignored from v264 —
+    // it is candid working material, kept local — so a clone of the public
+    // repository genuinely does not have it, and a gate that went red there
+    // would be crying wolf at every checkout. It SKIPS instead, the same way
+    // check_richtext.js skips when jsdom is absent, and says so rather than
+    // passing quietly.
+    //
+    // What it still catches is the case worth catching: the changelog present
+    // but SHRINKING. Entries are only ever added, so fewer than the file once
+    // held means a build was dropped on the way past.
+    if (entries < 0) {
+      console.log('  跳过  CHANGELOG.md 不在此处（已 git-ignore，克隆的仓库不会有）');
+    } else {
+      t('CHANGELOG.md 条目不少于 233（现 ' + entries + ' 条）', entries >= 233);
+    }
+  }
+
   // A SECTION HEADING CARRIES ITS OWN RULE. File and View had hand-inserted
   // dividers; Movement and Analysis, which have the most headings, had none —
   // exactly the drift that comes of separation being a thing someone has to

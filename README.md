@@ -36,7 +36,10 @@ built for.
 - **Four languages** — English, 中文, Español, 日本語. The linguistic terms follow
   each tradition rather than being translated from the English by sense:
   mando-c and c統御, subyacencia and 下接の条件, Principio de la Categoría Vacía
-  and 空範疇原理
+  and 空範疇原理. Every rendering, with its published source, is in
+  [`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md) — **corrections welcome**, since
+  looking a term up is not the same as knowing it is the form most current in
+  the field
 - **Twelve skins**, differing in more than colour: corner radius, rule weight,
   shadow, label weight, chrome typeface, canvas ground, how a selected control
   looks and how fast a control answers are all per-skin. A gate requires a skin
@@ -61,8 +64,14 @@ examples/               trees for the worked examples (.json, load via File → 
 
 The program is the specification. Read `syntax_builder.html` — every judgement
 carries a comment saying which part of the course material it implements and
-why it is drawn that way, and the `console.log` at the top is a change log
-going back to the first build.
+why it is drawn that way.
+
+Then read [`CHANGELOG.md`](CHANGELOG.md). It holds 233 builds of reasoning:
+which alternative was rejected and on what grounds, which bug survived four
+builds and what finally caught it, which conclusion turned out to be wrong and
+how. **It is not optional** — the project is built across many sessions, and
+that log is how the reasoning survives between them. It lived inside the HTML
+until v264, where it had grown to a fifth of the file.
 
 Then read `tests/`. The gates are the other half of the specification: they say
 what must remain true, and several of them exist because something once shipped
