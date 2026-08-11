@@ -23,14 +23,13 @@ const NAMES = [
   'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'chainLandingKinds', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
-  'isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','checkSubjacency'
+  'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
-const LEXICON = { nonfiniteT: ['to'], bindingLabels: ['DP','NP','D','N','PRO','pro'],
-                  bindingDomainLabels: ['TP','IP'], abarHeads: ['C','Top','Foc'],
-                  complementisers: ['that','if','whether','for'],
-                  boundingNodes: ['TP','IP','NP','DP'], coordinationLabels: ['&P','ConjP','CoordP','&'] };
+// Read from the program, never restated here. A harness carrying its own copy
+// of the settings table tests the program as it used to be, silently.
+const LEXICON = require('./srcprep.js').lexiconDefaults(fs.readFileSync(FILE, 'utf8'));
 const LEXICAL_CATEGORIES = ['V','N','A','Adj','P','Adv'];
 
 function load(text, mode, switches) {
@@ -52,6 +51,8 @@ function load(text, mode, switches) {
     gov: w => Object.values(store).find(n => n.word === w) ? api.governorOf(Object.values(store).find(n => n.word === w).id) : null,
     // Mirrors render(): the two families of check are concatenated, so a test
     // asking for "the violations" gets what the user would see.
+    hmc: () => api.checkHMC(),
+    ecp: () => api.checkECP(),
     violations: () => api.checkBindingConditions().concat(
       (switches && switches.imp === false) ? [] : api.checkImproperMovement()).concat(
       (switches && switches.dfc === false) ? [] : api.checkDoublyFilledComp()).concat(
@@ -659,10 +660,18 @@ section('Shift+M picks the holding-area piece to merge');
      pick(Object.assign({}, tree, stash(9)), []).stash, 9);
   eq('暂存区为空：不动作',
      String(pick(Object.assign({}, tree), []).stash), 'null');
-  eq('暂存区两个、都没选中：不猜',
-     String(pick(Object.assign({}, tree, stash(9), stash(10)), []).stash), 'null');
+  // Used to answer null here — deliberately, so it would not guess. But a
+  // shortcut that does nothing is indistinguishable from one that is not bound,
+  // and the holding area is numbered, so the first piece is one the reader can
+  // name rather than one the program picked. Changed in v247a.
+  eq('暂存区两个、都没选中：取 1 号',
+     pick(Object.assign({}, tree, stash(9), stash(10)), []).stash, 9);
   eq('暂存区两个、选中其一：听用户的',
      pick(Object.assign({}, tree, stash(9), stash(10)), [10]).stash, 10);
+  // SELECTION order, not pane order. The number keys made holding two pieces
+  // easy, and the order they were pressed in is what Merge reads elsewhere.
+  eq('选中两个时取先选的那个，不是暂存区里靠前的',
+     pick(Object.assign({}, tree, stash(9), stash(10)), [10, 9]).stash, 10);
   eq('主树是画布上的那棵，不是暂存的',
      pick(Object.assign({}, tree, stash(9)), []).main, 1);
 
@@ -1000,6 +1009,82 @@ section('一个扩展投射只贡献一个界限节点');
   const raw = r.api.crossedBoundingNodes(ch[0].node.id, ch[1].node.id);
   eq('两个 IP 不折叠',
      r.api.collapseExtendedProjections(raw).map(n => n.label).join(','), 'IP,IP');
+}
+
+section('中心语移位限制：它由 ECP 推出，但单独报');
+{
+  // (39b) Could you have done such a thing? — could raises I to C, over nothing.
+  const b = load("CP[ C:could{mg=1,copy} ; IP[ DP:you ; I'[ I:{mg=1,trace} ; " +
+    "VP[ V'[ V:have ; VP[ V'[ V:done ; DP:such-a-thing ] ] ] ] ] ] ]");
+  eq('(39b) 合法：没有越过任何中心语', b.hmc().length, 0);
+  eq('(39b) 不重复报进 ECP', b.ecp().length, 0);
+
+  // (39c) *Have you could done such a thing? — have raises over I could.
+  const c = load("CP[ C:have{mg=2,copy} ; IP[ DP:you ; I'[ I:could ; " +
+    "VP[ V'[ V:{mg=2,trace} ; VP[ V'[ V:done ; DP:such-a-thing ] ] ] ] ] ] ]");
+  const v = c.hmc();
+  eq('(39c) 不合法：报一条', v.length, 1);
+  eq('(39c) 归入 hmc，不归 ecp', v.length && v[0].condition, 'hmc');
+  // The blocker is the whole point — the handout says `could` is the closer
+  // governor. No test could reach this before typedInterveners stopped turning
+  // storage keys into numbers, which made it return an empty list under the
+  // harness and left the intervener half of Relativized Minimality untested.
+  eq('(39c) 拦路者指名 could', v.length && c.name(v[0].blockerId), 'could');
+  eq('(39c) 文案说明它由 ECP 推出', v.length && v[0].reason, 'movement.violation.hmcBlocked');
+  eq('(39c) 中心语链不进 ECP 报告', c.ecp().length, 0);
+
+  // The HMC is about heads; a phrasal chain is the ECP's business.
+  const w = load("CP[ DP:who{mg=3,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I:0 ; " +
+    "VP[ V'[ V:see ; DP:{mg=3,trace} ] ] ] ] ] ]");
+  eq('wh 链不归 HMC 管', w.hmc().length, 0);
+
+  // THE HANDOUT BRACKETS A RAISED HEAD INSIDE A COMPLEX ONE — [C0 [I0 could]
+  // [C0 Q]] — and so does the program, which flags the wrapper isHead. The two
+  // cases above are written flat, with the raised head AS the C, and that
+  // difference hid a fault: from inside a complex head the antecedent commands
+  // only its host, so antecedent-government failed for every head movement,
+  // and the host itself then counted as an intervener. Both grammatical and
+  // ungrammatical came out as violations. These repeat the pair the way it is
+  // actually drawn.
+  const b2 = load("CP[ C{head}[ I:could{mg=4,copy} ; C:Q ] ; IP[ DP:you ; " +
+    "I'[ I:{mg=4,trace} ; VP[ V'[ V:have ; VP[ V'[ V:done ; DP:x ] ] ] ] ] ] ]");
+  eq('(39b) 画成复杂中心语时仍然合法', b2.hmc().length, 0);
+
+  const c2 = load("CP[ C{head}[ V:have{mg=5,copy} ; C:Q ] ; IP[ DP:you ; " +
+    "I'[ I:could ; VP[ V'[ V:{mg=5,trace} ; VP[ V'[ V:done ; DP:x ] ] ] ] ] ] ]");
+  const v2 = c2.hmc();
+  eq('(39c) 画成复杂中心语时仍然违规', v2.length, 1);
+  eq('(39c) 拦路者仍是 could，不是宿主 C', v2.length && c2.name(v2[0].blockerId), 'could');
+
+  // V-to-v raising, which is what a vP shell needs and has no intervener.
+  const vv = load("vP[ v'[ v{head}[ V:put{mg=6,copy} ; v:0 ] ; " +
+    "VP[ DP:some-money ; V'[ V:{mg=6,trace} ; PP:into-it ] ] ] ]");
+  eq('V 抬升到 v 不是违规', vv.hmc().length, 0);
+}
+
+section('超级提升：教案给两条违规，不是一条');
+{
+  // (41b) *John seems that it is likely to win.
+  // The handout gives it BOTH: Condition A, because the trace is not bound in
+  // its governing category, and the ECP, because the subject of the
+  // intervening clause blocks antecedent-government. Only the first was ever
+  // reported — checkECP looked at A-bar traces alone.
+  const r = load("IP[ DP:John{mg=i,copy} ; I'[ I:0 ; VP[ V:seems ; CP[ C:that ; " +
+    "TP[ DP:it ; T'[ T:0 ; V'[ V:is-likely ; TP[ DP:{mg=i,trace} ; " +
+    "T'[ T:to ; VP[ V:win ] ] ] ] ] ] ] ] ] ]");
+  const e = r.ecp();
+  eq('ECP 报一条', e.length, 1);
+  eq('拦路者是中间小句的主语 it', e.length && r.name(e[0].blockerId), 'it');
+  eq('措辞是被拦，不是够不着', e.length && e[0].reason, 'movement.violation.ecpBlocked');
+  eq('约束条件 A 也照旧报', r.violations().filter(v => v.condition === 'A').length, 1);
+  eq('不是中心语移位，HMC 不管', r.hmc().length, 0);
+
+  // (41a) John seems to be likely to win — the grammatical one, with the
+  // intermediate trace the handout draws. Nothing may be reported here.
+  const ok = load("IP[ DP:John{mg=j,copy} ; I'[ I:0 ; VP[ V:seems ; " +
+    "TP[ DP:{mg=j,trace} ; T'[ T:to ; VP[ V:be-likely ; " +
+    "TP[ DP:{mg=j,trace} ; T'[ T:to ; VP[ V:win ] ] ] ] ] ] ] ] ]");
+  eq('(41a) 合法：ECP 无违规', ok.ecp().length, 0);
 }
 
 console.log('\n' + '='.repeat(62));

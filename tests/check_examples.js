@@ -4,6 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const target = process.argv[2] || path.join(__dirname, '..', 'syntax_builder.html');
 const SRC = fs.readFileSync(target, 'utf8');
+// The theory settings, read from the program rather than restated here.
+const DEFAULTS = require('./srcprep.js').lexiconDefaults(SRC);
 const LINES = SRC.split('\n');
 function grab(n) {
   const s = LINES.findIndex(l => new RegExp('^  function ' + n + '\\s*\\(').test(l));
@@ -15,8 +17,8 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryL
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
-'isComplementiserWord','movementKindOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
-'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','typedInterveners','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
+'isComplementiserWord','movementKindOf','effectiveLabelOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
+'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','typedInterveners','commandingPositionOf','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
 
@@ -35,10 +37,7 @@ function load(file, bounding) {
     BODY + '\nreturn {checkSubjacency, checkOtherIslands, checkECP, checkCED, checkBindingConditions, checkImproperMovement,' +
     ' checkDoublyFilledComp, checkNullOperators};')(
     store,
-    { nonfiniteT: ['to'], complementisers: ['that','if','whether','for'], abarHeads: ['C','Top','Foc'],
-      boundingNodes: bounding || ['TP','IP','NP','DP'],
-      coordinationLabels: ['&P','ConjP','CoordP','&'],
-      bindingLabels: ['DP','NP','D','N','PRO','pro'], bindingDomainLabels: ['TP','IP'] },
+    Object.assign({}, DEFAULTS, bounding ? { boundingNodes: bounding } : {}),
     ['V','N','A','Adj','P','Adv','D','T','C'], 'gc', true, true, true, true, true, true);
   return { api, store, doc };
 }
@@ -278,11 +277,7 @@ EXPECT.forEach(([base, n, kind]) => {
     const judge2 = st => {
       const api2 = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
         BODY + '\nreturn {checkSubjacency, checkCED, checkECP, checkOtherIslands};')(
-        st, { nonfiniteT:['to'], abarHeads:['C','Top','Foc'],
-              complementisers:['that','if','whether','for'],
-              boundingNodes:['TP','IP','NP','DP'],
-              coordinationLabels:['&P','ConjP','CoordP','&'],
-              bindingLabels:['DP','NP','D','N','PRO','pro'], bindingDomainLabels:['TP','IP'] },
+        st, Object.assign({}, DEFAULTS),
         ['V','N','A','Adj','P','Adv'], 'gc');
       return [api2.checkSubjacency().length, api2.checkCED().length,
               api2.checkECP().length, api2.checkOtherIslands().length].join('/');

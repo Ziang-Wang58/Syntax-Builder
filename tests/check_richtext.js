@@ -225,6 +225,264 @@ t('压制的是颜色，不是文字',
   global.document = saveDoc;
 }
 
+// --- what a coordination counts as -----------------------------------------
+// `and` is the HEAD of the coordination, so by ordinary projection the phrase
+// is an &P and nothing else — yet [DP and DP] is selected and theta-marked as a
+// DP. The rule adopted is that a coordination answers with the category of its
+// FIRST conjunct, and it is confined to the binding domain: a bounding node is
+// read off the label actually written, or an extraction from a coordinate
+// structure would be reported as a Subjacency violation too, which the handout
+// does not claim.
+{
+  const names = ['plainLabelOf', 'isCoordinationNode', 'effectiveLabelOf'];
+  const body = names.map(grab).join('\n');
+  const lex = { coordinationLabels: ['&P', 'ConjP', 'CoordP'] };
+
+  const dp = { 1: { id: 1, label: '&P', children: [2, 3] }, 2: { id: 2, label: 'DP', children: [] },
+               3: { id: 3, label: '&\u2032', children: [4, 5] }, 4: { id: 4, label: '&', children: [] },
+               5: { id: 5, label: 'DP', children: [] } };
+  const vp = { 1: { id: 1, label: 'ConjP', children: [2, 3] }, 2: { id: 2, label: 'VP', children: [] },
+               3: { id: 3, label: 'Conj\u2032', children: [4, 5] }, 4: { id: 4, label: 'Conj', children: [] },
+               5: { id: 5, label: 'VP', children: [] } };
+  const mk = function (ns) {
+    return new Function('nodes', 'specialLexicon',
+      body + '\nreturn { effectiveLabelOf: effectiveLabelOf, isCoordinationNode: isCoordinationNode };')(ns, lex);
+  };
+  let A = null, B = null, err = null;
+  try { A = mk(dp); B = mk(vp); } catch (e) { err = e.message; }
+
+  t('并列范畴函数取得出且能运行' + (err ? '（' + err + '）' : ''), A !== null);
+  if (A) {
+    t('DP 的并列答 DP', A.effectiveLabelOf(dp[1]) === 'DP');
+    t('VP 的并列答 VP', B.effectiveLabelOf(vp[1]) === 'VP');
+    // The head carries the label &, which was in the coordination list until
+    // now. The walk that asks which conjunct a position sits in stops at the
+    // first coordination node it meets, so a head answering yes would make it
+    // stop at the head and read the head as the coordination itself.
+    t('中心语 & 不再被当成并列结构', A.isCoordinationNode(dp[4]) === false);
+    t('&P 仍然是并列结构', A.isCoordinationNode(dp[1]) === true);
+  }
+}
+
+// --- the number keys that pick out holding-area items ----------------------
+// They call the same toggleSelect a click does, so what is checked here is that
+// toggleSelect really has the three properties the shortcut relies on: pressing
+// twice deselects, at most two are ever held, and the ORDER survives — Merge
+// reads it to decide which piece goes on the left.
+{
+  let toggleSelect = null, err = null, sel = null;
+  try {
+    sel = [];
+    toggleSelect = new Function('selectedIds', 'render',
+      grab('toggleSelect') + '\nreturn toggleSelect;')(sel, function () {});
+  } catch (e) { err = e.message; }
+  t('选中切换取得出且能运行' + (err ? '（' + err + '）' : ''), toggleSelect !== null);
+
+  if (toggleSelect) {
+    const stash = [101, 102, 103];
+    const press = n => { toggleSelect(stash[n - 1]); return sel.join(','); };
+    t('按一次选中', press(1) === '101');
+    t('按第二个后两个都在，且保持按下顺序', press(3) === '101,103');
+    t('再按已选的会取消', press(1) === '103');
+    t('顺序是按下的顺序，不是暂存区顺序', press(2) === '103,102');
+    // Merge takes exactly two, so a third press must not quietly make three.
+    sel.length = 0;
+    press(1); press(2); press(3);
+    t('最多两个，第三个挤掉最早的', sel.join(',') === '102,103');
+  }
+}
+
+// --- which tree is the main one, across a merge ----------------------------
+// A merge deleted the holding-area flag from both of its inputs and set nothing
+// on its output, so anything assembled INSIDE the holding area came out
+// unflagged. Which root is the main tree was then worked out by taking the
+// first unflagged non-leaf root in id order — and an unflagged holding-area
+// piece has a LOWER id than a freshly merged one, so it took the canvas and the
+// merge result was pushed into the pane. The two swapped places.
+{
+  const body = grab('getRootIds') + grab('setMainTree') + grab('stashIdsInOrder') +
+    '\nfunction findMainTreeId(){var r=getRootIds(),m=null;' +
+    'for(var i=0;i<r.length;i++){var n=nodes[r[i]];' +
+    'if(n&&!n.isLeaf&&!n.isStashRoot&&m===null)m=r[i];}return m;}';
+  const api = ns => new Function('nodes',
+    body + '\nreturn {stashIdsInOrder:stashIdsInOrder,findMainTreeId:findMainTreeId,setMainTree:setMainTree};')(ns);
+
+  // The merge as the program now performs it.
+  const merge = (ns, f, a2, b2, id) => {
+    const mainBefore = f.findMainTreeId();
+    const isMain = (mainBefore === null || a2 === mainBefore || b2 === mainBefore);
+    ns[id] = { id: id, label: 'X', parentId: null, children: [a2, b2], isLeaf: false };
+    ns[a2].parentId = id; ns[b2].parentId = id;
+    delete ns[a2].isStashRoot; delete ns[b2].isStashRoot;
+    if (isMain) f.setMainTree(id); else ns[id].isStashRoot = true;
+  };
+
+  const scene = () => ({
+    10: { id: 10, label: 'DP', parentId: null, children: [], isLeaf: false, isStashRoot: true },
+    11: { id: 11, label: 'PP', parentId: null, children: [], isLeaf: false, isStashRoot: true },
+    20: { id: 20, label: 'VP', parentId: null, children: [], isLeaf: false },
+    21: { id: 21, label: 'T',  parentId: null, children: [], isLeaf: true }
+  });
+
+  const ns = scene(), f = api(ns);
+  t('合并前主树是画布上那棵', f.findMainTreeId() === 20);
+
+  // Editing a holding-area piece by merging must not move it to the canvas.
+  merge(ns, f, 10, 11, 12);
+  t('暂存区内部合并，结果留在暂存区', f.findMainTreeId() === 20);
+  t('合并结果带上了暂存标记', ns[12].isStashRoot === true);
+
+  // Merging a piece INTO the canvas tree makes the result the canvas tree.
+  merge(ns, f, 21, 20, 22);
+  t('并入画布树后，结果成为主树', f.findMainTreeId() === 22);
+  t('原暂存件仍留在暂存区，没有互换', f.stashIdsInOrder().join(',') === '12');
+
+  // Exactly one root may be unflagged, or the answer depends on id order again.
+  const unflagged = Object.keys(ns).filter(k => !ns[k].isStashRoot && !ns[k].isLeaf && ns[k].parentId === null);
+  t('任何时刻只有一个未标记的根', unflagged.length === 1);
+}
+
+// --- one rule for which root is the main tree ------------------------------
+// render, stashIdsInOrder and findMainTreeId all answer the same question, and
+// the third of them did not skip holding-area roots. A piece sent to the
+// holding area was therefore drawn in the pane, counted as a holding-area item,
+// and reported as the main tree at the same time — so Shift+M found that the
+// piece it meant to merge and the tree it meant to merge into were one node,
+// refused, and explained itself.
+{
+  const body = grab('getRootIds') + grab('findMainTreeId') + grab('stashIdsInOrder') +
+               grab('stashNodeForQuickMerge');
+  const mk = (ns, sel) => new Function('nodes', 'selectedIds',
+    body + '\nreturn {findMainTreeId:findMainTreeId,stashIdsInOrder:stashIdsInOrder,' +
+    'stashNodeForQuickMerge:stashNodeForQuickMerge};')(ns, sel || []);
+
+  // The reported state: a DP sent to the holding area, a T-bar on the canvas.
+  const ns = {
+    10: { id: 10, label: 'DP', parentId: null, children: [], isLeaf: false, isStashRoot: true },
+    12: { id: 12, label: "T'", parentId: null, children: [], isLeaf: false }
+  };
+  const f = mk(ns);
+  t('主树跳过暂存区的根', f.findMainTreeId() === 12);
+  t('暂存件与主树不是同一个节点', f.stashNodeForQuickMerge() !== f.findMainTreeId());
+  t('Shift+M 取得到那个暂存件', f.stashNodeForQuickMerge() === 10);
+
+  // A lone leaf on the canvas is something to merge into; one deliberately put
+  // in the holding area is not.
+  const solo = { 5: { id: 5, label: 'T', parentId: null, children: [], isLeaf: true } };
+  t('画布上只有一个叶子时，它就是主树', mk(solo).findMainTreeId() === 5);
+  const soloStashed = { 5: { id: 5, label: 'T', parentId: null, children: [], isLeaf: true, isStashRoot: true } };
+  t('被放进暂存区的孤叶不算主树', mk(soloStashed).findMainTreeId() === null);
+}
+
+// --- which branch Shift+M takes --------------------------------------------
+// The risk in this shortcut is not what it does but WHEN it does it: three
+// behaviours now share one key. The selection used to be ignored entirely when
+// it pointed inside the tree, so selecting a node and pressing this merged
+// holding-area piece 1 instead.
+{
+  const body = grab('getRootIds') + grab('getRoot') + grab('findMainTreeId') +
+               grab('stashIdsInOrder') + grab('stashNodeForQuickMerge');
+  const decide = (ns, sel) => {
+    const f = new Function('nodes', 'selectedIds',
+      body + '\nreturn {findMainTreeId:findMainTreeId,getRoot:getRoot,' +
+      'stashNodeForQuickMerge:stashNodeForQuickMerge};')(ns, sel);
+    const mainId = f.findMainTreeId();
+    if (mainId !== null && sel.length === 1) {
+      const s2 = ns[sel[0]], r = s2 ? f.getRoot(s2.id) : null;
+      if (r && r.id === mainId) return s2.id === mainId ? 'root-itself' : 'internal';
+    }
+    if (mainId === null) return 'join-two';
+    const st = f.stashNodeForQuickMerge();
+    return (st === null || st === mainId) ? 'unavailable' : 'from-stash';
+  };
+  const scene = () => ({
+    10: { id: 10, label: 'DP', parentId: null, children: [], isLeaf: false, isStashRoot: true },
+    12: { id: 12, label: "T'", parentId: null, children: [3, 11], isLeaf: false },
+    3:  { id: 3,  label: 'VP', parentId: 12, children: [2], isLeaf: false },
+    2:  { id: 2,  label: 'V',  parentId: 3,  children: [], isLeaf: true },
+    11: { id: 11, label: 'T',  parentId: 12, children: [], isLeaf: true }
+  });
+
+  t('选中树内的节点 → 内部合并', decide(scene(), [3]) === 'internal');
+  t('选中树内的叶子也算', decide(scene(), [2]) === 'internal');
+  // Merging the root with itself is not a thing; saying so beats doing nothing.
+  t('选中树根 → 提示，不静默', decide(scene(), [12]) === 'root-itself');
+  // Internal merge wins over the holding area, which is what having selected
+  // something in the tree means.
+  t('内部合并优先于暂存区', decide(scene(), [3]) !== 'from-stash');
+  t('没有选中 → 仍然并入暂存区 1 号', decide(scene(), []) === 'from-stash');
+  t('选中暂存区的部件 → 走暂存区那条', decide(scene(), [10]) === 'from-stash');
+  // Two selected is what plain M is for; this must not hijack it.
+  t('选中两个时不走内部合并', decide(scene(), [3, 2]) !== 'internal');
+
+  const empty = {
+    10: { id: 10, label: 'DP', parentId: null, children: [], isLeaf: false, isStashRoot: true },
+    11: { id: 11, label: 'T',  parentId: null, children: [], isLeaf: true,  isStashRoot: true }
+  };
+  t('画布为空时仍然合并暂存区两件', decide(empty, []) === 'join-two');
+}
+
+// --- the label the merge popup proposes ------------------------------------
+// suggestProjectLabel keeps the markup of the label it was given, so an
+// italicised head proposes an italicised bar level. The candidate buttons
+// escaped that markup, so a reader who had italicised v was offered the literal
+// string back — which reads as the prediction being broken rather than as a
+// display fault.
+{
+  const sug = new Function('projectionMode',
+    ['plainLabelOf', 'stripZeroMarks', 'barLevelOfLabel', 'suggestProjectLabel'].map(grab).join('\n') +
+    '\nreturn suggestProjectLabel;')('xbar');
+  t('斜体的中心语提议斜体的 bar 层', sug('<i>v</i>') === "<i>v</i>'");
+  t('再一步提议斜体的短语层', sug("<i>v</i>'") === '<i>v</i>P');
+  t('不带格式的标签不受影响', sug('V') === "V'" && sug("T'") === 'TP');
+
+  // Rendered, not escaped — but through the sanitiser, which is what decides
+  // what may appear in a label anywhere else.
+  const san = new Function(['richColorOf', 'sanitizeRichHtml'].map(grab).join('\n') +
+    '\nreturn sanitizeRichHtml;')();
+  t('候选保留斜体', san("<i>v</i>'") === "<i>v</i>'");
+  t('候选不会成为注入口',
+    san('<img src=x onerror=alert(1)>') === '' &&
+    san('<script>bad()<\/script>v').indexOf('script') < 0);
+}
+
+// --- deleting from the holding area ----------------------------------------
+// The delete button asked findMainTreeId whether the node was the main tree.
+// That function has a fallback treating a lone root as the tree even when it is
+// a leaf, so that Shift+M has something to merge into on an empty canvas —
+// while render never promotes a leaf. A single new leaf was therefore drawn in
+// the holding area and reported as the main tree at the same time, and its
+// cross did nothing at all.
+{
+  const body = grab('getRootIds') + grab('findMainTreeId') + grab('stashIdsInOrder') +
+               grab('_deleteStashSubtreeRaw');
+  const del = (ns, id) => {
+    const sel = [], meta = {};
+    const f = new Function('nodes', 'selectedIds', 'movementMeta',
+      body + '\nreturn _deleteStashSubtreeRaw;')(ns, sel, meta);
+    let ok = false;
+    try { ok = f(id); } catch (e) { ok = 'threw: ' + e.message; }
+    return { ok: ok, left: Object.keys(ns).join(',') };
+  };
+
+  const lone = () => ({ 1: { id: 1, label: 'T', parentId: null, children: [], isLeaf: true } });
+  const r1 = del(lone(), 1);
+  t('暂存区只有一个新建叶子时，删得掉', r1.ok === true && r1.left === '');
+
+  const flagged = { 1: { id: 1, label: 'T', parentId: null, children: [], isLeaf: true, isStashRoot: true } };
+  t('带暂存标记的孤叶同样删得掉', del(flagged, 1).ok === true);
+
+  const pair = () => ({
+    1: { id: 1, label: 'DP', parentId: null, children: [], isLeaf: false, isStashRoot: true },
+    2: { id: 2, label: 'VP', parentId: null, children: [], isLeaf: false }
+  });
+  const r3 = del(pair(), 1);
+  t('画布有树时，暂存件删得掉', r3.ok === true && r3.left === '2');
+  // The guard still has to refuse the canvas tree — that is what it is for.
+  const r4 = del(pair(), 2);
+  t('画布上的树仍然删不掉', r4.ok === false && r4.left === '1,2');
+}
+
 // --- formatting that existed before must be unharmed -----------------------
 // 700, not "bold" — the first version of this expected the word and was wrong
 // about the code, not the other way round.

@@ -46,6 +46,39 @@ report('defined in ZH only', [...zh].filter(k => !en.has(k)));
 report('dynamic key prefixes matching nothing',
        [...prefixes].filter(p => ![...en].some(k => k.startsWith(p))));
 
+// AMERICAN SPELLING IN THE ENGLISH STRINGS. The program had drifted into a
+// mixture — colour beside color, labelled beside labeled — which reads as
+// carelessness in a tool meant for linguists, and mixed spelling in one
+// interface is worse than either convention consistently applied.
+//
+// Only the VALUES are checked. Key names are internal identifiers and are not
+// renamed for spelling: view.traceStyle.grey stays as it is, while the label a
+// reader sees says Gray.
+{
+  const BRITISH = [
+    [/\bcolour/i, 'color'], [/\bbehaviour/i, 'behavior'], [/\bcentre\b/i, 'center'],
+    [/\bgrey\b/i, 'gray'], [/\banalyse/i, 'analyze'], [/\banalysing/i, 'analyzing'],
+    [/\banalysed/i, 'analyzed'], [/\brecognis/i, 'recogniz'], [/\bnormalis/i, 'normaliz'],
+    [/\blabelled/i, 'labeled'], [/\bcancelled/i, 'canceled'], [/\bapologis/i, 'apologiz'],
+    [/\borganis/i, 'organiz'], [/\bfavour/i, 'favor'], [/\bdefence/i, 'defense'],
+    [/\bcatalogue/i, 'catalog'], [/\bmodelled/i, 'modeled'], [/\btravelling/i, 'traveling'],
+    [/\bartefact/i, 'artifact'], [/\bprogramme\b/i, 'program']
+  ];
+  const enBlock = (function () {
+    const i = html.indexOf('    en: {');
+    const j = html.indexOf('\n    zh: {', i);
+    return i < 0 || j < 0 ? '' : html.slice(i, j);
+  })();
+  const found = [];
+  enBlock.split('\n').forEach(line => {
+    const value = line.replace(/^\s*'[^']*':\s*/, '');
+    BRITISH.forEach(([re, want]) => {
+      if (re.test(value)) found.push(line.trim().slice(0, 90) + '   → ' + want);
+    });
+  });
+  report('British spelling in English strings (use American)', found);
+}
+
 if (!bad) {
   console.log('I18N: ' + en.size + ' keys, complete and symmetric in both languages; ' +
               used.size + ' literal keys requested at runtime, all defined; ' +

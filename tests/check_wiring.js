@@ -21,8 +21,18 @@ t('Locality 小标题不写死「孤岛」',
 // Written when the four checks sat side by side and each had to say what it
 // was for. The heading above them reads `check for islands` now, so a
 // parenthesis on each sub-item repeated it three times over.
-t('三条子项只写原则名，不带括号解释',
-  !/'menu\.movement\.(subjacency|ced|ecp)Check': '[^']*\(/.test(S));
+// What this guards is that a sub-item does not repeat the heading above it —
+// three parentheses each saying `island` under a heading that already says
+// `check for islands`. It banned every parenthesis, which also banned spelling
+// an abbreviation out: CED and ECP are initials, and a reader meeting them for
+// the first time has nothing to go on. Full name plus initials is how the
+// handout itself introduces them.
+t('子项不重复上级标题里的「孤岛」',
+  !/'menu\.movement\.(subjacency|ced|ecp|hmc)Check': '[^']*([Ii]sland|孤岛)/.test(S));
+t('缩写在菜单里都写出全称',
+  /'menu\.movement\.cedCheck': '[^']*\(CED\)'/.test(S) &&
+  /'menu\.movement\.ecpCheck': '[^']*\(ECP\)'/.test(S) &&
+  /'menu\.movement\.hmcCheck': '[^']*\(HMC\)'/.test(S));
 t('点击处理调用 setSubjacencyCheckEnabled',
   /closest\('\[data-toggle="subjacency-check"\]'\)[\s\S]{0,120}setSubjacencyCheckEnabled\(!subjacencyCheckEnabled\)/.test(S));
 t('op-check 分支已补 return（否则会连带触发下一分支）',
@@ -99,9 +109,9 @@ t('五种类型的文案中英各一份',
   (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length===10);
 t('文案层解析 blockerId', /v\.blockerId !== undefined && v\.blockerId !== null/.test(S));
 t('引擎不含 DOM 调用', !/function (isBoundingNode|crossedBoundingNodes|freeIntermediateSpec|blockingSpecId|checkSubjacency)[\s\S]{0,1600}?document\./.test(S));
-t('开关有 localStorage 键并默认开',
+t('开关有 localStorage 键并默认关',
   /SUBJACENCY_CHECK_KEY = 'merge\.syntaxtree\.subjacencyCheck\.v1'/.test(S) &&
-  /getItem\(SUBJACENCY_CHECK_KEY\)[\s\S]{0,80}v === '0' \? false : true/.test(S));
+  /getItem\(SUBJACENCY_CHECK_KEY\)[\s\S]{0,80}v === '1' \? true : false/.test(S));
 t('理论设定注册了 boundingNodes 且默认四项',
   /key: 'boundingNodes'[\s\S]{0,400}defaults: \['TP', 'IP', 'NP', 'DP'\]/.test(S));
 t('A′ 长注释已移到 abarHeads 头上',
@@ -141,8 +151,13 @@ t('新分支选中优先，否则取前两个',
 t('不足两个时仍然只是提示', /if \(picked\.length < 2\) \{ showNotice/.test(S));
 t('帮助列出 Tab 的两种含义',
   /\['Tab', 'help\.k\.tabFields'\], \['Tab', 'help\.k\.tabCandidates'\]/.test(S));
-t('Shift+M 的说明提到画布为空的情形',
-  /help\.k\.quickmerge': '[^']*canvas is empty/.test(S));
+// The shortcut does two different things depending on whether there is a tree
+// on the canvas, and both have to be stated or half of it is undiscoverable.
+// Pinned to the two cases rather than to one phrasing, which is what broke when
+// the wording changed in v247a.
+t('Shift+M 的说明交代了两种情形',
+  /help\.k\.quickmerge': '[^']*empty canvas/.test(S) &&
+  /help\.k\.quickmerge': '[^']*selected/.test(S));
 // The remembered save folder. Whether the browser honours the id cannot be
 // checked here; that every save path asks for one, and that they are grouped
 // by kind rather than sharing one, can be.
@@ -234,20 +249,57 @@ t('六种孤岛文案中英各一份',
 // with the principles beneath it, rather than four side by side — which had put
 // phenomenon and explanation on one level and left the fourth item named by
 // exclusion from its neighbours, though all four were about islands.
-t('孤岛是总开关且默认开', /getItem\(ISLAND_CHECK_KEY\)[\s\S]{0,80}v === '0' \? false : true/.test(S));
+t('孤岛是总开关且默认关', /getItem\(ISLAND_CHECK_KEY\)[\s\S]{0,80}v === '1' \? true : false/.test(S));
 // THE ISLAND IS FOUND UNDER THE MASTER SWITCH, whatever the sub-switches say.
 // Turning all three principles off asks to see the island without the reasons,
 // not to see nothing — the island is the phenomenon, they are accounts of it.
 // The first version gated detection on the sub-switches and a tree with a
 // plain relative-clause island reported nothing at all.
-t('四类检查在总开关下一律运行',
-  /var allIsland = subjViolations\s*\n\s*\.concat\(checkCED\(\)\)\s*\n\s*\.concat\(ecpViolations\)\s*\n\s*\.concat\(checkOtherIslands\(\)\);/.test(S));
+// The island list holds the checks that exist ONLY as accounts of islands.
+// The ECP left it when it started judging super-raising, which is not an island
+// at all; it is still found under the master switch for island cases, but it is
+// computed and reported whether or not that switch is on.
+t('孤岛列表收的是只属于孤岛的那几项',
+  /var allIsland = subjViolations\s*\n\s*\.concat\(checkCED\(\)\)\s*\n\s*\.concat\(checkOtherIslands\(\)\);/.test(S));
+t('ECP 与 HMC 不受孤岛总开关支配',
+  /reportable = reportable\.concat\(ecpViolations\)\.concat\(hmcViolations\);/.test(S) &&
+  /if \(typeof mainTreeId !== 'undefined' && mainTreeId !== null &&\s*\n\s*placeholderCount\(mainTreeId\) === 0\) \{\s*\n\s*ecpViolations = checkECP\(\);/.test(S));
 t('子开关只决定列不列', /av\.silent = !wanted;/.test(S));
 t('构型性约束无独立开关',
   /av\.condition === 'otherIsland';/.test(S) && !/otherIslandsCheckEnabled/.test(S));
 t('静默的不画星号', /violations = violations\.filter\(function\(v\) \{ return !v\.silent; \}\);/.test(S));
-t('三条原则在菜单里是子项',
+// THE ECP APPEARS TWICE ON PURPOSE, ONE FLAG BEHIND BOTH. It is one of the
+// three accounts of an island and belongs in that list; it also rules out
+// super-raising, where there is no island, and belongs outside it. Two entries
+// that each kept their own state would be much worse than one awkward place —
+// the arrangement is the one the language control already uses, and what makes
+// it safe is that there is a single key and a single setter.
+t('孤岛下仍有三个子项', 
   (S.match(/menu-dropdown-item menu-dropdown-sub' \+ \(islandCheckEnabled/g)||[]).length===3);
+t('ECP 在孤岛内外各有一个入口',
+  (S.match(/data-toggle="ecp-check"/g)||[]).length===3 &&
+  /'<div class="menu-dropdown-item" data-toggle="ecp-check">'/.test(S) &&
+  /menu-dropdown-sub' \+ \(islandCheckEnabled \? '' : ' is-inactive'\) \+ '" data-toggle="ecp-check"/.test(S));
+  t('干预效应一节收 ECP 与 HMC，且没有自造的小节名',
+    /t\('menu\.movement\.intervention\.section'\)[\s\S]{0,500}data-toggle="ecp-check"[\s\S]{0,500}data-toggle="hmc-check"/.test(S) &&
+    !/menu\.movement\.principles\.section/.test(S));
+  // The binding conditions fell through to the condition field, which holds a
+  // single letter, so the notice said (A) and left the reader to remember what
+  // A is. That field is an internal identifier — the same fallback that printed
+  // a lower-case hmc. PRO Theorem beside them had a proper label all along.
+  t('约束条件 A/B/C 有全称标签，不掉回字段名',
+    /if \(v\.condition === 'A' \|\| v\.condition === 'B' \|\| v\.condition === 'C'\)/.test(S) &&
+    ['binding.tag.conditionA','binding.tag.conditionB','binding.tag.conditionC']
+      .every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+  t('HMC 有自己的标签文案，不掉回字段名',
+    /if \(v\.condition === 'hmc'\) return t\('movement\.tag\.hmc'\);/.test(S) &&
+    S.split("'movement.tag.hmc': ").length - 1 === 2);
+  t('菜单项写出 HMC 这个缩写',
+    S.split("'menu.movement.hmcCheck': ").length - 1 === 2 && /HMC\)/.test(S));
+t('两个入口共用一个开关与一个 setter',
+  (S.match(/var ECP_CHECK_KEY = /g)||[]).length===1 &&
+  (S.match(/function setEcpCheckEnabled\(/g)||[]).length===1 &&
+  (S.match(/setEcpCheckEnabled\(!ecpCheckEnabled\)/g)||[]).length===1);
 // A tick that stays crisp while the master switch is off reads as `in effect`.
 // Greyed, it still records the choice — it returns when islands come back on —
 // while saying plainly that it is doing nothing at the moment.
@@ -265,21 +317,41 @@ t('三条名称与文案中英各一份',
   (S.match(/'movement\.violation\.(leftBranch|coordinate|freezing)': /g)||[]).length===6);
 t('左分支排除杠层', /barLevelOfLabel\(plainLabelOf\(n\)\) !== 1;/.test(S));
 t('并列结构标签是理论设定', /key: 'coordinationLabels'/.test(S));
-// Every theory setting must also appear in the fake lexicon each harness hands
-// the engine, or the check that reads it fails silently in the tests while
-// working in the program. The coordinate-structure check did exactly that:
-// green in a probe that passed the list by hand, blind in the gate that did not.
+// A HARNESS MUST NOT CARRY ITS OWN COPY OF THE THEORY SETTINGS. It used to,
+// three times over, and the check that guarded it required every setting key to
+// APPEAR in each harness file — which caught an omission but not a stale value,
+// and turned into an obstacle the moment the copies were replaced by a read.
+// The settings are now read out of the program, so the guarantee is structural
+// rather than checked: there is nothing left to drift.
+//
+// What is held instead: no harness restates the table, and each one reads it.
 {
   const fs2 = require('fs');
-  const keys = (S.match(/key: '([a-zA-Z]+)', group:/g) || [])
-    .map(m => m.replace(/key: '|', group:/g, ''));
-  const missing = [];
-  ['regress.js', 'corpus.js', 'check_examples.js'].forEach(f => {
+  const HARNESSES = ['regress.js', 'corpus.js', 'check_examples.js'];
+  const notReading = [], restating = [];
+  HARNESSES.forEach(f => {
     const t2 = fs2.readFileSync(path.join(__dirname, f), 'utf8');
-    keys.forEach(k => { if (t2.indexOf(k) < 0) missing.push(f + ':' + k); });
+    if (t2.indexOf('lexiconDefaults(') < 0) notReading.push(f);
+    // A literal settings table is recognisable by two or more setting keys
+    // written as object properties in one place.
+    if (/(bindingDomainLabels|coordinationLabels|boundingNodes)\s*:\s*\[/.test(t2)) {
+      // boundingNodes may legitimately be overridden for the parameter tests;
+      // what must not appear is the whole table restated.
+      const hits = (t2.match(/(nonfiniteT|abarHeads|complementisers|bindingLabels|bindingDomainLabels|coordinationLabels)\s*:\s*\[/g) || []).length;
+      if (hits > 0) restating.push(f + '(' + hits + ')');
+    }
   });
-  t('每项理论设定都出现在三套 harness 的设定表里' +
-    (missing.length ? '（缺 ' + missing.join(', ') + '）' : ''), missing.length === 0);
+  t('三套 harness 都从程序读理论设定' + (notReading.length ? '（' + notReading[0] + ' 没读）' : ''),
+    notReading.length === 0);
+  t('没有 harness 自建设定表' + (restating.length ? '（' + restating.join(', ') + '）' : ''),
+    restating.length === 0);
+
+  // The parser has to actually find something, or reading would return an empty
+  // table and every harness would run against no settings at all while passing.
+  const parsed = require('./srcprep.js').lexiconDefaults(S);
+  t('读出的设定表非空且含并列标签',
+    Object.keys(parsed).length >= 5 &&
+    Array.isArray(parsed.coordinationLabels) && parsed.coordinationLabels.length === 3);
 }
 // Relativized Minimality. Nothing judges on it yet; what is held is that the
 // intervener test is TYPED — the whole point — and that the rigid version has
@@ -303,7 +375,7 @@ t('先行词管辖＝c-统制且无同类干预',
 // it — theta-government is complement-hood, which is on the page, so no lexicon
 // of theta grids was needed. The second route is Relativized Minimality, which
 // is why this could not have been built before v230.
-t('ECP 有开关且默认开', /getItem\(ECP_CHECK_KEY\)[\s\S]{0,80}v === '0' \? false : true/.test(S));
+t('ECP 有开关且默认关', /getItem\(ECP_CHECK_KEY\)[\s\S]{0,80}v === '1' \? true : false/.test(S));
 // Computed before the tree is drawn, like Subjacency, because the labels need
 // to know which node blocks; the pipeline then reuses that result so what is
 // coloured and what is reported cannot drift apart.
@@ -311,7 +383,14 @@ t('ECP 在画树前先算', /ecpViolations = checkECP\(\);/.test(S));
 t('题元管辖＝是中心语的补语', /function isComplementOfHead[\s\S]{0,600}sister is a phrase: adjoined/.test(S));
 t('标志语不算补语', /if \(kids\[0\] === n\.id\) return false;\s*\/\/ a specifier is not a complement/.test(S));
 t('先行词管辖走相对最简性', /if \(antecedentGoverns\(up\.id, traceId\)\) return \{ ok: true, via: 'antecedent' \};/.test(S));
-t('只查 A′ 语迹', /if \(movementKindOf\(n\.id\) !== 'A-bar'\) continue;/.test(S));
+// A-traces are the ECP's business too. Section 6.2 gives super-raising two
+// violations — Condition A because the trace is unbound in its governing
+// category, and the ECP because the intervening subject blocks
+// antecedent-government — and only the first was ever reported. Head traces go
+// to the HMC, which states the same principle under its own name.
+t('只把中心语语迹让给 HMC，其余都查',
+  /if \(isHeadTrace\(n\.id\)\) continue;/.test(S) &&
+  !/if \(movementKindOf\(n\.id\) !== 'A-bar'\) continue;/.test(S));
 t('两种措辞：被拦 vs 够不着',
   /'movement\.violation\.ecpBlocked': /.test(S) && /'movement\.violation\.ecpUngoverned': /.test(S));
 // Naming a violated node. A trace has no word; falling back to its label named
@@ -359,7 +438,7 @@ t('图例文案中英各一份',
 // The CED. Its subject is the DOMAIN, not the extracted element — the easiest
 // confusion here — and proper government of a domain is complement-hood, so it
 // reuses the test the ECP's theta-government already uses.
-t('CED 有开关且默认开', /getItem\(CED_CHECK_KEY\)[\s\S]{0,80}v === '0' \? false : true/.test(S));
+t('CED 有开关且默认关', /getItem\(CED_CHECK_KEY\)[\s\S]{0,80}v === '1' \? true : false/.test(S));
 t('域必须是最大投射，杠层不算',
   /barLevelOfLabel\(plainLabelOf\(nodes\[c\]\)\) === 2\) out\.push/.test(S));
 t('先行词所在的投射不算被跨出', /if \(c !== landingHost &&/.test(S));
@@ -388,8 +467,27 @@ t('两条新名称中英各一份',
 t('提示条以孤岛点题，按孤岛、原则、节点三段',
   /'island\.notice': 'Island: \{island\} — violates \{principles\} — \{list\}'/.test(S));
 t('构型性约束没有原则可列时另有措辞', /'island\.notice\.noPrinciple'/.test(S));
+// Counted over what is SHOWN rather than over everything collected: a silenced
+// violation contributes no item, so the unfiltered count introduced a list
+// shorter than the number in front of it.
 t('局部性以外仍用原来的列表',
-  /msg = violations\.length === 1\s*\n\s*\? t\('binding\.notice\.one'/.test(S));
+  /msg = shown\.length === 1\s*\n\s*\? t\('binding\.notice\.one'/.test(S));
+// A LOCALITY VIOLATION MUST NAME ITS PRINCIPLE SOMEWHERE. The island summary
+// names them itself — `Island: wh-island — violates Subjacency — who` — so the
+// list beneath it carries bare node names rather than saying it twice. When
+// there is no island to summarise, which happens whenever a principle fires
+// outside an island at all, nothing else was left to name it: the notice read
+// `1 violation — t` while the legend beside it explained an ECP the notice
+// never mentioned. The list carries the tag in that case.
+t('没有孤岛摘要时，列表带上原则名',
+  /var useIslandSummary = /.test(S) &&
+  /if \(isLoc2 && useIslandSummary\) \{ if \(parts\.indexOf\(wk\) < 0\) parts\.push\(wk\); \}/.test(S));
+// One decision, consulted twice, rather than the same test written out again —
+// the wording and the list would otherwise be able to disagree about which
+// shape the notice is in.
+t('措辞与列表用同一个判断',
+  /if \(useIslandSummary\) \{/.test(S) &&
+  (S.match(/localityCount === violations\.length/g) || []).length === 1);
 t('孤岛名去重', /if \(v\.island && !seenName\[v\.island\]\)/.test(S));
 t('原则名去重，且静默的不算', /if \(!v\.silent && pr && !seenPrin\[pr\]\)/.test(S));
 // THE SUB-SWITCHES NEVER DECIDE WHETHER SOMETHING IS LOOKED FOR, only whether
@@ -594,10 +692,14 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   const ri = S.indexOf('var STORAGE_KEY_REGISTRY = [');
   const rEnd = S.indexOf('\n  ];', ri);
   const regSrc = ri < 0 ? '' : S.slice(ri, rEnd);
-  const entries = (regSrc.match(/\{ key: '([^']+)',\s*kind: '(\w+)'/g) || []).map(function (m) {
-    const p2 = m.match(/\{ key: '([^']+)',\s*kind: '(\w+)'/);
-    return { key: p2[1], kind: p2[2] };
-  });
+  // Reads the reset group too. The first version of this parsed only key and
+  // kind, so every entry came back with reset undefined and three assertions
+  // failed against a correct registry.
+  const entries = (regSrc.match(/\{ key: '[^']+',\s*kind: '\w+',\s*reset: (?:'\w+'|null)/g) || [])
+    .map(function (m) {
+      const p2 = m.match(/\{ key: '([^']+)',\s*kind: '(\w+)',\s*reset: (?:'(\w+)'|null)/);
+      return { key: p2[1], kind: p2[2], reset: p2[3] === undefined ? null : p2[3] };
+    });
 
   t('localStorage 键有统一的分类注册表', entries.length > 0);
 
@@ -614,33 +716,68 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     (unclassified.length ? '（漏 ' + unclassified[0] + '）' : ''),
     declared.length > 0 && unclassified.length === 0);
 
-  // THE ONE THAT MATTERS. A judgement switch in the reset set would make
-  // Restore defaults change what a tree violates.
-  const display = entries.filter(function (e) { return e.kind === 'display'; }).map(function (e) { return e.key; });
-  const leaked = display.filter(function (k) { return /(Check|bindingDomainMode|projectionMode|specialLexicon|autosave)/.test(k); });
-  t('恢复默认的范围里没有任何判定、理论或文档的键' +
-    (leaked.length ? '（混进 ' + leaked[0] + '）' : ''),
-    display.length > 0 && leaked.length === 0);
+  // THE LINE IS NOW TWO LINES, because there are two resets and they answer
+  // different questions. Appearance is what Preferences itself sets and must
+  // never reach a judgement — that is the same guarantee as before. Menu is
+  // everything the top menus write and DOES include the judgement switches,
+  // which is precisely why it is a separate button rather than a widening of
+  // the first one.
+  const appearance = entries.filter(function (e) { return e.reset === 'appearance'; }).map(function (e) { return e.key; });
+  const menuSet = entries.filter(function (e) { return e.reset === 'menu'; }).map(function (e) { return e.key; });
 
-  t('恢复默认取的是 display 那一类，不是整个命名空间',
-    /storageKeysOfKind\('display'\)/.test(S) &&
+  const leaked = appearance.filter(function (k) {
+    return /(Check|bindingDomainMode|projectionMode|specialLexicon|autosave)/.test(k);
+  });
+  t('恢复外观碰不到任何判定、理论或文档的键' +
+    (leaked.length ? '（混进 ' + leaked[0] + '）' : ''),
+    appearance.length > 0 && leaked.length === 0);
+
+  const menuLeak = menuSet.filter(function (k) { return /(specialLexicon|autosave)/.test(k); });
+  t('恢复菜单设置碰不到文档与理论设定' +
+    (menuLeak.length ? '（混进 ' + menuLeak[0] + '）' : ''),
+    menuSet.length > 0 && menuLeak.length === 0);
+
+  // Every key is either in a group or explicitly in neither. A key added
+  // without a reset field would silently join no group and never be reset.
+  const ungrouped = entries.filter(function (e) {
+    return e.reset !== 'appearance' && e.reset !== 'menu' && e.reset !== null;
+  });
+  t('每个键都明确归入某一组或明确不归' +
+    (ungrouped.length ? '（' + ungrouped[0].key + '）' : ''),
+    ungrouped.length === 0);
+
+  t('两个重置各取自己那一组，不清整个命名空间',
+    /storageKeysForReset\(resetGroup\)/.test(S) &&
     !/localStorage\.clear\(\)/.test(S));
 
   // Removing the keys and reloading is what keeps the defaults in ONE place.
-  // A reset that restated them would carry a second copy, and the copy in the
-  // reset function is the one that would go stale.
-  t('恢复默认靠删键重载，不第二次抄写默认值',
-    inFunction('resetDisplayPreferences', /removeItem/) &&
-    inFunction('resetDisplayPreferences', /location\.reload\(\)/));
+  t('重置靠删键重载，不第二次抄写默认值',
+    inFunction('resetStoredPreferences', /removeItem/) &&
+    inFunction('resetStoredPreferences', /location\.reload\(\)/));
   t('重载前先同步存下当前的树，存不下就不重置',
-    inFunction('resetDisplayPreferences', /serializeState\(\)[\s\S]{0,200}saved = true/) &&
-    inFunction('resetDisplayPreferences', /if \(!saved[\s\S]{0,120}return;/));
+    inFunction('resetStoredPreferences', /serializeState\(\)[\s\S]{0,200}saved = true/) &&
+    inFunction('resetStoredPreferences', /if \(!saved[\s\S]{0,120}return;/));
 
-  // Two entrances to one setting, which is tolerable only if they cannot
-  // disagree. Both must go through setLang rather than writing the key.
+  // Two buttons, armed separately, so confirming one cannot be mistaken for
+  // confirming the other.
+  t('两个按钮各自独立确认',
+    inFunction('showPreferencesDialog', /if \(resetArmed !== g\) \{ resetArmed = g; renderDetail\(\); return; \}/) &&
+    inFunction('showPreferencesDialog', /resetStoredPreferences\(g\);/));
+
   t('语言的两个入口共用 setLang',
     inFunction('showPreferencesDialog', /setLang\(value\)/) &&
     (S.match(/localStorage\.setItem\(LANG_KEY/g) || []).length === 1);
+
+  // THE LINE IS BETWEEN READING AND SETTING. A dialog being read can be
+  // dismissed with a stray click and nothing is lost; a dialog where settings
+  // are being changed and panes navigated must not vanish from under the
+  // reader. Preferences closed on its backdrop while Theory settings did not,
+  // which is the same dialog shell behaving two ways. Help and the small
+  // include-annotations confirmation still close on their backdrop, which is
+  // correct for what they are and is deliberately not swept in here.
+  t('设置类对话框不因点击遮罩而关闭',
+    !inFunction('showPreferencesDialog', /target === overlay/) &&
+    !inFunction('showSpecialLexiconDialog', /target === overlay/));
 
   t('偏好设置在 File 菜单里画出并在同处接上',
     /data-action="preferences"[\s\S]{0,600}closest\('\[data-action="preferences"\]'\)[\s\S]{0,120}showPreferencesDialog\(\)/.test(S));
@@ -648,10 +785,11 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     /t\('menu\.preferences'\)/.test(S) && /t\('menu\.theorySettings'\)/.test(S));
   t('偏好设置的文案中英各一份',
     ['prefs.title','prefs.appearance','prefs.interface','prefs.reset',
-     'prefs.reset.note','prefs.reset.button','prefs.reset.confirm','menu.preferences'
+     'prefs.reset.appearance','prefs.reset.appearance.what',
+     'prefs.reset.menu','prefs.reset.menu.what',
+     'prefs.reset.confirm','menu.preferences'
     ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
-  t('恢复默认要两步确认',
-    inFunction('showPreferencesDialog', /if \(!resetArmed\) \{ resetArmed = true; renderDetail\(\); return; \}/));
+
   // Laid out with a sidebar now, the same shape as Theory settings: one
   // scrolling column had reached the point where a reader had to read all of
   // it to find any of it. The panes are declared rather than written out, so
@@ -663,17 +801,25 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // The wheel lives in the shared row builder, so Preferences and the per-tree
   // defaults get it together and cannot drift on whether a colour outside the
   // presets can be chosen at all.
-  t('两处色板行都带色轮，且出自同一个构造函数',
+  t('色板行带色轮，且只有一个构造函数',
     inFunction('colorSwatchRow', /class="node-color-wheel/) &&
-    (S.match(/colorSwatchRow\(/g) || []).length >= 5);
+    (S.match(/function colorSwatchRow\(/g) || []).length === 1);
   // input, not click, and no redraw while the pointer is still in the picker —
   // redrawing destroys the input being dragged, which is the fault the format
   // bar shipped with in v240.
   t('色轮走 input 且拖动时不重绘',
-    /overlay\.addEventListener\('input', function\(ev\) \{[\s\S]{0,320}setNewDocColor/.test(S) &&
-    /overlay\.addEventListener\('input', function\(ev\) \{[\s\S]{0,320}docLabelColor = v/.test(S));
-  t('本树默认色的拖动只记一次历史',
-    /overlay\.addEventListener\('change', function\(ev\) \{\s*\n\s*if \(ev\.target\.closest\('\[data-role="wheel"\]'\)\) snapshot\(\);/.test(S));
+    /overlay\.addEventListener\('input', function\(ev\) \{[\s\S]{0,320}applyDefaultColor/.test(S) &&
+    !/renderDetail\(\);\s*\n\s*\}\);\s*\n\s*overlay\.addEventListener\('input'/.test(S));
+  // ONE CONTROL. Setting a default and seeing nothing happen is
+  // indistinguishable from a control that does not work, which is how the
+  // split into a per-tree entry and a new-document entry was actually
+  // experienced. The single control sets both.
+  t('默认颜色只有一个入口',
+    !/data-action="doc-colors"/.test(S) && !/function showDocColorsDialog/.test(S) &&
+    (S.match(/function applyDefaultColor\(/g) || []).length === 1);
+  t('设一次同时改当前树与新建初值',
+    inFunction('applyDefaultColor', /setNewDocColor\(isLabel \? NEW_LABEL_COLOR_KEY : NEW_WORD_COLOR_KEY, value\);/) &&
+    inFunction('applyDefaultColor', /if \(isLabel\) docLabelColor = value; else docWordColor = value;/));
 
   t('四个版面各有一份中英名称',
     ['prefs.appearance','prefs.newDocColors','prefs.interface','prefs.reset'
@@ -739,7 +885,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // deliberate action look like a mistake.
   t('恢复默认时抑制离开提示',
     /if \(suppressUnloadPrompt\) return;/.test(S) &&
-    inFunction('resetDisplayPreferences', /suppressUnloadPrompt = true;/));
+    inFunction('resetStoredPreferences', /suppressUnloadPrompt = true;/));
 }
 
 
@@ -929,9 +1075,15 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
   // Reading the preference anywhere else would restyle a tree on opening, and
   // the same file would look different to two people.
-  t('新建初值只在新建文档时读一次',
-    (S.match(/loadStoredColor\(NEW_LABEL_COLOR_KEY\)/g) || []).length === 2 &&
-    inFunction('newDocument', /docLabelColor = loadStoredColor\(NEW_LABEL_COLOR_KEY\);/));
+  // Read at the two places a BLANK tree begins and nowhere else. Reading it
+  // when a file is opened would restyle a tree belonging to someone else.
+  // Startup was the gap: a blank canvas there never went through newDocument,
+  // so on a browser opening the program for the first time the stored default
+  // was never read at all.
+  t('初值只在开始一棵空树时读，且只有一处实现',
+    (S.match(/function seedNewDocumentColors\(/g) || []).length === 1 &&
+    (S.match(/seedNewDocumentColors\(\)/g) || []).length === 3 &&
+    inFunction('newDocument', /seedNewDocumentColors\(\);/));
 
   // The swatches were measured, not picked: 4.0 contrast against every skin's
   // canvas, 32 dE from all eight analytic colours, 25 dE from each other.
@@ -941,6 +1093,23 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // lower-cases. Written in upper case the palette matched only the one entry
   // with no letters in it, so choosing any other preset moved the selected
   // mark onto the wheel as though a custom colour had been picked.
+  // ONE PALETTE FOR TEXT AND FOR ANNOTATIONS. Text and a drawn shape get marked
+  // for the same reasons and often in the same figure; two palettes meant a
+  // highlight on a word and a box around it could not be made to match.
+  t('文字与标注用同一张色板',
+    (function () {
+      const ann = S.match(/var presets = \[([^\]]+)\]/);
+      const node = S.match(/var NODE_COLORS = \[([^\]]+)\]/);
+      if (!ann || !node) return false;
+      const norm = function (m) {
+        return (m.match(/#[0-9a-fA-F]{6}/g) || []).map(function (c) { return c.toLowerCase(); }).join(',');
+      };
+      return norm(ann[1]) === norm(node[1]);
+    })());
+  // The same conic icon too, so the control is recognisable in both places.
+  t('两处色轮是同一个圆锥渐变图标',
+    (S.match(/conic-gradient\(from 0deg, red, yellow, lime, cyan, blue, magenta, red\)/g) || []).length === 2);
+
   t('色板本身是小写，否则比较对不上',
     !!pal && (pal[1].match(/'#[0-9a-f]{6}'/g) || []).length === 6);
   t('色板里没有任何一个诊断色',
@@ -953,11 +1122,11 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     inFunction('renderSubtreeSVG', /var lc1 = treeInk\(forExport\)/) &&
     !/lineColor \|\| docLineColor/.test(S));
 
-  t('两处色板共用一个构造函数',
-    (S.match(/colorSwatchRow\(/g) || []).length === 5);
-  t('本树默认色在 Tree 菜单里，不在偏好设置里',
-    /data-action="doc-colors"[\s\S]{0,900}showDocColorsDialog\(\)/.test(S) &&
-    inFunction('showPreferencesDialog', /NEW_LABEL_COLOR_KEY/));
+  t('色板行由构造函数产出，不手写',
+    (S.match(/colorSwatchRow\(/g) || []).length >= 3);
+  t('默认颜色在偏好设置里，Tree 菜单不再有第二处',
+    inFunction('showPreferencesDialog', /NEW_LABEL_COLOR_KEY/) &&
+    !/t\('tree\.defaultColors'\)/.test(S));
   // Colour on part of a label — only the N of an NP, one of three word lines —
   // rides the rich-text runs the format bar already writes, so it is stored in
   // the label markup and exports with it, needing no field of its own.
@@ -1073,8 +1242,256 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
   t('着色文案两语各一份',
     ['nodemenu.color.label','nodemenu.color.word','nodemenu.color.default',
-     'tree.defaultColors','doccolor.title','prefs.newDocColors'
+     'prefs.newDocColors','prefs.newDocColors.note'
     ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+}
+
+
+// ============================================================
+// WHAT A NEW READER STARTS WITH
+// ------------------------------------------------------------
+// Every judgement switch is off, and the locality domain is the binding domain
+// rather than the governing category. A first-time reader opening the program
+// gets a tree that is drawn and not yet judged; the checks come on as a course
+// reaches them. Nine checks reporting at once on the first tree somebody builds
+// is not a feature, it is noise from principles they have not met.
+//
+// This is a claim about DEFAULTS ONLY. A reader who has set a switch has it
+// stored, and nothing here reaches them.
+{
+  const OFF = [
+    ['BINDING_CHECK_KEY', '条件 A/B/C'], ['PRO_CHECK_KEY', 'PRO 定理'],
+    ['IMPROPER_CHECK_KEY', '不当移位'], ['DFC_CHECK_KEY', '双重填充 COMP'],
+    ['OP_CHECK_KEY', '空算子'], ['SUBJACENCY_CHECK_KEY', 'Subjacency'],
+    ['ISLAND_CHECK_KEY', '孤岛'], ['CED_CHECK_KEY', 'CED'], ['ECP_CHECK_KEY', 'ECP'],
+    ['HMC_CHECK_KEY', '中心语移位限制']
+  ];
+  let stillOn = null;
+  OFF.forEach(function (pair) {
+    const re = new RegExp('getItem\\(' + pair[0] + '\\)[\\s\\S]{0,80}v === \'1\' \\? true : false');
+    if (!re.test(S)) stillOn = pair[1];
+  });
+  t('九个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
+
+  // No switch may be left out of that list without being noticed.
+  const declared = (S.match(/getItem\([A-Z_]*CHECK_KEY\)/g) || []).length;
+  t('没有判定开关落在清单之外' + (declared !== OFF.length ? '（源码里 ' + declared + ' 个）' : ''),
+    declared === OFF.length);
+
+  t('局部域默认是约束域，不是管辖范畴',
+    /if \(v === 'simple' \|\| v === 'gc'\) return v;[\s\S]{0,60}return 'simple';/.test(S));
+
+  // The three Analysis displays were already off and must stay off: they draw a
+  // relation over the tree, which is a lot to meet before being asked for.
+  t('Analysis 的三项显示默认关',
+    ['CCOMMAND_SHOW_KEY', 'MCOMMAND_SHOW_KEY', 'GCDOMAIN_SHOW_KEY'].every(function (k) {
+      return new RegExp('getItem\\(' + k + '\\)[\\s\\S]{0,80}v === \'1\' \\? true : false').test(S);
+    }));
+}
+
+
+// ============================================================
+// COORDINATION
+// ------------------------------------------------------------
+{
+  // The handout writes [&P tiramisu and espresso] flat and leaves the internal
+  // structure open. The head analysis was adopted: first conjunct in the
+  // specifier, `and` as the head, second conjunct as its complement — which is
+  // what the binding asymmetry requires (every man and his wife, but not his
+  // wife and every man) and what keeps coordination from being the one phrase
+  // in the program without a head.
+  t('并列标签表里只有最大投射，没有中心语',
+    /defaults: \['&P', 'ConjP', 'CoordP'\]/.test(S));
+
+  // A coordination answers with its first conjunct's category — but only where
+  // the binding domain asks. A bounding node is read off the written label.
+  t('约束域问范畴时走有效标签',
+    /var plain = effectiveLabelOf\(node\);/.test(S));
+  t('界限节点仍看节点实际标签，不走有效标签',
+    inFunction('isBoundingNode', /var lab = plainLabelOf\(n\);/));
+  // Reporting a Subjacency violation alongside the coordinate structure one
+  // would assert that the CSC follows from Subjacency. The handout says that of
+  // the left branch and pointedly not of coordination.
+  t('并列抽取不额外报 Subjacency（例句树守着计数）',
+    !inFunction('isBoundingNode', /effectiveLabelOf/));
+  t('范畴继承只有一个实现',
+    (S.match(/function effectiveLabelOf\(/g) || []).length === 1);
+}
+
+
+// ============================================================
+// NUMBER KEYS FOR THE HOLDING AREA
+// ------------------------------------------------------------
+{
+  // Reuses toggleSelect rather than selecting for itself. A second selection
+  // mechanism would have to reproduce the cap, the toggle and the order, and
+  // would eventually disagree with the first.
+  t('数字键走既有的 toggleSelect',
+    /if \(!typing && !presentState && \/\^\[1-9\]\$\/\.test\(e\.key\)/.test(S) &&
+    /toggleSelect\(stashOrder\[wanted\]\);/.test(S));
+
+  // Mod+1 already zooms to fit, so the shortcut must not fire with a modifier
+  // held — the two would answer the same press.
+  t('带修饰键时不触发，避免和 Mod+1 缩放相撞',
+    /\/\^\[1-9\]\$\/\.test\(e\.key\) &&\s*\n\s*!e\.ctrlKey && !e\.metaKey && !e\.altKey/.test(S));
+
+  // The numbers must be the ones drawn in the pane, or the reader counts one
+  // thing and presses another.
+  t('编号取自渲染暂存区所用的同一个顺序',
+    /var stashOrder = stashIdsInOrder\(\);/.test(S) &&
+    inFunction('renderStashPane', /\(s \+ 1\) \+ '<\/text>'/));
+  // Past nine there is no key, and a number that looks like a shortcut but is
+  // not would be worse than no number.
+  t('第十项起的编号画得更淡，不假装有快捷键',
+    inFunction('renderStashPane', /s < 9 \? screenInk : screenFaint/));
+
+  t('快捷键写进了帮助键位表', /\['1 – 9', 'help\.k\.stashpick'\]/.test(S) &&
+    S.split("'help.k.stashpick': ").length - 1 === 2);
+}
+
+
+// ============================================================
+// WHICH TREE IS THE MAIN ONE
+// ------------------------------------------------------------
+// It was never recorded, only inferred: the first root that is neither a leaf
+// nor flagged as a holding-area root, in id order. A merge deletes the flag
+// from both inputs and used to set nothing on its output, so a piece assembled
+// inside the holding area came out unflagged — and being older, it won that
+// comparison against a freshly merged root and took the canvas, pushing the
+// merge result into the pane. The two visibly swapped places.
+{
+  // The candidates are program output built from an already-sanitised label,
+  // not reader input, so they are rendered — but through the sanitiser, or
+  // rendering them would be an injection point rather than a display fix.
+  t('候选按钮渲染富文本且经过消毒器',
+    /style="padding:2px 9px;font-size:12\.5px;">' \+ sanitizeRichHtml\(c\) \+ '<\/button>'/.test(S) &&
+    !/c\.replace\(\/&\/g, '&amp;'\)\.replace\(\/</.test(S));
+
+  // Internal merge presses the SAME button rather than merging for itself: a
+  // second implementation would have to keep step with movement, the adjunction
+  // dispatch and the label popup, and would not.
+  t('内部合并分支只是补齐选中并按同一个按钮',
+    inFunction('quickMergeWithMainTree', /selectedIds = \[sel\.id, mainId\];/) &&
+    inFunction('quickMergeWithMainTree', /if \(btnI && !btnI\.disabled\) btnI\.click\(\);/));
+  t('选中树根时给提示而不是静默',
+    inFunction('quickMergeWithMainTree', /if \(sel\.id === mainId\) \{[\s\S]{0,200}notice\.quickMerge\.rootWithItself/));
+  t('只在恰好选中一个时才走内部合并',
+    inFunction('quickMergeWithMainTree', /if \(mainId !== null && selectedIds\.length === 1\)/));
+  t('提示文案两语各一份',
+    S.split("'notice.quickMerge.rootWithItself': ").length - 1 === 2);
+
+  // THREE PLACES ANSWER "WHICH ROOT IS THE MAIN TREE" and they must agree.
+  // findMainTreeId did not skip holding-area roots while render and
+  // stashIdsInOrder did, so one node was the main tree and a holding-area item
+  // at once.
+  t('findMainTreeId 跳过暂存区的根',
+    inFunction('findMainTreeId', /if \(rn && !rn\.isLeaf && !rn\.isStashRoot\) return rootIds\[i\];/));
+  t('孤叶的兜底也看暂存标记',
+    inFunction('findMainTreeId', /rootIds\.length === 1 && nodes\[rootIds\[0\]\] && !nodes\[rootIds\[0\]\]\.isStashRoot/));
+
+  // The notice was searched for in canvasArea and mounted on canvasWrap, so it
+  // was never found: every call built another one, and the single shared timer
+  // meant each new call cancelled the removal of the last. They piled up and
+  // stayed.
+  t('通知在挂载它的容器里查找',
+    inFunction('showNotice', /getElementById\('canvasWrap'\) \|\| document\.body;/) &&
+    !inFunction('showNotice', /canvasArea\) \? canvasArea/));
+
+  // The merge decides from its inputs and then STATES the answer.
+  t('合并按输入决定输出归属',
+    /var mergedIsMain = \(mainBefore === null \|\|\s*\n\s*leftRoot\.id === mainBefore \|\| rightRoot\.id === mainBefore\);/.test(S) &&
+    /if \(mergedIsMain\) setMainTree\(parentId\);\s*\n\s*else nodes\[parentId\]\.isStashRoot = true;/.test(S));
+
+  // Marking every other root keeps exactly one unflagged, so the inference has
+  // a single answer rather than one that depends on when things were built.
+  t('主树身份被写下来，只留一个未标记的根',
+    (S.match(/function setMainTree\(/g) || []).length === 1 &&
+    inFunction('setMainTree', /if \(roots\[i\] === rootId\) delete r\.isStashRoot;/) &&
+    inFunction('setMainTree', /else if \(!r\.isLeaf\) r\.isStashRoot = true;/));
+
+  // An empty canvas is the one case where a merge of two holding-area pieces
+  // should produce the main tree — that is what the shortcut does when there is
+  // nothing to merge into.
+  t('画布为空时，合并结果成为主树', /mainBefore === null \|\|/.test(S));
+}
+
+
+// ============================================================
+// THE HEAD MOVEMENT CONSTRAINT
+// ------------------------------------------------------------
+// Head movement is strictly cyclic. The handout is explicit that this is NOT a
+// primitive: it derives from the ECP, the intervening head being a closer
+// governor that blocks antecedent-government. Nothing new is computed for it.
+{
+  t('HMC 复用恰当管辖，不另立一套',
+    inFunction('checkHMC', /var r = properGovernmentOf\(n\.id, n\.movementGroup\);/) &&
+    (S.match(/function checkHMC\(/g) || []).length === 1);
+
+  // movementKindOf answers null for head movement — the ABSENCE of a type, not
+  // a type — so it cannot be used to select these traces.
+  t('中心语语迹按链上落点识别，不靠 movementKindOf',
+    inFunction('isHeadTrace', /return isSyntacticHead\(m\);/) &&
+    inFunction('checkHMC', /if \(!isHeadTrace\(n\.id\)\) continue;/));
+
+  // It is reported under its own name because the handout teaches it under its
+  // own name, and the message says which principle it follows from.
+  t('单列名目，且文案说明由 ECP 推出',
+    /condition: 'hmc'/.test(S) &&
+    S.split("'movement.violation.hmcBlocked': ").length - 1 === 2 &&
+    S.split("'movement.violation.hmcUngoverned': ").length - 1 === 2);
+
+  // Section 6 opens by dividing locality into impenetrable domains, which
+  // islands are, and intervening categories, which this is. Running it under
+  // the island master switch would file one as the other.
+  t('不受孤岛总开关支配，始终计算',
+    /hmcViolations = checkHMC\(\);\s*\n\s*var reportable = \[\];\s*\n\s*\n\s*if \(islandCheckEnabled\)/.test(S));
+  // Listed with the ECP, since it is the same fact stated twice.
+  // It has its own switch, beside the island one rather than beneath it. Listing
+  // it with the ECP was the first arrangement — it derives from the ECP — but
+  // the ECP entry is a SUB-ITEM of the island master switch, so a reader who
+  // turned islands off saw that entry grey out while head movement went on
+  // being reported. The menu said one thing and the program did another.
+  t('HMC 自有开关，且不挂在孤岛之下',
+    /\(av\.condition === 'hmc' && hmcCheckEnabled\)/.test(S) &&
+    /var HMC_CHECK_KEY = 'merge\.syntaxtree\.hmcCheck\.v1';/.test(S) &&
+    /data-toggle="hmc-check"/.test(S) &&
+    !/menu-dropdown-sub[^"]*" data-toggle="hmc-check"/.test(S));
+  // Drawn and handled inside the same menu function — measured at about 2200
+  // characters apart, which is the span of the menu markup between them, not a
+  // sign of them having drifted into different places.
+  t('菜单项与处理成对',
+    /data-toggle="hmc-check"[\s\S]{0,3000}closest\('\[data-toggle="hmc-check"\]'\)[\s\S]{0,120}setHmcCheckEnabled/.test(S));
+  // The notice never filtered silenced violations. It got away with it because
+  // the island half of the summary tests v.silent for itself; anything reported
+  // OUTSIDE that half went into the plain list with the flag ignored. The HMC
+  // is the first check that is both silenceable and not an island, so switching
+  // it off left it reporting, and its entry displaced the island summary — which
+  // read as islands having stopped working. The engine suites cannot see this:
+  // it is presentation, and they test the verdict.
+  // A silenced violation is not LISTED and does not COUNT, but it still
+  // contributes its island name — the island is what the master switch is
+  // about, and switching a principle off stops it being named as a reason
+  // without the island ceasing to exist. Filtering the whole list at the door
+  // was tried in v250b and took the names with it, so a tree reported one
+  // island where it had named two.
+  t('静默的违规不进列表也不计数',
+    inFunction('updateBindingNotice', /if \(!violations\[si\]\.silent\) shown\.push\(violations\[si\]\);/) &&
+    inFunction('updateBindingNotice', /for \(var k = 0; k < shown\.length; k\+\+\)/) &&
+    !inFunction('updateBindingNotice', /violations = \(violations \|\| \[\]\)\.filter/));
+  t('但静默的违规仍然贡献孤岛名',
+    inFunction('updateBindingNotice', /if \(v\.island && !seenName\[v\.island\]\) \{/) &&
+    !/if \(v\.silent\) continue;[\s\S]{0,120}seenName/.test(S));
+
+  t('干预效应自成一节，与孤岛并列',
+    S.split("'menu.movement.intervention.section': ").length - 1 === 2 &&
+    S.split("'menu.movement.hmcCheck': ").length - 1 === 2);
+
+  // The node carries its own id; the key is only how it is stored. Converting
+  // the key gave NaN under the harness, so this returned nothing and the
+  // intervener half of Relativized Minimality was never exercised by a test.
+  t('干预者查找用节点自身的 id',
+    inFunction('typedInterveners', /var id = nodes\[keys\[i\]\]\.id;/) &&
+    !inFunction('typedInterveners', /parseInt\(keys\[i\], 10\)/));
 }
 
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);

@@ -66,7 +66,32 @@ function scriptBody(html) {
   return m ? m[1] : '';
 }
 
-module.exports = { stripNonCode, scriptBody };
+// THE THEORY SETTINGS, READ OUT OF THE PROGRAM. Every harness used to carry
+// its own copy of this table, so a default changed in one place and three test
+// files went on testing the program as it used to be — a harness with a stale
+// settings table tests something that no longer exists, and it does it
+// silently, which is the worst way for a test to be wrong.
+//
+// Reads the defaults straight off LEXICON_CATEGORIES. A harness that wants a
+// different setting overrides on top of this rather than restating the whole
+// table.
+function lexiconDefaults(html) {
+  const src = scriptBody(html);
+  const i = src.indexOf('var LEXICON_CATEGORIES = [');
+  if (i < 0) throw new Error('LEXICON_CATEGORIES not found');
+  const end = src.indexOf('\n  ];', i);
+  const block = src.slice(i, end);
+  const out = {};
+  const re = /key:\s*'([\w]+)'[\s\S]*?defaults:\s*\[([^\]]*)\]/g;
+  let m;
+  while ((m = re.exec(block)) !== null) {
+    out[m[1]] = (m[2].match(/'([^']*)'/g) || []).map(q => q.slice(1, -1));
+  }
+  if (Object.keys(out).length === 0) throw new Error('no defaults parsed');
+  return out;
+}
+
+module.exports = { stripNonCode, scriptBody, lexiconDefaults };
 
 // Remove comments only, keeping string literals intact — needed where the
 // STRINGS are the data being examined (the i18n dictionaries) but comments

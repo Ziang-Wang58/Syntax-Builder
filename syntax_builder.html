@@ -208,12 +208,19 @@
   }
   .node-color-chip:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
   .node-color-chip.is-on { outline: 2px solid var(--accent); outline-offset: 1px; }
-  /* The wheel sits in the row as one more swatch, so it is sized like one
-     rather than like a form control. */
+  /* The colour wheel, wearing the same conic icon the annotation toolbar uses.
+     The native input is laid over it at zero opacity so the whole swatch is the
+     target and the icon stays the same under every skin. */
   .node-color-wheel {
-    width: 15px; height: 15px; padding: 0; flex: none; cursor: pointer;
+    position: relative; overflow: hidden;
+    width: 15px; height: 15px; flex: none; cursor: pointer;
     border: 0.5px solid var(--line-strong); border-radius: 3px;
-    background: none; margin-left: 3px;
+    margin-left: 3px;
+    background: conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red);
+  }
+  .node-color-wheel input[type="color"] {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; padding: 0; border: none; background: none; cursor: pointer;
   }
   .node-color-wheel:hover,
   .node-color-wheel.is-on { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -249,10 +256,7 @@
     margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--line);
     font-size: 11.5px; color: var(--ink-soft);
   }
-  .fmt-custom-row input[type="color"] {
-    width: 26px; height: 22px; padding: 0; cursor: pointer;
-    border: 0.5px solid var(--line-strong); border-radius: 3px; background: none;
-  }
+
   .format-bar.disabled .fmt-color-btn { pointer-events: none; }
   /* The first chip clears the override rather than setting a colour, so it
      shows the absence of one instead of a colour that could be picked. */
@@ -2112,6 +2116,29 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v251e (2026-08-11) — ABBREVIATIONS ARE SPELLED OUT. The menu offered Check the CED and Check the ECP, which are initials and nothing else; a reader meeting them for the first time has no way in. Both now read as the handout introduces them, full name followed by initials. AND THE BINDING CONDITIONS GET REAL LABELS. The notice said (A), because those violations fell through to the condition field, which holds a single letter — the same fallback that printed a lower-case hmc two builds ago, in a second place nobody had looked. PRO Theorem sitting beside them has had a proper label since it was written. They read Condition A, B and C now. An assertion had to be repointed rather than repaired, and the distinction matters. It banned any parenthesis on the three island sub-items, and what it was written to prevent was each of them repeating the word island under a heading that already says it. Spelling out an abbreviation is not that, so it was banning something it never meant to. It now guards the thing it was for — a sub-item may not repeat its heading — and a second one requires every abbreviation in the menu to carry its full name.');
+  console.log('[Syntax Builder] build v251d (2026-08-11) — THE NOTICE NAMED NO PRINCIPLE while the legend beside it explained one. Reported on a negation tree, where the ECP fires and there is no island anywhere: the notice read one violation and a node name, and the reader had to look at the legend to learn which principle had been violated. A LOCALITY VIOLATION USED TO BE LISTED WITHOUT ITS NAME ON PURPOSE, because the island summary carries the names — Island: wh-island, violates Subjacency, who — and repeating them against every node would say the same thing twice. The assumption underneath was that a locality violation always comes with an island to summarise. It does not: a principle can fire where there is no island, which is the whole reason the ECP moved out of the island section two builds ago. In that case there was nothing left to name it. The list carries the tag whenever the island summary is not being used. The two now read off ONE decision made before either is built, rather than each testing the same condition, so the wording and the list cannot end up describing different shapes of notice.');
+  console.log('[Syntax Builder] build v251c (2026-08-11) — A LONE NODE IN THE HOLDING AREA COULD NOT BE DELETED. Its cross did nothing, and only when it was the only thing in the document. THE SAME DISAGREEMENT AS v248a, in a place that build did not reach. findMainTreeId carries a fallback treating a lone root as the tree on the canvas even when that root is a leaf — added in v248a so that Shift+M has something to merge into on an otherwise empty canvas. render never promotes a leaf. So a single new leaf was drawn in the holding area and reported as the main tree at the same time, and the delete guard, which refuses to remove the main tree, refused to remove it. The guard now asks the question it means to ask. It wants to know whether the node is in the holding area, and what is in the holding area is decided by where render puts things — which is exactly what stashIdsInOrder answers. Asking a second function that answers a slightly different question is what produced the disagreement in the first place. Four cases are executed rather than read: the lone new leaf, the lone leaf carrying the holding-area flag, an ordinary holding-area piece with a tree on the canvas, and the canvas tree itself, which the guard must still refuse. Restoring the old guard fails the first of them.');
+  console.log('[Syntax Builder] build v251b (2026-08-11) — THE NOTICE PRINTED hmc IN LOWER CASE, because there was no label for it and the line fell through to the raw condition field. That field is an internal identifier; a constraint is named by its initials. It has a label now, in both languages, and a gate stops the fallback being reached again. The menu entry spells the abbreviation out — Check the Head Movement Constraint (HMC) — since a reader meeting it for the first time has no way to connect the two. AND THE SECTION HEADINGS NOW COME FROM THE HANDOUT. v251a filed the standalone ECP under a heading called Principles, which I invented to give it somewhere to sit and which appears nowhere in the lecture. Worse than being made up, it put the ECP outside the class the handout assigns it to: section 6 opens by dividing locality conditions into those stated over IMPENETRABLE DOMAINS, which gives island effects and names Subjacency and the CED, and those stated over INTERVENING CATEGORIES, which gives intervention effects and names the ECP and Relativized Minimality. The ECP now sits under Intervention beside the HMC, which is where that sentence puts it, and the invented heading is gone. The menu reads as the two kinds of locality the handout distinguishes. The ECP keeps its second entry among the island explanations, one flag behind both.');
+  console.log('[Syntax Builder] build v251a (2026-08-11) — THE ECP ENTRY UNDER ISLANDS COMES BACK. v251 moved it out to stand on its own, which was more than was asked for and lost something real: the ECP is one of the three accounts of an island and belongs in that list beside Subjacency and the CED. It also rules out super-raising, where there is no island, and belongs outside it. So it appears in both places. ONE FLAG, ONE KEY, ONE SETTER, TWO ENTRIES. Both ticks read the same variable and both presses call the same setter, so turning it on in either place turns it on in the other — which is what makes two entrances tolerable at all. Two that each kept their own state would be far worse than one awkward place, and this is the arrangement the language control already uses. Gated on all three counts, and confirmed by giving the second entry a switch of its own and watching it fail. The entry under Islands greys out with its siblings when the master switch is off, and that is accurate rather than a leftover: what is inactive then is its part in explaining islands, not the principle. The entry under Principles stays live to say so, and the judgement itself is computed either way — which is the change v251 made and this build keeps.');
+  console.log('[Syntax Builder] build v251 (2026-08-11) — THE ECP LEAVES THE ISLAND MENU AND STARTS JUDGING A-MOVEMENT. Reported by the author from a super-raising tree, which the program answered with one violation where the handout gives two. Section 6.2 states both: Condition A, because the trace is not bound in its governing category, and the ECP, because the subject of the intervening clause blocks antecedent-government. Only the first was reported, because checkECP looked at A-bar traces alone — NP-traces were left to Condition A on the grounds that they are its business. They are, and they are the ECP business too. Head traces still go to the HMC, which states the same principle under its own name. NOTHING WAS BUILT FOR THIS. The typed intervener machinery already answered correctly on the reported tree: the antecedent types as A, the intervener is the subject it, antecedent-government fails and names it. Only the filter at the top of checkECP kept it from being asked. Every existing verdict is unchanged — 316 regression checks, 253 corpus, 73 example trees — so widening it produced no false positives. AND THE SWITCH MOVES OUT OF THE ISLAND GROUP. The ECP explains three of the island effects, which is why it sat beneath the island master switch beside Subjacency and the CED; but super-raising is not an island, and computed under that switch the ECP went silent on exactly the cases that have nothing to do with islands. It is a top-level entry now, under Principles, and is computed whether or not islands are on. Subjacency and the CED stay as sub-items, because neither has any life outside an island. Three assertions moved with the code rather than being repaired: the island list no longer contains the ECP, the menu has two sub-items rather than three, and checkECP selects by head-trace rather than by A-bar. Regression 316 to 322.');
+  console.log('[Syntax Builder] build v250c (2026-08-11) — A REGRESSION FROM v250b, REPORTED BY THE AUTHOR: a tree that had named two islands named only one. The fix in v250b filtered silenced violations at the door of the notice, and that was too blunt. THE ISLAND NAMES ARE COLLECTED FROM SILENCED VIOLATIONS ON PURPOSE — the island is what the master switch is about, and a principle switched off stops being named as a reason without the island ceasing to exist. That was a deliberate arrangement with a comment saying so, and removing the violations removed the names with them. The filter belongs where items are built and where they are counted, not at the entrance. A silenced violation now contributes its island name, contributes no item, and is not counted — which is the arrangement the comment described all along. Both halves are gated: one that silenced violations do not appear or count, and one that they still contribute a name, so repairing either direction cannot quietly undo the other. The condition choosing the island summary compares the locality count against the UNFILTERED total, and that is right: it asks whether everything found is a locality effect, which is a question about what was found rather than about what is being shown. Two older assertions moved with the code. One pinned the count as violations.length, which is now shown.length; the other was the v250b gate naming the door filter, which is exactly the thing that had to go. A gate written against a fix rather than against the fact it protects is a gate that has to be rewritten when the fix turns out wrong.');
+  console.log('[Syntax Builder] build v250b (2026-08-11) — THREE FAULTS IN THE HEAD MOVEMENT CONSTRAINT, all shipped in v250, all found from a reported tree rather than by reading. IT REPORTED WITH ITS SWITCH OFF, and the same fault made the island summary look broken. The notice has two halves: locality violations get the island summary, which tests v.silent for itself, and everything else goes into a plain list which does not. Until now the only things in that plain list were the binding conditions, none of which can be silenced, so the omission never showed. The HMC is the first check that is both silenceable and not an island, so it walked straight through — and its entry in the plain list displaced the island summary, which is why islands appeared to have stopped working. The notice filters silenced violations at the door now, the way the markers always have; a case for hmc in each of the two tests would have left the next such check to find the same hole. IT FIRED ON GRAMMATICAL HEAD MOVEMENT. A head that has adjoined to another is a daughter of a complex X-zero whose only sister is its host, so on a plain reading of c-command it commands nothing but that host — never its own trace. Every head movement therefore failed antecedent-government. It commands from the complex head it is now part of, which is what makes the handout account of (39c) mean anything: that movement fails BECAUSE could intervenes, which presupposes it would otherwise have succeeded. AND THEN THE HOST ITSELF COUNTED AS AN INTERVENER, since it commands from that same position. Nothing inside the complex head the antecedent moved TO can stand between it and its trace. WHY THE TESTS MISSED ALL THIS: the v250 cases wrote the raised head AS the C, flat, where the handout brackets it inside a complex head — [C0 [I0 could] [C0 Q]] — which is also what the program builds. The pair is now tested both ways, along with the V-to-v raising a vP shell needs. Regression 312 to 316. The notice fault is invisible to those suites, being presentation rather than verdict, and is gated separately.');
+  console.log('[Syntax Builder] build v250a (2026-08-11) — THE HEAD MOVEMENT CONSTRAINT GETS ITS OWN SWITCH, in the Movement menu under a section of its own beside the island one. v250 listed it with the ECP on the reasoning that it derives from the ECP, and that was wrong for a reason only visible in the menu: the ECP entry is a SUB-ITEM of the island master switch. Turning islands off greyed that entry out while head movement went on being reported, so the menu said one thing and the program did another. THE SECTION IS THE POINT, not just the switch. Section 6 of the handout opens by dividing locality in two — impenetrable domains, which is what islands are, and intervening categories, which is what this is — and the menu now shows that division instead of filing an intervention effect under a domain effect. Default off, like every other judgement switch since v243, and registered in the key table as a verdict key that the menu reset restores. The inventory gate counts ten switches now rather than nine, which is how a switch added without being classified gets noticed. Verified by evaluating the listing test across the switch combinations rather than by reading it: with every island switch off and this one on the constraint is still reported, and with the island switches on and this one off it is not. Both directions of the old coupling were put back to confirm the gate catches them.');
+  console.log('[Syntax Builder] build v250 (2026-08-11) — THE HEAD MOVEMENT CONSTRAINT, from section 6.1. Head movement is strictly cyclic: a head may not move over another head. The handout is explicit that this is NOT a primitive, so nothing new is computed for it — it asks properGovernmentOf exactly what the ECP asks, of exactly the traces the ECP declined to look at, and the intervening head blocks antecedent-government by being the closer governor. The lecture minimal pair comes out right: Could you have done such a thing passes, and Have you could done such a thing reports one violation NAMING could as the blocker. IT IS REPORTED UNDER ITS OWN NAME because the handout teaches it under its own name, and the message says which principle it follows from rather than leaving the two looking unrelated. It does NOT get a switch of its own: it is listed with the ECP, since turning that off should turn off both statements of one fact. AND IT IS NOT AN ISLAND. Section 6 opens by dividing locality into impenetrable domains, which islands are, and intervening categories, which this is — so it runs outside the island master switch, and a tree with head movement and no islands in it is still judged on it. A head trace is recognised by what the chain lands in rather than by its own label, since movementKindOf answers null for head movement — the absence of a type, not a type — and cannot select these. THE ASSERTIONS CAUGHT TWO DESIGN MISTAKES BEFORE THE TESTS DID. Putting checkHMC behind the ECP switch broke the rule that a sub-switch decides what is LISTED and never what is COMPUTED; putting it in the island list broke the rule that the four island checks all run under the master switch. Both were repaired rather than argued with. A LONGER-STANDING FAULT SURFACED ON THE WAY. typedInterveners read node ids by converting the storage KEY with parseInt. In the program ids are numbers so it worked; in the harness they are strings, so it produced NaN, every comparison failed, and the function silently returned no interveners at all. The intervener half of Relativized Minimality had therefore never been exercised by a test — the only two checks touching blockerId both assert it is null, which an empty list satisfies just as well. It reads the id off the node now. Regression goes from 304 to 312, and the new checks include the first one that has ever asserted a blocker is correctly named.');
+  console.log('[Syntax Builder] build v249a (2026-08-11) — AN ITALICISED HEAD WAS PROPOSED BACK AS ITS OWN MARKUP. Merging a node labelled with an italic little v offered a candidate reading as the literal tag string followed by a prime, which looks like the label prediction having broken. IT HAD NOT: suggestProjectLabel was written for rich labels and gets this right — it strips the tags to work out the bar level and keeps them on the way out, so an italic v proposes an italic v-prime and then an italic vP. That was checked before anything was changed, and it is why nothing in the prediction moved. The fault was one line further on: the candidate buttons escaped the markup, so the tags were displayed instead of applied. The label field beside them never did, which is why the two disagreed about the same string. THE ESCAPING WAS THE RIGHT INSTINCT IN THE WRONG PLACE. Escaping guards against reader input, and these candidates are not that — they are built by the program from a label that has already passed sanitizeRichHtml, so the markup in them is the markup the reader applied. They are rendered now, and passed through the sanitiser again rather than trusted outright, since that function is what decides what may appear in a label anywhere else. Both halves are gated together: a gate on rendering alone would have been satisfied by dropping the sanitiser, which would turn a display fix into an injection point. Confirmed in both directions, and the sanitiser was exercised on an img with an onerror and on a script tag to see them come back empty.');
+  console.log('[Syntax Builder] build v249 (2026-08-11) — SHIFT+M DOES INTERNAL MERGE. One node selected inside the tree and it merges with the top of the tree, which is movement. Until now the selection was ignored outright when it pointed inside the tree: selecting a node and pressing this merged holding-area piece 1 instead, so the key answered a question nobody had asked. IT BUILDS NO MERGE OF ITS OWN. It fills in the second half of the selection and presses the same button a reader would, so movement, the adjunction dispatch and the label popup behave exactly as they do by hand. A separate path would have been a second implementation of internal merge to keep in step with the first, and it would not have stayed in step. Gated. THE RISK IN THIS SHORTCUT IS NOT WHAT IT DOES BUT WHEN, since three behaviours now share one key, so every branch is decided by running the real functions over a real tree rather than by reading them. Inside the tree wins over the holding area, which is what selecting something in the tree means. TWO selected does not trigger it — that is what plain Merge is for, and hijacking it would have been the obvious way to break this. Nothing selected still takes holding-area piece 1, and an empty canvas still joins two pieces. Selecting the root gets a notice rather than silence: there is nothing above the top of a tree to merge with, and a shortcut that does nothing is indistinguishable from one that is not bound — the same reasoning that changed the fallback in v247a. STILL ODD AND NOT CHANGED HERE: with two nodes selected the key ignores both and merges holding-area piece 1. That was true before this build and remains true; it is a separate decision about what two selections should mean to a shortcut that takes one.');
+  console.log('[Syntax Builder] build v248a (2026-08-11) — TWO FAULTS, BOTH FOUND BY RUNNING THE REPORTED FILE THROUGH THE FUNCTIONS RATHER THAN BY READING THEM. SHIFT+M REFUSED TO WORK on a perfectly ordinary holding area, and the reason was that three places answer the question of which root is the main tree and one of them answered differently. render and stashIdsInOrder skip roots flagged as holding-area items; findMainTreeId did not. A piece sent to the holding area was therefore drawn in the pane, counted as a holding-area item, and reported as the main tree all at once — so the shortcut found that the piece it meant to merge and the tree it meant to merge into were the same node, declined, and explained itself. The explanation read as the shortcut being broken by a holding area it ought to have handled, which is what was reported. The rule is stated once now and the lone-leaf fallback follows it too: a leaf on the canvas is something to merge into, a leaf deliberately put in the holding area is not. THE NOTICE NEVER LEFT AND PILED UP. It is mounted on canvasWrap and was looked for in canvasArea, which is a child of it — so the search never found the notice already on screen and every call built another. There is one shared removal timer, so each new call cancelled the removal of the previous element: the older notices lost their timer and stayed for good. It is now looked for where it is mounted. Three calls in a row leave one element showing the newest message, which is executed rather than asserted about. Both are gated, and both gates were confirmed by putting the fault back.');
+  console.log('[Syntax Builder] build v248 (2026-08-11) — THE CANVAS TREE AND A HOLDING-AREA PIECE COULD SWAP PLACES. Reported as happening on a merge into the canvas tree; it in fact happened one step earlier, the moment a holding-area piece was edited by merging something into it. WHICH ROOT IS THE MAIN TREE WAS NEVER RECORDED, only worked out afresh each time: the first root that is neither a leaf nor flagged as a holding-area root, in id order. That inference is sound only while every holding-area root carries the flag, and a merge deleted the flag from BOTH its inputs and set nothing on its output. So a piece assembled inside the holding area came out unflagged, and being older it beat any freshly merged root — a merge always produces the highest id — and took the canvas, pushing the merge result into the pane. A merge now decides from its inputs and states the answer: if either input was the main tree, or there was no main tree at all, the result becomes the main tree and every other root is marked; otherwise the result is marked as a holding-area root. Exactly one root is left unmarked, so the inference has one answer instead of an answer about when things were built. FOUND BY REPRODUCING IT OUTSIDE THE BROWSER rather than by reading. Two guesses at the sequence were wrong and both were checked before being believed: with the flag present the OLD code behaved correctly, which is what ruled out the first account and pointed at the flag being lost rather than misread. The reproduction is now a gate that runs the merge over a real holding area — restoring the old behaviour reports five failures.');
+  console.log('[Syntax Builder] build v247a (2026-08-11) — SHIFT+M FOLLOWS THE SELECTION, and falls back to piece 1 rather than giving up. It already preferred a selected piece; what it did with none selected was answer nothing unless the holding area happened to hold exactly one. That was a deliberate refusal to guess, and it was wrong for a reason that only became visible once the pieces were numbered: a shortcut that does nothing is indistinguishable from one that is not bound, and piece 1 is not a guess — it is the one the reader can already name, because the pane has been printing that number in the corner all along. The regression check that recorded the old refusal was rewritten rather than repaired: a default is a promise and the promise changed. A SECOND CHANGE THAT WAS NOT ASKED FOR AND IS WORTH NAMING: the scan for a selected piece went in PANE order and now goes in SELECTION order. With one piece selected the two agree, so it never showed; the number keys added in v247 make holding two pieces easy, and everywhere else in the program the order they were chosen in is what Merge reads to decide which goes on the left. One shortcut reading the pane instead would have been a quiet inconsistency. Gated. The Help entry said the shortcut merged the holding area into the tree, which was true of neither the old behaviour nor the new one precisely enough to be useful. It now says which piece it takes.');
+  console.log('[Syntax Builder] build v247 (2026-08-11) — 1 TO 9 SELECT AND DESELECT ITEMS IN THE HOLDING AREA. Building a tree in pieces means reaching for the same two of them over and over, and the holding area is the one list in the program where that happens, so it is the one worth a number key. IT ADDS NO NEW IDEA OF WHAT SELECTION IS. The key calls the same toggleSelect a click calls, which already toggles, already holds at most two, and already keeps them in the order they were chosen — which is the order Merge reads to decide which piece goes on the left. A second selection path would have had to reproduce all three and would have disagreed with the first eventually. All three are now executed against the real function rather than read: pressing twice deselects, a third press displaces the earliest, and the order is the order of pressing rather than the order of the pane. The numbers were already drawn in the corner of each card as a count; the first nine are now inked a shade stronger, because past nine there is no key and a number that looks like a shortcut without being one is worse than no number at all. They come from stashIdsInOrder, the same order the pane draws in, so what is counted on screen is what is pressed. MODIFIERS ARE EXCLUDED, and not as a formality: Mod+1 already zooms to fit, so without that guard one press would have two answers. Gated, and confirmed by removing the guard. The shortcut is listed in Help, since one that has to be discovered by accident is one most readers never find.');
+  console.log('[Syntax Builder] build v246a (2026-08-11) — THE CATEGORY A COORDINATION INHERITS NOW WORKS FOR ANY LABEL, not just the three built in. The skip that steps over the head and the bar level was a hard-coded test for three spellings, so a coordination label a reader added themselves answered with its own bar level instead of its first conjunct. The skeleton is derived from the registered labels — strip the trailing P off each phrase label and that is the stem its head and bar level are written with — so a notation nobody anticipated behaves like the built-in three. Verified across all four labels in both child orders. AND THE HARNESSES STOP CARRYING THEIR OWN COPY OF THE THEORY SETTINGS. There were FIVE copies across three files, and the previous build had already missed two of them because they were spelled without spaces. A harness with a stale settings table tests the program as it used to be, and it does so silently, which is the worst way for a test to be wrong. The settings are read out of LEXICON_CATEGORIES now; a harness wanting a different value overrides on top instead of restating the table. The gate that used to guard this required every setting key to APPEAR in each harness file. That caught an omission but never a stale value, and it became an obstacle the moment the copies were replaced by a read — it failed on the fix. It now holds the stronger property: no harness restates the table and each one reads it. The guarantee moved from checked to structural, which is the better place for it. Confirmed the way it should be: changing ONE default in the program and touching no test file, after which fifteen example trees report a changed verdict. Before this, that change was swallowed in silence.');
+  console.log('[Syntax Builder] build v246 (2026-08-11) — COORDINATION GETS A HEAD. The handout writes the coordinate structure flat and leaves its internal shape open, so it was decided rather than found: first conjunct in the specifier, the conjunction as the head, second conjunct as its complement. What settles it is the binding asymmetry — every man and his wife against the ungrammatical his wife and every man — which needs the first conjunct to c-command the second and which a flat structure cannot give. It also stops coordination being the one phrase in this program without a head, and the government, c-command and barrier machinery all assume one. THE BARE AMPERSAND LEAVES THE LABEL LIST. It sat there harmlessly while a coordination was drawn flat; with the conjunction as the head it carries that label, and the walk that asks which conjunct a position sits in stops at the first coordination node above it — so it would have stopped at the head and read the head as the coordination itself. A head is not a phrase. WHAT AN AMPERSAND PHRASE COUNTS AS is the part with teeth. By projection it is an &P and nothing else, yet a coordination of DPs is selected, theta-marked and agreed with as a DP. The rule adopted is the usual one — the coordination takes the category of its FIRST conjunct — and it is CONFINED TO THE BINDING DOMAIN. A bounding node is still read off the label written on the node. That confinement is not fussiness: letting a coordination of DPs bound made extraction from a coordinate structure cross two bounding nodes, so the program reported a Subjacency violation alongside the coordinate structure one, which asserts that the coordinate structure constraint FOLLOWS from Subjacency. The handout says exactly that of the left branch and pointedly does not say it here. It would also bound across-the-board extraction, which is grammatical. The example tree caught the change as a violation count going from one to two before anything was decided. The harnesses each carry their own list of engine functions and their own copy of the lexicon, and both had to follow — a harness with a stale settings table tests something the program no longer is, which this project has been bitten by before.');
+  console.log('[Syntax Builder] build v245a (2026-08-10) — TWO CONSISTENCIES. Preferences was the only dialog that closed on a click on its backdrop, so a stray click beside it threw away whichever pane was open while the same click did nothing to Theory settings. It behaves like the others now: Escape and the close buttons, nothing else. The gate is on the SETTINGS dialogs rather than on all of them: a dialog being read can be dismissed with a stray click and nothing is lost, while one where settings are being changed and panes navigated must not vanish from under the reader. Help and the small include-annotations confirmation still close on their backdrop, which is right for what they are. The first version of that gate said no dialog anywhere, failed on those two, and was narrowed to the rule actually chosen — a gate asserting more than was decided is a gate that will be switched off later. AND THE ENGLISH IS AMERICAN THROUGHOUT THE INTERFACE. It had drifted into a mixture — colour beside color, labelled beside labeled, analysing beside analysis — and mixed spelling in one interface reads as carelessness in a tool meant for linguists, which is worse than either convention applied consistently. Twelve strings changed. A gate in the i18n check holds the English values to American spelling and names the word it wants, so the next drift is caught at the point it is written rather than noticed months later. ONLY THE VALUES ARE CHECKED. Key names are internal identifiers and are not renamed for spelling: view.traceStyle.grey keeps its name while the label a reader sees now says Gray. Comments and the accumulated change notes are not revised — they are a record, the volume is large and nobody reads them for spelling — but new ones follow the rule, which is written into CLAUDE.md and into the technical spec rather than left to memory.');
+  console.log('[Syntax Builder] build v245 (2026-08-10) — SETTING A DEFAULT COLOUR NOW DOES SOMETHING. It was split across two controls: Preferences said what a NEW tree would start with, and a Tree menu entry set the tree in front of you. Both worked as designed and the design was wrong — a reader sets a default, looks at the tree, and sees nothing change, which is indistinguishable from a control that does not work. There is one control now, in Preferences, and it sets both. The Tree menu entry and its dialog are gone; drawing and handling left together, which is the fault v233g shipped by leaving a handler behind. A SECOND FAULT UNDERNEATH IT: the stored default was read only inside newDocument, and a blank canvas at startup does not go through newDocument. So on a browser opening the program for the first time — the one case the setting exists for — it was never read at all. Both places that begin a blank tree now call one seeding function, and a gate counts its call sites. WHAT DID NOT CHANGE is the reason these colours live in the document rather than with the skin: they are part of what a tree says, they travel with the file and they export. The stored default is still read only where a BLANK tree begins, never when a file is opened, or opening a tree belonging to someone else would restyle it — confirmed by making it do exactly that and watching two gates fail. Seven assertions were rewritten rather than repaired. They described an arrangement with two controls, and the arrangement is what changed; what they now hold is that there is exactly one, and that one setting reaches both the current tree and the stored default.');
+  console.log('[Syntax Builder] build v244a (2026-08-10) — TEXT COLOUR NOW OFFERS THE SAME SIX COLOURS THE ANNOTATION TOOLBAR DOES, in the same order, behind the same conic-gradient icon for the custom picker. Text and a drawn shape get marked for the same reasons and often in the same figure, so two palettes meant a highlight on a word and a box drawn around it could not be made to match — and a reader had to learn two controls that did one job. Gated in both directions: the two palettes must be the same set, and the wheel icon must be the same icon. The measured palette that this replaces was derived for contrast under every skin and separation from the analytic colours. That derivation is gone with it, and the annotation palette carries the same exposure it always has: its values are absolute, stored in the document, and the paper ink among them is hard to see on the dark skin. The legend names every analytic colour on the canvas, which was the argument for dropping the checker in the first place. The custom picker keeps its native input, now laid at zero opacity over the icon so the whole swatch is the target and the icon looks the same under every skin. Checked by running rather than reading: the selected mark still lands on each preset in turn, on the wheel for a colour outside the set, and back on the default when cleared — the markup under it changed from an input to a span wrapping one, which is exactly the sort of change that silently breaks a lookup.');
+  console.log('[Syntax Builder] build v244 (2026-08-10) — RESTORE DEFAULTS BECOMES TWO BUTTONS. Restore appearance takes the skin, the language and the new-document colours; restore menu settings takes everything the top menus write, INCLUDING which checks run. Splitting them is what makes the second one possible: the first must never be able to change a judgement, and until now that guarantee could only be kept by leaving the judgement switches unresettable from anywhere. A second button is the answer rather than a widening of the first. The registry gains a reset group per key, so which button touches what is declared beside the key rather than worked out from its kind — the two do not coincide. Projection mode is a claim about the grammar and is set from the Tree menu, so it belongs to the menu group; the special lexicon belongs to Theory settings, which is not a menu, and is reset from neither. The tree is reset from neither. Both boundaries are gated, and a key added with no reset group at all is reported rather than silently joining nothing. Each button arms separately, so confirming one cannot be mistaken for confirming the other. Both still work by removing keys and reopening, which keeps every default in one place — the loaders — rather than copied into a reset function that would go stale. THE ASSERTION PARSER GOT IT WRONG FIRST: it read key and kind and not the new field, so every entry came back ungrouped and three checks failed against a correct registry. Fixed in the check, not in the program.');
+  console.log('[Syntax Builder] build v243 (2026-08-10) — A NEW READER NOW STARTS WITH EVERY JUDGEMENT SWITCH OFF. All nine of them — Conditions A/B/C, the PRO theorem, improper movement, the doubly-filled COMP filter, the empty operator, Subjacency, islands, the CED and the ECP — were on, so the first tree anybody built was reported against nine principles at once, most of which a course has not reached. That is not a feature; it is noise from principles the reader has not met, and it teaches them to ignore what the program says. The checks come on as a course reaches them. The three Analysis displays were already off and stay off, for the same reason: each draws a relation over the tree. THE LOCALITY DOMAIN NOW DEFAULTS TO THE BINDING DOMAIN rather than the governing category. Both remain available and neither is presented as the correct one; the question is only which a reader meets first, and the binding domain is the simpler statement and the one a course reaches first. THIS IS A CLAIM ABOUT DEFAULTS AND NOTHING ELSE. A reader who has ever set one of these has it stored, and none of this reaches them. No judgement changed: the engine is untouched, and what a check reports when it is on is exactly what it reported before. Four assertions pinned the old defaults and were repointed rather than repaired — a default is a promise, and the promise changed. They are now backed by one that checks all nine as a SET and by another that counts the switches in the source against the list, so a tenth check added later cannot quietly default to on by being left out of the list. Confirmed by adding one. The harnesses were checked before any of this: they pass these flags in explicitly rather than reading the defaults, which is what a harness should do and what kept the corpus and the regression suite honest across the change.');
   console.log('[Syntax Builder] build v242b (2026-08-10) — THE SELECTED MARK NOW LANDS WHERE IT SHOULD, and the reason it did not is worth stating plainly: the palette was written in upper case, and every comparison against it goes through the normaliser, which lower-cases. So it matched exactly one entry — 917846, the only one with no letters in it — and choosing any other preset moved the mark onto the wheel, as though a custom colour had been picked. The palette is lower case now, both sides of every comparison are normalised so a value written by an older build still matches, and a gate holds the palette to lower case. A set of values that is compared but not normalised is a trap; normalising the values themselves removes the chance to forget. THE OTHER HALF was the wheel leaving the mark on the default. The row is deliberately not rebuilt while the wheel is in use, since rebuilding destroys the input being dragged — but that meant the mark stayed where it was and the reader was told they had chosen nothing. Classes are moved instead, which touches no element the pointer is inside. BOTH FAULTS WERE ONLY VISIBLE BY LOOKING, which is the kind this container cannot see, so they are now executed rather than read: every swatch in the row is rendered and then selected in turn, and the gate checks where the mark landed each time. Putting the upper-case palette back reports which colour broke. That is the third fault in this feature that a reading check could not have caught and a running one does.');
   console.log('[Syntax Builder] build v242a (2026-08-10) — A COLOUR WHEEL ON THE TWO DEFAULT-COLOUR ROWS. It goes into the shared row builder, so Preferences and the per-tree defaults under Tree get it together and cannot end up disagreeing about whether a colour outside the six presets can be chosen at all. The wheel doubles as the indicator for such a colour: it shows it and carries the selected outline, so the row can always say what is currently set. A CUSTOM COLOUR WOULD HAVE BEEN THROWN AWAY ON RELOAD. The loader tested membership of the presets rather than validity, so anything off the wheel came back as nothing and the preference appeared to have forgotten it. It validates instead: any plain hex is accepted and normalised, and everything else is refused, so a stray value still cannot reach the stylesheet or the SVG. The validator is executed against its cases rather than asserted about. The wheel reports through input, which fires on every movement of the pointer, so the row is not redrawn on each one — redrawing destroys the input being dragged, which is exactly what the format bar shipped with in v240. For the per-tree colours a drag is one change rather than dozens, so the history entry is taken when the picker closes. THE NEW GATE GOT ITSELF WRONG FIRST, and in the worst way a gate can: it declared the name of the function it was about to lift and then evaluated a function of that name, which is a redeclaration, which throws. The throw was caught and the function replaced with a stub, so three real assertions failed against a correct file while the assertion checking that the function existed passed. A check that reports a fault in the program when the fault is in the check is worse than no check. It builds the function with Function now and pre-declares nothing, and both directions were confirmed: clean file all green, the old discard-the-colour bug put back reports failures.');
   console.log('[Syntax Builder] build v242 (2026-08-10) — PREFERENCES GETS A SIDEBAR, the same shape as Theory settings. It had grown from one skin choice to four panes worth of material in a single scrolling column, and a column reaches a point where a reader has to read all of it to find any of it. Appearance, New documents, Interface, Restore defaults. THE PANES ARE DECLARED, NOT WRITTEN OUT — one list, one entry each — so adding a fifth is an entry rather than an edit in three places, and a pane cannot be half added with a name and no content or content and no way to reach it. Gated. Nothing moved in or out of the dialog and nothing changed about what any setting does. The line it exists to hold is unchanged too: Theory settings say what the grammar is, Preferences says what the program looks like and remembers, and nothing reachable from here can alter what a tree is judged to violate — the gate on the reset set still holds every judgement key out of it. One assertion moved with the code rather than being repaired: it pinned the redraw call by name, and the redraw split into a nav half and a detail half when the sidebar arrived. What it exists to guard is that Restore defaults takes two presses, which it still does.');
@@ -2569,8 +2596,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'prefs.appearance': 'Appearance',
       'prefs.interface': 'Interface',
       'prefs.reset': 'Restore defaults',
-      'prefs.reset.note': 'Appearance and interaction only; the program reopens. Your tree, theory settings and checks are untouched.',
-      'prefs.reset.button': 'Restore defaults',
+      'prefs.reset.appearance': 'Restore appearance',
+      'prefs.reset.appearance.what': 'Skin, language, new-document colors.',
+      'prefs.reset.menu': 'Restore menu settings',
+      'prefs.reset.menu.what': 'Everything set from the top menus, including which checks run.',
       'prefs.reset.confirm': 'Confirm restore',
       'prefs.reset.unsafe': 'The tree could not be saved, so nothing was reset. Save the file first.',
       'view.theme.paper': 'Paper',
@@ -2581,7 +2610,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'view.traceStyle.strikethrough': 'Strikethrough — X̶P̶ᵢ',
       'view.traceStyle.angle': 'Angle brackets — ⟨XP⟩ᵢ',
       'view.traceStyle.t': 'Trace letter — tᵢ',
-      'view.traceStyle.grey': 'Grey — XPᵢ',
+      'view.traceStyle.grey': 'Gray — XPᵢ',
       'view.traceStyle.plain': 'Plain — XPᵢ',
       'view.zoom': 'Zoom',
       'view.zoom.in': 'Zoom in', 'view.zoom.out': 'Zoom out',
@@ -2711,7 +2740,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.nonfiniteT.desc': 'Words in this list are treated as non-finite T.',
       'lexicon.nonfiniteT.ph': 'e.g. to',
       'lexicon.boundingNodes.name': 'Bounding nodes',
-      'lexicon.boundingNodes.desc': 'Movement may not cross more than one of these in a single step. Which nodes bound is a parameter and languages differ, so edit the list to describe the language you are analysing. Matched on the whole label: NP does not also match N-bar. Layers of one projection count once, so a DP with an NP inside it is a single bounding node.',
+      'lexicon.boundingNodes.desc': 'Movement may not cross more than one of these in a single step. Which nodes bound is a parameter and languages differ, so edit the list to describe the language you are analyzing. Matched on the whole label: NP does not also match N-bar. Layers of one projection count once, so a DP with an NP inside it is a single bounding node.',
       'lexicon.boundingNodes.ph': 'e.g. TP',
       'lexicon.bindingLabels.name': 'Bindable labels',
       'lexicon.abarHeads.name': 'A-bar heads',
@@ -2754,6 +2783,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'ccommand.notice.none': '{word} c-commands nothing (it has no sister).',
       'binding.violation.trace': 'Condition A: the NP-trace is not bound in its {domain} — its antecedent lies outside that domain.',
       'binding.violation.pro': 'PRO Theorem: PRO must be ungoverned, but this position is governed by {gov}.',
+      'binding.tag.conditionA': 'Condition A',
+      'binding.tag.conditionB': 'Condition B',
+      'binding.tag.conditionC': 'Condition C',
       'binding.tag.pro': 'PRO Theorem',
       'movement.tag.improper': 'Improper movement',
       'movement.tag.dfc': 'Doubly filled COMP',
@@ -2768,12 +2800,17 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.island.complexNPComplement': 'complex NP, complement clause of a noun',
       'movement.island.subjectIsland': 'subject island',
       'movement.island.adjunctIsland': 'adjunct island',
+      'movement.tag.hmc': 'HMC',
       'movement.tag.ecp': 'ECP',
       'movement.tag.ced': 'CED',
-      'menu.movement.cedCheck': 'Check the CED',
+      'menu.movement.cedCheck': 'Check the Condition on Extraction Domain (CED)',
       'movement.violation.cedSpecifier': 'CED: nothing may be extracted from {blocker}, which sits in a specifier position. A domain has to be properly governed to be extracted from, and a specifier is not. This is what makes a strong island strong: the object comes out no better than the subject or the adjunct.',
       'movement.violation.cedAdjunct': 'CED: nothing may be extracted from {blocker}, which is adjoined. A domain has to be properly governed to be extracted from, and an adjunct is not. This is what makes a strong island strong: the object comes out no better than the subject or the adjunct.',
-      'menu.movement.ecpCheck': 'Check the ECP',
+      'menu.movement.ecpCheck': 'Check the Empty Category Principle (ECP)',
+      'menu.movement.intervention.section': 'Intervention',
+      'menu.movement.hmcCheck': 'Check the Head Movement Constraint (HMC)',
+      'movement.violation.hmcBlocked': 'Head Movement Constraint: a head may not move over another head. {blocker} intervenes between this head trace and its antecedent, and being a head it is the closer governor, so it blocks antecedent-government. The HMC is not a primitive — this is the ECP, stated over head movement.',
+      'movement.violation.hmcUngoverned': 'Head Movement Constraint: this head trace is not properly governed. A head position is not the complement of anything, so nothing theta-governs it, and its antecedent does not govern it either. The HMC is not a primitive — this is the ECP, stated over head movement.',
       'movement.violation.ecpBlocked': 'ECP: this trace is neither theta-governed nor antecedent-governed. It is not the complement of a head, so no head theta-governs it, and {blocker} stands between it and its antecedent — an intervener of the same kind, which is what Relativized Minimality lets block.',
       'movement.violation.ecpUngoverned': 'ECP: this trace is neither theta-governed nor antecedent-governed. It is not the complement of a head, so no head theta-governs it, and its antecedent does not c-command it from close enough to govern it.',
       'movement.island.leftBranch': 'Left Branch Condition',
@@ -2808,7 +2845,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'island.notice.sep': ', ',
       'binding.notice.one': '1 violation — {list}',
       'binding.notice.many': '{n} violations — {list}',
-      'binding.notice.pending': '{n} constituent(s) are still unlabelled (?), so the checks are suspended.',
+      'binding.notice.pending': '{n} constituent(s) are still unlabeled (?), so the checks are suspended.',
       'menu.help': 'Help',
       'help.title': 'Help',
       'help.start.title': 'Getting started',
@@ -2820,7 +2857,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.keys.title': 'Keys',
       'help.keys.build': 'Building',
       'help.k.node': 'New node', 'help.k.merge': 'Merge selected two', 'help.k.project': 'Project selected',
-      'help.k.quickmerge': 'Merge holding area into tree, or join its first two pieces when the canvas is empty',
+      'help.k.quickmerge': 'With one node inside the tree selected, merges it with the top of the tree. Otherwise merges the selected holding-area piece, or piece 1 if none is selected. With an empty canvas it joins two pieces instead',
+      'help.k.stashpick': 'Select the numbered piece in the holding area; press again to deselect. Two at most, and Merge follows the order you pressed',
+      'notice.quickMerge.rootWithItself': 'That is the top of the tree, so there is nothing above it to merge with. Select a node inside the tree instead.',
       'notice.quickMerge.unavailable': 'With a tree on the canvas this merges one holding-area piece into it; select which one if there is more than one. With nothing on the canvas it joins the first two pieces in the holding area, so it needs at least two.',
       'help.keys.view': 'View',
       'help.k.zin': 'Zoom in', 'help.k.zout': 'Zoom out',
@@ -2839,7 +2878,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.k.next': 'Next step', 'help.k.prev': 'Previous step',
       'help.k.restart': 'Restart', 'help.k.autoplay': 'Play / pause', 'help.k.replay': 'Replay last movement',
       'help.about.title': 'About',
-      'help.about.body': '<p><b>Syntax Builder</b> — a tool for building and analysing syntactic structure.</p><p>Single self-contained HTML file: no installation, no network, nothing leaves the browser. Trees are saved as files you control; settings live in this browser\'s local storage.</p><p style="margin-top:14px;">Developed by Ziang Wang.<br>Contact: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
+      'help.about.body': '<p><b>Syntax Builder</b> — a tool for building and analyzing syntactic structure.</p><p>Single self-contained HTML file: no installation, no network, nothing leaves the browser. Trees are saved as files you control; settings live in this browser\'s local storage.</p><p style="margin-top:14px;">Developed by Ziang Wang.<br>Contact: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
 
       'doc.untitled': 'Untitled tree',
       // toolbar buttons
@@ -2940,8 +2979,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'file.exportSVG': 'Export as SVG',
       'file.exportPDF': 'Export as PDF',
       'file.exportBrackets': 'Export as labeled brackets…',
-      'file.importBrackets': 'Import from labelled brackets',
-      'brackets.import.title': 'Import from labelled brackets',
+      'file.importBrackets': 'Import from labeled brackets',
+      'brackets.import.title': 'Import from labeled brackets',
       'brackets.import.hint': 'Each constituent goes in its own bracket with its category, as in [DP John]. Text left outside one becomes a ? placeholder.',
       'brackets.import.caution': 'The import builds what the brackets state and nothing more. What the notation leaves to the reader — the category of a word, which daughter is the head, how an unbracketed string divides — has to be written out, and subscripts lost in copying cannot be recovered. Check the tree against your source before drawing conclusions from it.',
       'brackets.import.fixSubscripts': 'Write the {n} subscript(s) out',
@@ -2950,14 +2989,14 @@ document.addEventListener('DOMContentLoaded', function() {
       'brackets.import.err.elidedBarLevel.many': '{n} nodes write a specifier, a head and a complement on one level, with the bar level left out: {list}. They can be put back — see the button below.',
       'brackets.import.err.elidedBarLevel': 'The node {label} has three daughters: a specifier, a head and a complement written on one level, with the {bar} layer left out as papers usually leave it. It can be put back — see the button below.',
       'brackets.import.warn.traceInRun': 'A run of text begins with the trace {text}, so its bracket writes a specifier, a head and a complement on one level. A trace is a constituent on its own, so it can be cut out and the bar level put back — see the button below.',
-      'brackets.import.warn.proInRun': 'A clause bracket begins with PRO followed by the rest of its words. PRO is a constituent on its own and the first element of a clause is its subject, so it can be cut out and labelled DP — see the button below. Note that the clause still has to be bracketed properly before the PRO Theorem can be applied to it: the head that would govern PRO is inside the unanalysed text.',
+      'brackets.import.warn.proInRun': 'A clause bracket begins with PRO followed by the rest of its words. PRO is a constituent on its own and the first element of a clause is its subject, so it can be cut out and labeled DP — see the button below. Note that the clause still has to be bracketed properly before the PRO Theorem can be applied to it: the head that would govern PRO is inside the unanalyzed text.',
       'brackets.import.fixBarLevels': 'Restore {n} piece(s) of elided structure',
       'brackets.import.fixTraceNodes': 'Cut out the {n} base trace(s)',
       'brackets.import.warn.traceAtRunEnd': 'The trace {text} sits at the end of a run, with no node of its own, so no derivation can be shown through it: a glyph inside a word is not a position the mover can occupy. It can be cut out, but doing so ASSERTS that it is a sister of the text to its left, which is usually not where it belongs. Writing that clause out in full is the accurate fix.',
       'brackets.import.btn': 'Import',
       'brackets.import.placeholder': '[IP [DP John] [I\' [I ∅] [VP [V left]]]]',
       'brackets.import.ok': 'Parsed: {n} nodes.',
-      'brackets.import.tri': '{n} phrase-labelled terminals are abbreviations and are drawn as triangles.',
+      'brackets.import.tri': '{n} phrase-labeled terminals are abbreviations and are drawn as triangles.',
       'brackets.import.reading.chain': 'Index {idx} is read as a movement chain, because it appears on a trace.',
       'brackets.import.reading.ref': 'Index {idx} is read as a referential index.',
       'brackets.import.placed.main': 'Imported: {n} nodes.',
@@ -3009,16 +3048,13 @@ document.addEventListener('DOMContentLoaded', function() {
       'alert.moveNotUpward': 'Head movement must be upward — the landing head has to c-command the moving head.',
       'alert.intoDescendant': 'A node cannot move into its own subtree.',
       'confirm.deleteSubtree': 'Delete this subtree? {n} nodes will be removed.',
-      'fmt.color.title': 'Text colour',
+      'fmt.color.title': 'Text color',
       'fmt.color.custom': 'Custom…',
       'nodemenu.color.label': 'Label',
       'nodemenu.color.word': 'Word',
       'nodemenu.color.default': 'Default (follows the skin)',
-      'tree.defaultColors': 'Default colours for this tree…',
-      'doccolor.title': 'Default colours for this tree',
-      'doccolor.note': 'Applies to every node with no colour of its own. Saved in the file and used when exporting.',
-      'prefs.newDocColors': 'New documents',
-      'prefs.newDocColors.note': 'The colours a new tree starts with. Trees already made are not touched.',
+      'prefs.newDocColors': 'Default colors',
+      'prefs.newDocColors.note': 'Applies to this tree and to new ones. Nodes given a color of their own keep it.',
       'confirm.delete': 'Delete',
       'prompt.save': 'Save',
       'notice.deleted': '{n} nodes deleted · {key} to undo',
@@ -3043,8 +3079,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'prefs.appearance': '外观',
       'prefs.interface': '界面',
       'prefs.reset': '恢复默认',
-      'prefs.reset.note': '仅限外观与交互，程序会重新打开。树、理论设定与各项检查均不受影响。',
-      'prefs.reset.button': '恢复默认设置',
+      'prefs.reset.appearance': '恢复外观',
+      'prefs.reset.appearance.what': '皮肤、语言、新建文档的颜色。',
+      'prefs.reset.menu': '恢复菜单设置',
+      'prefs.reset.menu.what': '顶部各菜单里的设置，含各项检查是否运行。',
       'prefs.reset.confirm': '确认恢复',
       'prefs.reset.unsafe': '当前的树未能保存，因此没有执行恢复。请先把文件存下来。',
       'view.theme.paper': '纸面',
@@ -3228,6 +3266,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'ccommand.notice.none': '{word} 不 c-统制任何节点（它没有姐妹节点）。',
       'binding.violation.trace': '条件 A：NP-语迹在其{domain}内未被约束——先行词在该域之外。',
       'binding.violation.pro': 'PRO 定理：PRO 必须无管辖，而此位置受 {gov} 管辖。',
+      'binding.tag.conditionA': '条件 A',
+      'binding.tag.conditionB': '条件 B',
+      'binding.tag.conditionC': '条件 C',
       'binding.tag.pro': 'PRO 定理',
       'movement.tag.improper': '不当移位',
       'movement.tag.dfc': '双重填充 COMP',
@@ -3242,12 +3283,17 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.island.complexNPComplement': '复杂名词短语・名词补语从句',
       'movement.island.subjectIsland': '主语孤岛',
       'movement.island.adjunctIsland': '附加语孤岛',
+      'movement.tag.hmc': 'HMC',
       'movement.tag.ecp': 'ECP',
       'movement.tag.ced': 'CED',
-      'menu.movement.cedCheck': '检查 CED',
+      'menu.movement.cedCheck': '检查抽取域条件（CED）',
       'movement.violation.cedSpecifier': 'CED：不能从 {blocker} 中提取成分，它处在标志语位。一个域要能往外提取，必须受恰当管辖，而标志语位不受。强孤岛之所以强就在这里：提取宾语并不比提取主语或状语好。',
       'movement.violation.cedAdjunct': 'CED：不能从 {blocker} 中提取成分，它是附加上去的。一个域要能往外提取，必须受恰当管辖，而附加语位不受。强孤岛之所以强就在这里：提取宾语并不比提取主语或状语好。',
-      'menu.movement.ecpCheck': '检查 ECP',
+      'menu.movement.ecpCheck': '检查空范畴原则（ECP）',
+      'menu.movement.intervention.section': '干预效应',
+      'menu.movement.hmcCheck': '检查中心语移位限制（HMC）',
+      'movement.violation.hmcBlocked': '中心语移位限制：中心语不得越过另一个中心语。{blocker} 横在这个中心语语迹与其先行词之间，而它本身是中心语，是更近的管辖语，因而阻断了先行词管辖。HMC 不是原语——这就是 ECP，只是陈述在中心语移位上。',
+      'movement.violation.hmcUngoverned': '中心语移位限制：该中心语语迹未被恰当管辖。中心语位置不是任何成分的补语，所以没有题元管辖；它的先行词也没有管辖它。HMC 不是原语——这就是 ECP，只是陈述在中心语移位上。',
       'movement.violation.ecpBlocked': 'ECP：该语迹既不受题元管辖，也不受先行词管辖。它不是任何中心语的补语，所以没有中心语题元管辖它；而 {blocker} 横在它与先行词之间——那是一个同类的干预成分，正是相对最简性允许拦路的那一种。',
       'movement.violation.ecpUngoverned': 'ECP：该语迹既不受题元管辖，也不受先行词管辖。它不是任何中心语的补语，而它的先行词也没有从足够近的地方 c-统制它。',
       'movement.island.leftBranch': '左分支条件',
@@ -3294,7 +3340,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.keys.title': '快捷键',
       'help.keys.build': '建树',
       'help.k.node': '新建节点', 'help.k.merge': '合并选中的两个', 'help.k.project': '投射选中节点',
-      'help.k.quickmerge': '将暂存区并入树；画布上没有树时，合并暂存区最前面的两个',
+      'help.k.quickmerge': '选中树内一个节点时，把它与树顶合并；否则把暂存区中选中的部件并入树，没有选中则用 1 号。画布上没有树时，改为合并暂存区里的两个部件',
+      'help.k.stashpick': '选中暂存区中该编号的部件，再按一次取消。最多两个，Merge 按你按下的先后顺序',
+      'notice.quickMerge.rootWithItself': '这已经是树的顶端，上面没有可以合并的东西。请选中树里面的一个节点。',
       'notice.quickMerge.unavailable': '画布上有树时，这是把暂存区的一个成分并入树中；暂存区里不止一个时，请先选中要并入的那个。画布上没有树时，这是合并暂存区里最前面的两个成分，因此至少需要两个。',
       'help.keys.view': '视图',
       'help.k.zin': '放大', 'help.k.zout': '缩小',
@@ -3477,11 +3525,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'nodemenu.color.label': '标签',
       'nodemenu.color.word': '词',
       'nodemenu.color.default': '默认（跟随皮肤）',
-      'tree.defaultColors': '本树的默认颜色…',
-      'doccolor.title': '本树的默认颜色',
-      'doccolor.note': '对所有未单独上色的节点生效。存进文件，导出时也用它。',
-      'prefs.newDocColors': '新建文档',
-      'prefs.newDocColors.note': '新建的树以什么颜色起步。已经建好的树不受影响。',
+      'prefs.newDocColors': '默认颜色',
+      'prefs.newDocColors.note': '作用于当前这棵树，也作为新建树的起点。单独上过色的节点保持不变。',
       'confirm.delete': '删除',
       'prompt.save': '保存',
       'notice.deleted': '已删除 {n} 个节点 · {key} 撤销',
@@ -3584,7 +3629,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var bindingCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(BINDING_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setBindingCheckEnabled(v) {
     bindingCheckEnabled = !!v;
@@ -3600,7 +3645,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var proTheoremCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(PRO_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setProTheoremCheckEnabled(v) {
     proTheoremCheckEnabled = !!v;
@@ -3615,7 +3660,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var improperCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(IMPROPER_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setImproperCheckEnabled(v) {
     improperCheckEnabled = !!v;
@@ -3630,7 +3675,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var dfcCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(DFC_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setDfcCheckEnabled(v) {
     dfcCheckEnabled = !!v;
@@ -3645,7 +3690,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var subjacencyCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(SUBJACENCY_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setSubjacencyCheckEnabled(v) {
     subjacencyCheckEnabled = !!v;
@@ -3668,7 +3713,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var islandCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(ISLAND_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setIslandCheckEnabled(v) {
     islandCheckEnabled = !!v;
@@ -3680,7 +3725,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var cedCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(CED_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setCedCheckEnabled(v) {
     cedCheckEnabled = !!v;
@@ -3688,11 +3733,31 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof render === 'function') render();
   }
 
+  // THE HEAD MOVEMENT CONSTRAINT HAS ITS OWN SWITCH, beside the island one
+  // rather than beneath it. It derives from the ECP, which was the argument for
+  // listing it with the ECP at first — but the ECP entry is a SUB-ITEM of the
+  // island master switch, and the handout opens section 6 by dividing locality
+  // into impenetrable domains, which islands are, and intervening categories,
+  // which this is. Under the island switch a reader who turned islands off saw
+  // the ECP entry grey out and went on being told about head movement, which is
+  // the menu saying one thing and the program doing another.
+  var HMC_CHECK_KEY = 'merge.syntaxtree.hmcCheck.v1';
+  var hmcCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(HMC_CHECK_KEY); } catch (e) {}
+    return v === '1' ? true : false;   // default OFF
+  })();
+  function setHmcCheckEnabled(v) {
+    hmcCheckEnabled = !!v;
+    try { localStorage.setItem(HMC_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
   var ECP_CHECK_KEY = 'merge.syntaxtree.ecpCheck.v1';
   var ecpCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(ECP_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setEcpCheckEnabled(v) {
     ecpCheckEnabled = !!v;
@@ -3704,7 +3769,7 @@ document.addEventListener('DOMContentLoaded', function() {
   var opCheckEnabled = (function() {
     var v = null;
     try { v = localStorage.getItem(OP_CHECK_KEY); } catch (e) {}
-    return v === '0' ? false : true;   // default ON
+    return v === '1' ? true : false;   // default OFF
   })();
   function setOpCheckEnabled(v) {
     opCheckEnabled = !!v;
@@ -4103,7 +4168,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v242b';
+  var BUILD_VERSION = 'v251e';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -4132,23 +4197,13 @@ document.addEventListener('DOMContentLoaded', function() {
   // afford to do — would make the tree invisible under the dark skin.
   var NEW_LABEL_COLOR_KEY = 'merge.syntaxtree.newLabelColor.v1';
   var NEW_WORD_COLOR_KEY = 'merge.syntaxtree.newWordColor.v1';
-  // THE SWATCHES, ARRIVED AT BY MEASUREMENT. Three constraints at once:
-  //   - at least 4.0 contrast against the canvas of EVERY skin, so a colour
-  //     chosen under one skin does not vanish under another (document colours
-  //     are absolute; only the skin moves);
-  //   - at least 32 dE from all eight analytic colours, so a reader's
-  //     highlight cannot be mistaken for a verdict the engine reached;
-  //   - at least 25 dE from each other, so six choices stay six.
-  // The hues near teal and near the vivid purple are absent because the engine
-  // holds them — m-command and the ECP intervener. That is the constraint
-  // working, not an oversight.
-  // LOWER CASE, because every comparison against them goes through
-  // normalizeHexColor, which lower-cases. Written in upper case they matched
-  // only #917846 — the one entry with no letters in it — so choosing any other
-  // preset left the selected mark on the wheel, as though a custom colour had
-  // been picked. A palette whose values are compared but not normalised is a
-  // trap; normalising the palette itself removes the chance to forget.
-  var NODE_COLORS = ['#917846', '#61833f', '#537fac', '#b3617c', '#8c6c9d', '#7a7a7a'];
+  // THE SAME SIX THE ANNOTATION TOOLBAR OFFERS, and the same order. Text and a
+  // drawn shape are marked for the same reasons and often in the same figure,
+  // so two palettes meant a highlight on a word and a box around it could not
+  // be made to match. Kept lower case because every comparison against them
+  // goes through normalizeHexColor, which lower-cases; written in upper case
+  // they matched only the entry with no letters in it.
+  var NODE_COLORS = ['#2c2a26', '#b5471f', '#3c6e47', '#205070', '#7b377f', '#a57c00'];
   var docLabelColor = null;   // null = follow the skin's ink
   var docWordColor = null;
 
@@ -4409,49 +4464,61 @@ document.addEventListener('DOMContentLoaded', function() {
   //
   // Adding a key without classifying it here fails the gate.
   var STORAGE_KEY_REGISTRY = [
-    { key: 'merge.syntaxtree.autosave.v1',            kind: 'document' },
-    { key: 'merge.specialLexicon.v1',                 kind: 'theory'   },
-    { key: 'merge.bindingDomainMode.v1',              kind: 'verdict'  },
-    // X-bar against Bare Phrase Structure is a position on projection, not a
-    // preference about looks, so it sits with the theory and a reset leaves it.
-    { key: 'merge.syntaxtree.projectionMode.v1',      kind: 'theory'   },
-    { key: 'merge.syntaxtree.bindingCheck.v1',        kind: 'verdict'  },
-    { key: 'merge.syntaxtree.proTheoremCheck.v1',     kind: 'verdict'  },
-    { key: 'merge.syntaxtree.improperCheck.v1',       kind: 'verdict'  },
-    { key: 'merge.syntaxtree.dfcCheck.v1',            kind: 'verdict'  },
-    { key: 'merge.syntaxtree.opCheck.v1',             kind: 'verdict'  },
-    { key: 'merge.syntaxtree.islandCheck.v1',         kind: 'verdict'  },
-    { key: 'merge.syntaxtree.subjacencyCheck.v1',     kind: 'verdict'  },
-    { key: 'merge.syntaxtree.cedCheck.v1',            kind: 'verdict'  },
-    { key: 'merge.syntaxtree.ecpCheck.v1',            kind: 'verdict'  },
-    { key: 'merge.syntaxtree.theme.v1',               kind: 'display'  },
-    // Seeds a NEW document only. It never alters an existing tree, so it
-    // changes no verdict and restyles nothing already drawn.
-    { key: 'merge.syntaxtree.newLabelColor.v1',       kind: 'display'  },
-    { key: 'merge.syntaxtree.newWordColor.v1',        kind: 'display'  },
-    { key: 'merge.syntaxtree.lang.v1',                kind: 'display'  },
-    { key: 'merge.syntaxtree.traceStyle.v1',          kind: 'display'  },
-    { key: 'merge.syntaxtree.arrowDefaults.v1',       kind: 'display'  },
-    { key: 'merge.syntaxtree.treeSpacing.v1',         kind: 'display'  },
-    { key: 'merge.syntaxtree.adjunctionOrder.v1',     kind: 'display'  },
-    { key: 'merge.syntaxtree.collapseHideSilent.v1',  kind: 'display'  },
-    { key: 'merge.syntaxtree.snapEnabled.v1',         kind: 'display'  },
-    { key: 'merge.syntaxtree.viewZoom.v1',            kind: 'display'  },
-    { key: 'merge.syntaxtree.stashWidth.v1',          kind: 'display'  },
-    { key: 'merge.syntaxtree.presentMovementAnim.v1', kind: 'display'  },
-    { key: 'merge.syntaxtree.autoSpeed.v1',           kind: 'display'  },
-    // Whether a relation is DRAWN on the canvas. These show something; they do
-    // not decide anything, which is why they are display and the checks above
-    // are not.
-    { key: 'merge.syntaxtree.ccommandShow.v1',        kind: 'display'  },
-    { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display'  },
-    { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display'  }
+    { key: 'merge.syntaxtree.autosave.v1',            kind: 'document', reset: null },
+    { key: 'merge.specialLexicon.v1',                 kind: 'theory',   reset: null },
+    // Set from a top menu, so a menu reset restores it; the Theory settings
+    // dialog is not a menu and its lexicon is never reset from here.
+    { key: 'merge.syntaxtree.projectionMode.v1',      kind: 'theory',   reset: 'menu' },
+    { key: 'merge.bindingDomainMode.v1',              kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.bindingCheck.v1',        kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.proTheoremCheck.v1',     kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.improperCheck.v1',       kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.dfcCheck.v1',            kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.opCheck.v1',             kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.islandCheck.v1',         kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.subjacencyCheck.v1',     kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.cedCheck.v1',            kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.ecpCheck.v1',            kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.hmcCheck.v1',            kind: 'verdict',  reset: 'menu' },
+    // Appearance: what Preferences itself sets.
+    { key: 'merge.syntaxtree.theme.v1',               kind: 'display',  reset: 'appearance' },
+    { key: 'merge.syntaxtree.lang.v1',                kind: 'display',  reset: 'appearance' },
+    { key: 'merge.syntaxtree.newLabelColor.v1',       kind: 'display',  reset: 'appearance' },
+    { key: 'merge.syntaxtree.newWordColor.v1',        kind: 'display',  reset: 'appearance' },
+    // The rest are set from the top menus.
+    { key: 'merge.syntaxtree.traceStyle.v1',          kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.arrowDefaults.v1',       kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.treeSpacing.v1',         kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.adjunctionOrder.v1',     kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.collapseHideSilent.v1',  kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.snapEnabled.v1',         kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.viewZoom.v1',            kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.stashWidth.v1',          kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.presentMovementAnim.v1', kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.autoSpeed.v1',           kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.ccommandShow.v1',        kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display',  reset: 'menu' }
   ];
 
   function storageKeysOfKind(kind) {
     var out = [];
     for (var si = 0; si < STORAGE_KEY_REGISTRY.length; si++) {
       if (STORAGE_KEY_REGISTRY[si].kind === kind) out.push(STORAGE_KEY_REGISTRY[si].key);
+    }
+    return out;
+  }
+
+  // TWO RESET GROUPS, because they answer different questions. Appearance is
+  // what Preferences itself sets and can never change a judgement. Menu is
+  // everything the top menus write, which DOES include the judgement switches —
+  // that is the point of having it separate rather than widening the first one.
+  // A key with reset null is never reset from here: the tree, and the lexicon
+  // that belongs to Theory settings.
+  function storageKeysForReset(group) {
+    var out = [];
+    for (var si = 0; si < STORAGE_KEY_REGISTRY.length; si++) {
+      if (STORAGE_KEY_REGISTRY[si].reset === group) out.push(STORAGE_KEY_REGISTRY[si].key);
     }
     return out;
   }
@@ -4467,7 +4534,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // The tree survives: it is written to its own key synchronously first, and
   // that key is not in the display set. The reload is skipped if the write
   // fails, because losing a tree to a preferences reset would be indefensible.
-  function resetDisplayPreferences() {
+  function resetStoredPreferences(resetGroup) {
     var saved = false;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
@@ -4478,7 +4545,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
     suppressUnloadPrompt = true;
-    var keys = storageKeysOfKind('display');
+    var keys = storageKeysForReset(resetGroup);
     for (var ki = 0; ki < keys.length; ki++) {
       try { localStorage.removeItem(keys[ki]); } catch (e) {}
     }
@@ -5227,6 +5294,22 @@ document.addEventListener('DOMContentLoaded', function() {
   // come back in, which is ascending id: the order the pieces were made. The
   // renderer builds its list the same way, so "the first two" means the same
   // thing to the reader as it does here.
+  // STATES which root is the main tree instead of leaving it to be inferred.
+  // findMainTreeId reads the first unflagged non-leaf root in id order, so two
+  // unflagged roots means the older one wins — which is an answer about when
+  // things were built, not about which one the reader is working on. Marking
+  // every other root keeps exactly one unflagged, so the inference has only one
+  // answer to find.
+  function setMainTree(rootId) {
+    var roots = getRootIds();
+    for (var i = 0; i < roots.length; i++) {
+      var r = nodes[roots[i]];
+      if (!r) continue;
+      if (roots[i] === rootId) delete r.isStashRoot;
+      else if (!r.isLeaf) r.isStashRoot = true;
+    }
+  }
+
   function stashIdsInOrder() {
     var rootIds = getRootIds(), mainId = null, stash = [];
     for (var i = 0; i < rootIds.length; i++) {
@@ -5246,10 +5329,22 @@ document.addEventListener('DOMContentLoaded', function() {
     // exists for, so it never fired.
     var stash = stashIdsInOrder();
     if (!stash.length) return null;
-    for (var j = 0; j < stash.length; j++) {
-      if (selectedIds.indexOf(stash[j]) >= 0) return stash[j];
+
+    // A SELECTED PIECE WINS, and it is looked for in SELECTION order rather
+    // than in pane order. That distinction did not matter while selecting meant
+    // clicking; the number keys make holding two pieces easy, and elsewhere in
+    // the program the order they were chosen in is what Merge reads, so it
+    // would be strange for this one shortcut to read the pane instead.
+    for (var i = 0; i < selectedIds.length; i++) {
+      if (stash.indexOf(selectedIds[i]) >= 0) return selectedIds[i];
     }
-    return (stash.length === 1) ? stash[0] : null;
+
+    // NOTHING SELECTED: the first piece in the pane. It used to give up unless
+    // the holding area held exactly one, so with two pieces waiting the
+    // shortcut silently did nothing — and a shortcut that does nothing is
+    // indistinguishable from one that is not bound. The first piece is what the
+    // numbering already calls 1, so the fallback is the one the reader can name.
+    return stash[0];
   }
 
   // Select the holding-area piece and the main tree's root, then open the merge
@@ -5257,6 +5352,37 @@ document.addEventListener('DOMContentLoaded', function() {
   // that is where this stops; it does not merge behind their back.
   function quickMergeWithMainTree() {
     var mainId = findMainTreeId();
+
+    // ONE NODE SELECTED INSIDE THE TREE MEANS INTERNAL MERGE, and it takes
+    // precedence over the holding area. Until now the selection was ignored
+    // here entirely: selecting something in the tree and pressing this merged
+    // holding-area piece 1 instead, which is not what anyone selecting a node
+    // was asking for.
+    //
+    // It builds no merge of its own — it fills in the second half of the
+    // selection and presses the same button, so movement, the adjunction
+    // dispatch and the label popup all behave exactly as they do by hand. A
+    // separate path here would have been a second implementation of internal
+    // merge to keep in step with the first.
+    if (mainId !== null && selectedIds.length === 1) {
+      var sel = nodes[selectedIds[0]];
+      var selRoot = sel ? getRoot(sel.id) : null;
+      if (selRoot && selRoot.id === mainId) {
+        // The root cannot merge with itself, and silently doing nothing would
+        // be indistinguishable from the shortcut not being bound.
+        if (sel.id === mainId) {
+          showNotice(t('notice.quickMerge.rootWithItself'));
+          return;
+        }
+        // Same order as by hand: the moved piece first, then the tree.
+        selectedIds = [sel.id, mainId];
+        render();
+        var btnI = document.getElementById('btnMerge');
+        if (btnI && !btnI.disabled) btnI.click();
+        return;
+      }
+    }
+
     // WITH NOTHING ON THE CANVAS there is no tree to merge INTO, and the
     // shortcut used to do nothing but explain itself. Building a tree starts by
     // joining two pieces that are both still in the holding area, so that is
@@ -5290,13 +5416,26 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btn && !btn.disabled) btn.click();
   }
 
+  // SKIPS HOLDING-AREA ROOTS, which render and stashIdsInOrder have always done
+  // and this did not. The three answered the same question differently: a piece
+  // sent to the holding area was drawn in the pane, counted as a holding-area
+  // item, and simultaneously reported here as the main tree. Shift+M then found
+  // the piece it meant to merge and the tree it meant to merge into were the
+  // same node, refused, and explained itself — which read as the shortcut being
+  // broken by a holding area it should have handled.
+  //
+  // The rule is stated once here now; stashIdsInOrder is its complement.
   function findMainTreeId() {
     var rootIds = getRootIds();
     for (var i = 0; i < rootIds.length; i++) {
-      if (!nodes[rootIds[i]].isLeaf) return rootIds[i];
+      var rn = nodes[rootIds[i]];
+      if (rn && !rn.isLeaf && !rn.isStashRoot) return rootIds[i];
     }
-    // no internal-node tree — fall back to any leaf if exactly one exists
-    if (rootIds.length === 1) return rootIds[0];
+    // No internal-node tree on the canvas. A lone leaf is a tree to merge into;
+    // one that was deliberately put in the holding area is not.
+    if (rootIds.length === 1 && nodes[rootIds[0]] && !nodes[rootIds[0]].isStashRoot) {
+      return rootIds[0];
+    }
     return null;
   }
 
@@ -5520,7 +5659,10 @@ document.addEventListener('DOMContentLoaded', function() {
   // rich-text tags and trailing indices.
   function isClauseNode(node) {
     if (!node) return false;
-    var plain = String(node.label || '').replace(/<[^>]*>/g, '').trim();
+    // Through effectiveLabelOf, so a coordination of DPs answers as a DP here
+    // as well. Asking the same question in two places and getting two answers
+    // is how a domain and a bounding node come to disagree about one node.
+    var plain = effectiveLabelOf(node);
     if (!plain) return false;
     // Strip a trailing subscript/index so "TPᵢ" / "TP_i" still match.
     plain = plain.replace(/[ᵢⱼₖ₀-₉]/g, '').replace(/[_'].*$/, '').trim();
@@ -5619,7 +5761,12 @@ document.addEventListener('DOMContentLoaded', function() {
       name: 'lexicon.coordinationLabels.name', desc: 'lexicon.coordinationLabels.desc',
       affects: 'lexicon.coordinationLabels.affects',
       ph: 'lexicon.coordinationLabels.ph',
-      defaults: ['&P', 'ConjP', 'CoordP', '&']
+      // MAXIMAL PROJECTIONS ONLY. The bare & was here too, which was harmless
+      // while a coordination was drawn flat; once `and` is the HEAD of &P it
+      // carries that label, and the walk that asks which conjunct a position
+      // sits in would stop at the head and read the head as the coordination
+      // itself. A head is not a phrase.
+      defaults: ['&P', 'ConjP', 'CoordP']
     },
     {
       // THE BOUNDING NODES of Subjacency. Movement may not cross more than one
@@ -6124,7 +6271,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var v = localStorage.getItem(BINDING_MODE_KEY);
       if (v === 'simple' || v === 'gc') return v;
     } catch (e) {}
-    return 'gc';
+    return 'simple';
   })();
   function setBindingDomainMode(m) {
     if (m !== 'simple' && m !== 'gc') return;
@@ -6499,6 +6646,63 @@ document.addEventListener('DOMContentLoaded', function() {
   // this had moved first, that could not have moved at all" is about the order
   // of operations, not about the tree, and no check over a finished tree can
   // reconstruct it.
+  // WHAT A COORDINATION COUNTS AS. Its head is `and`, so by ordinary projection
+  // the phrase is an &P and nothing else — yet [DP and DP] is selected, theta-
+  // marked and agreed with as a DP. That mismatch is the known weak point of
+  // the head analysis, and it is not idle here: DP is a bounding node, so
+  // whether an &P of DPs counts as one decides how many nodes a step out of a
+  // coordination crosses.
+  //
+  // The rule adopted is the common one: the coordination takes the category of
+  // its FIRST conjunct. It is a decision, not something the handout states, and
+  // it is confined to this function so that every place asking what category a
+  // node is gets the same answer.
+  function effectiveLabelOf(n) {
+    if (!n) return '';
+    if (!isCoordinationNode(n)) return plainLabelOf(n);
+    // WHAT COUNTS AS THE SKELETON OF A COORDINATION is derived from the labels
+    // the reader registered, not from a fixed list of spellings. Stripping the
+    // trailing P off each registered phrase label gives the stem its head and
+    // its bar level are written with — &P gives &, ConjP gives Conj — so a
+    // notation nobody anticipated works the same as the three built in.
+    // Hard-coding the three prefixes made a reader-added label answer with its
+    // own bar level instead of its first conjunct.
+    var stems = [];
+    var list = (specialLexicon && specialLexicon.coordinationLabels) || [];
+    for (var si = 0; si < list.length; si++) {
+      var stem = String(list[si]).replace(/P$/, '');
+      if (stem) stems.push(stem);
+    }
+    function isSkeleton(lab) {
+      for (var j = 0; j < stems.length; j++) {
+        if (lab === stems[j] || lab.indexOf(stems[j]) === 0) return true;
+      }
+      return false;
+    }
+
+    var kids = n.children || [];
+    for (var i = 0; i < kids.length; i++) {
+      var k = nodes[kids[i]];
+      if (!k) continue;
+      // Skip the head and the intermediate projection: the first CONJUNCT is
+      // wanted, and under the head analysis it is the specifier.
+      if (isCoordinationNode(k)) continue;
+      var lab = plainLabelOf(k);
+      if (!lab) continue;
+      if (isSkeleton(lab)) continue;
+      return lab;
+    }
+    return plainLabelOf(n);
+  }
+
+  // NOT through effectiveLabelOf. A coordination answers as its first conjunct
+  // when asked for a binding domain, but a bounding node is read off the label
+  // actually written on the node. Letting an &P of DPs bound would make an
+  // extraction from a coordinate structure cross two bounding nodes and be
+  // reported as a Subjacency violation on top of the coordinate structure one —
+  // and the handout does not say the coordinate structure constraint follows
+  // from Subjacency. It says so for the left branch and pointedly not here.
+  // It would also wrongly bound across-the-board extraction, which is good.
   function isBoundingNode(n) {
     if (!n) return false;
     var lab = plainLabelOf(n);
@@ -6812,8 +7016,24 @@ document.addEventListener('DOMContentLoaded', function() {
     var kind = interventionTypeOf(antecedentId);
     var out = [], keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
-      var id = parseInt(keys[i], 10);
+      // THE NODE CARRIES ITS OWN ID; the key is only how it is stored. Turning
+      // the key into a number here worked in the program, where ids are
+      // numbers, and produced NaN in the test harness, where they are strings —
+      // so every comparison below failed and this returned no interveners at
+      // all. The intervener half of Relativized Minimality was therefore never
+      // exercised by a test: the two that touch blockerId both assert it is
+      // null, which is what a silently empty list also gives.
+      var id = nodes[keys[i]].id;
       if (id === antecedentId || id === traceId) continue;
+      // NOTHING INSIDE THE COMPLEX HEAD THE ANTECEDENT NOW SITS IN counts as
+      // standing between it and its trace. When a head adjoins to another the
+      // two become daughters of one X-zero, and the host — and the wrapper
+      // itself — command from that same position, so on a plain reading they
+      // intervene in every head movement, including the grammatical ones. An
+      // intervener has to be somewhere else; a head is not blocked by the thing
+      // it moved TO.
+      if (isAncestor(commandingPositionOf(antecedentId), id) ||
+          id === commandingPositionOf(antecedentId)) continue;
       if (!isPotentialAntecedentFor(id, kind)) continue;
       if (!cCommands(id, traceId)) continue;
       if (cCommands(id, antecedentId)) continue;
@@ -6824,9 +7044,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Antecedent-government in the relativized sense: the antecedent c-commands
   // the trace and nothing of its own type stands in between.
+  // A HEAD THAT HAS ADJOINED TO ANOTHER HEAD COMMANDS FROM THE COMPLEX HEAD IT
+  // IS NOW PART OF, not from inside it. The handout brackets exactly this:
+  // [C0 [I0 could] [C0 Q]] — the raised head is a daughter of the complex head,
+  // whose only sister is the other daughter, so on a plain reading of c-command
+  // it commands nothing but its host and never its own trace. Every head
+  // movement would then fail antecedent-government, including the grammatical
+  // ones the handout uses to contrast with the bad case.
+  //
+  // The position that does the commanding is the highest node still labelled as
+  // a head above it. This is what makes the handout account of (39c) mean
+  // anything: it says the movement fails BECAUSE could intervenes, which
+  // presupposes that without an intervener it would have succeeded.
+  function commandingPositionOf(nodeId) {
+    var n = nodes[nodeId];
+    if (!n || !isSyntacticHead(n)) return nodeId;
+    var top = nodeId, p = nodes[n.parentId];
+    while (p && isSyntacticHead(p)) { top = p.id; p = nodes[p.parentId]; }
+    return top;
+  }
+
   function antecedentGoverns(antecedentId, traceId) {
     if (!nodes[antecedentId] || !nodes[traceId]) return false;
-    if (!cCommands(antecedentId, traceId)) return false;
+    if (!cCommands(commandingPositionOf(antecedentId), traceId)) return false;
     return typedInterveners(antecedentId, traceId).length === 0;
   }
 
@@ -6879,15 +7119,71 @@ document.addEventListener('DOMContentLoaded', function() {
     return { ok: false, via: null, blockerId: null };
   }
 
+  // THE HEAD MOVEMENT CONSTRAINT (Travis 1984). Head movement proceeds strictly
+  // cyclically: a head may not move over another head.
+  //
+  // IT IS NOT A PRIMITIVE, and the handout is explicit about that — it DERIVES
+  // from the ECP. In *Have you could done such a thing, the trace of `have` is
+  // separated from its antecedent by the intervening head `could`, which is a
+  // closer governor, so by minimality it blocks antecedent-government and the
+  // trace is not properly governed. Nothing new is computed here: this asks
+  // properGovernmentOf exactly what the ECP asks, of exactly the traces the ECP
+  // declines to look at.
+  //
+  // It is REPORTED SEPARATELY because the handout states it separately, under
+  // its own name, and a reader who has met the HMC but not yet the ECP should
+  // see the constraint they were taught. The message says which principle it
+  // follows from rather than leaving the two looking unrelated.
+  //
+  // The trace of a head is recognised by the position it sits in rather than by
+  // its own label: movementKindOf answers null for head movement, which is not
+  // a type but the absence of one, so it cannot be used to select these.
+  function isHeadTrace(traceId) {
+    var t = nodes[traceId];
+    if (!t || !t.isTrace || !t.movementGroup) return false;
+    var chain = chainLandingKinds(t.movementGroup);
+    if (!chain) return false;
+    for (var i = 0; i < chain.length; i++) {
+      var m = chain[i].node;
+      if (m && !m.isTrace) return isSyntacticHead(m);
+    }
+    return false;
+  }
+
+  function checkHMC() {
+    var out = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.isTrace || !n.movementGroup) continue;
+      if (!isHeadTrace(n.id)) continue;
+      var r = properGovernmentOf(n.id, n.movementGroup);
+      if (r.ok) continue;
+      out.push({
+        nodeId: n.id, condition: 'hmc', group: n.movementGroup,
+        reason: r.blockerId !== null ? 'movement.violation.hmcBlocked'
+                                     : 'movement.violation.hmcUngoverned',
+        blockerId: r.blockerId
+      });
+    }
+    return out;
+  }
+
   function checkECP() {
     var out = [], keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
       var n = nodes[keys[i]];
       if (!n || !n.isTrace || !n.movementGroup) continue;
-      // Wh-traces only: the handout states the ECP over these. A head trace is
-      // covered by the Head Movement Constraint, which it derives from the ECP
-      // but states separately, and an NP-trace is Condition A's business.
-      if (movementKindOf(n.id) !== 'A-bar') continue;
+      // A HEAD TRACE GOES TO THE HMC, which states the same principle under its
+      // own name. Everything else is the business of this check.
+      //
+      // NP-traces used to be excluded here on the grounds that they are
+      // Condition A's business. They are — and they are the ECP's as well:
+      // section 6.2 gives super-raising TWO violations, Condition A because the
+      // trace is not bound in its governing category, and the ECP because the
+      // subject of the intervening clause blocks antecedent-government. Leaving
+      // A-traces out meant the program reported one of the two the handout
+      // states and stayed silent on the other.
+      if (isHeadTrace(n.id)) continue;
       var r = properGovernmentOf(n.id, n.movementGroup);
       if (r.ok) continue;
       out.push({
@@ -7495,6 +7791,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (v.condition === 'improper') return t('movement.tag.improper');
     if (v.condition === 'dfc') return t('movement.tag.dfc');
     if (v.condition === 'op') return t('movement.tag.op');
+    // Without this the notice fell through to the bare condition field and
+    // printed `hmc` in lower case. A constraint is named by its initials, and
+    // the field name is an internal identifier, not a label.
+    if (v.condition === 'hmc') return t('movement.tag.hmc');
     if (v.condition === 'ced') {
       // The name is appended only where Subjacency has not already given one.
       // The two constraints are about one island, and a reader seeing it twice
@@ -7515,6 +7815,13 @@ document.addEventListener('DOMContentLoaded', function() {
       return v.island
         ? t('movement.tag.subjacency') + t('movement.island.sep') + t('movement.island.' + v.island)
         : t('movement.tag.subjacency');
+    }
+    // THE BINDING CONDITIONS FELL THROUGH TO THE CONDITION FIELD, which holds a
+    // single letter, so the notice said `(A)` and left the reader to remember
+    // what A is. The field is an internal identifier; PRO Theorem beside it has
+    // had a proper label all along.
+    if (v.condition === 'A' || v.condition === 'B' || v.condition === 'C') {
+      return t('binding.tag.condition' + v.condition);
     }
     return v.condition;
   }
@@ -7560,7 +7867,13 @@ document.addEventListener('DOMContentLoaded', function() {
   var _noticeTimer = null;
   function showNotice(msg, ms) {
     if (!msg) return;
-    var host = (typeof canvasArea !== 'undefined' && canvasArea) ? canvasArea : document.body;
+    // LOOKED FOR WHERE IT IS MOUNTED. mountOverlay appends to canvasWrap, and
+    // this searched canvasArea — which is a child of canvasWrap, so the search
+    // never found the notice that was already there. Every call built another
+    // one, and since there is a single shared timer, each new call cancelled
+    // the removal of the previous element: notices piled up and stayed for
+    // good. Asking mountOverlay for the host keeps the two from parting again.
+    var host = document.getElementById('canvasWrap') || document.body;
     var el = host.querySelector('.app-notice');
     if (!el) {
       el = document.createElement('div');
@@ -7657,14 +7970,39 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!v.silent && pr && !seenPrin[pr]) { seenPrin[pr] = true; principles.push(t(pr)); }
     }
 
+    // A SILENCED VIOLATION IS NOT LISTED, BUT IT IS NOT ERASED EITHER. The loop
+    // above collects the ISLAND NAMES from silenced violations on purpose: the
+    // island is what the master switch is about, and a principle switched off
+    // stops being named as a reason without the island ceasing to exist. What
+    // must not happen is a silenced violation appearing as an item.
+    //
+    // Filtering the whole list at the door was tried first and was too blunt —
+    // it took the island names with it, so a tree whose principles were all off
+    // reported one island where it had named two. The filter belongs here,
+    // where items are built, and in the count below.
+    var shown = [];
+    for (var si = 0; si < violations.length; si++) {
+      if (!violations[si].silent) shown.push(violations[si]);
+    }
+
+    // DECIDED BEFORE THE LIST IS BUILT, because it governs how the list reads.
+    // The island summary names the principles itself — `Island: wh-island —
+    // violates Subjacency — who` — so repeating the name against every node
+    // would say it twice. Without that summary there is nothing else to say it,
+    // and a locality violation came out as a bare node name: the notice read
+    // `1 violation — t` while the legend beside it explained an ECP the notice
+    // never mentioned.
+    var useIslandSummary = !!(localityCount && localityCount === violations.length &&
+                              islandNames.length);
+
     var parts = [];
-    for (var k = 0; k < violations.length; k++) {
-      var vk = violations[k];
+    for (var k = 0; k < shown.length; k++) {
+      var vk = shown[k];
       var isLoc2 = vk.condition === 'subjacency' || vk.condition === 'ced' ||
                    vk.condition === 'ecp' || vk.condition === 'otherIsland';
       var nk = nodes[vk.nodeId];
       var wk = violationSubjectName(nk);
-      if (isLoc2) { if (parts.indexOf(wk) < 0) parts.push(wk); }
+      if (isLoc2 && useIslandSummary) { if (parts.indexOf(wk) < 0) parts.push(wk); }
       else parts.push(wk + ' (' + violationTagText(vk) + ')');
     }
     var listStr = parts.join(', ');
@@ -7675,7 +8013,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // extraction from an object nominal, which the handout's Subjacency
     // over-generates on. Calling those `Island: unnamed` would assert something
     // the program did not find. They fall back to the plain list.
-    if (localityCount && localityCount === violations.length && islandNames.length) {
+    if (useIslandSummary) {
       msg = t('island.notice', {
         island: islandNames.join(t('island.notice.sep')),
         principles: principles.join(t('island.notice.sep')),
@@ -7686,9 +8024,13 @@ document.addEventListener('DOMContentLoaded', function() {
         list: listStr
       });
     } else {
-      msg = violations.length === 1
+      // Counted over what is SHOWN. A silenced violation contributes no item,
+      // so counting the unfiltered list gave a number larger than the list it
+      // introduced.
+      if (!shown.length) { if (existing) existing.remove(); return; }
+      msg = shown.length === 1
         ? t('binding.notice.one', { list: listStr })
-        : t('binding.notice.many', { n: violations.length, list: listStr });
+        : t('binding.notice.many', { n: shown.length, list: listStr });
     }
 
     if (existing) {
@@ -14453,9 +14795,18 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!node) return false;
     // Must be a root (no parent)
     if (node.parentId !== null) return false;
-    // Must not be the main tree
-    var mainTreeId = findMainTreeId();
-    if (rootId === mainTreeId) return false;
+    // MUST NOT BE THE TREE ON THE CANVAS — and what is on the canvas is decided
+    // by where render draws things, which is exactly what stashIdsInOrder says.
+    // Asking findMainTreeId gave a different answer for one case: it has a
+    // fallback treating a lone root as the tree even when that root is a leaf,
+    // so that Shift+M has something to merge into on an otherwise empty canvas.
+    // render never promotes a leaf, so a single new leaf was drawn in the
+    // holding area AND reported here as the main tree, and its delete button
+    // refused to do anything.
+    //
+    // The question this guard means to ask is whether the node is in the
+    // holding area at all, so it asks that.
+    if (stashIdsInOrder().indexOf(rootId) < 0) return false;
 
     var toDelete = [];
     function collect(id) {
@@ -14845,6 +15196,23 @@ document.addEventListener('DOMContentLoaded', function() {
       })();
     }
 
+    // WHICH TREE IS THE MAIN ONE HAS TO BE DECIDED HERE, before the merge, and
+    // written down afterwards. It used to be inferred every time — the first
+    // root that is neither a leaf nor flagged as a holding-area root — and a
+    // merge always produces the HIGHEST id, so the result lost that comparison
+    // to any older unflagged root. Merging a piece into the tree on the canvas
+    // therefore swapped the two: the result dropped into the holding area and
+    // some older piece took its place on the canvas.
+    //
+    // The unflagged older piece existed because a merge deleted the flag from
+    // both of its inputs and set nothing on its output, so anything assembled
+    // inside the holding area came out unflagged. Both halves are fixed: the
+    // result is flagged according to what went into it, and the main tree is
+    // then stated rather than left to be worked out from id order.
+    var mainBefore = findMainTreeId();
+    var mergedIsMain = (mainBefore === null ||
+                        leftRoot.id === mainBefore || rightRoot.id === mainBefore);
+
     var parentId = nextId++;
     nodes[parentId] = {
       id: parentId,
@@ -14861,6 +15229,8 @@ document.addEventListener('DOMContentLoaded', function() {
     rightRoot.parentId = parentId;
     delete leftRoot.isStashRoot;
     delete rightRoot.isStashRoot;
+    if (mergedIsMain) setMainTree(parentId);
+    else nodes[parentId].isStashRoot = true;
     selectedIds = [];
     snapshot();
     render();
@@ -16023,11 +16393,16 @@ document.addEventListener('DOMContentLoaded', function() {
         'fill="' + screenSurface + '" stroke="' + screenGhost + '" stroke-width="0.8" stroke-dasharray="4 3" ' +
         'style="pointer-events:none;"/>';
 
-      // Numeral in the top-left corner
+      // Numeral in the top-left corner. It was already here as a count; from
+      // v247 it is also the key that selects this item, so the first nine are
+      // drawn a shade stronger than the rest — past nine there is no key, and a
+      // number that looks like a shortcut but is not would be worse than none.
       stashMarkup +=
         '<text x="' + (boxX + 6) + '" y="' + (boxY + 12) + '" ' +
         'font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="9" ' +
-        'fill="#A89E83" style="pointer-events:none;user-select:none;">' +
+        'fill="' + (s < 9 ? screenInk : screenFaint) + '" ' +
+        'opacity="' + (s < 9 ? '0.85' : '0.5') + '" ' +
+        'style="pointer-events:none;user-select:none;">' +
         (s + 1) + '</text>';
 
       // The actual subtree
@@ -16217,6 +16592,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var subjViolations = [];
     subjacencyCrossedIds = {};
     var ecpViolations = [];
+    var hmcViolations = [];
     ecpBlockerIds = {};
     // COMPUTED UNDER THE MASTER SWITCH ALONE. These run before the tree is
     // drawn because the labels need to know which nodes to colour, and they
@@ -16243,8 +16619,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
     }
-    if (islandCheckEnabled &&
-        typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
+    // THE ECP IS NOT ONLY ABOUT ISLANDS, so it is no longer computed inside the
+    // island master switch. It explains three of the island effects, which is
+    // why it sits beside Subjacency and the CED — but section 6.2 also has it
+    // ruling out super-raising, where there is no island at all: the trace is
+    // not theta-governed and the subject of the intervening clause blocks
+    // antecedent-government. Computed under the island switch it went silent on
+    // exactly the cases that have nothing to do with islands.
+    if (typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
         placeholderCount(mainTreeId) === 0) {
       ecpViolations = checkECP();
       for (var evi = 0; evi < ecpViolations.length; evi++) {
@@ -16302,6 +16684,20 @@ document.addEventListener('DOMContentLoaded', function() {
         if (improperCheckEnabled) bindViolations = bindViolations.concat(checkImproperMovement());
         if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
         if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
+
+        // THE HMC IS NOT AN ISLAND. Section 6 of the handout opens by dividing
+        // locality in two: impenetrable domains, which is what islands are, and
+        // intervening categories, which is what the HMC and Relativized
+        // Minimality are. So it runs on its own, outside the island master
+        // switch — a tree with head movement and no islands in it should still
+        // be judged on it.
+        //
+        // ALWAYS COMPUTED. Whether it is LISTED is decided below with
+        // everything else, from av.condition, which is the one place a
+        // sub-switch may be consulted.
+        hmcViolations = checkHMC();
+        var reportable = [];
+
         if (islandCheckEnabled) {
           // THE ISLAND IS FOUND UNDER THE MASTER SWITCH, whichever explanations
           // are on. Turning all three principles off asks to be shown the
@@ -16310,18 +16706,44 @@ document.addEventListener('DOMContentLoaded', function() {
           // runs, and the sub-switches decide only which of them are LISTED.
           var allIsland = subjViolations
             .concat(checkCED())
-            .concat(ecpViolations)
             .concat(checkOtherIslands());
-          for (var ai = 0; ai < allIsland.length; ai++) {
-            var av = allIsland[ai];
-            var wanted =
-              (av.condition === 'subjacency' && subjacencyCheckEnabled) ||
-              (av.condition === 'ced' && cedCheckEnabled) ||
-              (av.condition === 'ecp' && ecpCheckEnabled) ||
-              av.condition === 'otherIsland';       // stated as a configuration
-            av.silent = !wanted;                    // still names the island
-            bindViolations.push(av);
-          }
+          // THE HMC IS NOT AN ISLAND and does not belong in this list. The
+          // handout opens section 6 by dividing locality into two kinds:
+          // impenetrable domains, which is what islands are, and intervening
+          // categories, which is what the HMC and Relativized Minimality are.
+          // Running it under the island master switch would file an
+          // intervention effect as a domain effect.
+          //
+          // It rides the ECP switch instead, because that is the principle it
+          // derives from — turning the ECP off turns off both statements of
+          // the same fact, which is the only arrangement that does not report
+          // one thing twice or leave the derived one running alone.
+          reportable = reportable.concat(allIsland);
+        }
+
+        // ONE PLACE DECIDES WHAT IS LISTED, for the island principles and for
+        // the HMC alike. The island four are only collected when the master
+        // switch is on, since the island is the phenomenon they explain; the
+        // HMC is not an island and is collected regardless, so a tree with head
+        // movement and no islands in it is still judged on it. Both then pass
+        // through the same test, which is the only place a sub-switch may be
+        // consulted at all.
+        // The ECP and the HMC are principles rather than island effects, so both
+        // join the report whatever the island switch says. Each is then listed
+        // or silenced by its own switch, below.
+        reportable = reportable.concat(ecpViolations).concat(hmcViolations);
+        for (var ai = 0; ai < reportable.length; ai++) {
+          var av = reportable[ai];
+          var wanted =
+            (av.condition === 'subjacency' && subjacencyCheckEnabled) ||
+            (av.condition === 'ced' && cedCheckEnabled) ||
+            (av.condition === 'ecp' && ecpCheckEnabled) ||
+            // Its own switch. It derives from the ECP, but the ECP entry sits
+            // under the island master switch and this does not belong there.
+            (av.condition === 'hmc' && hmcCheckEnabled) ||
+            av.condition === 'otherIsland';       // stated as a configuration
+          av.silent = !wanted;                    // still names the island
+          bindViolations.push(av);
         }
         // Keep only violations whose node is in the MAIN tree (stash nodes are
         // fragments, not a clause to evaluate).
@@ -17664,7 +18086,9 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       html += '</div>' +
         '<label class="fmt-custom-row">' +
-          '<input type="color" data-role="wheel">' +
+          '<span class="node-color-wheel" style="margin-left:0;width:18px;height:18px;">' +
+            '<input type="color" data-role="wheel">' +
+          '</span>' +
           '<span>' + t('fmt.color.custom') + '</span>' +
         '</label>';
       m.innerHTML = html;
@@ -18534,8 +18958,18 @@ document.addEventListener('DOMContentLoaded', function() {
     var candidateHtml = candidates
       ? '<div class="label-candidates" data-role="candidates" style="display:flex;gap:6px;align-items:center;margin:-2px 0 2px;">' +
           candidates.map(function(c, i) {
+            // RENDERED AS RICH TEXT, not escaped. These candidates are not
+            // reader input: suggestProjectLabel builds them from a label that
+            // has already been through sanitizeRichHtml, so the markup in them
+            // is the markup the reader applied — an italic v stays an italic v.
+            // Escaping showed the tags themselves, so a head someone had
+            // italicised was proposed back as the literal string i-v-slash-i
+            // followed by a prime, which reads as the prediction being broken.
+            // Passed through the sanitiser again rather than trusted outright,
+            // since that is what decides what may appear in a label anywhere
+            // else in the program.
             return '<button type="button" class="btn-secondary cand-btn" data-cand="' + i + '" ' +
-              'style="padding:2px 9px;font-size:12.5px;">' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</button>';
+              'style="padding:2px 9px;font-size:12.5px;">' + sanitizeRichHtml(c) + '</button>';
           }).join('') +
           '<span style="font-size:11px;color:var(--ink-soft,#8a857c);">' + t('popup.candidates.hint') + '</span>' +
         '</div>'
@@ -19520,12 +19954,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function newDocument() {
-    // The ONLY point the preference is read. Anywhere else and opening a file
-    // would restyle someone else's tree, which is what keeping these in the
-    // document was for.
+  // THE ONLY POINTS THE STORED DEFAULT IS READ are the two places a blank tree
+  // begins: this, and startup with nothing to restore. Reading it when a FILE
+  // is opened would restyle a tree belonging to someone else, which is why the
+  // colours live in the document in the first place.
+  function seedNewDocumentColors() {
     docLabelColor = loadStoredColor(NEW_LABEL_COLOR_KEY);
     docWordColor = loadStoredColor(NEW_WORD_COLOR_KEY);
+  }
+
+  function newDocument() {
+    seedNewDocumentColors();
     // No confirmation. Starting a new tree is frequent enough that a prompt
     // costs more than the occasional mistake, and the mistake is recoverable:
     // the clear goes through snapshot(), so undo brings the tree back.
@@ -20035,12 +20474,7 @@ document.addEventListener('DOMContentLoaded', function() {
           '<span class="check">' + (collapseHideSilent ? '✓' : '') + '</span>' +
           t('tree.collapse.hideSilent') +
         '</span>' +
-      '</div>' +
-      // Belongs to the Tree menu, not to Preferences: it is a property OF THIS
-      // TREE, saved in the file and used when exporting. Preferences only says
-      // what a NEW tree starts with.
-      '<div class="menu-dropdown-divider"></div>' +
-      '<div class="menu-dropdown-item" data-action="doc-colors">' + t('tree.defaultColors') + '</div>';
+      '</div>';
 
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -20050,11 +20484,6 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdown.style.top = top + 'px';
 
     dropdown.addEventListener('click', function(ev) {
-      if (ev.target.closest('[data-action="doc-colors"]')) {
-        closeActiveMenu();
-        showDocColorsDialog();
-        return;
-      }
       var adjTarget = ev.target.closest('[data-adj-order]');
       if (adjTarget) {
         var ao = adjTarget.getAttribute('data-adj-order');
@@ -20281,10 +20710,49 @@ document.addEventListener('DOMContentLoaded', function() {
           t('menu.movement.cedCheck') +
         '</span>' +
       '</div>' +
+      // THE SAME SWITCH AS THE ONE UNDER PRINCIPLES BELOW, shown twice on
+      // purpose. The ECP is one of the three accounts of an island and belongs
+      // in this list; it also rules out super-raising, where there is no island
+      // at all, and belongs outside it. Two entries, one flag, one setter —
+      // the arrangement the language control already uses. Two entries that
+      // each kept their own state would be far worse than one awkward place.
+      //
+      // Greyed with its siblings when islands are off, which is accurate: what
+      // is inactive then is its part in explaining islands, not the principle,
+      // and the entry below stays live to say so.
       '<div class="menu-dropdown-item menu-dropdown-sub' + (islandCheckEnabled ? '' : ' is-inactive') + '" data-toggle="ecp-check">' +
         '<span class="label-with-check">' +
-          '<span class="check">' + (ecpCheckEnabled ? '✓' : '') + '</span>' +
+          '<span class="check">' + (ecpCheckEnabled ? '\u2713' : '') + '</span>' +
           t('menu.movement.ecpCheck') +
+        '</span>' +
+      '</div>' +
+
+      // A SECTION OF ITS OWN, level with the island switch rather than under
+      // it. Section 6 of the handout divides locality into impenetrable
+      // domains and intervening categories; putting this beneath the island
+      // master switch would file an intervention effect as a domain effect,
+      // and would grey out with it while still reporting.
+      // THE TWO SECTIONS ARE THE HANDOUT DIVISION, not headings invented here.
+      // Section 6 opens: locality conditions come in two kinds, stated in terms
+      // of IMPENETRABLE DOMAINS, which gives island effects and names Subjacency
+      // and the CED, or in terms of INTERVENING CATEGORIES, which gives
+      // intervention effects and names the ECP and Relativized Minimality.
+      //
+      // So the ECP belongs here rather than in a section of its own. An earlier
+      // build put it under a heading called Principles, which appears nowhere in
+      // the handout and was invented to give it somewhere to sit — and it filed
+      // the ECP away from the class the handout puts it in.
+      '<div class="menu-dropdown-section">' + t('menu.movement.intervention.section') + '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="ecp-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (ecpCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.ecpCheck') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="hmc-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (hmcCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.hmcCheck') +
         '</span>' +
       '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.comp.section') + '</div>' +
@@ -20336,6 +20804,11 @@ document.addEventListener('DOMContentLoaded', function() {
       if (ev.target.closest('[data-toggle="ecp-check"]')) {
         closeActiveMenu();
         setEcpCheckEnabled(!ecpCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="hmc-check"]')) {
+        closeActiveMenu();
+        setHmcCheckEnabled(!hmcCheckEnabled);
         return;
       }
       if (ev.target.closest('[data-toggle="ced-check"]')) {
@@ -20480,7 +20953,8 @@ document.addEventListener('DOMContentLoaded', function() {
   var HELP_SHORTCUTS = [
     ['help.keys.build', [
       ['N', 'help.k.node'], ['M', 'help.k.merge'], ['Shift+M', 'help.k.quickmerge'],
-      ['P', 'help.k.project'], ['Mod+Shift+P', 'help.k.project']
+      ['P', 'help.k.project'], ['Mod+Shift+P', 'help.k.project'],
+      ['1 – 9', 'help.k.stashpick']
     ]],
     ['help.keys.view', [
       ['Mod+Plus', 'help.k.zin'], ['Mod+Minus', 'help.k.zout'],
@@ -20618,9 +21092,10 @@ document.addEventListener('DOMContentLoaded', function() {
     // The wheel sits at the end of the row and doubles as the indicator for a
     // colour that is not one of the presets: it shows that colour and carries
     // the selected outline, so the row can always say what is currently set.
-    html += '<input type="color" class="node-color-wheel' +
-            (cur && !isPreset ? ' is-on' : '') + '" data-role="wheel" title="' +
-            t('fmt.color.custom') + '" value="' + (cur || '#537fac') + '">';
+    html += '<span class="node-color-wheel' + (cur && !isPreset ? ' is-on' : '') +
+            '" title="' + t('fmt.color.custom') + '">' +
+              '<input type="color" data-role="wheel" value="' + (cur || '#2c2a26') + '">' +
+            '</span>';
     return html + '</div>';
   }
 
@@ -20646,87 +21121,9 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  function showDocColorsDialog() {
-    var overlay = document.createElement('div');
-    overlay.className = 'dialog-overlay';
-    overlay.innerHTML =
-      '<div class="dialog-box" style="max-width:460px;width:min(460px,94vw);">' +
-        '<div class="dialog-head">' +
-          '<span class="dialog-title">' + t('doccolor.title') + '</span>' +
-          '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
-        '</div>' +
-        '<div data-role="body" style="border-top:1px solid var(--line);padding:14px 18px 16px;"></div>' +
-        '<div class="dialog-foot">' +
-          '<button type="button" class="dialog-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(overlay);
-    var body = overlay.querySelector('[data-role="body"]');
-
-    function draw() {
-      body.innerHTML =
-        '<div style="font-size:12px;line-height:1.55;color:var(--ink-soft);margin:0 0 10px;">' +
-          t('doccolor.note') + '</div>' +
-        colorSwatchRow('label', docLabelColor, 'nodemenu.color.label') +
-        colorSwatchRow('word', docWordColor, 'nodemenu.color.word');
-    }
-    draw();
-
-    function close() {
-      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-      document.removeEventListener('keydown', onKey);
-    }
-    function onKey(e) { if (e.key === 'Escape') close(); }
-    document.addEventListener('keydown', onKey);
-
-    // Same as in Preferences: input rather than click, and no redraw while the
-    // pointer is still inside the picker.
-    overlay.addEventListener('input', function(ev) {
-      var wheel = ev.target.closest('[data-role="wheel"]');
-      if (!wheel) return;
-      var row = wheel.closest('[data-field]');
-      var f = row.getAttribute('data-field');
-      var v = normalizeHexColor(wheel.value);
-      if (f === 'label') docLabelColor = v; else docWordColor = v;
-      markRowSelection(row, v);
-      render();
-    });
-    // A drag through the picker is one change, not one per movement, so the
-    // history entry is taken when the picker closes rather than on each event.
-    overlay.addEventListener('change', function(ev) {
-      if (ev.target.closest('[data-role="wheel"]')) snapshot();
-    });
-
-    overlay.addEventListener('click', function(ev) {
-      if (ev.target === overlay || ev.target.closest('[data-role="close"]') ||
-          ev.target.closest('[data-role="close2"]')) { close(); return; }
-      var chip = ev.target.closest('.node-color-chip');
-      if (!chip) return;
-      var field = chip.closest('[data-field]').getAttribute('data-field');
-      var value = chip.getAttribute('data-color') || null;
-      if (field === 'label') docLabelColor = value; else docWordColor = value;
-      snapshot();
-      render();
-      draw();
-    });
-  }
-
-  // PREFERENCES — settings about the PROGRAM, kept apart from Theory settings,
-  // which are settings about the GRAMMAR. The line between them is that
-  // nothing reachable from here can change what a tree is judged to violate.
-  //
-  // Laid out with a sidebar, the same shape as Theory settings, because one
-  // scrolling column had reached the point where a reader had to read all of
-  // it to find any of it. Panes are declared in a list rather than written
-  // out, so adding one is one entry.
-  //
-  // What is NOT here: the trace style, the spacing, the arrow defaults, and
-  // the rest of the View and Tree menus. Those are adjusted while drawing a
-  // particular tree, and a setting reached ten times an hour does not belong
-  // behind a dialog. The test is whether a reader sets it once and forgets it.
   function showPreferencesDialog() {
     function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    var resetArmed = false;
+    var resetArmed = null;   // which group is armed, if any
 
     var PREF_PANES = [
       { key: 'appearance', name: 'prefs.appearance' },
@@ -20796,18 +21193,27 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       } else if (selectedPane === 'newdoc') {
         html += note(t('prefs.newDocColors.note'));
-        html += colorSwatchRow('newlabel', loadStoredColor(NEW_LABEL_COLOR_KEY), 'nodemenu.color.label');
-        html += colorSwatchRow('newword', loadStoredColor(NEW_WORD_COLOR_KEY), 'nodemenu.color.word');
+        // Shows what THIS tree has, which is what the reader can see, rather
+        // than the stored default, which they cannot.
+        html += colorSwatchRow('newlabel', docLabelColor, 'nodemenu.color.label');
+        html += colorSwatchRow('newword', docWordColor, 'nodemenu.color.word');
       } else if (selectedPane === 'interface') {
         html += choiceRow('lang', 'en', 'English', currentLang === 'en');
         html += choiceRow('lang', 'zh', '\u4e2d\u6587', currentLang === 'zh');
       } else {
-        // THE ONLY EXPLANATORY LINE IN THIS DIALOG, and it is under the one
-        // control here that cannot be undone by clicking it again.
-        html += note(t('prefs.reset.note'));
-        html += '<button type="button" class="dialog-btn" data-role="reset"' +
-                (resetArmed ? ' style="border-color:var(--accent);color:var(--accent);"' : '') +
-                '>' + esc(resetArmed ? t('prefs.reset.confirm') : t('prefs.reset.button')) + '</button>';
+        // Two groups, two buttons. Each arms separately, so confirming one
+        // cannot be mistaken for confirming the other.
+        ['appearance', 'menu'].forEach(function(g) {
+          html += '<div style="margin-bottom:14px;">' +
+            '<button type="button" class="dialog-btn" data-reset="' + g + '"' +
+              (resetArmed === g ? ' style="border-color:var(--accent);color:var(--accent);"' : '') +
+              '>' + esc(resetArmed === g ? t('prefs.reset.confirm') : t('prefs.reset.' + g)) +
+            '</button>' +
+            '<div style="font-size:11.5px;color:var(--ink-soft);margin-top:5px;">' +
+              esc(t('prefs.reset.' + g + '.what')) +
+            '</div>' +
+          '</div>';
+        });
       }
       detail.innerHTML = html;
     }
@@ -20825,19 +21231,33 @@ document.addEventListener('DOMContentLoaded', function() {
     // The wheel reports through input, not click, and fires on every movement
     // of the pointer inside the picker. The row is NOT redrawn on each one:
     // redrawing would destroy the input being dragged.
+    // SETS BOTH: the tree in front of the reader, and what a new tree will
+    // start with. Two controls for one idea — one for this tree and one for the
+    // next — read as a bug, because setting a default and seeing nothing happen
+    // is indistinguishable from a control that does not work.
+    function applyDefaultColor(field, value) {
+      var isLabel = (field === 'newlabel' || field === 'label');
+      setNewDocColor(isLabel ? NEW_LABEL_COLOR_KEY : NEW_WORD_COLOR_KEY, value);
+      if (isLabel) docLabelColor = value; else docWordColor = value;
+      snapshot();
+      render();
+    }
+
     overlay.addEventListener('input', function(ev) {
       var wheel = ev.target.closest('[data-role="wheel"]');
       if (!wheel) return;
       var row = wheel.closest('[data-field]');
-      var f = row.getAttribute('data-field');
       var v = normalizeHexColor(wheel.value);
-      setNewDocColor(f === 'newlabel' ? NEW_LABEL_COLOR_KEY : NEW_WORD_COLOR_KEY, v);
+      applyDefaultColor(row.getAttribute('data-field'), v);
       markRowSelection(row, v);
     });
 
     overlay.addEventListener('click', function(ev) {
-      if (ev.target === overlay ||
-          ev.target.closest('[data-role="close"]') ||
+      // NOT closed by a click on the backdrop, which is how every other dialog
+      // here behaves. Preferences was the only one that did, so a stray click
+      // beside it threw away whichever pane the reader had open. Escape and the
+      // two close buttons remain.
+      if (ev.target.closest('[data-role="close"]') ||
           ev.target.closest('[data-role="close2"]')) {
         close();
         return;
@@ -20845,7 +21265,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var nav = ev.target.closest('[data-navkey]');
       if (nav) {
         selectedPane = nav.getAttribute('data-navkey');
-        resetArmed = false;
+        resetArmed = null;
         draw();
         return;
       }
@@ -20853,7 +21273,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (chip) {
         var f = chip.closest('[data-field]').getAttribute('data-field');
         var v = chip.getAttribute('data-color') || null;
-        setNewDocColor(f === 'newlabel' ? NEW_LABEL_COLOR_KEY : NEW_WORD_COLOR_KEY, v);
+        applyDefaultColor(f, v);
         renderDetail();
         return;
       }
@@ -20866,15 +21286,17 @@ document.addEventListener('DOMContentLoaded', function() {
         // would be worse than one awkward entrance.
         if (group === 'theme') setTheme(value);
         else if (group === 'lang') setLang(value);
-        resetArmed = false;
+        resetArmed = null;
         draw();
         return;
       }
-      if (ev.target.closest('[data-role="reset"]')) {
+      var resetBtn = ev.target.closest('[data-reset]');
+      if (resetBtn) {
         // Two steps, in place. A reset is recoverable but tedious to undo by
-        // hand, and the button is a few pixels from the choices above it.
-        if (!resetArmed) { resetArmed = true; renderDetail(); return; }
-        resetDisplayPreferences();
+        // hand, and the buttons sit a few pixels apart.
+        var g = resetBtn.getAttribute('data-reset');
+        if (resetArmed !== g) { resetArmed = g; renderDetail(); return; }
+        resetStoredPreferences(g);
       }
     });
   }
@@ -21288,6 +21710,31 @@ document.addEventListener('DOMContentLoaded', function() {
       return false;
     })();
 
+    // 1 to 9 SELECT AND DESELECT ITEMS IN THE HOLDING AREA. Building a tree in
+    // pieces means reaching for the same two items over and over, and the
+    // holding area is where the pieces waiting to be merged live — so it is the
+    // one list in the program worth a number key.
+    //
+    // NOTHING NEW ABOUT WHAT SELECTION MEANS: this calls the same toggleSelect
+    // a click does, so pressing a number twice deselects, at most two are ever
+    // held, and the ORDER is the order they were pressed in, which is the order
+    // Merge uses to decide which piece goes on the left. A second selection
+    // mechanism would have had to reproduce all of that and would eventually
+    // have disagreed with the first.
+    //
+    // The numbers follow stashIdsInOrder, which is the order the pane draws in,
+    // so what the reader counts on screen is what they press.
+    if (!typing && !presentState && /^[1-9]$/.test(e.key) &&
+        !e.ctrlKey && !e.metaKey && !e.altKey) {
+      var stashOrder = stashIdsInOrder();
+      var wanted = parseInt(e.key, 10) - 1;
+      if (wanted < stashOrder.length) {
+        e.preventDefault();
+        toggleSelect(stashOrder[wanted]);
+        return;
+      }
+    }
+
     // Delete / Backspace deletes the selected annotation (when no node is
     // selected and we're not in any field)
     if ((e.key === 'Delete' || e.key === 'Backspace') &&
@@ -21490,6 +21937,11 @@ document.addEventListener('DOMContentLoaded', function() {
   // Try to restore from autosave first; if nothing there, start with empty state
   var restored = loadAutosave();
   if (!restored) {
+    // A blank canvas at startup is a new document in every sense except that
+    // newDocument was not the thing that made it. The stored default was read
+    // only inside that function, so on a browser opening the program for the
+    // first time it was never read at all.
+    seedNewDocumentColors();
     snapshot();
     render();
   }
