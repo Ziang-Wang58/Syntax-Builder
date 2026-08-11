@@ -504,11 +504,28 @@ t('原则名去重，且静默的不算', /if \(!v\.silent && pr && !seenPrin\[p
   const context = S.split('\n');
   context.forEach(function (line, i) {
     if (!/(subjacency|ced|ecp)CheckEnabled/.test(line)) return;
+    // A COMMENT IS NOT A DECISION. This scans raw lines, so writing the rule
+    // down in prose — naming the switches in order to explain that they must
+    // not be consulted — tripped the check that enforces it. Naming a thing is
+    // not doing it.
+    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
     if (/av\.condition ===/.test(line)) return;          // choosing what to list
     if (/\u2713|check">/.test(line)) return;                  // the menu tick
     if (/^\s*(var |function |\s*\w+CheckEnabled = )/.test(line)) return;   // declarations
     if (/localStorage/.test(line)) return;
     if (/set\w*CheckEnabled\(/.test(line)) return;        // flipping the switch itself
+    // ONE EXEMPTION, AND IT IS ABOUT THE MENU. armIslandPrinciplesIfAllOff
+    // reads the three in order to decide whether to TURN THEM ON when the
+    // master switch is ticked — all four default off, so ticking `Check for
+    // islands` alone detected the island and listed nothing, and the notice
+    // read `Island: wh-island —` and stopped.
+    //
+    // The rule this check enforces is that a sub-switch decides LISTING and
+    // never CALCULATION. Setting the menu is neither: it happens before the
+    // engine runs and changes what the reader asked for, not what follows from
+    // what they asked. Exempted by function name rather than by pattern, so
+    // that a second place reading them still fails.
+    if (/^\s*if \(subjacencyCheckEnabled \|\| cedCheckEnabled \|\| ecpCheckEnabled\) return;$/.test(line)) return;
     // Colouring is presentation, not computation: a principle that is not being
     // listed should not paint the tree, and the legend explaining those colours
     // then follows without a rule of its own.
@@ -1538,10 +1555,23 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // without the island ceasing to exist. Filtering the whole list at the door
   // was tried in v250b and took the names with it, so a tree reported one
   // island where it had named two.
-  t('静默的违规不进列表也不计数',
+  // REVISED AT v264d, when the rule was found to be two rules wearing one name.
+  // A silenced violation must not be named as a REASON and must not be counted.
+  // Whether it contributes its POSITION is a separate question, and the answer
+  // is yes: the master switch asks whether islands are checked, the three under
+  // it ask which principle to blame, and a reader who has only asked the first
+  // question should still be told where the island is. Pinned to the loop over
+  // `shown` this read as one rule and blocked that.
+  t('静默的违规不作为原因出现，也不计数',
     inFunction('updateBindingNotice', /if \(!violations\[si\]\.silent\) shown\.push\(violations\[si\]\);/) &&
-    inFunction('updateBindingNotice', /for \(var k = 0; k < shown\.length; k\+\+\)/) &&
+    // the count and the plain list both run off `shown`
+    inFunction('updateBindingNotice', /shown\.length === 1/) &&
+    // and a tagged entry — the one that names the principle — is guarded
+    inFunction('updateBindingNotice', /else if \(!vk\.silent\) parts\.push/) &&
     !inFunction('updateBindingNotice', /violations = \(violations \|\| \[\]\)\.filter/));
+  // The island half may draw on every violation, since position is not a reason.
+  t('孤岛摘要里的位置来自全部违规，不只是未静默的',
+    inFunction('updateBindingNotice', /var listFrom = useIslandSummary \? violations : shown;/));
   t('但静默的违规仍然贡献孤岛名',
     inFunction('updateBindingNotice', /if \(v\.island && !seenName\[v\.island\]\) \{/) &&
     !/if \(v\.silent\) continue;[\s\S]{0,120}seenName/.test(S));

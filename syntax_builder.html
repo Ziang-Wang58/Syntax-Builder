@@ -2343,7 +2343,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v264a (2026-08-11) — CHANGELOG.md IS NOW GIT-IGNORED, kept local rather than published. It is candid working material — which alternative was rejected, which of my own conclusions turned out to be wrong — written to be worked from rather than read as the project speaking in public, which is the same reason the four internal documents are held back. THE GATE WRITTEN FOR IT ONE BUILD AGO NEEDED CHANGING BECAUSE OF THAT. Requiring the changelog to sit beside the HTML was right while it shipped with the repository; ignored, a fresh clone genuinely does not have it, and the check would have gone red at every checkout — crying wolf, which is how a gate teaches people to ignore it. It SKIPS when the file is absent and says so, the way check_richtext.js skips without jsdom. WHAT IT STILL CATCHES is the case worth catching: the changelog present but SHRINKING. Entries are only ever added, so fewer than the file once held means a build was dropped in the course of moving it. Verified by truncating it to ninety-five entries, which reports.');
+  console.log('[Syntax Builder] build v264d (2026-08-11) — THE MASTER SWITCH ASKS WHETHER, THE THREE UNDER IT ASK WHY, and the author was right that these are different questions. My two previous attempts both got this wrong: v264b wrote a message for the empty notice, covering the fault; v264c made the master switch arm the three, which answers a question the reader did not ask. WHAT IT DOES NOW. With islands on and the three off, the notice names the island and the node — Island: wh-island — who. Turn Subjacency on and it also names the reason — violates Subjacency. Position is not a reason, so a silenced violation still contributes where it is, and contributes no principle. The switches are back to being independent of each other. THE RULE A GATE HAS PROTECTED SINCE v250b TURNED OUT TO BE TWO RULES SHARING A NAME. A silenced violation must not be named as a reason and must not be counted — both still hold — but whether it contributes its POSITION was never a separate question until now, and the assertion, pinned to the loop that skipped it, answered no on both counts. Rewritten to state the two properties instead of the shape of the code that happened to express them. The message v264b added for the all-silenced case is gone with it: the real fix makes that state unreachable, and an unreachable message is a claim about the program that is no longer true.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -5314,7 +5314,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v264a';
+  var BUILD_VERSION = 'v264d';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -9681,15 +9681,26 @@ document.addEventListener('DOMContentLoaded', function() {
     var useIslandSummary = !!(localityCount && localityCount === violations.length &&
                               islandNames.length);
 
+    // WHAT AN ISLAND IS AND WHERE IT IS, SEPARATELY FROM WHY. The master switch
+    // asks whether islands are checked at all; the three under it ask which
+    // principle should be named as the reason. Those are different questions,
+    // so a silenced violation still contributes its NODE — the island is there
+    // and the reader is told where — and contributes no principle.
+    //
+    // Built from every violation rather than from `shown`, because `shown` was
+    // filtering out exactly the ones the master switch is about: with the three
+    // sub-switches off, every island violation is silent, so the list came out
+    // empty and the notice read `Island: wh-island —` and stopped.
     var parts = [];
-    for (var k = 0; k < shown.length; k++) {
-      var vk = shown[k];
+    var listFrom = useIslandSummary ? violations : shown;
+    for (var k = 0; k < listFrom.length; k++) {
+      var vk = listFrom[k];
       var isLoc2 = vk.condition === 'subjacency' || vk.condition === 'ced' ||
                    vk.condition === 'ecp' || vk.condition === 'otherIsland';
       var nk = nodes[vk.nodeId];
       var wk = violationSubjectName(nk);
       if (isLoc2 && useIslandSummary) { if (parts.indexOf(wk) < 0) parts.push(wk); }
-      else parts.push(wk + ' (' + violationTagText(vk) + ')');
+      else if (!vk.silent) parts.push(wk + ' (' + violationTagText(vk) + ')');
     }
     var listStr = parts.join(', ');
 
