@@ -4,9 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Syntax Builder</title>
+<!-- WEBFONTS ARE AN ENHANCEMENT, NOT A DEPENDENCY. The program runs with no
+     network at all — that is one of its design commitments — and without one
+     these requests simply fail and the stacks fall back to the system faces.
+     What that costs is that the same file can look slightly different in two
+     places: Inter where the fonts loaded, Segoe UI or SF Pro where they did
+     not, and those differ most visibly in their heavier weights.
+
+     EVERY WEIGHT THE SKINS USE MUST BE REQUESTED. Only 400 and 500 were, while
+     the skins ask for 400, 500, 600, 700 and 800 — so three of the five were
+     SYNTHESISED, the browser thickening a lighter face by its own arithmetic,
+     which differs between browsers and platforms. That is what made the same
+     wordmark come out at two different weights locally and on the deployed
+     copy. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* THE PAPER SKIN, which is also the fallback. Every value here is
      overridden at runtime by applyTheme(); they are written out in full so
@@ -2343,7 +2356,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v264d (2026-08-11) — THE MASTER SWITCH ASKS WHETHER, THE THREE UNDER IT ASK WHY, and the author was right that these are different questions. My two previous attempts both got this wrong: v264b wrote a message for the empty notice, covering the fault; v264c made the master switch arm the three, which answers a question the reader did not ask. WHAT IT DOES NOW. With islands on and the three off, the notice names the island and the node — Island: wh-island — who. Turn Subjacency on and it also names the reason — violates Subjacency. Position is not a reason, so a silenced violation still contributes where it is, and contributes no principle. The switches are back to being independent of each other. THE RULE A GATE HAS PROTECTED SINCE v250b TURNED OUT TO BE TWO RULES SHARING A NAME. A silenced violation must not be named as a reason and must not be counted — both still hold — but whether it contributes its POSITION was never a separate question until now, and the assertion, pinned to the loop that skipped it, answered no on both counts. Rewritten to state the two properties instead of the shape of the code that happened to express them. The message v264b added for the all-silenced case is gone with it: the real fix makes that state unreachable, and an unreachable message is a claim about the program that is no longer true.');
+  console.log('[Syntax Builder] build v264f (2026-08-11) — THE RECORD LAYER HAD DRIFTED FROM THE PROGRAM IN FOUR PLACES, found on picking the project up and repaired here without touching a line of what the program does. THE v264e ENTRY NEVER REACHED CHANGELOG.md. It survived only as the console marker inside the HTML — which is where the log used to live and is now no more than a version stamp — so the one build after the move is the one build the log lost. It is recovered here verbatim, British spellings and all, because past entries are a record rather than prose to be tidied. AND v264 WAS WRITTEN TWICE, byte for byte. NEITHER FAULT COULD HAVE BEEN SEEN BY THE GATE THAT GUARDS THIS FILE, for the reason this project keeps relearning: the gate asks whether the file holds at least as many entries as it once did, and a duplicate satisfies that count while a dropped build hides behind it. It now also requires every version heading to appear exactly once. The property is that entries are only ever added and each build is recorded once; the count was merely how that property happened to be expressed. FOUR DOCUMENTS STILL NAMED v263e AS THE CURRENT BUILD, five behind, and five quoted the gate totals — with the wiring gate given as 321, 298 and 321 in three separate places and the shading gate as 43 and 7. Every number here was read off a real run rather than carried across: 322, 253, 325, 73, 75, 44. THIS IS THE DRIFT §8 OF THE ROADMAP ALREADY DESCRIBES, recurring exactly as that entry predicts it will, because nothing checks prose against the program and the documents are updated only when the author asks.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -5314,7 +5327,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v264d';
+  var BUILD_VERSION = 'v264f';
 
   // NODE COLOUR
   // ------------------------------------------------------------

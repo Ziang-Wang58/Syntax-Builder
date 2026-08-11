@@ -1833,8 +1833,11 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     // directory should look for the changelog there too.
     const log = path.join(path.dirname(path.resolve(target)), 'CHANGELOG.md');
     let entries = -1;
+    let headings = [];
     try {
-      entries = (fs.readFileSync(log, 'utf8').match(/^## v/gm) || []).length;
+      headings = (fs.readFileSync(log, 'utf8').match(/^## (v[\w.]+)/gm) || [])
+        .map(function (h) { return h.slice(3); });
+      entries = headings.length;
     } catch (e) { entries = -1; }
     // NOT PRESENT IS NOT A FAILURE. The changelog is git-ignored from v264 —
     // it is candid working material, kept local — so a clone of the public
@@ -1846,10 +1849,29 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     // What it still catches is the case worth catching: the changelog present
     // but SHRINKING. Entries are only ever added, so fewer than the file once
     // held means a build was dropped on the way past.
+    //
+    // THE COUNT ALONE MISSED BOTH FAULTS v264f REPAIRED. v264 was written into
+    // the file twice, which a floor on the number of entries is satisfied by,
+    // and the entry for v264e never arrived at all, which the duplicate then
+    // concealed by keeping the total where it should have been. The property
+    // wanted is not a total: it is that every build is recorded, and recorded
+    // ONCE. Stated that way, either fault reports on its own.
     if (entries < 0) {
       console.log('  跳过  CHANGELOG.md 不在此处（已 git-ignore，克隆的仓库不会有）');
     } else {
       t('CHANGELOG.md 条目不少于 233（现 ' + entries + ' 条）', entries >= 233);
+
+      const twice = headings.filter(function (v, i) { return headings.indexOf(v) !== i; });
+      t('CHANGELOG.md 没有版本被记两次' +
+        (twice.length ? '（重复：' + twice.join('、') + '）' : ''),
+        twice.length === 0);
+
+      // The build under test must be in the log. This is the one that would
+      // have caught v264e going unrecorded: the version was bumped in the HTML
+      // and the entry was never written beside it.
+      const cur = S.match(/var BUILD_VERSION = '(v[\w.]+)';/);
+      t('CHANGELOG.md 记有当前构建' + (cur ? '（' + cur[1] + '）' : ''),
+        !!cur && headings.indexOf(cur[1]) !== -1);
     }
   }
 

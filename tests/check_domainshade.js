@@ -457,5 +457,31 @@ t('域色取自皮肤变量，不写死',
     worstSkin === null);
 }
 
+
+// ============================================================
+// EVERY WEIGHT A SKIN ASKS FOR MUST BE DOWNLOADED
+// ------------------------------------------------------------
+// A weight that is not in the font request does not fail visibly. The browser
+// SYNTHESISES it — thickening a lighter face by its own arithmetic — and the
+// arithmetic differs between browsers and platforms, so the same file comes out
+// at two different weights in two places. That is how the wordmark ended up
+// looking different locally and on the deployed copy: the skins ask for 400,
+// 500, 600, 700 and 800, and only 400 and 500 were being fetched.
+{
+  const link = (S.match(/family=Inter:wght@([0-9;]+)/) || [])[1] || '';
+  const have = new Set(link.split(';'));
+  const themesSrc3 = S.slice(S.indexOf('var THEMES = ['), S.indexOf('\n  ];', S.indexOf('var THEMES = [')));
+  const want = new Set();
+  ['--brand-weight', '--fw-label', '--fw-strong'].forEach(function (k) {
+    const re6 = new RegExp("'" + k + "':\\s*'([0-9]+)'", 'g');
+    let m6;
+    while ((m6 = re6.exec(themesSrc3)) !== null) want.add(m6[1]);
+  });
+  const missing = [...want].filter(function (w) { return !have.has(w); });
+  t('皮肤用到的字重都在字体请求里' +
+    (missing.length ? '（缺 ' + missing.join(', ') + '）' : '（' + [...want].sort().join(', ') + '）'),
+    want.size > 0 && missing.length === 0);
+}
+
 console.log('\n域底纹检查：通过 ' + ok + '，失败 ' + bad);
 process.exit(bad === 0 ? 0 : 1);

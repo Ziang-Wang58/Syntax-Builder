@@ -67,7 +67,7 @@ examples/               教案例句的测试树（.json，File → 打开 载�
 
 ```bash
 cd tests
-node run-all.js         # 十一关：回归 322 ＋ 语料 253 ＋ 接线 321 ＋ 例句树 73 等
+node run-all.js         # 十一关：回归 322 ＋ 语料 253 ＋ 接线 327 ＋ 例句树 73 等
 ```
 
 `run-all.js` 在 Windows、macOS、Linux 上通用（`run-all.sh` 只在 macOS/Linux 可用）。
