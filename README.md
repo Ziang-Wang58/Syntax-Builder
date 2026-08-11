@@ -36,36 +36,31 @@ built for.
 ## Layout
 
 ```
-syntax_builder.html     the program itself (single file, ~830 KB)
-CLAUDE.md               project context for AI assistants
-docs/技术规范.md         theory commitments, architecture, pitfalls — read first
-tests/                  five pre-delivery checks + two test suites
+syntax_builder.html     the program itself (single file, ~1.2 MB)
+tests/                  eleven pre-delivery gates (run-all.js runs them all)
 examples/               trees for the worked examples (.json, load via File → Open)
 ```
 
 ## Before changing anything
 
-**AI assistants (Claude Code and the like) read `CLAUDE.md`** — the condensed
-version, kept to what causes mistakes if skipped. Read it at the start of every
-session.
+The program is the specification. Read `syntax_builder.html` — every judgement
+carries a comment saying which part of the course material it implements and
+why it is drawn that way, and the `console.log` at the top is a change log
+going back to the first build.
 
-**Anyone taking the project over reads `docs/技术规范.md`** (in Chinese), in
-particular:
+Then read `tests/`. The gates are the other half of the specification: they say
+what must remain true, and several of them exist because something once shipped
+broken in exactly that way.
 
-| Section | Contents |
-|---|---|
-| §0 | Working conventions, version numbering |
-| §0b | Standards of judgement — internalise these |
-| §2 | Theory commitments — hold to these when changing features |
-| §5 / §5b | Pitfalls already hit; configurable systems and test assets |
-| §6 | Current state and what comes next |
-| §7 | The checks that must pass before delivery |
+The maintainer keeps further working notes — the full technical spec, a list of
+deferred work, the conventions an assistant works under — which are not part of
+this repository.
 
 ## Workflow
 
 ```bash
 cd tests
-node run-all.js         # five checks + 224 regression + 202 corpus
+node run-all.js         # eleven gates: 322 regression + 253 corpus + 298 wiring + 73 example trees
 ```
 
 `run-all.js` works on Windows, macOS and Linux (`run-all.sh` is macOS/Linux only).
@@ -86,8 +81,8 @@ run against deliberately broken files to confirm they catch what they claim to.
   **the program's own importer** and judged by **its own checker**, asserting
   agreement with the handout's own asterisks
 
-If you change an engine signature, update the `new Function` parameter lists in
-both test suites (see §5b).
+If you add or rename an engine function, update the function lists in all three
+harnesses (see §5b).
 
 ## Versions
 
@@ -100,7 +95,7 @@ existing tree?**
 
 The filename in the repository is fixed at `syntax_builder.html`, since git
 keeps the history and the test runner defaults to that path. **A copy handed to
-someone carries the version** (`syntax_builder_v235.html`, and likewise for an
+someone carries the version** (`syntax_builder_v254.html`, and likewise for an
 archive of the repository): browsers save same-named downloads as `(1)`, `(2)`,
 `(3)`, and a reader then cannot tell which build is which.
 
@@ -113,15 +108,18 @@ archive of the repository): browsers save same-named downloads as `(1)`, `(2)`,
 
 ## To do
 
-See `docs/技术规范.md` §6. Still outstanding:
+
+**Done since**: the whole of locality — Subjacency and bounding nodes, the five
+island types, the CED, the ECP over both A-bar and A-movement, the Head Movement
+Constraint, and the intervention half of Relativized Minimality.
+
+Still outstanding:
 
 1. A-bar variables under a Condition C-type constraint (strong crossover) —
    cheapest to add, and it completes the typology of nominal expressions
-2. Locality: Subjacency and bounding nodes, the islands, the ECP. All
-   structural, and the Movement menu is where they go
-3. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
+2. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
    greatest cross-linguistic value
-4. Chomsky (1986) on a domain in which the binding conditions *could* be
+3. Chomsky (1986) on a domain in which the binding conditions *could* be
    satisfied, as a third locality definition
-5. Types of control (subject control, object control and so on) — needs a
+4. Types of control (subject control, object control and so on) — needs a
    lexicon of control verbs

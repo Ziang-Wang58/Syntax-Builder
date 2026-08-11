@@ -1494,5 +1494,105 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     !inFunction('typedInterveners', /parseInt\(keys\[i\], 10\)/));
 }
 
+
+// ============================================================
+// NO COMPETING TOOLS ARE NAMED
+// ------------------------------------------------------------
+// A build note once credited another tool for an idea. Reading a rival name in
+// the source of a program that ships to students invites the reading that
+// something was taken from it, whatever the sentence around it actually says —
+// and the reasoning is worth keeping without the name, which is how it now
+// stands. This is a policy about the shipped file, not about conversations.
+{
+  const NAMES = [/RSyntaxTree/i, /rsyntaxtree/, /phpSyntaxTree/i, /mshang/i, /Syntree/];
+  const hit = NAMES.filter(function (re) { return re.test(S); });
+  t('程序里不出现竞品名称' + (hit.length ? '（' + hit[0] + '）' : ''), hit.length === 0);
+}
+
+
+// ============================================================
+// PER-CHAIN MOVEMENT COLOUR
+// ------------------------------------------------------------
+// A tree with three movements in it — a head raising, a rightward shift, a
+// wh-extraction — is read far more easily when the three are told apart by
+// colour than by subscript alone.
+{
+  // Document data: it is part of what the tree says, so it EXPORTS. Nothing a
+  // skin decides does, which is the distinction the colour rules turn on.
+  t('链色进导出，不被 forExport 否决',
+    /var chainColor = normalizeHexColor\(meta\.color\);/.test(S) &&
+    /chainColor \|\| \(forExport \? PAPER_INK_STRONG : screenInkStrong\)/.test(S));
+
+  // Ghost and highlight are states of the DRAWING — a link being previewed, a
+  // link under the pointer — and must win, or the feedback stops being
+  // feedback. The chain colour is content and comes next; the ink is last.
+  t('预览与高亮优先于链色',
+    /var strokeColor = isGhost[\s\S]{0,120}isHighlighted[\s\S]{0,140}chainColor \|\|/.test(S));
+
+  // The heads are shared marker definitions, so a per-chain colour would leave
+  // them black unless they take the colour of the line that uses them. There is
+  // no way to pre-generate one marker per colour.
+  t('箭头头继承线色，不写死墨色',
+    (S.match(/context-stroke/g) || []).length >= 10 &&
+    !/marker[^>]*fill="#1B1A17"/.test(S));
+  // Present mode has its own svg root and its own copy of the markers.
+  t('演示模式的箭头头同样继承',
+    inFunction('buildPresentArrowDefs', /context-stroke/) &&
+    !inFunction('buildPresentArrowDefs', /#1B1A17/));
+
+  // The same six swatches as the labels and the annotations, from the one
+  // builder, so the three cannot drift apart on what colours exist.
+  // THE WHEEL REPORTS THROUGH input, THE PRESETS THROUGH click. Wiring only the
+  // click leaves the custom picker dead, which the format bar shipped with once
+  // and this popup shipped with again. Written as a rule over every consumer of
+  // the swatch row rather than as a check on one of them, since the omission is
+  // the kind that recurs wherever the row is next used.
+  {
+    // The definition itself is a match for the same pattern, and the nearest
+    // preceding `function` above it belongs to whatever sits before it in the
+    // file — which is how showHelpDialog came out looking like a consumer.
+    // Matched on the CALL shape instead: a use passes arguments.
+    const consumers = [];
+    for (const m of S.matchAll(/colorSwatchRow\('/g)) {
+      const before = S.slice(0, m.index);
+      const fn = [...before.matchAll(/\n  function ([A-Za-z_]+)\(/g)].pop();
+      if (fn && consumers.indexOf(fn[1]) < 0) consumers.push(fn[1]);
+    }
+    const deaf = consumers.filter(function (fn) {
+      return !inFunction(fn, /addEventListener\('input'[\s\S]{0,240}data-role="wheel"/);
+    });
+    t('凡用色板行处都接了色轮的 input' + (deaf.length ? '（' + deaf.join(', ') + ' 没接）' : ''),
+      consumers.length >= 2 && deaf.length === 0);
+  }
+
+  // Each hop carries the same key the curve handle uses — the id of its lower
+  // endpoint — so a double-click knows which hop it landed on. Without it the
+  // popup knew only the chain, which is why every appearance setting had to
+  // apply to all of it.
+  t('每段带自己的键，双击拿得到',
+    /data-link="' \+ escapeXml\(String\(traceNode\.id\)\) \+ '"[\s\S]{0,80}cursor:pointer/.test(S) &&
+    /link: arrowEl\.getAttribute\('data-link'\)/.test(S));
+
+  // Resolved ONCE at the top of the function that draws a link, so every field
+  // below it — dash, width, head, colour — gets the per-hop value without each
+  // having to remember to ask.
+  t('渲染在画每一段时逐段解析',
+    inFunction('buildArrowMarkup', /meta = getLinkMeta\(groupKey, traceNode \? traceNode\.id : null\);/));
+
+  // Default is the hop; the button widens it to the chain.
+  t('弹层默认写这一段',
+    /if \(link !== null\) setLinkMeta\(group, link, k, v\);/.test(S) &&
+    /var link = \(opts\.link !== undefined/.test(S));
+  t('应用到本链的按钮有处理，不是死控件',
+    /data-role="apply-chain"/.test(S) &&
+    /closest\('\[data-role="apply-chain"\]'\)[\s\S]{0,260}setChainMeta\(group, k, cur\[k\]\)/.test(S) &&
+    S.split("'arrow.applyToChain': ").length - 1 === 2);
+
+  t('取色沿用同一个色板构造函数',
+    /colorSwatchRow\('arrowcolor', meta\.color, 'arrow\.color'\)/.test(S) &&
+    /setMovementMeta\(group, 'color', cv\);/.test(S));
+  t('颜色文案两语各一份', S.split("'arrow.color': ").length - 1 === 2);
+}
+
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
 process.exit(bad?1:0);

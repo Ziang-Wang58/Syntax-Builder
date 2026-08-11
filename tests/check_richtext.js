@@ -483,6 +483,80 @@ t('压制的是颜色，不是文字',
   t('画布上的树仍然删不掉', r4.ok === false && r4.left === '1,2');
 }
 
+// --- a chain setting must survive being stored ----------------------------
+// getMovementMeta is a WHITELIST: it picks each field out of the stored entry
+// and validates it, so a field written but not listed there is silently dropped
+// on the way back. The chain colour was stored and then rebuilt away, so the
+// line never changed and the popup reopened with nothing selected — and every
+// wiring assertion passed, because the code that reads it and the code that
+// writes it were both present and correct.
+{
+  const defs = S.match(/var arrowDefaults = \{[\s\S]*?\};/)[0];
+  const consts = ['ARROW_SHAPES', 'ARROW_LINE_STYLES', 'ARROW_HEADS']
+    .map(n => S.match(new RegExp('var ' + n + ' = \\[[^\\]]*\\];'))[0]).join('\n');
+  const get = new Function('movementMeta',
+    defs + consts + grab('normalizeHexColor') + grab('getMovementMeta') +
+    '\nreturn getMovementMeta;');
+
+  const mm = { i: { color: '#b5471f' }, j: { color: 'bogus' }, k: {} };
+  const g = get(mm);
+  t('链色存得住、读得回', g('i').color === '#b5471f');
+  t('非法的颜色值被拒', g('j').color === null);
+  t('没设过颜色的链答 null', g('k').color === null);
+
+  // The other per-chain settings must not have been disturbed by adding it.
+  const mm2 = { i: { lineWidth: 2.4, arrowHead: 'dot', label: 'Move' } };
+  const g2 = get(mm2);
+  t('其余逐链设置照旧',
+    g2('i').lineWidth === 2.4 && g2('i').arrowHead === 'dot' && g2('i').label === 'Move');
+}
+
+// --- one chain, several hops, styled apart ---------------------------------
+// A successive-cyclic chain is several movements. The curve handle has been
+// per hop since it was written, keyed by the id of the link's lower endpoint;
+// everything else followed the whole chain, which was an inconsistency rather
+// than a decision — a reader could bend one hop away from the other but not
+// colour it differently.
+{
+  const defs = S.match(/var arrowDefaults = \{[\s\S]*?\};/)[0];
+  const consts = ['ARROW_SHAPES', 'ARROW_LINE_STYLES', 'ARROW_HEADS']
+    .map(n => S.match(new RegExp('var ' + n + ' = \\[[^\\]]*\\];'))[0]).join('\n');
+  const body = defs + consts + grab('normalizeHexColor') + grab('getMovementMeta') +
+               grab('getLinkMeta') + grab('setLinkMeta') + grab('setChainMeta');
+  const mm = {};
+  const f = new Function('movementMeta', 'render',
+    body + '\nreturn {getLinkMeta:getLinkMeta,setLinkMeta:setLinkMeta,' +
+    'setChainMeta:setChainMeta,getMovementMeta:getMovementMeta};')(mm, function () {});
+
+  f.setLinkMeta('i', '10', 'color', '#b5471f');
+  f.setLinkMeta('i', '20', 'color', '#205070');
+  t('同一条链的两段可以有不同的颜色',
+    f.getLinkMeta('i', '10').color === '#b5471f' &&
+    f.getLinkMeta('i', '20').color === '#205070');
+  // Writing a hop must not write the chain, or applying to the chain later
+  // would have nothing to distinguish.
+  t('写某一段不会污染链级设置', f.getMovementMeta('i').color === null);
+
+  f.setLinkMeta('i', '10', 'lineStyle', 'dashed');
+  t('线型也逐段',
+    f.getLinkMeta('i', '10').lineStyle === 'dashed' &&
+    f.getLinkMeta('i', '20').lineStyle === 'solid');
+
+  // Applying to the chain has to clear the per-hop overrides of THAT field, or
+  // the hop that had one would ignore what was just asked for.
+  f.setChainMeta('i', 'color', '#3c6e47');
+  t('应用到本链后两段一致',
+    f.getLinkMeta('i', '10').color === '#3c6e47' &&
+    f.getLinkMeta('i', '20').color === '#3c6e47');
+  // And only that field: the hop keeps everything else it was given.
+  t('应用到本链只统一被应用的那一项',
+    f.getLinkMeta('i', '10').lineStyle === 'dashed');
+
+  // A hop with nothing of its own reads the chain, which is every existing file.
+  t('没有逐段设置的链照旧读链级值',
+    f.getLinkMeta('j', '99').lineStyle === f.getMovementMeta('j').lineStyle);
+}
+
 // --- formatting that existed before must be unharmed -----------------------
 // 700, not "bold" — the first version of this expected the word and was wrong
 // about the code, not the other way round.

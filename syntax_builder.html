@@ -201,6 +201,20 @@
     font-size: 11.5px; color: var(--ink-soft);
     width: 42px; flex: none;
   }
+  /* Inside the arrow popup the swatch row sits among rows whose labels are 9px
+     mono, uppercase, letter-spaced. The shared builder prints an ordinary
+     11.5px caption, which read as a different control dropped into the middle
+     of the panel. Same row, same label. */
+  .arrow-popup .node-color-caption {
+    font-size: 9px;
+    color: var(--ink-faint);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    width: 46px;
+  }
+  .arrow-popup .node-color-row { padding: 4px 0; gap: 5px; }
+
   .node-color-chip {
     width: 15px; height: 15px; border-radius: 3px;
     border: 0.5px solid var(--line-strong);
@@ -2116,6 +2130,12 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v254 (2026-08-11) — THE HOPS OF A SUCCESSIVE-CYCLIC CHAIN CAN NOW BE STYLED APART. Colour, line style, width, head shape and the head-at-start option are per hop; the curve handle has been per hop since it was written, keyed by the id of the link lower endpoint, and everything else followed the whole chain. That was an inconsistency rather than a decision — a reader could bend one hop away from another but not colour it differently, and a chain through an intermediate Spec-CP is several movements that may well want telling apart. THE POPUP DID NOT KNOW WHICH HOP IT HAD BEEN OPENED ON. The whole chain was drawn as one group carrying only the chain key, so a double-click could not have answered the question even if something had asked it. Each hop carries the key the curve handle already used, and the popup receives it. A CHANGE WRITES TO THE HOP; a button beside apply-to-all widens it to the chain. Applying to the chain also CLEARS the per-hop overrides of that field — without that, a hop that had its own value would go on ignoring what was just asked for, which is the sort of control that looks broken. It clears only the field being applied, so a hop keeps everything else it was given. Resolution happens once, at the top of the function that draws a link, so the dash pattern, the width, the head and the colour all get the per-hop value without each having to remember to ask. A hop with nothing of its own reads the chain, which is what every existing file has. Six checks run this rather than reading it, and the one that matters most — that applying to the chain clears the overrides — is invisible to a gate that reads source, since both branches are present either way.');
+  console.log('[Syntax Builder] build v253b (2026-08-11) — THE CUSTOM PICKER IN THE ARROW POPUP DID NOTHING, and it is the same omission the format bar shipped with in v240. The preset swatches are spans and arrive as clicks; the wheel is a native colour input and its value arrives as an input event, which this popup was not listening for. Wiring the click alone leaves the wheel dead every time. THE GATE IS WRITTEN OVER EVERY CONSUMER OF THE SWATCH ROW rather than over this one popup. Twice is a pattern: the row is shared, it will be used again, and the next place to use it would have made the same omission with nothing to catch it. Each consumer is now required to listen for the wheel, and removing either handler names the function that lost it. Writing that gate took two attempts, and the first was wrong in an instructive way. It found consumers by taking the nearest preceding function declaration, which for the DEFINITION of the row builder is whatever function happens to sit above it in the file — so showHelpDialog was reported as a consumer that had forgotten to wire the wheel. It matches on the call shape now, since a use passes arguments and a definition does not.');
+  console.log('[Syntax Builder] build v253a (2026-08-11) — THE CHAIN COLOUR SHIPPED YESTERDAY DID NOTHING. Choosing one changed no line, and reopening the popup showed nothing selected. Both symptoms had one cause and it was not in either half I had written. getMovementMeta IS A WHITELIST. It picks every per-chain setting out of the stored entry and validates it, so a field that is written but not listed there is rebuilt away on the journey back. The colour was stored correctly and read back as undefined, which is why the line kept the tree ink and why the popup found nothing to mark. Adding it to the resolver is the whole fix. EVERY WIRING ASSERTION PASSED THROUGHOUT, and they were right to: the code that writes the colour was present, the code that reads it in the renderer was present, the precedence was correct. What none of them could see is a value being dropped between the two by a third function that neither of them mentions. It is checked by running now — stored, read back, an invalid value refused, and the other settings shown undisturbed — and removing the field from the whitelist reports three failures there while the reading checks stay green. The swatch row also wore the wrong label. The arrow popup labels its rows in 9px mono, uppercase and letter-spaced; the shared swatch builder prints an ordinary 11.5px caption, so Color read as a control from somewhere else dropped into the middle of the panel. It now matches its neighbours, without touching the builder the node menu and Preferences share.');
+  console.log('[Syntax Builder] build v253 (2026-08-11) — A MOVEMENT CHAIN CAN BE GIVEN A COLOUR OF ITS OWN. A tree carrying three movements — a head raising to little v, a rightward shift, a wh-extraction out of what shifted — was drawn in three identical black curves, and the only thing telling them apart was a subscript at each end. The colour is per chain, set from the arrow popup, and drawn from the same six swatches the labels and the annotations use, through the same builder, so the three cannot drift apart on which colours exist. IT EXPORTS. The colour is part of what the tree says, not how this reader likes to look at it, so it goes into the figure — the same line that separates a node colour from a skin. Gated, since the export path takes a forExport flag that it would be natural to let overrule everything. PREVIEW AND HIGHLIGHT STILL WIN. A link being previewed is pale, a link under the pointer is accented, and both are states of the DRAWING rather than content; a chain colour that overrode them would turn feedback into decoration. Chain colour comes next, and the tree ink last. THE ARROWHEADS WERE THE WHOLE DIFFICULTY. They are shared marker definitions with the ink written into them, and a colour per chain cannot pre-generate a marker per colour, so a coloured line would have ended in a black head. They take context-stroke now and follow whichever line uses them — in the canvas, in the export and in present mode, which keeps its own copy of the markers and would otherwise have gone on drawing black heads only during a presentation.');
+  console.log('[Syntax Builder] build v252a (2026-08-11) — NO COMPETING TOOL IS NAMED IN THIS FILE. The v252 note credited another program for the idea behind the filled domain region, and a comment beside the drawing code named it again while disagreeing with it. Neither was wrong as a sentence, and both were a bad idea in a file that ships: a rival name in the source of a program students are given invites the reading that something was taken, whatever the surrounding sentence says. THE REASONING STAYS, ONLY THE NAME GOES. The argument that filled regions compose — overlapping ones deepen where they meet, sparing the reader the work of seeing which outline encloses which — is still recorded, still marked as not applying here, and the ground for the change is still legibility across a room alone. What was removed is who said it. A gate holds the policy so it does not depend on anyone remembering it. Nothing about the program changed: same drawing, same opacity, same eleven gates.');
+  console.log('[Syntax Builder] build v252 (2026-08-11) — THE BINDING DOMAIN IS NOW READ OFF A FILLED PLANE RATHER THAN AN OUTLINE, It was a five per cent fill inside a half-opaque border, so the domain was carried by its edge; the fill carries it now and the border only closes it, which is easier to follow from across a room. ONE OPACITY SERVES EVERY SKIN — but only because the dark skin was given a colour it can carry. At the paper blue a filled region on the dark canvas comes out at 1.06 contrast, which is to say invisible, and raising the opacity instead would have made the light skins heavy enough to compete with the text. A brighter blue there and 0.11 everywhere puts all four between 1.20 and 1.21. AN ELEVENTH GATE RE-DERIVES THAT rather than trusting the numbers to have stayed true: it reads the opacity and each skin canvas and tint out of the source, composites the fill, and requires the region to be visible on every skin, not so heavy that it competes with the text, and still leaving the tree drawn over it readable. Putting the paper blue back on the dark skin reports 1.05. ONE ARGUMENT SOMETIMES MADE FOR FILLED REGIONS DOES NOT HOLD HERE, and the comment says so: that overlapping regions deepen where they meet, sparing the reader the work of seeing which outline encloses which. That needs several regions at once. This program shades ONE domain at a time, since gcActiveDomainRoot holds a single id, so nothing ever overlaps, and the case for the change rests on legibility across a room alone.');
   console.log('[Syntax Builder] build v251e (2026-08-11) — ABBREVIATIONS ARE SPELLED OUT. The menu offered Check the CED and Check the ECP, which are initials and nothing else; a reader meeting them for the first time has no way in. Both now read as the handout introduces them, full name followed by initials. AND THE BINDING CONDITIONS GET REAL LABELS. The notice said (A), because those violations fell through to the condition field, which holds a single letter — the same fallback that printed a lower-case hmc two builds ago, in a second place nobody had looked. PRO Theorem sitting beside them has had a proper label since it was written. They read Condition A, B and C now. An assertion had to be repointed rather than repaired, and the distinction matters. It banned any parenthesis on the three island sub-items, and what it was written to prevent was each of them repeating the word island under a heading that already says it. Spelling out an abbreviation is not that, so it was banning something it never meant to. It now guards the thing it was for — a sub-item may not repeat its heading — and a second one requires every abbreviation in the menu to carry its full name.');
   console.log('[Syntax Builder] build v251d (2026-08-11) — THE NOTICE NAMED NO PRINCIPLE while the legend beside it explained one. Reported on a negation tree, where the ECP fires and there is no island anywhere: the notice read one violation and a node name, and the reader had to look at the legend to learn which principle had been violated. A LOCALITY VIOLATION USED TO BE LISTED WITHOUT ITS NAME ON PURPOSE, because the island summary carries the names — Island: wh-island, violates Subjacency, who — and repeating them against every node would say the same thing twice. The assumption underneath was that a locality violation always comes with an island to summarise. It does not: a principle can fire where there is no island, which is the whole reason the ECP moved out of the island section two builds ago. In that case there was nothing left to name it. The list carries the tag whenever the island summary is not being used. The two now read off ONE decision made before either is built, rather than each testing the same condition, so the wording and the list cannot end up describing different shapes of notice.');
   console.log('[Syntax Builder] build v251c (2026-08-11) — A LONE NODE IN THE HOLDING AREA COULD NOT BE DELETED. Its cross did nothing, and only when it was the only thing in the document. THE SAME DISAGREEMENT AS v248a, in a place that build did not reach. findMainTreeId carries a fallback treating a lone root as the tree on the canvas even when that root is a leaf — added in v248a so that Shift+M has something to merge into on an otherwise empty canvas. render never promotes a leaf. So a single new leaf was drawn in the holding area and reported as the main tree at the same time, and the delete guard, which refuses to remove the main tree, refused to remove it. The guard now asks the question it means to ask. It wants to know whether the node is in the holding area, and what is in the holding area is decided by where render puts things — which is exactly what stashIdsInOrder answers. Asking a second function that answers a slightly different question is what produced the disagreement in the first place. Four cases are executed rather than read: the lone new leaf, the lone leaf carrying the holding-area flag, an ordinary holding-area piece with a tree on the canvas, and the canvas tree itself, which the guard must still refuse. Restoring the old guard fails the first of them.');
@@ -2652,8 +2672,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'arrow.head.triangle': 'solid',
       'arrow.head.triangle-open': 'hollow',
       'arrow.head.dot': 'dot',
+      'arrow.color': 'Color',
       'arrow.head.none': 'none',
       'arrow.atStart': 'also at start (toward trace)',
+      'arrow.applyToChain': 'apply to this chain',
       'arrow.applyToAll': 'apply to all arrows',
       'arrow.popup.banner': 'arrow style — group',
       'movement.popup.banner': 'movement settings',
@@ -3135,8 +3157,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'arrow.head.triangle': '实心',
       'arrow.head.triangle-open': '空心',
       'arrow.head.dot': '圆点',
+      'arrow.color': '颜色',
       'arrow.head.none': '无',
       'arrow.atStart': '起点也加箭头(指向 trace)',
+      'arrow.applyToChain': '应用到本链',
       'arrow.applyToAll': '应用到所有箭头',
       'arrow.popup.banner': '箭头样式 — group',
       'movement.popup.banner': 'Movement 设置',
@@ -3571,9 +3595,15 @@ document.addEventListener('DOMContentLoaded', function() {
   // ============================================================
   // Per-movement overrides are stored in the document state under
   // movementMeta[group] = {
-  //   arrowVisible, arrowStyle, lineStyle, lineWidth,
+  //   arrowVisible, arrowStyle, lineStyle, lineWidth, color,
   //   label, labelFontSize, labelOffsetT, labelOffsetN
   // }
+  //
+  // COLOUR IS PER CHAIN, and it is document data: a tree with three movements
+  // in it — a head raising, a rightward shift, a wh-extraction — is far easier
+  // to read when the three are told apart by colour than by subscript alone,
+  // and that distinction has to survive into the figure. It therefore EXPORTS,
+  // unlike anything a skin decides.
   // Anything missing falls back to these globals.
   var ARROW_DEFAULTS_KEY = 'merge.syntaxtree.arrowDefaults.v1';
   var ARROW_SHAPES = ['curve', 'straight', 'stepped'];
@@ -4036,6 +4066,12 @@ document.addEventListener('DOMContentLoaded', function() {
       lineWidth: entry ? pickNum(entry.lineWidth, 0.5, 5, arrowDefaults.lineWidth) : arrowDefaults.lineWidth,
       arrowHead: (entry && ARROW_HEADS.indexOf(entry.arrowHead) >= 0) ? entry.arrowHead : arrowDefaults.arrowHead,
       arrowAtStart: (entry && typeof entry.arrowAtStart === 'boolean') ? entry.arrowAtStart : arrowDefaults.arrowAtStart,
+      // VALIDATED, NOT COPIED. This resolver is a whitelist — every field is
+      // picked out and checked — so a field that is written but not listed here
+      // is silently dropped on the way back. That is what happened to the chain
+      // colour: it was stored, and then this rebuilt the object without it, so
+      // the line never changed and the popup reopened with nothing selected.
+      color: normalizeHexColor(entry && entry.color) || null,
       label: (entry && typeof entry.label === 'string') ? entry.label : '',
       labelFontSize: entry ? pickNum(entry.labelFontSize, 6, 24, arrowDefaults.labelFontSize) : arrowDefaults.labelFontSize,
       labelOffsetT: entry ? pickNum(entry.labelOffsetT, -1, 1, 0) : 0,
@@ -4058,8 +4094,68 @@ document.addEventListener('DOMContentLoaded', function() {
       // apex sideways is what gets round it, and the two together can route an
       // arrow through a crowded tree.
       linkCurveOffsetsX: (entry && entry.linkCurveOffsetsX && typeof entry.linkCurveOffsetsX === 'object')
-        ? entry.linkCurveOffsetsX : null
+        ? entry.linkCurveOffsetsX : null,
+      // PER-HOP APPEARANCE, keyed the same way the curve offsets are: by the
+      // id of the link's lower endpoint. A successive-cyclic chain is several
+      // movements, and a reader may well want the step into the intermediate
+      // Spec-CP drawn differently from the step out of it. The curve handle has
+      // worked per hop since it was written; the rest followed the chain, which
+      // was an inconsistency rather than a decision.
+      //
+      // Read as an override: a hop with no entry of its own uses the chain
+      // value, which is what every existing file has and what the popup writes
+      // when told to apply to the whole chain.
+      linkStyles: (entry && entry.linkStyles && typeof entry.linkStyles === 'object')
+        ? entry.linkStyles : null
     };
+  }
+
+  // The settings for ONE HOP: its own where it has one, the chain's otherwise.
+  // Everything that draws a link asks this rather than reading meta directly,
+  // so a field can only be per-hop in one place.
+  function getLinkMeta(group, linkKey) {
+    var meta = getMovementMeta(group);
+    var own = (meta.linkStyles && linkKey !== null && linkKey !== undefined)
+      ? meta.linkStyles[linkKey] : null;
+    if (!own) return meta;
+    var out = {};
+    for (var k in meta) if (meta.hasOwnProperty(k)) out[k] = meta[k];
+    if (ARROW_SHAPES.indexOf(own.arrowStyle) >= 0) out.arrowStyle = own.arrowStyle;
+    if (ARROW_LINE_STYLES.indexOf(own.lineStyle) >= 0) out.lineStyle = own.lineStyle;
+    if (ARROW_HEADS.indexOf(own.arrowHead) >= 0) out.arrowHead = own.arrowHead;
+    if (typeof own.lineWidth === 'number' && own.lineWidth >= 0.5 && own.lineWidth <= 5) {
+      out.lineWidth = own.lineWidth;
+    }
+    if (typeof own.arrowAtStart === 'boolean') out.arrowAtStart = own.arrowAtStart;
+    var c = normalizeHexColor(own.color);
+    if (c) out.color = c;
+    return out;
+  }
+
+  // Writes a setting onto ONE HOP, leaving the chain value and the other hops
+  // alone.
+  function setLinkMeta(group, linkKey, key, value) {
+    if (!movementMeta[group]) movementMeta[group] = {};
+    var m = movementMeta[group];
+    if (!m.linkStyles) m.linkStyles = {};
+    if (!m.linkStyles[linkKey]) m.linkStyles[linkKey] = {};
+    m.linkStyles[linkKey][key] = value;
+    if (typeof render === 'function') render();
+  }
+
+  // Applying to the whole chain writes the chain value AND clears the per-hop
+  // overrides, or the hops that had one would silently ignore what was just
+  // asked for — which is the sort of control that looks broken.
+  function setChainMeta(group, key, value) {
+    if (!movementMeta[group]) movementMeta[group] = {};
+    var m = movementMeta[group];
+    m[key] = value;
+    if (m.linkStyles) {
+      for (var lk in m.linkStyles) {
+        if (m.linkStyles.hasOwnProperty(lk)) delete m.linkStyles[lk][key];
+      }
+    }
+    if (typeof render === 'function') render();
   }
   function setMovementMeta(group, key, value) {
     if (!movementMeta[group]) movementMeta[group] = {};
@@ -4168,7 +4264,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v251e';
+  var BUILD_VERSION = 'v254';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -4226,7 +4322,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#F4F0E5',
         '--ink': '#1B1A17', '--ink-soft': '#5C5A53', '--ink-faint': '#9B9890',
         '--ink-inverse': '#ffffff',
-        '--line': '#E5E1D7', '--line-strong': '#C9C4B6', '--canvas-dot': '#E5E1D7', '--trace-grey': '#888888',
+        '--line': '#E5E1D7', '--line-strong': '#C9C4B6', '--canvas-dot': '#E5E1D7', '--trace-grey': '#888888', '--domain-tint': '#2540A8',
         '--tree-line': '#2C2A26', '--tree-ink-strong': '#1B1A17',
         '--accent': '#B5471F', '--accent-strong': '#9c3d1a', '--accent-wash': '#FBEFE8',
         '--accent-tint': 'rgba(181, 71, 31, 0.07)',
@@ -4259,7 +4355,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#F0F0F0',
         '--ink': '#1A1A1A', '--ink-soft': '#5C5C5C', '--ink-faint': '#9A9A9A',
         '--ink-inverse': '#ffffff',
-        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': '#EAEAEA', '--trace-grey': '#8A8A8A',
+        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': '#EAEAEA', '--trace-grey': '#8A8A8A', '--domain-tint': '#2540A8',
         '--tree-line': '#222222', '--tree-ink-strong': '#1A1A1A',
         '--accent': '#3A3A3A', '--accent-strong': '#1F1F1F', '--accent-wash': '#EDEDED',
         '--accent-tint': 'rgba(0, 0, 0, 0.06)',
@@ -4294,7 +4390,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#1E1B16',
         '--ink': '#EDE8DE', '--ink-soft': '#A8A196', '--ink-faint': '#6E6960',
         '--ink-inverse': '#14120F',
-        '--line': '#332F28', '--line-strong': '#4A453C', '--canvas-dot': '#2A2621', '--trace-grey': '#7A736A',
+        '--line': '#332F28', '--line-strong': '#4A453C', '--canvas-dot': '#2A2621', '--trace-grey': '#7A736A', '--domain-tint': '#8FA8FF',
         '--tree-line': '#EDE8DE', '--tree-ink-strong': '#FFFFFF',
         '--accent': '#E0703F', '--accent-strong': '#F08A5C', '--accent-wash': '#2E1F16',
         '--accent-tint': 'rgba(224, 112, 63, 0.12)',
@@ -4328,7 +4424,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--stash-bg': '#F2F2F2',
         '--ink': '#000000', '--ink-soft': '#333333', '--ink-faint': '#595959',
         '--ink-inverse': '#FFFFFF',
-        '--line': '#8C8C8C', '--line-strong': '#000000', '--canvas-dot': '#DEDEDE', '--trace-grey': '#767676',
+        '--line': '#8C8C8C', '--line-strong': '#000000', '--canvas-dot': '#DEDEDE', '--trace-grey': '#767676', '--domain-tint': '#2540A8',
         '--tree-line': '#000000', '--tree-ink-strong': '#000000',
         '--accent': '#9A3412', '--accent-strong': '#7A2A0E', '--accent-wash': '#F7E9E2',
         '--accent-tint': 'rgba(154, 52, 18, 0.10)',
@@ -4366,6 +4462,13 @@ document.addEventListener('DOMContentLoaded', function() {
   var screenGlass = 'rgba(252, 251, 249, 0.94)';
   var screenFaint = '#9B9890';
   var screenTraceGrey = PAPER_TRACE_GREY;
+  // THE DOMAIN SHADE. One opacity serves every skin — 0.11 puts the filled
+  // region between 1.20 and 1.21 contrast against the canvas on all four —
+  // provided the dark skin gets a colour it can actually carry. At the paper
+  // blue a filled region on the dark canvas came out at 1.06, which is to say
+  // invisible, and raising the opacity instead would have made the light skins
+  // heavy enough to compete with the text.
+  var screenDomainTint = '#2540A8';
 
   // Accepts any hex, not only the six presets, because a colour off the wheel
   // is a legitimate choice and was previously thrown away on reload — the
@@ -4428,6 +4531,7 @@ document.addEventListener('DOMContentLoaded', function() {
     screenGlass = th.vars['--glass-strong'];
     screenFaint = th.vars['--ink-faint'];
     screenTraceGrey = th.vars['--trace-grey'];
+    screenDomainTint = th.vars['--domain-tint'] || '#2540A8';
   }
 
   function setTheme(key) {
@@ -5618,11 +5722,27 @@ document.addEventListener('DOMContentLoaded', function() {
     var tag = domainLabelText(domainRootId);
     var key = domainRootId + ':' + Math.round(x) + ',' + Math.round(y) + ',' + Math.round(w) + ',' + Math.round(h);
 
+    // THE FILL CARRIES THE REGION, THE BORDER ONLY CLOSES IT. It used to be the
+    // other way round — a 5% fill inside a half-opaque border — so the domain
+    // was read off its outline. A filled plane is easier to follow across a
+    // room, which is the whole of the reason here.
+    //
+    // ONE DOMAIN IS SHADED AT A TIME — gcActiveDomainRoot holds a single id —
+    // so regions never overlap here. A filled plane is sometimes argued for on
+    // the grounds that overlapping regions deepen where they meet and save the
+    // reader working out which outline encloses which; that argument needs many
+    // regions at once and does not apply until this program shades many too.
+    //
+    // Colour comes from the skin. The opacity does not need to: 0.11 lands the
+    // filled region between 1.20 and 1.21 contrast against the canvas of every
+    // skin, once the dark one is given a blue it can carry.
     var inner =
       '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" ' +
-        'fill="rgba(37,64,168,0.05)" stroke="rgba(37,64,168,0.5)" stroke-width="1.1"/>' +
+        'fill="' + screenDomainTint + '" fill-opacity="0.11" ' +
+        'stroke="' + screenDomainTint + '" stroke-opacity="0.28" stroke-width="1"/>' +
       '<text x="' + (x + 8) + '" y="' + (y + 15) + '" font-family="Georgia, serif" ' +
-        'font-size="11" fill="rgba(37,64,168,0.78)" font-style="italic">' + escapeXml(tag) + '</text>';
+        'font-size="11" fill="' + screenDomainTint + '" fill-opacity="0.85" ' +
+        'font-style="italic">' + escapeXml(tag) + '</text>';
 
     if (!frame) {
       // Create fresh, fade in on next frame.
@@ -11432,12 +11552,12 @@ document.addEventListener('DOMContentLoaded', function() {
   // own <svg> root.
   function buildPresentArrowDefs() {
     return '<defs>' +
-      '<marker id="mv-arr-triangle-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1B1A17"/></marker>' +
-      '<marker id="mv-arr-triangle-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1B1A17"/></marker>' +
-      '<marker id="mv-arr-triangle-open-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="#1B1A17" stroke-width="1"/></marker>' +
-      '<marker id="mv-arr-triangle-open-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="#1B1A17" stroke-width="1"/></marker>' +
-      '<marker id="mv-arr-dot-end" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><circle cx="5" cy="5" r="3.5" fill="#1B1A17"/></marker>' +
-      '<marker id="mv-arr-dot-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><circle cx="5" cy="5" r="3.5" fill="#1B1A17"/></marker>' +
+      '<marker id="mv-arr-triangle-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker>' +
+      '<marker id="mv-arr-triangle-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker>' +
+      '<marker id="mv-arr-triangle-open-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="context-stroke" stroke-width="1"/></marker>' +
+      '<marker id="mv-arr-triangle-open-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="context-stroke" stroke-width="1"/></marker>' +
+      '<marker id="mv-arr-dot-end" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><circle cx="5" cy="5" r="3.5" fill="context-stroke"/></marker>' +
+      '<marker id="mv-arr-dot-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><circle cx="5" cy="5" r="3.5" fill="context-stroke"/></marker>' +
       '</defs>';
   }
 
@@ -15904,30 +16024,30 @@ document.addEventListener('DOMContentLoaded', function() {
         // Solid triangle (default, end)
         '<marker id="mv-arr-triangle-end" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + treeInkStrong(forExport) + '"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>' +
         '</marker>' +
         // Solid triangle (start; orient="auto" so it flips with reverse direction)
         '<marker id="mv-arr-triangle-start" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + treeInkStrong(forExport) + '"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>' +
         '</marker>' +
         // Open triangle (hollow), end
         '<marker id="mv-arr-triangle-open-end" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + (forExport ? 'white' : screenSurface) + '" stroke="' + treeInkStrong(forExport) + '" stroke-width="1"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + (forExport ? 'white' : screenSurface) + '" stroke="context-stroke" stroke-width="1"/>' +
         '</marker>' +
         '<marker id="mv-arr-triangle-open-start" viewBox="0 0 10 10" refX="9" refY="5" ' +
           'markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + (forExport ? 'white' : screenSurface) + '" stroke="' + treeInkStrong(forExport) + '" stroke-width="1"/>' +
+          '<path d="M 0 0 L 10 5 L 0 10 z" fill="' + (forExport ? 'white' : screenSurface) + '" stroke="context-stroke" stroke-width="1"/>' +
         '</marker>' +
         // Dot
         '<marker id="mv-arr-dot-end" viewBox="0 0 10 10" refX="5" refY="5" ' +
           'markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
-          '<circle cx="5" cy="5" r="3.5" fill="' + treeInkStrong(forExport) + '"/>' +
+          '<circle cx="5" cy="5" r="3.5" fill="context-stroke"/>' +
         '</marker>' +
         '<marker id="mv-arr-dot-start" viewBox="0 0 10 10" refX="5" refY="5" ' +
           'markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
-          '<circle cx="5" cy="5" r="3.5" fill="' + treeInkStrong(forExport) + '"/>' +
+          '<circle cx="5" cy="5" r="3.5" fill="context-stroke"/>' +
         '</marker>' +
         // Highlight versions (red — used while editing in popup)
         '<marker id="mv-arr-triangle-end-hl" viewBox="0 0 10 10" refX="9" refY="5" ' +
@@ -16054,6 +16174,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Build the SVG markup for a single arrow from trace → mover.
   function buildArrowMarkup(traceNode, moverNode, meta, groupKey, isGhost, stackIdx, treeMaxY, isTopLink, treeCenterX, forExport, endHeightOverride, startPoint, endPoint, isUnanchored) {
+    // RESOLVED PER HOP, ONCE, at the top. This function draws ONE link of a
+    // chain, and everything below reads `meta` — the dash pattern, the width,
+    // the head, the colour — so overriding it here is what makes a per-hop
+    // setting reach all of them without each having to remember to ask.
+    // A hop with no settings of its own gets the chain's, unchanged.
+    meta = getLinkMeta(groupKey, traceNode ? traceNode.id : null);
     // Compute the EFFECTIVE arrow endpoint. If the mover is sitting inside
     // an outer movement's copy (e.g. V was first adjoined to v, then v moved
     // to T — V's copy is now inside the moved v), we want V's arrow to
@@ -16171,12 +16297,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var lineWidth = meta.lineWidth || 1.2;
     var isHighlighted = (typeof _highlightedGroup !== 'undefined' && _highlightedGroup === groupKey);
-    var groupAttrs = 'class="movement-arrow' + (isGhost ? ' movement-arrow-ghost' : '') + (isHighlighted ? ' movement-arrow-highlight' : '') + '" data-group="' + escapeXml(groupKey) + '" style="cursor:pointer;"';
+    // EACH HOP CARRIES ITS OWN KEY, the same one the curve handle already uses:
+    // the id of the link's lower endpoint. Without it a double-click knew only
+    // which CHAIN it had landed on, so every appearance setting had to apply to
+    // the whole chain — while the drag handle, keyed this way from the start,
+    // was already per hop. A successive-cyclic chain is several movements and
+    // there is no reason its hops cannot be styled apart.
+    var groupAttrs = 'class="movement-arrow' + (isGhost ? ' movement-arrow-ghost' : '') + (isHighlighted ? ' movement-arrow-highlight' : '') + '" data-group="' + escapeXml(groupKey) + '" data-link="' + escapeXml(String(traceNode.id)) + '" style="cursor:pointer;"';
 
     // Ghost mode: pale grey, thinner, dashed regardless of lineStyle
-    var strokeColor = forExport
-      ? (isGhost ? '#C8C4BA' : (isHighlighted ? '#B5471F' : PAPER_INK_STRONG))
-      : (isGhost ? screenGhost : (isHighlighted ? screenAccent : screenInkStrong));
+    // THE ORDER MATTERS. Ghost and highlight are states of the drawing — a link
+    // being previewed, a link under the pointer — and they must show whatever
+    // the reader has coloured the chain, or the feedback stops being feedback.
+    // A chain colour is content and comes next; the ink is the fallback.
+    var chainColor = normalizeHexColor(meta.color);
+    var strokeColor = isGhost
+      ? (forExport ? '#C8C4BA' : screenGhost)
+      : (isHighlighted
+          ? (forExport ? '#B5471F' : screenAccent)
+          : (chainColor || (forExport ? PAPER_INK_STRONG : screenInkStrong)));
     // A link with an endpoint inside a word is dashed whatever the group's own
     // line style: it is drawn from a glyph, not from a constituent, and no
     // locality or ECP check can ever reach it.
@@ -17011,6 +17150,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var group = arrowEl.getAttribute('data-group');
           showArrowPopup({
             group: group,
+            link: arrowEl.getAttribute('data-link'),
             clientX: e.clientX,
             clientY: e.clientY
           });
@@ -19334,7 +19474,12 @@ document.addEventListener('DOMContentLoaded', function() {
     var group = opts.group;
     if (!group) return;
     if (!movementMeta[group]) movementMeta[group] = {};
-    var meta = getMovementMeta(group);
+    // WHICH HOP THIS WAS OPENED ON. A successive-cyclic chain is several
+    // movements and its hops can be styled apart, so a change here writes to
+    // the hop by default; the button below applies it to the whole chain.
+    var link = (opts.link !== undefined && opts.link !== null && opts.link !== '')
+      ? opts.link : null;
+    var meta = link !== null ? getLinkMeta(group, link) : getMovementMeta(group);
     var prevSnap = JSON.stringify(movementMeta[group] || {});
 
     var popup = document.createElement('div');
@@ -19374,6 +19519,12 @@ document.addEventListener('DOMContentLoaded', function() {
         '<input type="range" min="0.5" max="3" step="0.1" value="' + meta.lineWidth + '" data-slider="lineWidth" style="flex:1;" />' +
         '<span class="movement-popup-slider-value" data-readout="lineWidth">' + meta.lineWidth.toFixed(1) + '</span>' +
       '</div>' +
+      // COLOUR, from the same six the labels and the annotations use. A tree
+      // with three movements in it — a head raising, a rightward shift, a
+      // wh-extraction — is read far more easily when the three are told apart
+      // by colour than by subscript alone. It is per chain and it exports,
+      // because it is part of what the tree says.
+      colorSwatchRow('arrowcolor', meta.color, 'arrow.color') +
       // Arrow head shape: solid / hollow / dot / none
       btnGroup('head', meta.arrowHead, [
         { key: 'triangle', label: t('arrow.head.triangle') },
@@ -19409,6 +19560,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Action buttons row
       '<div class="arrow-popup-actions">' +
         '<button type="button" class="btn-secondary" data-role="toggle-visible">' + visibleBtnLabel + '</button>' +
+        '<button type="button" class="btn-secondary" data-role="apply-chain" title="' + t('arrow.applyToChain') + '">' + t('arrow.applyToChain') + '</button>' +
         '<button type="button" class="btn-secondary" data-role="apply-all" title="' + t('arrow.applyToAll') + '">' + t('arrow.applyToAll') + '</button>' +
         '<button type="button" class="btn-secondary" data-role="reset">' + t('arrow.reset') + '</button>' +
       '</div>';
@@ -19432,15 +19584,49 @@ document.addEventListener('DOMContentLoaded', function() {
       onEscape: function() { closeActivePopup(); }
     });
 
+    // THE WHEEL REPORTS THROUGH input, NOT click. The preset swatches are spans
+    // and arrive as clicks; the custom picker is a native colour input and its
+    // value arrives as input, which this popup was not listening for — so
+    // choosing from the wheel did nothing at all. The same omission the format
+    // bar shipped with, in a second popup.
+    //
+    // The row is NOT rebuilt while the pointer is still inside the picker, for
+    // the same reason it is not there: rebuilding destroys the input being
+    // dragged. Only the selected mark moves.
+    popup.addEventListener('input', function(ev) {
+      var wheel = ev.target.closest('[data-role="wheel"]');
+      if (!wheel) return;
+      ev.stopPropagation();
+      var wv = normalizeHexColor(wheel.value);
+      if (link !== null) setLinkMeta(group, link, 'color', wv);
+      else setMovementMeta(group, 'color', wv);
+      markRowSelection(wheel.closest('[data-field]'), wv);
+    });
+
     popup.addEventListener('click', function(ev) {
+      // The same swatches the labels and the annotations use; the empty one
+      // clears the chain back to the tree ink.
+      var swatch = ev.target.closest('.node-color-chip');
+      if (swatch) {
+        ev.stopPropagation();
+        var cv = swatch.getAttribute('data-color') || null;
+        if (link !== null) setLinkMeta(group, link, 'color', cv);
+        else setMovementMeta(group, 'color', cv);
+        markRowSelection(swatch.closest('[data-field]'), cv);
+        return;
+      }
       var setBtn = ev.target.closest('[data-set]');
       if (setBtn) {
         ev.stopPropagation();
         var which = setBtn.getAttribute('data-set');
         var val = setBtn.getAttribute('data-value');
-        if (which === 'shape') setMovementMeta(group, 'arrowStyle', val);
-        else if (which === 'line') setMovementMeta(group, 'lineStyle', val);
-        else if (which === 'head') setMovementMeta(group, 'arrowHead', val);
+        var put = function(k, v) {
+          if (link !== null) setLinkMeta(group, link, k, v);
+          else setMovementMeta(group, k, v);
+        };
+        if (which === 'shape') put('arrowStyle', val);
+        else if (which === 'line') put('lineStyle', val);
+        else if (which === 'head') put('arrowHead', val);
         var row = setBtn.parentNode;
         var siblings = row.querySelectorAll('.arrow-popup-btn');
         for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('active');
@@ -19454,6 +19640,17 @@ document.addEventListener('DOMContentLoaded', function() {
         setMovementMeta(group, 'arrowVisible', !resolvedNow.arrowVisible);
         var newResolved = getMovementMeta(group);
         toggleBtn.textContent = newResolved.arrowVisible ? t('arrow.hide') : t('arrow.show');
+        return;
+      }
+      // APPLY TO THE WHOLE CHAIN: write this hop's settings as the chain values
+      // and drop every hop's overrides, or the hops that had one would ignore
+      // what was just asked for — a control that looks broken.
+      var applyChainBtn = ev.target.closest('[data-role="apply-chain"]');
+      if (applyChainBtn) {
+        ev.stopPropagation();
+        var cur = getLinkMeta(group, link);
+        ['arrowStyle', 'lineStyle', 'lineWidth', 'arrowHead', 'arrowAtStart', 'color']
+          .forEach(function(k) { setChainMeta(group, k, cur[k]); });
         return;
       }
       var applyAllBtn = ev.target.closest('[data-role="apply-all"]');
