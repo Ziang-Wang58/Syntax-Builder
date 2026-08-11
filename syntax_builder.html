@@ -20,7 +20,120 @@
      under every skin. The colours below are surfaces and chrome, plus the ink
      the tree is drawn in ON SCREEN; an export never reads any of them. */
   :root {
-    --bg: #FAF8F4;
+    /* TWO RADII, NOT NINE. The file had 1, 2, 3, 4, 5, 6, 7, 8, 10, 12 and 30
+     pixel corners side by side — not a scale, just whatever was typed at the
+     time, which is what makes an interface read as assembled rather than
+     designed. Controls take one step, the surfaces that hold them take the
+     other, and anything genuinely circular keeps its 50%.
+
+     Small, because this program draws trees: a syntax tree is all straight
+     lines and sharp junctions, and a chrome of soft pillows around it argues
+     with the thing it is there to show. */
+  /* ONE TRACKING VALUE for the small-caps labels. The file had 0.04, 0.05,
+     0.06, 0.08, 0.09, 0.1 and 0.14em in the same interface — again not a scale
+     but a series of guesses, and the differences are invisible except as a
+     faint sense that nothing quite lines up. */
+  --label-track: 0.06em;
+
+  /* A SPACING SCALE, replacing eighteen values that had grown one rule at a
+     time — 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 16, 18, 24 and 32 pixels in
+     one interface. Most of them were already near a step of the scale below;
+     what they were not was chosen. Two rules that differ by a pixel look, to a
+     reader, like two rules that failed to line up.
+
+     The steps are not a doubling series: a doubling scale gives 4, 8, 16, 32,
+     which is too coarse for the dense controls this program is full of, and
+     forces everything into either cramped or roomy with nothing between. This
+     is finer at the bottom where the controls live and coarser at the top where
+     the panels do. */
+  /* THE THINGS A STYLE IS ACTUALLY MADE OF. Colour alone cannot carry a style:
+     two skins that differ only in hue are two palettes. What distinguishes a
+     Swiss panel from a brutalist one is the weight of its rules, whether its
+     shadow is a blur or a hard offset block, how heavy its labels sit, and
+     which typeface the chrome speaks in. All of that was written into the
+     stylesheet as literals, so a skin could not reach it — which is why the
+     first two style skins came out looking like recoloured versions of the
+     same thing.
+
+     The TREE is deliberately not here. Its serif, its line weight and its
+     spacing belong to the figure rather than to the interface, and a reader
+     switching skins must not find the diagram they are drawing has changed
+     shape underneath them. */
+  --bd-hair: 0.5px;    /* the default rule between controls */
+  --bd-line: 1px;      /* panel and dialog edges */
+  --bd-bold: 2px;      /* emphasis; the whole vocabulary in a brutalist skin */
+  --shadow-panel: 0 2px 8px var(--shadow);
+  --shadow-float: 0 4px 16px var(--shadow);
+  --shadow-modal: 0 12px 48px var(--shadow-strong);
+  --fw-label: 500;     /* section headings and control labels */
+  --fw-strong: 600;    /* the one item that must be read first */
+  --ui-sans: 'Inter', system-ui, sans-serif;   /* chrome only, never the tree */
+  /* THE DISPLAY FACE — the wordmark, dialog titles, the empty-state heading.
+     Three elements is not many, but they are the only text in the interface
+     with room to show a typeface, and separating them from the body text is
+     what lets a skin set two families against each other rather than one.
+     Defaults to the body face, so a skin that does not care sees no change. */
+  /* THE WORDMARK is the one place in the interface with a voice of its own, and
+     each style has a different idea of how a name should be set. The face and
+     size already followed the skin; the slant, the weight and the tracking did
+     not, so every skin wore the same italic regardless of whether italic suited
+     it — a console labels its build upright and heavy, a magazine sets its
+     masthead in italic serif, and a brutalist one shouts in caps. */
+  /* HOW AN ACTIVE CONTROL LOOKS. Every skin so far said the same thing — invert
+     it, ink behind and paper in front — which is a perfectly good convention
+     and the wrong one for a style whose whole language is light and depth. A
+     neumorphic control that is ON should be PRESSED IN: the same surface, lit
+     from the other side.
+
+     Three tokens rather than one, because inverting needs a background and a
+     text colour while pressing needs a shadow, and a skin should be able to use
+     either without carrying the other. */
+  --active-bg: var(--ink);
+  --active-ink: var(--ink-inverse);
+  --active-shadow: none;
+
+  /* THE MOMENT OF PRESSING, which is not the same as being ON. A two-value
+     switch like the merge-side control is always on one side or the other, so
+     a permanent pressed look would say nothing; what it wants is feedback while
+     the finger is down. Flat skins nudge it half a pixel, and the neumorphic
+     one sinks it into the surface, which is what pressing means there. */
+  --canvas-pattern: radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0);
+  --canvas-pattern-size: 20px 20px;
+
+  /* HOW QUICKLY A CONTROL ANSWERS. Only the controls: the fades on the domain
+     overlay, the canvas notice and the present-mode stage are about giving a
+     reader time to notice something appearing, which is a matter of legibility
+     rather than of style, and they stay where they are.
+
+     A brutalist interface should snap — no easing, no duration, the state is
+     simply the other one now — while a neumorphic surface takes its time
+     because a soft material does. That difference is felt rather than seen,
+     which is why it is worth having and why it was invisible while every skin
+     shared one number. */
+  --ease-control: 0.12s ease;
+
+  --press-transform: translateY(0.5px);
+  --press-shadow: none;
+
+  --brand-style: italic;
+  --brand-weight: var(--fw-label);
+  --brand-track: 0;
+  --brand-case: none;
+
+  --ui-display: var(--ui-sans);
+  --fs-display: 15px;
+
+  --sp-1: 2px;    /* hairline padding inside the smallest chips */
+  --sp-2: 4px;    /* tight control padding, vertical */
+  --sp-3: 6px;    /* standard control padding, vertical */
+  --sp-4: 8px;    /* standard control padding, horizontal; panel gutters */
+  --sp-5: 12px;   /* panel padding */
+  --sp-6: 16px;   /* dialog padding */
+  --sp-7: 24px;   /* dialog outer margins */
+
+  --r-control: 2px;
+  --r-surface: 4px;
+  --bg: #FAF8F4;
     --bg-canvas: #fefdfb;
     --bg-toolbar: #FAF8F4;
     --bg-soft: #F5F2EB;
@@ -81,7 +194,7 @@
     font-variant-numeric: lining-nums;
   }
   body {
-    font-family: var(--sans);
+    font-family: var(--ui-sans);
     background: var(--bg);
     color: var(--ink);
     font-size: 14px;
@@ -96,16 +209,18 @@
   .menubar {
     display: flex;
     align-items: center;
-    padding: 0 16px;
+    padding: 0 var(--sp-6);
     gap: 18px;
     background: var(--bg-canvas);
-    border-bottom: 0.5px solid var(--line);
+    border-bottom: var(--bd-hair) solid var(--line);
   }
   .brand {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 15px;
-    font-weight: 500;
+    font-family: var(--ui-display);
+    font-style: var(--brand-style);
+    font-size: var(--fs-display);
+    font-weight: var(--brand-weight);
+    letter-spacing: var(--brand-track);
+    text-transform: var(--brand-case);
     /* The wordmark is longer than the old one; keep it on a single line and
        out of the flex squeeze so a narrow window compresses the spacer
        instead of the name. */
@@ -121,8 +236,8 @@
     font-size: 13px;
     color: var(--ink-soft);
     cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 4px;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-control);
   }
   .menu-item:hover { background: var(--line); color: var(--ink); }
   .menubar-spacer { flex: 1; }
@@ -138,14 +253,14 @@
     font-style: normal;
   }
   .lang-btn {
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     font-size: 11px;
     color: var(--ink-soft);
     cursor: pointer;
-    padding: 3px 8px;
+    padding: var(--sp-1) var(--sp-4);
     margin-left: 12px;
-    border-radius: 4px;
-    border: 0.5px solid var(--line-strong);
+    border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line-strong);
     user-select: none;
     letter-spacing: 0.04em;
     min-width: 28px;
@@ -157,10 +272,10 @@
     position: absolute;
     top: 36px;
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 6px;
-    box-shadow: 0 4px 16px var(--shadow);
-    padding: 3px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    box-shadow: var(--shadow-float);
+    padding: var(--sp-1);
     min-width: 180px;
     z-index: 30;
     /* Don't let it extend past the viewport. The script also caps this with
@@ -172,10 +287,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 8px;
+    padding: var(--sp-2) var(--sp-4);
     font-size: 12px;
     color: var(--ink);
-    border-radius: 4px;
+    border-radius: var(--r-control);
     cursor: pointer;
     user-select: none;
   }
@@ -195,7 +310,7 @@
      on hover as a row, because the target is the chip, not the line. */
   .node-color-row {
     display: flex; align-items: center; gap: 5px;
-    padding: 5px 12px 5px 14px;
+    padding: var(--sp-2) var(--sp-5) var(--sp-2) var(--sp-5);
   }
   .node-color-caption {
     font-size: 11.5px; color: var(--ink-soft);
@@ -208,16 +323,16 @@
   .arrow-popup .node-color-caption {
     font-size: 9px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--label-track);
     width: 46px;
   }
-  .arrow-popup .node-color-row { padding: 4px 0; gap: 5px; }
+  .arrow-popup .node-color-row { padding: var(--sp-2) 0; gap: 5px; }
 
   .node-color-chip {
-    width: 15px; height: 15px; border-radius: 3px;
-    border: 0.5px solid var(--line-strong);
+    width: 15px; height: 15px; border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line-strong);
     cursor: pointer; flex: none;
   }
   .node-color-chip:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -228,7 +343,7 @@
   .node-color-wheel {
     position: relative; overflow: hidden;
     width: 15px; height: 15px; flex: none; cursor: pointer;
-    border: 0.5px solid var(--line-strong); border-radius: 3px;
+    border: var(--bd-hair) solid var(--line-strong); border-radius: var(--r-control);
     margin-left: 3px;
     background: conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red);
   }
@@ -245,20 +360,20 @@
   .fmt-color-btn { position: relative; padding-bottom: 5px; }
   .fmt-color-bar {
     position: absolute; left: 5px; right: 5px; bottom: 3px; height: 3px;
-    border-radius: 1px; background: var(--ink);
+    border-radius: var(--r-control); background: var(--ink);
   }
   .fmt-color-menu {
     position: fixed;
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 5px;
-    box-shadow: 0 2px 8px var(--shadow);
-    padding: 8px; z-index: 1000; width: 176px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    box-shadow: var(--shadow-panel);
+    padding: var(--sp-4); z-index: 1000; width: 176px;
   }
   .fmt-color-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .fmt-color {
-    width: 18px; height: 18px; border-radius: 3px;
-    border: 0.5px solid var(--line-strong); cursor: pointer;
+    width: 18px; height: 18px; border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line-strong); cursor: pointer;
   }
   .fmt-color:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
   .fmt-color.is-default {
@@ -267,7 +382,7 @@
   }
   .fmt-custom-row {
     display: flex; align-items: center; gap: 7px;
-    margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--line);
+    margin-top: 8px; padding-top: 8px; border-top: var(--bd-hair) solid var(--line);
     font-size: 11.5px; color: var(--ink-soft);
   }
 
@@ -282,6 +397,22 @@
     font-family: var(--mono);
     font-size: 10px;
     color: var(--ink-faint);
+  }
+  .menu-dropdown-section:first-child {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: var(--sp-2);
+  }
+  /* A HEADING AFTER AN EXPLICIT DIVIDER draws no rule of its own: eight menus
+     already insert one by hand, and two lines a few pixels apart look like a
+     mistake rather than a stronger break. Handled here rather than by deleting
+     those eight elements, because a divider is also used BETWEEN items with no
+     heading after it, and because the next menu to insert one by hand should
+     not have to know about this. */
+  .menu-dropdown-divider + .menu-dropdown-section {
+    border-top: 0;
+    margin-top: 0;
+    padding-top: var(--sp-2);
   }
   .menu-dropdown-divider {
     height: 1px;
@@ -303,7 +434,7 @@
   html[data-lang="zh"] .popup-banner {
     font-size: 11.5px;
     color: var(--ink-soft, #8A857C);
-    font-weight: 600;
+    font-weight: var(--fw-strong);
     letter-spacing: 0;
   }
   html[data-lang="zh"] .popup .field-label,
@@ -331,11 +462,14 @@
      tick still records the choice — it comes back when islands are switched on
      again — while saying plainly that it is not doing anything now. */
   .menu-dropdown-sub.is-inactive { opacity: 0.42; }
+  /* The 32px here is an INDENT, not a rhythm step: it aligns this line with the
+     text of the menu items above it, past their icon column. Snapping it to the
+     scale would break that alignment to gain a consistency it is not part of. */
   .menu-dropdown-hint {
     font-size: 11px;
     line-height: 1.55;
     color: var(--ink-soft, #8A857C);
-    padding: 0 14px 8px 32px;
+    padding: 0 var(--sp-5) var(--sp-4) 32px;
     max-width: 300px;
   }
   .menu-dropdown-hint code {
@@ -344,17 +478,24 @@
     color: var(--ink, #2c2a26);
   }
 
+  /* A HEADING CARRIES ITS OWN RULE, so every menu with sections gets the
+     separation without anyone remembering to insert a divider element — which
+     is how File and View came to have them while Movement and Analysis, the two
+     with the most headings, did not. The line goes ABOVE the heading: what it
+     separates is the group that just ended from the one about to start. */
   .menu-dropdown-section {
     font-size: 9px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 4px 8px 1px;
+    letter-spacing: var(--label-track);
+    border-top: var(--bd-line) solid var(--line);
+    margin-top: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4) var(--sp-1);
     user-select: none;
   }
   .menu-dropdown-slider-row {
-    padding: 2px 8px 5px;
+    padding: var(--sp-1) var(--sp-4) var(--sp-2);
   }
   .menu-dropdown-slider {
     width: 100%;
@@ -366,7 +507,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 8px;
+    padding: var(--sp-1) var(--sp-4);
   }
   .menu-dropdown-spacing-label {
     flex: 0 0 60px;
@@ -386,17 +527,17 @@
   .menu-dropdown-presets-row {
     display: flex;
     gap: 4px;
-    padding: 4px 8px 6px;
+    padding: var(--sp-2) var(--sp-4) var(--sp-3);
   }
   .menu-dropdown-preset-btn {
     flex: 1;
     height: 22px;
-    padding: 0 4px;
-    border-radius: 4px;
-    border: 0.5px solid var(--line-strong);
+    padding: 0 var(--sp-2);
+    border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line-strong);
     background: var(--surface);
     color: var(--ink);
-    font-family: var(--sans);
+    font-family: var(--ui-sans);
     font-size: 10.5px;
     cursor: pointer;
   }
@@ -416,40 +557,40 @@
   }
   /* On short viewports (laptop screens), tighten further. */
   @media (max-height: 720px) {
-    .menu-dropdown { padding: 2px; min-width: 170px; }
-    .menu-dropdown-item { padding: 3px 7px; font-size: 11px; }
-    .menu-dropdown-section { font-size: 8.5px; padding: 3px 7px 1px; letter-spacing: 0.06em; }
+    .menu-dropdown { padding: var(--sp-1); min-width: 170px; }
+    .menu-dropdown-item { padding: var(--sp-1) var(--sp-3); font-size: 11px; }
+    .menu-dropdown-section { font-size: 8.5px; padding: var(--sp-1) var(--sp-3) var(--sp-1); letter-spacing: var(--label-track); }
     .menu-dropdown-divider { margin: 2px 2px; }
-    .menu-dropdown-slider-row { padding: 1px 7px 4px; }
+    .menu-dropdown-slider-row { padding: var(--sp-1) var(--sp-3) var(--sp-2); }
   }
 
   .toolbar {
     display: flex;
     align-items: center;
-    padding: 0 16px;
+    padding: 0 var(--sp-6);
     gap: 10px;
     background: var(--bg-toolbar);
-    border-bottom: 0.5px solid var(--line);
+    border-bottom: var(--bd-hair) solid var(--line);
     position: relative;
   }
   .btn {
     height: 30px;
-    padding: 0 14px;
-    border-radius: 6px;
-    border: 0.5px solid var(--line-strong);
+    padding: 0 var(--sp-5);
+    border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line-strong);
     background: var(--surface);
     color: var(--ink);
-    font-family: var(--sans);
+    font-family: var(--ui-sans);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.12s ease;
+    transition: all var(--ease-control);
   }
   .btn:hover:not(:disabled) { background: var(--bg); border-color: var(--ink-faint); }
-  .btn:active:not(:disabled) { transform: translateY(0.5px); }
+  .btn:active:not(:disabled) { transform: var(--press-transform); box-shadow: var(--press-shadow); }
   .btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .btn-icon {
     width: 30px;
@@ -496,18 +637,18 @@
     top: calc(100% + 4px);
     left: 0;
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 5px;
-    box-shadow: 0 2px 8px var(--shadow);
-    padding: 4px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    box-shadow: var(--shadow-panel);
+    padding: var(--sp-2);
     z-index: 1000;
     min-width: 140px;
   }
   .annotation-menu-item {
-    padding: 6px 10px;
+    padding: var(--sp-3) var(--sp-4);
     font-size: 12px;
     color: var(--ink);
-    border-radius: 4px;
+    border-radius: var(--r-control);
     cursor: pointer;
     user-select: none;
     display: flex;
@@ -555,7 +696,7 @@
     font-family: var(--tree-serif);
     color: var(--ink);
     white-space: nowrap;
-    padding: 2px 6px;
+    padding: var(--sp-1) var(--sp-3);
   }
   /* Endpoint types: the wrapper div is just a bbox holding the SVG.
      The SVG <path>/<line> uses pointer-events:stroke (set inline) so
@@ -597,7 +738,7 @@
     position: absolute;
     pointer-events: none;
     transform-origin: 50% 50%;
-    border: 1px solid var(--accent);
+    border: var(--bd-line) solid var(--accent);
     box-sizing: border-box;
   }
   .annotation-handle {
@@ -605,8 +746,8 @@
     width: 9px;
     height: 9px;
     background: var(--surface);
-    border: 1px solid var(--accent);
-    border-radius: 2px;
+    border: var(--bd-line) solid var(--accent);
+    border-radius: var(--r-control);
     pointer-events: auto;
     box-sizing: border-box;
   }
@@ -626,7 +767,7 @@
     height: 11px;
     margin-left: -6px;
     background: var(--surface);
-    border: 1px solid var(--accent);
+    border: var(--bd-line) solid var(--accent);
     border-radius: 50%;
     pointer-events: auto;
     cursor: grab;
@@ -667,7 +808,7 @@
     margin-left: -5px;
     margin-top: -5px;
     background: var(--accent);
-    border: 1px solid var(--surface);
+    border: var(--bd-line) solid var(--surface);
     border-radius: 50%;
     pointer-events: auto;
     cursor: ns-resize;
@@ -680,7 +821,7 @@
      across empty canvas to box-select annotations. */
   .annotation-marquee {
     position: absolute;
-    border: 1px solid var(--accent);
+    border: var(--bd-line) solid var(--accent);
     background: var(--accent-tint);
     pointer-events: none;
     z-index: 50;
@@ -714,13 +855,13 @@
     gap: 2px;
     align-items: center;
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 6px;
-    padding: 3px 4px;
-    box-shadow: 0 2px 6px var(--shadow);
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
+    padding: var(--sp-1) var(--sp-2);
+    box-shadow: var(--shadow-panel);
     pointer-events: auto;
     z-index: 10;
-    font-family: var(--sans);
+    font-family: var(--ui-sans);
     font-size: 11px;
     color: var(--ink);
     white-space: nowrap;
@@ -733,7 +874,7 @@
     color: var(--ink);
     font-size: 15px;
     line-height: 1;
-    border-radius: 4px;
+    border-radius: var(--r-control);
     cursor: pointer;
     padding: 0;
     font-family: var(--tree-serif);
@@ -753,28 +894,28 @@
   }
   .annotation-toolbar select.ann-tb-select {
     height: 24px;
-    border: 0.5px solid var(--line);
-    border-radius: 4px;
+    border: var(--bd-hair) solid var(--line);
+    border-radius: var(--r-control);
     background: var(--surface);
-    font-family: var(--sans);
+    font-family: var(--ui-sans);
     font-size: 11px;
     color: var(--ink);
-    padding: 0 4px;
+    padding: 0 var(--sp-2);
     cursor: pointer;
   }
   .annotation-toolbar .ann-tb-color {
     position: relative;
     width: 26px;
     height: 26px;
-    border-radius: 4px;
+    border-radius: var(--r-control);
     cursor: pointer;
-    border: 1px solid var(--line);
+    border: var(--bd-line) solid var(--line);
     overflow: hidden;
   }
   .annotation-toolbar .ann-tb-color .swatch {
     position: absolute;
     inset: 4px;
-    border-radius: 2px;
+    border-radius: var(--r-control);
   }
   /* "no fill" diagonal red strike for the none-fill swatch */
   .annotation-toolbar .ann-tb-color.no-fill .swatch {
@@ -800,7 +941,7 @@
     font-size: 10px;
     color: var(--ink-faint);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--label-track);
     margin: 0 4px 0 2px;
   }
   .btn-present {
@@ -818,10 +959,10 @@
     display: flex;
     align-items: center;
     gap: 1px;
-    padding: 2px;
-    border-radius: 6px;
+    padding: var(--sp-1);
+    border-radius: var(--r-surface);
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
+    border: var(--bd-hair) solid var(--line-strong);
     height: 30px;
     /* Fixed position pinned to the right side of the toolbar so it stays
        put regardless of how long the merge-hint text is. Sits well to
@@ -838,7 +979,7 @@
     height: 26px;
     border: none;
     background: transparent;
-    border-radius: 4px;
+    border-radius: var(--r-control);
     color: var(--ink);
     font-size: 13px;
     cursor: pointer;
@@ -846,10 +987,10 @@
     align-items: center;
     justify-content: center;
     font-family: var(--tree-serif);
-    transition: background 0.12s ease;
+    transition: background var(--ease-control);
   }
   .fmt-btn:hover { background: var(--bg-soft, #F2EFE8); }
-  .fmt-btn.active { background: var(--ink); color: var(--ink-inverse); }
+  .fmt-btn.active { background: var(--active-bg); color: var(--active-ink); box-shadow: var(--active-shadow); }
   .fmt-btn.bold { font-weight: 700; }
   .fmt-btn.italic { font-style: italic; }
   .fmt-btn.underline { text-decoration: underline; }
@@ -863,24 +1004,27 @@
     align-items: center;
     gap: 8px;
     height: 30px;
-    padding: 0 12px;
-    border-radius: 6px;
-    border: 0.5px solid var(--line-strong);
+    padding: 0 var(--sp-5);
+    border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line-strong);
     background: var(--surface);
     cursor: pointer;
     user-select: none;
   }
   .head-toggle:hover { background: var(--bg); border-color: var(--ink-faint); }
+  /* A switch, so it answers to being pressed. Two values rather than on and
+     off, which is why the feedback is momentary rather than a state. */
+  .head-toggle:active { transform: var(--press-transform); box-shadow: var(--press-shadow); }
   .head-toggle .ht-label {
     font-size: 10px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--label-track);
   }
   .head-toggle .ht-value {
     font-size: 12px;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     color: var(--ink);
     font-family: var(--mono);
   }
@@ -892,7 +1036,7 @@
   .merge-hint {
     font-size: 11px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     margin-left: 4px;
     letter-spacing: 0.02em;
     max-width: 240px;
@@ -950,7 +1094,7 @@
   .pane-splitter.dragging::before {
     width: 4px;
     background: var(--accent);
-    border-radius: 2px;
+    border-radius: var(--r-control);
   }
   /* While dragging, prevent iframes/text from intercepting the drag and
      also give the cursor system-wide. */
@@ -961,13 +1105,13 @@
   }
   .stash-pane-header {
     flex: 0 0 auto;
-    padding: 10px 14px 8px;
-    border-bottom: 0.5px solid var(--line);
-    font-family: var(--mono);
+    padding: var(--sp-4) var(--sp-5) var(--sp-4);
+    border-bottom: var(--bd-hair) solid var(--line);
+    font-family: var(--ui-sans);
     font-size: 10px;
     color: var(--ink-faint);
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: var(--label-track);
     user-select: none;
     background: var(--glass-soft);
   }
@@ -975,7 +1119,7 @@
     flex: 1 1 auto;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 12px 0 24px;
+    padding: var(--sp-5) 0 var(--sp-7);
     scrollbar-width: thin;
     scrollbar-color: var(--scroll-thumb) transparent;
   }
@@ -983,18 +1127,18 @@
   .stash-pane-scroll::-webkit-scrollbar-track { background: transparent; }
   .stash-pane-scroll::-webkit-scrollbar-thumb {
     background: var(--scroll-thumb);
-    border-radius: 6px;
+    border-radius: var(--r-control);
     background-clip: padding-box;
-    border: 1px solid transparent;
+    border: var(--bd-line) solid transparent;
     min-height: 24px;
   }
   .stash-pane-scroll::-webkit-scrollbar-thumb:hover {
     background: var(--scroll-thumb-hover);
     background-clip: padding-box;
-    border: 1px solid transparent;
+    border: var(--bd-line) solid transparent;
   }
   .stash-pane-empty {
-    padding: 14px;
+    padding: var(--sp-5);
     font-size: 11px;
     color: var(--ink-faint);
     font-style: italic;
@@ -1028,24 +1172,24 @@
   }
   .canvas-area::-webkit-scrollbar-thumb {
     background: var(--scroll-thumb);
-    border-radius: 8px;
+    border-radius: var(--r-surface);
     /* Inset border via background-clip — gives the thumb a "floating"
        look with a transparent gap around it instead of touching the
        edge. */
     background-clip: padding-box;
-    border: 2px solid transparent;
+    border: var(--bd-bold) solid transparent;
     min-height: 32px;
     min-width: 32px;
   }
   .canvas-area::-webkit-scrollbar-thumb:hover {
     background: var(--scroll-thumb-hover);
     background-clip: padding-box;
-    border: 2px solid transparent;
+    border: var(--bd-bold) solid transparent;
   }
   .canvas-area::-webkit-scrollbar-thumb:active {
     background: var(--scroll-thumb-active);
     background-clip: padding-box;
-    border: 2px solid transparent;
+    border: var(--bd-bold) solid transparent;
   }
   /* Hide the bottom-right corner square (where vertical + horizontal
      scrollbars meet) — defaults to a flat gray which clashes with the
@@ -1066,8 +1210,12 @@
        hairline border has to be seen, and the dot grid has to be almost
        unseen. Sharing one made the high-contrast skin, which needs dark
        borders, print a dark dot every 20px behind the tree. */
-    background-image: radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0);
-    background-size: 20px 20px;
+    /* THE PATTERN ITSELF IS A TOKEN, not only its colour. A skin could recolour
+       the dots but not replace them, so a style whose ground is a fan or a
+       ruled sheet had nowhere to put it. The dot grid remains the default, so
+       every existing skin is unaffected. */
+    background-image: var(--canvas-pattern);
+    background-size: var(--canvas-pattern-size);
   }
   .canvas-svg {
     display: block;
@@ -1107,22 +1255,22 @@
     color: var(--ink-soft, #8A857C);
     user-select: none;
     background: var(--glass);
-    border: 1px solid var(--line, #e6e1d8);
-    border-radius: 10px;
-    padding: 20px 26px;
+    border: var(--bd-line) solid var(--line, #e6e1d8);
+    border-radius: var(--r-control);
+    padding: var(--sp-7) var(--sp-7);
     max-width: 380px;
   }
-  .canvas-hint b { color: var(--ink, #2c2a26); font-weight: 600; }
+  .canvas-hint b { color: var(--ink, #2c2a26); font-weight: var(--fw-strong); }
   .canvas-hint .ch-title {
-    font-size: 14px; font-weight: 600; color: var(--ink, #2c2a26);
+    font-family: var(--ui-display); font-size: var(--fs-display); font-weight: var(--fw-strong); color: var(--ink, #2c2a26);
     margin-bottom: 10px; display: block;
   }
   .canvas-hint kbd {
     font-family: ui-monospace, Menlo, monospace;
     font-size: 11.5px;
-    border: 1px solid var(--line, #e6e1d8);
-    border-radius: 4px;
-    padding: 1px 5px;
+    border: var(--bd-line) solid var(--line, #e6e1d8);
+    border-radius: var(--r-control);
+    padding: var(--sp-1) var(--sp-2);
     background: var(--surface);
     color: var(--ink, #2c2a26);
   }
@@ -1137,9 +1285,9 @@
     pointer-events: none;
     user-select: none;
     background: var(--glass);
-    padding: 4px 12px;
-    border-radius: 4px;
-    border: 0.5px solid var(--accent-tint-strong);
+    padding: var(--sp-2) var(--sp-5);
+    border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--accent-tint-strong);
     transition: opacity 0.4s ease;
     opacity: 1;
     max-width: 80%;
@@ -1164,21 +1312,21 @@
     pointer-events: none;
     user-select: none;
     background: var(--glass-strong);
-    padding: 8px 12px;
-    border-radius: 6px;
-    border: 0.5px solid var(--line);
-    box-shadow: 0 1px 5px var(--shadow);
+    padding: var(--sp-4) var(--sp-5);
+    border-radius: var(--r-control);
+    border: var(--bd-hair) solid var(--line);
+    box-shadow: var(--shadow-panel);
     z-index: 6;
   }
   .tree-legend-title {
     font-size: 10px;
-    letter-spacing: 0.09em;
+    letter-spacing: var(--label-track);
     text-transform: uppercase;
     color: var(--ink-soft);
     margin-bottom: 3px;
   }
   .tree-legend-section + .tree-legend-section {
-    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+    margin-top: 8px; padding-top: 8px; border-top: var(--bd-line) solid var(--line);
   }
   .tree-legend-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
   .tree-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -1187,7 +1335,7 @@
   .tree-legend-note {
     margin-top: 4px;
     padding-top: 4px;
-    border-top: 0.5px solid var(--line);
+    border-top: var(--bd-hair) solid var(--line);
     max-width: 260px;
     white-space: normal;
     color: var(--ink-soft);
@@ -1202,8 +1350,8 @@
     top: 14px;   /* left / transform set by layoutOverlay */
     font-size: 12.5px;
     line-height: 1.5;
-    padding: 8px 16px;
-    border-radius: 6px;
+    padding: var(--sp-4) var(--sp-6);
+    border-radius: var(--r-control);
     max-width: 70%;
     text-align: center;
     z-index: 60;
@@ -1211,13 +1359,19 @@
     user-select: none;
     background: var(--warn-bg);
     color: var(--warn-ink);
-    border: 0.5px solid var(--warn-line);
-    box-shadow: 0 2px 8px var(--shadow);
+    border: var(--bd-hair) solid var(--warn-line);
+    box-shadow: var(--shadow-panel);
     opacity: 0;
     transition: opacity 0.18s ease;
   }
   .app-notice.shown { opacity: 1; }
 
+  /* BELOW THE MENUS AND THE POPUPS. This notice is a standing report on the
+     tree — it is there for as long as the violation is — while a dropdown or a
+     node popup is what the reader is using at this moment. At z-index 40 it sat
+     over both and covered the very entries someone had opened the menu to read.
+     A transient message that must be seen regardless is a different thing and
+     keeps its own layer (.app-notice, 60). */
   .binding-notice {
     position: absolute;
     top: 14px;   /* left / transform set by layoutOverlay */
@@ -1227,13 +1381,13 @@
     pointer-events: none;
     user-select: none;
     background: var(--err-bg);
-    padding: 6px 14px;
-    border-radius: 5px;
-    border: 0.5px solid var(--err-line);
-    box-shadow: 0 1px 4px var(--shadow);
+    padding: var(--sp-3) var(--sp-5);
+    border-radius: var(--r-surface);
+    border: var(--bd-hair) solid var(--err-line);
+    box-shadow: var(--shadow-panel);
     max-width: 70%;
     text-align: center;
-    z-index: 40;
+    z-index: 15;
   }
 
   /* Curve drag handle: small dot at the bezier midpoint that lets the user
@@ -1283,7 +1437,7 @@
     background: var(--ink);
     color: var(--ink-inverse);
     font-size: 10px;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     font-family: var(--mono);
     display: flex;
     align-items: center;
@@ -1295,13 +1449,13 @@
   .popup {
     position: absolute;
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 8px;
-    padding: 12px 10px 8px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    padding: var(--sp-5) var(--sp-4) var(--sp-4);
     display: flex;
     gap: 8px;
     align-items: flex-end;
-    box-shadow: 0 4px 16px var(--shadow);
+    box-shadow: var(--shadow-float);
     z-index: 20;
     /* Cap height so the popup never extends past the viewport. The script also
        caps this with a more accurate value at open time. */
@@ -1326,12 +1480,12 @@
     padding: 0;
     overflow-y: auto;
   }
-  .popup.leaf-popup-v2 .popup-banner { padding: 10px 12px 0; }
+  .popup.leaf-popup-v2 .popup-banner { padding: var(--sp-4) var(--sp-5) 0; }
   .popup-main-row {
     display: flex;
     gap: 8px;
     align-items: flex-end;
-    padding: 8px 12px 10px;
+    padding: var(--sp-4) var(--sp-5) var(--sp-4);
   }
   /* Right-hand action column: BINDING toggle on top, action buttons below. */
   .popup-action-col {
@@ -1353,24 +1507,24 @@
     border: none;
     cursor: pointer;
     font-size: 11px;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-track);
     text-transform: uppercase;
     color: var(--ink-soft, #6b6b6b);
-    padding: 2px 2px;
+    padding: var(--sp-1) var(--sp-1);
     align-self: flex-start;
   }
   .binding-toggle:hover { color: var(--ink); }
-  .binding-toggle-caret { display: inline-block; transition: transform 0.15s; }
+  .binding-toggle-caret { display: inline-block; transition: transform var(--ease-control); }
   /* The connected second tier. A top divider makes it read as an extension of
      the same popup rather than a separate panel. */
   .popup-binding-drawer {
     display: flex;
     gap: 16px;
     align-items: flex-end;
-    padding: 10px 12px 12px;
-    border-top: 0.5px solid var(--line);
+    padding: var(--sp-4) var(--sp-5) var(--sp-5);
+    border-top: var(--bd-hair) solid var(--line);
     background: var(--bg-soft, #faf9f7);
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--r-surface) var(--r-surface);
   }
   .arrow-popup-row {
     display: flex;
@@ -1380,9 +1534,9 @@
   .arrow-popup-row-label {
     font-size: 9px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--label-track);
     width: 46px;
     flex-shrink: 0;
   }
@@ -1393,27 +1547,43 @@
   }
   .arrow-popup-btn {
     flex: 1;
-    padding: 3px 6px;
+    padding: var(--sp-1) var(--sp-3);
     font-size: 10px;
     background: var(--surface);
     color: var(--ink);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 3px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
     cursor: pointer;
     font-family: inherit;
   }
+  /* A ROW OF BUTTONS IS ONE CONTROL, so only its outer corners are rounded and
+     the shared edges are drawn once. Individually rounded pills with a gap
+     between them say these are separate things, which they are not: exactly one
+     of them is on at a time. The borders overlap by a pixel so a shared edge
+     does not read as two lines. */
+  .arrow-popup-buttons { display: flex; }
+  .arrow-popup-buttons .arrow-popup-btn { border-radius: 0; margin-left: -0.5px; }
+  .arrow-popup-buttons .arrow-popup-btn:first-child {
+    border-radius: var(--r-control) 0 0 var(--r-control); margin-left: 0;
+  }
+  .arrow-popup-buttons .arrow-popup-btn:last-child {
+    border-radius: 0 var(--r-control) var(--r-control) 0;
+  }
+  .arrow-popup-buttons .arrow-popup-btn.active { position: relative; z-index: 1; }
+
   .arrow-popup-btn:hover { background: var(--bg); }
   .arrow-popup-btn.active {
-    background: var(--ink);
-    color: var(--ink-inverse);
+    background: var(--active-bg);
+    color: var(--active-ink);
+    box-shadow: var(--active-shadow);
     border-color: var(--ink);
   }
   .arrow-popup-label-input {
     flex: 1;
-    padding: 3px 7px;
+    padding: var(--sp-1) var(--sp-3);
     font-size: 11px;
-    border: 0.5px solid var(--line-strong);
-    border-radius: 3px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
     font-family: inherit;
     background: var(--surface);
     color: var(--ink);
@@ -1426,12 +1596,12 @@
     margin-left: 52px;
   }
   .arrow-popup-quickbtn {
-    padding: 2px 7px;
+    padding: var(--sp-1) var(--sp-3);
     font-size: 10px;
     background: var(--bg);
     color: var(--ink-soft);
-    border: 0.5px solid var(--line);
-    border-radius: 3px;
+    border: var(--bd-hair) solid var(--line);
+    border-radius: var(--r-control);
     cursor: pointer;
     font-family: var(--mono);
   }
@@ -1443,18 +1613,18 @@
   .arrow-popup-actions {
     display: flex;
     gap: 5px;
-    border-top: 0.5px solid var(--line);
+    border-top: var(--bd-hair) solid var(--line);
     padding-top: 6px;
     margin-top: 2px;
   }
   .arrow-popup-actions button {
     flex: 1;
-    padding: 3px 6px;
+    padding: var(--sp-1) var(--sp-3);
     font-size: 10px;
     background: var(--surface);
     color: var(--ink);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 3px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
     cursor: pointer;
     font-family: inherit;
   }
@@ -1465,11 +1635,11 @@
   .movement-popup-section-label {
     font-size: 9px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--label-track);
     margin-top: 3px;
-    border-top: 0.5px solid var(--line);
+    border-top: var(--bd-hair) solid var(--line);
     padding-top: 4px;
   }
   .movement-popup-section-label:first-of-type {
@@ -1487,10 +1657,10 @@
   .popup .rich-input.movement-label-input {
     flex: 1;
     min-height: 22px;
-    padding: 3px 7px;
+    padding: var(--sp-1) var(--sp-3);
     font-size: 11px;
-    border: 0.5px solid var(--line-strong);
-    border-radius: 3px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
     background: var(--surface);
     font-family: var(--mono);
   }
@@ -1521,30 +1691,30 @@
   .arrow-popup-mini-label {
     font-size: 9px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--label-track);
     flex-shrink: 0;
   }
   /* Make sliders inside popup rows compact too */
   .popup.arrow-popup input[type="range"] { height: 4px; }
   /* On short viewports, tighten popup further */
   @media (max-height: 720px) {
-    .popup { padding: 10px 8px 6px; }
+    .popup { padding: var(--sp-4) var(--sp-4) var(--sp-3); }
     .popup.arrow-popup { gap: 5px; min-width: 260px; }
     .arrow-popup-row { gap: 5px; }
     .arrow-popup-row-label { font-size: 8.5px; width: 42px; letter-spacing: 0.03em; }
-    .arrow-popup-btn { padding: 2px 5px; font-size: 9.5px; }
+    .arrow-popup-btn { padding: var(--sp-1) var(--sp-2); font-size: 9.5px; }
     .arrow-popup-actions { padding-top: 4px; margin-top: 1px; }
-    .arrow-popup-actions button { padding: 2px 5px; font-size: 9.5px; }
+    .arrow-popup-actions button { padding: var(--sp-1) var(--sp-2); font-size: 9.5px; }
     .arrow-popup-checkbox-row { padding-left: 47px; }
     .arrow-popup-checkbox-label { font-size: 9.5px; }
     .arrow-popup-mini-label { font-size: 8.5px; }
     .popup.movement-popup { min-width: 320px; }
-    .popup .rich-input.movement-label-input { min-height: 20px; padding: 2px 6px; font-size: 10.5px; }
+    .popup .rich-input.movement-label-input { min-height: 20px; padding: var(--sp-1) var(--sp-3); font-size: 10.5px; }
     .movement-popup-slider-value { font-size: 9.5px; min-width: 26px; }
     .arrow-popup-quickbtns { margin-left: 47px; gap: 2px; }
-    .arrow-popup-quickbtn { padding: 1px 5px; font-size: 9.5px; }
+    .arrow-popup-quickbtn { padding: var(--sp-1) var(--sp-2); font-size: 9.5px; }
   }
   .popup .field {
     display: flex;
@@ -1554,24 +1724,24 @@
   .popup .field-label {
     font-size: 9px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--label-track);
     padding-left: 2px;
   }
   .popup input {
-    padding: 6px 10px;
-    border: 0.5px solid var(--line-strong);
-    border-radius: 5px;
+    padding: var(--sp-3) var(--sp-4);
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
     font-family: var(--tree-serif);
     font-size: 14px;
     color: var(--ink);
     outline: none;
   }
   .popup .rich-input {
-    padding: 6px 10px;
-    border: 0.5px solid var(--line-strong);
-    border-radius: 5px;
+    padding: var(--sp-3) var(--sp-4);
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
     /* In edit mode use a serif that clearly distinguishes 0 from o.
        Georgia (default tree font) makes them nearly identical, which is
        a real problem when labelling X⁰, N⁰ etc. Constantia (Windows)
@@ -1622,7 +1792,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    border: 0.5px solid var(--line-strong);
+    border: var(--bd-hair) solid var(--line-strong);
     background: var(--surface);
     color: var(--ink-soft);
     font-size: 11px;
@@ -1642,15 +1812,15 @@
   .popup .word-line-add {
     align-self: flex-start;
     background: transparent;
-    border: 0.5px dashed var(--line-strong);
+    border: var(--bd-hair) dashed var(--line-strong);
     color: var(--ink-soft);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     font-size: 10px;
-    padding: 4px 10px;
-    border-radius: 4px;
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-control);
     cursor: pointer;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-track);
     margin-top: 2px;
   }
   .popup .word-line-add:hover {
@@ -1669,12 +1839,12 @@
   }
   .popup .null-insert-btn {
     background: transparent !important;
-    border: 0.5px solid var(--line-strong) !important;
+    border: var(--bd-hair) solid var(--line-strong) !important;
     color: var(--ink-soft) !important;
     font-family: Constantia, 'Iowan Old Style', var(--tree-serif) !important;
     font-size: 16px !important;
-    padding: 0 8px !important;
-    border-radius: 4px !important;
+    padding: 0 var(--sp-4) !important;
+    border-radius: var(--r-control) var(--r-control);
     cursor: pointer;
     min-width: 28px;
     line-height: 1;
@@ -1685,21 +1855,30 @@
     background: var(--hover-tint) !important;
   }
   .popup button {
-    padding: 0 14px;
-    border-radius: 5px;
+    padding: 0 var(--sp-5);
+    border-radius: var(--r-control);
     border: none;
     background: var(--ink);
     color: var(--ink-inverse);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: var(--fw-label);
     cursor: pointer;
     height: 30px;
+  }
+  /* A BUTTON IN THE POPUP THAT IS ON. The triangle switch had only its label
+     to say so — the word changed from off to on and the control looked
+     identical — which is a gap under every skin, not merely the one that
+     presses its switches in. */
+  .popup button.active {
+    background: var(--active-bg);
+    color: var(--active-ink);
+    box-shadow: var(--active-shadow);
   }
   .popup button:hover { background: var(--surface-strong); }
   .popup button.btn-secondary {
     background: var(--surface);
     color: var(--ink);
-    border: 0.5px solid var(--line-strong);
+    border: var(--bd-hair) solid var(--line-strong);
   }
   .popup button.btn-secondary:hover { background: var(--bg); }
   /* The bubble shell, shared by the delete confirmation and the filename
@@ -1712,8 +1891,8 @@
     gap: 9px;
     min-width: 224px;
     max-width: 264px;
-    padding: 11px 12px 10px;
-    border-radius: 7px;
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+    border-radius: var(--r-control);
     overflow: visible;
   }
   .popup.bubble .confirm-msg {
@@ -1730,8 +1909,8 @@
     width: 9px;
     height: 9px;
     background: var(--surface);
-    border-left: 0.5px solid var(--line-strong);
-    border-top: 0.5px solid var(--line-strong);
+    border-left: var(--bd-hair) solid var(--line-strong);
+    border-top: var(--bd-hair) solid var(--line-strong);
     transform: rotate(45deg);
     margin-left: -4.5px;
   }
@@ -1741,13 +1920,13 @@
   .popup.bubble .bubble-input {
     width: 100%;
     height: 28px;
-    padding: 0 8px;
+    padding: 0 var(--sp-4);
     font-size: 12.5px;
-    font-family: var(--sans);
+    font-family: var(--ui-sans);
     color: var(--ink);
     background: var(--bg-canvas);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 4px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-control);
   }
   .popup.bubble .bubble-input:focus { outline: none; border-color: var(--accent); }
   .popup.bubble .confirm-actions {
@@ -1758,9 +1937,9 @@
   }
   .popup.bubble .confirm-actions button {
     height: 26px;
-    padding: 0 11px;
+    padding: 0 var(--sp-5);
     font-size: 11.5px;
-    border-radius: 4px;
+    border-radius: var(--r-control);
   }
   /* Cancel is quiet. Two buttons of equal weight make the reader stop and
      compare them; the safe choice does not need to compete for attention, it
@@ -1777,7 +1956,7 @@
   .popup button.danger-solid {
     background: var(--accent);
     color: var(--ink-inverse);
-    border: 0.5px solid var(--accent);
+    border: var(--bd-hair) solid var(--accent);
   }
   .popup button.danger-solid:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
   .popup button.btn-secondary.danger {
@@ -1795,22 +1974,22 @@
     left: 0;
     font-size: 10px;
     color: var(--ink-faint);
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--label-track);
     background: var(--bg-canvas);
-    padding: 2px 6px;
-    border-radius: 3px;
+    padding: var(--sp-1) var(--sp-3);
+    border-radius: var(--r-control);
   }
 
   .err-bar {
     display: none;
     background: var(--danger-bg);
     color: var(--danger-ink);
-    padding: 6px 14px;
+    padding: var(--sp-3) var(--sp-5);
     font-family: var(--mono);
     font-size: 12px;
-    border-bottom: 1px solid var(--danger-line);
+    border-bottom: var(--bd-line) solid var(--danger-line);
   }
   /* ============================================================ */
   /* PRESENT MODE                                                   */
@@ -1873,13 +2052,13 @@
     left: 50%;
     transform: translateX(-50%);
     background: var(--surface);
-    border: 0.5px solid var(--line-strong);
-    border-radius: 30px;
-    padding: 6px 8px;
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    padding: var(--sp-3) var(--sp-4);
     display: flex;
     align-items: center;
     gap: 8px;
-    box-shadow: 0 4px 20px var(--shadow);
+    box-shadow: var(--shadow-float);
     z-index: 110;
     transition: opacity 0.3s ease;
   }
@@ -1916,7 +2095,7 @@
     font-family: var(--mono);
     font-size: 11px;
     color: var(--ink-faint);
-    padding: 0 8px;
+    padding: 0 var(--sp-4);
     min-width: 50px;
     text-align: center;
   }
@@ -1929,21 +2108,21 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 8px;
+    padding: 0 var(--sp-4);
   }
   .pc-speed-label {
-    font-family: var(--mono);
+    font-family: var(--ui-sans);
     font-size: 10px;
     color: var(--ink-faint);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-track);
   }
   .pc-speed-slider {
     -webkit-appearance: none;
     appearance: none;
     width: 80px;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--r-control);
     background: var(--line);
     outline: none;
     cursor: pointer;
@@ -1982,42 +2161,42 @@
   .dialog-box {
     background: var(--bg-canvas, #fff);
     width: min(720px, 92vw); max-height: 86vh;
-    border-radius: 12px; box-shadow: 0 12px 48px var(--shadow-strong);
+    border-radius: var(--r-surface); box-shadow: var(--shadow-modal);
     display: flex; flex-direction: column; overflow: hidden;
     font-family: Georgia, 'Times New Roman', serif;
   }
   .dialog-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 18px; border-bottom: 0.5px solid var(--line, #e5e2dc);
+    padding: var(--sp-5) var(--sp-6); border-bottom: var(--bd-hair) solid var(--line, #e5e2dc);
   }
-  .dialog-title { font-size: 15px; color: var(--ink, #2c2a26); }
+  .dialog-title { font-family: var(--ui-display); font-size: var(--fs-display); color: var(--ink, #2c2a26); }
   .dialog-close {
     border: none; background: none; font-size: 22px; line-height: 1;
-    cursor: pointer; color: var(--ink-soft, #888); padding: 0 4px;
+    cursor: pointer; color: var(--ink-soft, #888); padding: 0 var(--sp-2);
   }
   .dialog-close:hover { color: var(--ink, #2c2a26); }
-  .brackets-controls { display: flex; gap: 14px; padding: 12px 18px 6px; flex-wrap: wrap; }
-  .brackets-seg { display: inline-flex; border: 1px solid var(--line-strong, #d5d0c8); border-radius: 7px; overflow: hidden; }
+  .brackets-controls { display: flex; gap: 14px; padding: var(--sp-5) var(--sp-6) var(--sp-3); flex-wrap: wrap; }
+  .brackets-seg { display: inline-flex; border: var(--bd-line) solid var(--line-strong, #d5d0c8); border-radius: var(--r-control); overflow: hidden; }
   .brackets-seg .seg-btn {
     border: none; background: var(--bg-soft, #faf9f7); cursor: pointer;
-    padding: 5px 12px; font-size: 12px; font-family: inherit; color: var(--ink, #2c2a26);
+    padding: var(--sp-2) var(--sp-5); font-size: 12px; font-family: inherit; color: var(--ink, #2c2a26);
   }
-  .brackets-seg .seg-btn + .seg-btn { border-left: 1px solid var(--line-strong, #d5d0c8); }
-  .brackets-seg .seg-btn.active { background: var(--ink); color: var(--ink-inverse); }
+  .brackets-seg .seg-btn + .seg-btn { border-left: var(--bd-line) solid var(--line-strong, #d5d0c8); }
+  .brackets-seg .seg-btn.active { background: var(--active-bg); color: var(--active-ink); box-shadow: var(--active-shadow); }
   .brackets-output {
-    margin: 8px 18px; padding: 12px 14px; min-height: 180px; resize: vertical;
+    margin: 8px 18px; padding: var(--sp-5) var(--sp-5); min-height: 180px; resize: vertical;
     font-family: 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6;
-    border: 1px solid var(--line-strong, #d5d0c8); border-radius: 8px;
+    border: var(--bd-line) solid var(--line-strong, #d5d0c8); border-radius: var(--r-surface);
     background: var(--bg-soft, #faf9f7); color: var(--ink, #2c2a26);
     white-space: pre; overflow: auto;
   }
-  .dialog-foot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: 10px 18px 16px; }
+  .dialog-foot { display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding: var(--sp-4) var(--sp-6) var(--sp-6); }
   .brackets-input { background: var(--bg-canvas); color: inherit; }
   .brackets-report {
     max-height: 150px; overflow-y: auto; margin: 0 18px;
     font-size: 12px; line-height: 1.6;
   }
-  .br-line { padding: 1px 0; }
+  .br-line { padding: var(--sp-1) 0; }
   .br-err  { color: var(--err-ink); }
   .br-warn { color: var(--warn-ink); }
   .br-ok   { color: var(--ok-ink); }
@@ -2031,15 +2210,15 @@
     display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 18px 0;
   }
   .brackets-actions:empty { display: none; }
-  .br-fix { padding: 3px 11px; font-size: 11.5px; }
+  .br-fix { padding: var(--sp-1) var(--sp-5); font-size: 11.5px; }
   .brackets-wordhint {
     margin-right: auto; max-width: 62%;
     font-size: 12px; line-height: 1.4; font-style: normal;
     color: var(--ink-soft, #8a857c); text-align: left;
   }
   .dialog-btn {
-    border: 1px solid var(--line-strong, #d5d0c8); background: var(--bg-canvas, #fff);
-    border-radius: 7px; padding: 7px 16px; font-size: 13px; cursor: pointer;
+    border: var(--bd-line) solid var(--line-strong, #d5d0c8); background: var(--bg-canvas, #fff);
+    border-radius: var(--r-control); padding: var(--sp-3) var(--sp-6); font-size: 13px; cursor: pointer;
     font-family: inherit; color: var(--ink, #2c2a26);
   }
   .dialog-btn.primary { background: var(--ink); color: var(--ink-inverse); border-color: var(--ink); }
@@ -2130,6 +2309,33 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
+  console.log('[Syntax Builder] build v262a (2026-08-11) — HOW FAST A CONTROL ANSWERS is now the skin decision, and it was the last dimension every skin still shared. A brutalist interface snaps: no duration at all, the state is simply the other one now. A terminal does not animate. Swiss moves at a constant rate with no easing. The neumorphic surface takes its time, because a soft material does, and the y2k one overshoots slightly and settles, because plastic does. Eight different timings across twelve skins. IT IS FELT RATHER THAN SEEN, which is why it was worth doing and why nobody would have reported it missing. ONLY THE CONTROLS. The domain frame, the canvas notice and the present-mode stage fade at a pace chosen so a reader NOTICES that something has appeared — that is legibility rather than style, and a skin that made it instant would hide the very thing it was announcing. Those stay fixed, and a gate says so, since the obvious next step for anyone tidying up would be to route them through the same token.');
+  console.log('[Syntax Builder] build v262 (2026-08-11) — LOOKING FOR MORE TO VARY TURNED UP A FAULT INSTEAD, and a plain one. The six colours a reader can give a node were a single fixed set of dark inks. Right on paper; on the four dark skins five of the six sat between 1.2 and 3.6 against the canvas. Someone who coloured a node and then changed skin found the colour had simply gone. THERE ARE TWO SETS NOW, the same six hues rendered dark and light, so a figure keeps its meaning across skins even though the ink changes. Chosen by the LUMINANCE of the canvas rather than by a list of skin names, so a skin added later is covered without anyone remembering to list it. AND ONE OF THE SIX WAS ALREADY FAILING ON PAPER — the ochre, at 3.77 against the default canvas, below the 4.5 wanted of anything that has to be read. Deepened, and the annotation palette with it, since those two must stay identical: a highlight on a word and a box around it belong in the same figure and have to match. The neumorphic ground moved a step lighter for the same reason, which its surfaces followed, since surfaces and ground sharing one colour is the whole of that style. Every node colour now clears 4.5 on every one of the twelve canvases, and a gate re-derives that rather than trusting the arithmetic to have stayed true.');
+  console.log('[Syntax Builder] build v261b (2026-08-11) — THE BRUTALIST GRID WAS TOO LOUD, reported, and it was loud twice over: two pixel lines in a colour a third darker than the swiss grid. Both were reduced, and the swiss one softened a little further as asked; they now sit at the same faintness and differ by spacing instead, which is the honest difference between them anyway. THEN THE SECOND GROUP. Measuring which tokens skins had left at the default turned up three that almost nobody had touched: what a control does under the finger, and what it looks like when it is on. Six skins now answer for themselves. A brutalist slab slides onto its shadow rather than sinking. A terminal reverses the cell, the way a cursor does. Swiss and editorial mark the active item with a rule and leave the type where it was, since neither style fills a control to say it is selected. Art Deco dims its gold. The console lights the surface a step. AN ASSERTION HAD TO LEARN THE DIFFERENCE BETWEEN AN INSET SHADOW AND A PRESSED ONE. It forbade inset shadows on every skin but the neumorphic one, and swiss uses one to underline the active item — a flat mark, not depth. What makes a control look sunken is a BLUR, light falling into a recess, so that is what it tests for now. Matching the word alone called an underline a sunken button.');
+  console.log('[Syntax Builder] build v261a (2026-08-11) — GOING BACK OVER THE OLDER SKINS NOW THAT MORE IS TOKENISED. Measuring which skins still defaulted on which dimensions turned up two findings worth acting on. THE CANVAS GROUND WAS UNTOUCHED BY ELEVEN OF TWELVE SKINS, and it fills the whole field of view, so it says more about a skin than any corner radius. Swiss and brutalist take grids, at their own line weights; the terminal takes scan lines; the editorial and high-contrast skins take nothing at all, one because a magazine page is clean stock and the other because texture is noise when the job is legibility. AND DARK WAS THE LAST SKIN THAT WAS PURELY A PALETTE — a warm brown with no shape of its own. Console had taken layered greys, so this takes the other thing a dark interface can be: soft edges, open spacing, a diffuse shadow, for working late. High contrast likewise had the borders and label weight of the default, which is not a matter of taste but its job left undone; it is heavier throughout now. PAPER KEEPS THE DEFAULT GROUND, and briefly did not. Giving the default skin a ruled sheet left two answers to what the program looks like out of the box, since the CSS fallback still said dots — and the default is the one place those must agree. One assertion was pinned to a literal 3px offset on the brutalist shadow and went red when the offset came down to 2 to match its border width. It matches the SHAPE of the value now: a hard shadow is one with no blur, whatever its offset.');
+  console.log('[Syntax Builder] build v261 (2026-08-11) — AN ART DECO SKIN, taking three of the four elements and saying plainly which one it cannot take. STEPPED CONTOUR: the panel shadows are three solid rings drawing back from the edge with no blur at all, the setback of a tower rather than a cast shadow. RADIATING MOTIF: the canvas ground is a fan of rays from a centre below. METALLIC ACCENT: gold, and only on the accent — the guidance is explicit that gold everywhere is not this style but a page that has merely been recoloured. CENTRAL AXIS IS THE ONE IT CANNOT HAVE, and that is worth stating rather than pretending. The symmetry is where the order in this style comes from, and this interface is a toolbar over a holding area beside a canvas: asymmetric by function, not by neglect. The tree in the middle is often near-symmetric, which is as close as an interface built around a document honestly gets. THE CANVAS PATTERN IS NOW A TOKEN, not merely its colour. A skin could recolour the dot grid but not replace it, so a style whose ground is a fan had nowhere to put it. The dot grid stays the default and every existing skin is untouched — and a ruled sheet or graph paper is now possible for whatever comes next.');
+  console.log('[Syntax Builder] build v260d (2026-08-11) — THE TRIANGLE SWITCH IN THE NODE POPUP HAD NO ON STATE AT ALL, which is what was being pointed at for two builds while I looked at other controls. It has a real off and on, and the only thing that changed between them was the WORD on the button — the control looked identical either way. That is a gap under every skin, not merely the one that presses its switches in. It wears the on look now, and one helper decides which element does: three script-built controls were each doing it slightly differently and this one was not doing it at all, so a fourth would have been a fourth chance to forget a third of it. The class alone was not enough either — nothing in the stylesheet said what an active button in a popup looks like, so the class was set and did nothing until the rule was written. TWO ASSERTIONS COUNTED THE INLINE ASSIGNMENTS and fixed the number at three, so collecting them into a helper — the right move once a fourth control needs the same treatment — reported as a regression. They ask the questions worth asking now: that no on state writes the raw ink, and that colour and shadow are always set together.');
+  console.log('[Syntax Builder] build v260c (2026-08-11) — I HAD THE MERGE-SIDE CONTROL WRONG. Reading the arrow as a dropdown caret, I said it was a trigger with no second state and left it alone; it is a switch, and the arrow is the switching mark. Corrected, and the reasoning corrected with it. BUT PRESSING IS NOT THE SAME AS BEING ON, which is why it does not take the inset that the nominal-type buttons take. That control is always on one side or the other — left or right, both of them on — so a permanent pressed look would distinguish nothing. What it wants is feedback while the finger is down. So there are two pairs of tokens rather than one. The ON pair says what a selected control looks like; the PRESS pair says what any control does under the finger. Flat skins nudge half a pixel, as the buttons already did; the neumorphic one sinks the control into the surface, since in a language made of light and depth that is what a press is. Every skin has to state its press feedback, so a new one cannot arrive with none.');
+  console.log('[Syntax Builder] build v260b (2026-08-11) — THE PRESSED STATE DID NOT REACH THE TOGGLES THAT MATTER, reported from the node popup, where the nominal type row went on inverting under a skin whose whole answer to ON is to press the control in. v260a routed three CSS rules through the new tokens and stopped there. Three more on states are set from SCRIPT, assigning style.background directly, and no amount of changing the stylesheet reaches those. All six go through the tokens now, shadow included — a colour without the depth is neither of the two looks. Gated by requiring the raw ink to appear in none of them and the shadow to travel with all three of the script-set ones. TWO CONTROLS IN THAT POPUP ARE CORRECTLY UNAFFECTED and it is worth saying why rather than adding an effect to them. The triangle marked on is a dropdown TRIGGER — it shows the current value and opens a menu, it has no second state — and BINDING is a disclosure heading that expands a section. Neither is a switch, and giving them a pressed look would say they were.');
+  console.log('[Syntax Builder] build v260a (2026-08-11) — AN ACTIVE CONTROL CAN NOW BE PRESSED IN RATHER THAN INVERTED, which is what a switch that is ON looks like in a neumorphic interface: the same surface, lit from the other side. Every skin previously said the same thing about a selected control — ink behind, paper in front — a perfectly good convention and the wrong one for a language built out of light and depth. THREE TOKENS RATHER THAN ONE, because inverting needs a background and a text colour while pressing needs a shadow, and a skin should be able to use either without carrying the other. The neumorphic skin keeps the surface, tints the label with the accent and adds an inset shadow; the other ten are unchanged. Gated in both directions: required to be inset there, and required NOT to be anywhere else, since a pressed look on a flat skin would read as a rendering fault rather than a state.');
+  console.log('[Syntax Builder] build v260 (2026-08-11) — A NEUMORPHIC SKIN. Surfaces and ground share one colour and only light tells them apart: a white glow from the top left, a blue-grey shade to the bottom right, so a panel reads as pressed out of the background rather than laid on it. The dual shadow needed no new machinery, since the shadow tokens are replaced whole and a box-shadow takes as many layers as it is given. ONE DEPARTURE FROM THE PURE FORM, made deliberately and recorded in the table. The style proper gives borders the background colour, which puts them at a contrast of 1.0 — invisible — and it is known for exactly that failing. Here a panel edge does work: a popup sits against the node it describes, the holding area abuts the canvas. The outline is kept at 1.45 against the ground, faint enough to stay in the manner of the style and firm enough to find. Reading a style guide is not the same as obeying it where it is wrong for the thing being built. Its signature is the dual shadow, since that is the whole of it — a single shadow would leave an ordinary panel in a blue-grey palette. Replacing it reports both the lost signature and a drop to four of nine style axes.');
+  console.log('[Syntax Builder] build v259b (2026-08-11) — THE CHINESE SIDE OF THE JOKE WAS THE WRONG MINIMALISM. It read 极简主义, which is the term for the visual style, and the whole point of the aside is the collision with the linguistic one — Chomsky, whose Minimalist Program is 最简方案 in Chinese. Translated to the design term it lands on nothing: a reader has no reason to think of syntax at all. The English carries both senses in one word and needed no change. Worth recording as a class of fault rather than a typo: a pun does not survive being translated by its meaning. What has to cross over is the collision, and here that meant using the term the field uses rather than the one the sentence appears to be about.');
+  console.log('[Syntax Builder] build v259a (2026-08-11) — A SMALL JOKE. While the Minimal skin is the one in force, its row in Preferences carries a quiet aside in the faint ink: Not that Minimalism. It appears only while that skin is selected, and a gate holds that condition — a joke permanently on the screen stops being one, and a row wearing it when unselected reads as part of the name rather than as a remark. choiceRow takes an optional fifth argument for it, so the mechanism is available if another row ever wants an aside, and unused everywhere else.');
+  console.log('[Syntax Builder] build v259 (2026-08-11) — THE PLAIN SKIN BECOMES MINIMAL, rather than a tenth skin being added beside it. Checking the minimalism anatomy against what plain already was, it matched five of the six points — near-black ink, a secondary grey, hairline dividers, small radii, a light shadow — and a new skin would have differed from it on two of nine style axes, which the gate would have refused and been right to. WHAT IT WAS MISSING WAS AN ACCENT. Its accent was grey, which is the absence of one rather than restraint: the anatomy is explicit that the colour exists to mark the primary action, the link, the state that matters. It has an indigo now, spent only on those. AND THE DOT GRID IS GONE UNDER THIS SKIN. Texture that helps you neither read nor act is what this style removes. Done by making the dot colour transparent rather than by touching the CSS, so every other skin keeps its grid. Radii open to the six and eight the anatomy asks for, the label weight and display size separate to give a hierarchy, and the wordmark goes upright. TWO THINGS IN THE GATE HAD TO MOVE WITH IT. plain was on the list of skins exempt from the style requirement, and leaving it there would have been using the exemption to dodge the check the check exists for. And the comparison baseline WAS plain — so the moment it became a style it scored zero out of nine against itself. Styles are measured against paper, the default, which is what a style should be measured against.');
+  console.log('[Syntax Builder] build v258b (2026-08-11) — THE WORDMARK NOW BELONGS TO THE SKIN. Its face and size already followed one; its slant, weight, tracking and case did not, so all ten skins wore the same italic whether or not an italic suited them. Reported for the console skin, where a build is labelled upright and heavy, and true of most of the others once looked at. EACH STYLE HAS ITS OWN IDEA OF HOW A NAME IS SET. The console and the high-contrast skins upright and bold, swiss upright and tight, brutalist shouting in caps, terminal in lower case the way a program prints its own name, y2k heavy and wide, and editorial in italic serif — which is the one place in the whole list where the italic genuinely belongs, and it was the default everywhere. REQUIRED OF EVERY SKIN rather than defaulted, so a new one cannot inherit an italic by saying nothing, which is exactly how this went unremarked for ten of them. A second check requires the treatments to actually differ: a token nobody varies is a constant with extra steps. A CSS VALUE WENT IN UNQUOTED and the syntax gate caught it before anything else ran — var(--fw-label) written bare inside the theme table is a JavaScript expression, not a string.');
+  console.log('[Syntax Builder] build v258a (2026-08-11) — GRADIENTS ON THE CONSOLE CHROME. A wash of violet across the toolbar, the way a console page tints its masthead, and panels lifting very slightly from bottom to top so a surface reads as catching light from above. Both ends of both gradients were checked against the text that sits on them, since a gradient can pass at one end and fail at the other and everything between is bounded by the two. THE CANVAS IS STILL FLAT, as recorded when the y2k skin was built: the contrast gate reads it as a hex value, and a gradient there would fail to parse and skip the skin silently. THE LAYERING CHECK HAD THE SAME BLIND SPOT and this time it announced itself. It computes the luminance of the three greys and requires them ordered, which it did by reading each as a bare hex — so the moment the surfaces became gradients it reported the layering as broken. The layering was intact; the parser was not. It takes the first colour stop now, which is the end that meets the layer behind it and therefore the one the comparison is about. A gate that fails loudly when it cannot parse is worth more than one that skips quietly, and this is why.');
+  console.log('[Syntax Builder] build v258 (2026-08-11) — A CONSOLE SKIN, which is not a second dark one. The existing dark skin is a warm brown with an orange accent and the same shapes as plain, which makes it a palette; this is built on the three things that actually distinguish the style. LAYERED GREYS rather than one black, each surface a sixteenth of a stop above the one behind it, so a panel reads as being in front of another with no shadow at all — enough to separate them and not enough to stripe the interface. ONE SIGNAL COLOUR, spent only on state and action, so that a green thing on the screen means something. And the CHROME STEPS BACK so the content leads: lighter labels, hairline rules, a monospaced display face. THE GATE REFUSED THE FIRST ATTEMPT at four axes of nine. It was right to: the skin had layered greys and everything else copied from plain — label weight, border weight, both typefaces — which is the recolour-wearing-a-style-name this project has now shipped twice and caught twice. ITS SIGNATURE IS A RELATION, NOT A VALUE. The other five styles are pinned by a property equalling a string; layering cannot be, so that check computes the luminance of the three greys and requires them distinct and in order. Flattening the surface onto the canvas reports it.');
+  console.log('[Syntax Builder] build v257c (2026-08-11) — THE HOLDING AREA TAKES A GRADIENT UNDER THE Y2K SKIN, reported as reading flat beside a chrome that already had one. Violet to pink, and vertical where the main field runs diagonally, so the two planes stay distinguishable rather than merging into one wash. Both ends were checked against the text that sits on them, not just the midpoint: a gradient can pass at one end and fail at the other, and only the ends are worth checking because everything between is bounded by them. The pane header is already a translucent glass token, so the gradient shows through it and the strip does not end in a hard edge. A gate caught the change written with double-quoted keys, which every other entry in the table writes single-quoted. It compares the variable NAMES across skins and reported the eighth as different — the value was fine and the punctuation was not, which is the sort of thing that is invisible on the screen and obvious to a parser.');
+  console.log('[Syntax Builder] build v257b (2026-08-11) — A Y2K SKIN: capsule controls, candy colours, chrome gradients on the surfaces and a plastic sheen along the top edge of every panel. It needed no new machinery — radius has been a token since v255, the gloss is an inset highlight on the existing shadow token, and the gradients ride in the colour variables because every rule writes background rather than background-color. THE CANVAS STAYS A FLAT COLOUR, for a reason worth recording. The contrast gate reads --bg-canvas as a hex value, so a gradient there would fail to parse and the skin would be SKIPPED rather than reported — a green gate examining nothing. The tree also wants an even field behind it more than the panels want a sheen. THE SKIN WAS INVISIBLE TO EVERY CHECK AT FIRST. The gates find skins with the pattern key: followed by lower-case letters, and y2k has a digit in it, so it was not failing anything — it was absent. That is the worse state, since nothing says so. AND A THRESHOLD TURNED OUT TO BE THE WRONG SHAPE OF TEST. Removing the capsule from y2k — the single most characteristic thing about it — still left five of nine style axes differing, comfortably over the bar. A count measures how MUCH a skin differs, not whether it is still what it claims to be. Each style now also names its signature property, and taking the capsule off reports exactly that.');
+  console.log('[Syntax Builder] build v257a (2026-08-11) — AN EDITORIAL SKIN, and a display face for it to work with. I had argued against this one: the style is built for long-form pages, and columns, drop caps and a masthead have nowhere to live in an interface whose canvas holds a tree rather than an article. The author reframed it — the skin list is a low-risk place to experiment and paper remains the default — which is right, so it was worth doing properly rather than as a warmer palette. WHAT MADE IT MORE THAN A RECOLOUR. Three pieces of text in this program have room to show a typeface: the wordmark, the dialog titles and the empty-state heading. Each named its own family and size, so no skin could set two families in relation. They go through --ui-display and --fs-display now, and the editorial skin is the first to use them — a serif at nineteen pixels for those three, the ordinary body face everywhere else, which is the whole of what a serif-heading style does. With hairline rules, no shadows and the wide letterspacing a magazine gives its rubrics, it differs from plain on six of seven style axes. THE GATE HAD TO GROW WITH IT. Written over four properties including --ui-sans, it would have read the deliberate keeping of the body face as an axis unchanged, and scored the most typographically distinct skin here as one of the weaker ones. Seven axes now, display face and tracking among them.');
+  console.log('[Syntax Builder] build v257 (2026-08-11) — A TERMINAL SKIN: monospace throughout the chrome, square corners, rules instead of shadows, phosphor green on near-black. I had argued against this direction earlier on the grounds that the readers are linguistics students rather than programmers, and that argument was against making it the whole design. As one skin among seven, opt-in, it costs nobody anything. THE MONOSPACE IS NOT PURELY A COSTUME HERE. Labelled bracket notation, which this program imports and exports, IS a monospaced form, as are the shortcuts and the numeric readouts. What the skin does is extend to the rest of the chrome what those parts already are. The TREE stays in its serif, as under every skin: a phosphor-green tree in a monospaced face would be a different diagram rather than a different theme. THE PALETTE IS COMPUTED. Every colour clears the reading threshold by a wide margin, and the faint text — which sits between 2.8 and 3.3 in three of the ORIGINAL skins — reaches 6.2 here. TWO GATE FAULTS SURFACED, both of the kind that leaves a check looking satisfied. The style-difference assertion named swiss and brutal explicitly, so terminal was not examined at all; it now covers every skin that is not one of the four original colour schemes. And its regex read a quoted value with a character class excluding both quote marks, which stops at the first apostrophe INSIDE a double-quoted value — so the chrome typeface came back undefined for every skin and a real difference was counted as none. With that fixed, swiss and brutal turn out to differ on all four properties rather than three.');
+  console.log('[Syntax Builder] build v256a (2026-08-11) — THE STYLE SKINS NOW DIFFER IN SOMETHING OTHER THAN COLOUR, which the author said plainly they did not, and was right. v256 shipped Swiss and Brutalist carrying two pixels of corner radius and a hue between them — a distinction invisible at the size the controls actually are. It was the same mistake as the abandoned serif build: a change made in the source and reported as a change to the interface, without asking whether anyone could see it. WHAT A STYLE IS MADE OF was written into the stylesheet as literals, so no skin could reach it. Border weight, shadow, label weight and the chrome typeface are tokens now. Brutalist takes double-weight rules, shadows that are hard offset blocks rather than blurs, labels at 700, and a heavy grotesque; Swiss takes hairlines, no panel shadow at all, labels at 400 against a 700 emphasis, and a neutral grotesque. Those read at any size. THE TREE IS NOT PART OF A STYLE. Its serif, its line weight and its spacing belong to the figure rather than the interface, and a reader switching skins must not find the diagram they are drawing has changed shape underneath them. A gate holds that line. A GATE CAUGHT THE HALF-DONE VERSION. Written to require at least three of the four style properties to differ from the plain skin, it reported Swiss at two out of four — its label weight had been left identical — which is exactly the recolour-wearing-a-style-name this build exists to stop shipping.');
+  console.log('[Syntax Builder] build v256 (2026-08-11) — TWO SKINS THAT CHANGE SHAPE AS WELL AS COLOUR. Swiss squares every corner, tightens the tracking, holds a near-neutral field and spends its single accent only on things that point; the discipline of that style and the discipline of a syntax tree — levels aligned, branches evenly spaced, labels centred — are the same discipline. Brutalist makes every line black and full weight, the shadows hard and opaque rather than blurred, and the accent loud. It is the most assertive and the likeliest to compete with the tree, which is why it is offered rather than made the default. ONE LIST, NOT TWO AXES, as asked. Each entry is a complete look. The cost is real and was accepted knowingly: high contrast is an ACCESSIBILITY affordance rather than a taste, and merging means someone who needs it cannot also have a style. IT WORKS BECAUSE OF v255. Radii, tracking and spacing became tokens over the last three builds, so a skin that changes shape needed no new machinery — the theme system already writes variables to the root, and the shapes are now variables. Every skin defines all forty-eight, so switching cannot leave a token behind. applyTheme also clears what the previous skin set and this one does not; with four identical skins that never mattered, and with skins that differ in which tokens they define it would have been a slow leak. THE PALETTES ARE COMPUTED, NOT MIXED BY EYE. Two candidate colours failed the reading threshold and were darkened until they passed, and a new gate re-derives this for every skin, so a seventh cannot be added with an accent nobody can see. It records one honest exemption: --ink-faint sits below the body-text threshold in three of the ORIGINAL skins, is used for hints rather than for anything that must be made out, and is left as a known debt rather than quietly redefined.');
+  console.log('[Syntax Builder] build v255d (2026-08-11) — TWO REPORTED FAULTS. THE VIOLATION NOTICE COVERED THE MENUS. At z-index 40 it sat over both the dropdowns and the node popups, hiding the very entries a menu had been opened to read. It belongs underneath them: it is a standing statement about the tree, present for as long as the violation is, while a dropdown is the thing being operated at that moment. It moves to 15 — still above the canvas, which carries no layer of its own, so it goes on floating over the tree. A transient message that must be seen whatever else is open is a different case and keeps its own layer above everything. Three gates hold the order, including that it has not slid UNDER the tree, which would be a different fault rather than a fix. AND THE COLOR ROW IN THE ARROW POPUP WAS STILL IN THE OLD FACE. When the decorative monospace was returned to the sans face in v255, the change was applied to a list of selectors; this rule was added separately in v253a and was not on that list, so it kept the mono while every label around it changed. Every label sharing the tracking token now shares the family as well.');
+  console.log('[Syntax Builder] build v255c (2026-08-11) — SECTION HEADINGS IN A MENU NOW CARRY THEIR OWN RULE. File and View had hand-inserted dividers between their groups; Movement and Analysis, the two menus with the most headings, had none, so their sections ran together into one list of ticks. That is the drift that comes of separation being something a person has to remember at each site. Attached to the heading itself, every menu with sections gets it, including the next one written. TWO EXCEPTIONS, both about a line that would separate nothing: the first heading in a panel, where a rule against the top edge reads as a stray border, and a heading that already follows a hand-inserted divider — eight of those exist, and two lines a few pixels apart look like a mistake rather than a stronger break. Both are handled in CSS rather than by deleting the eight elements, since a divider is also used between items with no heading after it. THE ASSERTION CAUGHT THE CHANGE NOT BEING THERE AT ALL. The edit that adds the rule also rewrote the padding line, which the spacing scale had changed an hour earlier, so it matched nothing and silently did not apply — while a coarser check for the border-top string found an unrelated match elsewhere and looked satisfied. Written against the actual selector, the gate went red until the rule really existed.');
+  console.log('[Syntax Builder] build v255b (2026-08-11) — SPACING BECOMES A SCALE, the third and last of the visual vocabularies to be brought under one. Eighteen padding values had grown a rule at a time — 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 16, 18, 20, 24, 26 and 32 pixels in one interface — and most sat a pixel or two from a neighbour. Two panels differing by a pixel do not read as two choices; they read as two panels that failed to line up, which is much of what makes an interface look assembled rather than made. SEVEN STEPS, NOT A DOUBLING SERIES. Doubling gives 4, 8, 16, 32, which is too coarse for controls as dense as these and forces every element into cramped or roomy with nothing in between. The scale is finer at the bottom, where the controls live, and coarser at the top, where the panels do. Sixty-one values moved, none by more than two pixels. ONE VALUE STAYS OFF THE SCALE and says why: the 32px on the menu hint is an INDENT, aligning that line with the text of the items above it past their icon column. Snapping it would break a real alignment to gain a consistency it is not part of. THE GATE THAT KEEPS CATCHING THIS WAS REWRITTEN. A check that every variable used by the stylesheet is defined in all four skins had to be told about --r-control, --r-surface, --label-track and now --sp-*, each time after going red — because it was written against the members of the category rather than the category. It matches non-colour tokens by prefix now, so the next scale does not have to fail once before being allowed.');
+  console.log('[Syntax Builder] build v255a (2026-08-11) — THE SERIF DIRECTION IS ABANDONED. v256 set the panel labels in small caps in the same serif the trees use, so that the chrome and the figures would speak one typography. The reasoning was sound and the result was not: at nine to eleven pixels a serif has no room to show its character, so the change was barely visible, and what did come through was an antique tone in a tool whose manner should be crisp. Reverted whole. WHAT IT TEACHES: the mockup that sold the idea was drawn at a comfortable reading size, where the difference between a serif and a sans is obvious. The labels it was proposing to change are nine pixels. A sample shown at a size the real thing will never use is not a sample of the real thing, and the next visual proposal should be drawn at the size it will actually appear. Two assertions written for that direction are gone with it, and a third — which had been repointed from text-transform to font-variant — is pointed back, since leaving it matching a property that no longer appears would have left it green and checking nothing. ONE FIX IS KEPT, having nothing to do with serifs: the short-screen rule for the menu section labels wrote its own 0.06em rather than reading --label-track. The number was right, which is what made it easy to miss, and it would have stayed behind the next time the token moved.');
+  console.log('[Syntax Builder] build v255 (2026-08-11) — THE VISUAL SCALES ARE SCALES NOW. Nothing was redesigned; what was removed is the accumulation of unconsidered small decisions that makes an interface read as assembled rather than made. CORNERS: the file carried 1, 2, 3, 4, 5, 6, 7, 8, 10, 12 and 30 pixel radii at once, which is not a scale but a record of whatever was typed when each rule was written. Two steps remain — one for controls, one for the surfaces that hold them — and they are small on purpose, since this program draws trees and a tree is all straight lines and sharp junctions that a chrome of soft pillows argues with. The nine genuinely circular things keep their 50 per cent; they are not corners. LABELS: seven different letter-spacings on labels meant to look alike, now one. The Chinese side already zeroed this out, CJK having no case and no use for tracking, so what is unified here is the English side. MONOSPACE: twenty-three uses down to eleven. It should mean the characters must line up in a column, or this is a literal you will type — shortcuts, numeric readouts, the order badges, the progress figure. In the other twelve it meant nothing but a wish to look technical. BUTTON GROUPS: a row of them is ONE control, exactly one of which is on at a time, so the shared edges are drawn once and only the outer corners are rounded. Individually rounded pills said they were separate things. Five gates hold the discipline rather than the numbers, and they name the offending value: adding a stray 7px corner or a stray 0.14em reports exactly that.');
   console.log('[Syntax Builder] build v254 (2026-08-11) — THE HOPS OF A SUCCESSIVE-CYCLIC CHAIN CAN NOW BE STYLED APART. Colour, line style, width, head shape and the head-at-start option are per hop; the curve handle has been per hop since it was written, keyed by the id of the link lower endpoint, and everything else followed the whole chain. That was an inconsistency rather than a decision — a reader could bend one hop away from another but not colour it differently, and a chain through an intermediate Spec-CP is several movements that may well want telling apart. THE POPUP DID NOT KNOW WHICH HOP IT HAD BEEN OPENED ON. The whole chain was drawn as one group carrying only the chain key, so a double-click could not have answered the question even if something had asked it. Each hop carries the key the curve handle already used, and the popup receives it. A CHANGE WRITES TO THE HOP; a button beside apply-to-all widens it to the chain. Applying to the chain also CLEARS the per-hop overrides of that field — without that, a hop that had its own value would go on ignoring what was just asked for, which is the sort of control that looks broken. It clears only the field being applied, so a hop keeps everything else it was given. Resolution happens once, at the top of the function that draws a link, so the dash pattern, the width, the head and the colour all get the per-hop value without each having to remember to ask. A hop with nothing of its own reads the chain, which is what every existing file has. Six checks run this rather than reading it, and the one that matters most — that applying to the chain clears the overrides — is invisible to a gate that reads source, since both branches are present either way.');
   console.log('[Syntax Builder] build v253b (2026-08-11) — THE CUSTOM PICKER IN THE ARROW POPUP DID NOTHING, and it is the same omission the format bar shipped with in v240. The preset swatches are spans and arrive as clicks; the wheel is a native colour input and its value arrives as an input event, which this popup was not listening for. Wiring the click alone leaves the wheel dead every time. THE GATE IS WRITTEN OVER EVERY CONSUMER OF THE SWATCH ROW rather than over this one popup. Twice is a pattern: the row is shared, it will be used again, and the next place to use it would have made the same omission with nothing to catch it. Each consumer is now required to listen for the wheel, and removing either handler names the function that lost it. Writing that gate took two attempts, and the first was wrong in an instructive way. It found consumers by taking the nearest preceding function declaration, which for the DEFINITION of the row builder is whatever function happens to sit above it in the file — so showHelpDialog was reported as a consumer that had forgotten to wire the wheel. It matches on the call shape now, since a use passes arguments and a definition does not.');
   console.log('[Syntax Builder] build v253a (2026-08-11) — THE CHAIN COLOUR SHIPPED YESTERDAY DID NOTHING. Choosing one changed no line, and reopening the popup showed nothing selected. Both symptoms had one cause and it was not in either half I had written. getMovementMeta IS A WHITELIST. It picks every per-chain setting out of the stored entry and validates it, so a field that is written but not listed there is rebuilt away on the journey back. The colour was stored correctly and read back as undefined, which is why the line kept the tree ink and why the popup found nothing to mark. Adding it to the resolver is the whole fix. EVERY WIRING ASSERTION PASSED THROUGHOUT, and they were right to: the code that writes the colour was present, the code that reads it in the renderer was present, the precedence was correct. What none of them could see is a value being dropped between the two by a third function that neither of them mentions. It is checked by running now — stored, read back, an invalid value refused, and the other settings shown undisturbed — and removing the field from the whitelist reports three failures there while the reading checks stay green. The swatch row also wore the wrong label. The arrow popup labels its rows in 9px mono, uppercase and letter-spaced; the shared swatch builder prints an ordinary 11.5px caption, so Color read as a control from somewhere else dropped into the middle of the panel. It now matches its neighbours, without touching the builder the node menu and Preferences share.');
@@ -2623,9 +2829,18 @@ document.addEventListener('DOMContentLoaded', function() {
       'prefs.reset.confirm': 'Confirm restore',
       'prefs.reset.unsafe': 'The tree could not be saved, so nothing was reset. Save the file first.',
       'view.theme.paper': 'Paper',
-      'view.theme.plain': 'Plain',
+      'view.theme.plain': 'Minimal',
+      'view.theme.plain.aside': 'Not that Minimalism! ... :)',
       'view.theme.dark': 'Dark',
       'view.theme.contrast': 'High contrast',
+      'view.theme.swiss': 'Swiss',
+      'view.theme.brutal': 'Brutalist',
+      'view.theme.terminal': 'Terminal',
+      'view.theme.editorial': 'Editorial',
+      'view.theme.y2k': 'Y2K',
+      'view.theme.console': 'Console',
+      'view.theme.neumorph': 'Neumorphic',
+      'view.theme.deco': 'Art Deco',
       'view.traceStyle': 'Trace style',
       'view.traceStyle.strikethrough': 'Strikethrough — X̶P̶ᵢ',
       'view.traceStyle.angle': 'Angle brackets — ⟨XP⟩ᵢ',
@@ -3108,9 +3323,18 @@ document.addEventListener('DOMContentLoaded', function() {
       'prefs.reset.confirm': '确认恢复',
       'prefs.reset.unsafe': '当前的树未能保存，因此没有执行恢复。请先把文件存下来。',
       'view.theme.paper': '纸面',
-      'view.theme.plain': '素白',
+      'view.theme.plain': '极简',
+      'view.theme.plain.aside': '不是那个最简方案啦！…… :)',
       'view.theme.dark': '深色',
       'view.theme.contrast': '高对比',
+      'view.theme.swiss': '瑞士',
+      'view.theme.brutal': '粗野',
+      'view.theme.terminal': '终端',
+      'view.theme.editorial': '杂志',
+      'view.theme.y2k': '千禧',
+      'view.theme.console': '控制台',
+      'view.theme.neumorph': '新拟态',
+      'view.theme.deco': '装饰艺术',
       'view.traceStyle': 'Trace 风格',
       'view.traceStyle.strikethrough': '划线 — X̶P̶ᵢ',
       'view.traceStyle.angle': '尖括号 — ⟨XP⟩ᵢ',
@@ -4264,7 +4488,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v254';
+  var BUILD_VERSION = 'v262a';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -4299,7 +4523,15 @@ document.addEventListener('DOMContentLoaded', function() {
   // be made to match. Kept lower case because every comparison against them
   // goes through normalizeHexColor, which lower-cases; written in upper case
   // they matched only the entry with no letters in it.
-  var NODE_COLORS = ['#2c2a26', '#b5471f', '#3c6e47', '#205070', '#7b377f', '#a57c00'];
+  var NODE_COLORS_LIGHT = ['#2c2a26', '#b5471f', '#3c6e47', '#205070', '#7b377f', '#8a6800'];
+  // THE SAME SIX HUES LIGHTENED FOR A DARK GROUND. The palette was one fixed
+  // set of dark inks, which is right on paper and unreadable on the four dark
+  // skins: five of the six sat between 1.2 and 3.6 against those canvases, so a
+  // reader who coloured a node and then switched skin found it had vanished.
+  // The hues are the same, so a figure keeps its meaning across skins even
+  // though the ink changes.
+  var NODE_COLORS_DARK  = ['#E8E4DC', '#E8734A', '#5FB073', '#6FA8D0', '#B87ABC', '#D9AE3A'];
+  var NODE_COLORS = NODE_COLORS_LIGHT;
   var docLabelColor = null;   // null = follow the skin's ink
   var docWordColor = null;
 
@@ -4317,6 +4549,21 @@ document.addEventListener('DOMContentLoaded', function() {
     {
       key: 'paper', name: 'theme.paper',
       vars: {
+        '--ease-control': '0.12s ease',
+        '--canvas-pattern': 'radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0)',
+        '--canvas-pattern-size': '20px 20px',
+        '--press-transform': 'translateY(0.5px)', '--press-shadow': 'none',
+        '--active-bg': 'var(--ink)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': 'none',
+        '--brand-style': 'italic', '--brand-weight': 'var(--fw-label)',
+        '--brand-track': '0', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '0.5px', '--bd-line': '1px', '--bd-bold': '2px',
+        '--shadow-panel': '0 2px 8px var(--shadow)', '--shadow-float': '0 4px 16px var(--shadow)',
+        '--shadow-modal': '0 12px 48px var(--shadow-strong)',
+        '--fw-label': '500', '--fw-strong': '600',
+        '--ui-sans': "'Inter', system-ui, sans-serif",
+        '--r-control': '2px', '--r-surface': '4px', '--label-track': '0.06em',
         '--bg': '#FAF8F4', '--bg-canvas': '#fefdfb', '--bg-toolbar': '#FAF8F4',
         '--bg-soft': '#F5F2EB', '--surface': '#ffffff', '--surface-strong': '#1B1A17',
         '--stash-bg': '#F4F0E5',
@@ -4350,17 +4597,32 @@ document.addEventListener('DOMContentLoaded', function() {
       // or wants a screenshot that sits quietly in a document.
       key: 'plain', name: 'theme.plain',
       vars: {
+        '--ease-control': '0.12s ease',
+        '--canvas-pattern': 'radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0)',
+        '--canvas-pattern-size': '20px 20px',
+        '--press-transform': 'translateY(0.5px)', '--press-shadow': 'none',
+        '--active-bg': 'var(--ink)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': 'none',
+        '--brand-style': 'normal', '--brand-weight': '600',
+        '--brand-track': '0', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '17px',
+        '--bd-hair': '1px', '--bd-line': '1px', '--bd-bold': '2px',
+        '--shadow-panel': '0 1px 3px var(--shadow)', '--shadow-float': '0 4px 16px var(--shadow)',
+        '--shadow-modal': '0 12px 48px var(--shadow-strong)',
+        '--fw-label': '500', '--fw-strong': '600',
+        '--ui-sans': "'Inter', system-ui, sans-serif",
+        '--r-control': '6px', '--r-surface': '8px', '--label-track': '0.04em',
         '--bg': '#F7F7F7', '--bg-canvas': '#FFFFFF', '--bg-toolbar': '#F7F7F7',
         '--bg-soft': '#F2F2F2', '--surface': '#ffffff', '--surface-strong': '#1A1A1A',
         '--stash-bg': '#F0F0F0',
         '--ink': '#1A1A1A', '--ink-soft': '#5C5C5C', '--ink-faint': '#9A9A9A',
         '--ink-inverse': '#ffffff',
-        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': '#EAEAEA', '--trace-grey': '#8A8A8A', '--domain-tint': '#2540A8',
+        '--line': '#E6E6E6', '--line-strong': '#C7C7C7', '--canvas-dot': 'transparent', '--trace-grey': '#8A8A8A', '--domain-tint': '#2540A8',
         '--tree-line': '#222222', '--tree-ink-strong': '#1A1A1A',
-        '--accent': '#3A3A3A', '--accent-strong': '#1F1F1F', '--accent-wash': '#EDEDED',
-        '--accent-tint': 'rgba(0, 0, 0, 0.06)',
-        '--accent-tint-soft': 'rgba(0, 0, 0, 0.04)',
-        '--accent-tint-strong': 'rgba(0, 0, 0, 0.30)',
+        '--accent': '#4F46E5', '--accent-strong': '#3F37C9', '--accent-wash': '#EEEDFC',
+        '--accent-tint': 'rgba(79, 70, 229, 0.08)',
+        '--accent-tint-soft': 'rgba(79, 70, 229, 0.04)',
+        '--accent-tint-strong': 'rgba(79, 70, 229, 0.30)',
         '--glass': 'rgba(255, 255, 255, 0.90)', '--glass-strong': 'rgba(255, 255, 255, 0.95)',
         '--glass-soft': 'rgba(255, 255, 255, 0.45)',
         '--hover-tint': 'rgba(0, 0, 0, 0.03)', '--backdrop': 'rgba(20, 20, 20, 0.34)',
@@ -4368,7 +4630,7 @@ document.addEventListener('DOMContentLoaded', function() {
         '--scroll-thumb': 'rgba(0, 0, 0, 0.22)',
         '--scroll-thumb-hover': 'rgba(0, 0, 0, 0.42)',
         '--scroll-thumb-active': 'rgba(0, 0, 0, 0.60)',
-        '--badge': '#D64545',
+        '--badge': '#4F46E5',
         '--danger-bg': '#FDECEC', '--danger-ink': '#8E1F1F', '--danger-line': '#F3B5B5',
         '--warn-bg': 'rgba(253, 248, 240, 0.97)', '--warn-line': 'rgba(180, 140, 80, 0.45)',
         '--warn-ink': '#7A5320',
@@ -4385,6 +4647,21 @@ document.addEventListener('DOMContentLoaded', function() {
       // this dark — at #242019 the weakest falls to 2.76, below paper.
       key: 'dark', name: 'theme.dark',
       vars: {
+        '--ease-control': '0.12s ease',
+        '--canvas-pattern': 'radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0)',
+        '--canvas-pattern-size': '28px 28px',
+        '--press-transform': 'translateY(0.5px)', '--press-shadow': 'none',
+        '--active-bg': 'var(--ink)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': 'none',
+        '--brand-style': 'italic', '--brand-weight': 'var(--fw-label)',
+        '--brand-track': '0', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '0.5px', '--bd-line': '0.5px', '--bd-bold': '2px',
+        '--shadow-panel': '0 4px 20px var(--shadow)', '--shadow-float': '0 4px 16px var(--shadow)',
+        '--shadow-modal': '0 12px 48px var(--shadow-strong)',
+        '--fw-label': '500', '--fw-strong': '600',
+        '--ui-sans': "'Inter', system-ui, sans-serif",
+        '--r-control': '6px', '--r-surface': '10px', '--label-track': '0.08em',
         '--bg': '#141210', '--bg-canvas': '#1A1815', '--bg-toolbar': '#141210',
         '--bg-soft': '#211E19', '--surface': '#232019', '--surface-strong': '#EDE8DE',
         '--stash-bg': '#1E1B16',
@@ -4419,6 +4696,21 @@ document.addEventListener('DOMContentLoaded', function() {
       // for one legend is worse on a projector than a dim one.
       key: 'contrast', name: 'theme.contrast',
       vars: {
+        '--ease-control': '0.12s ease',
+        '--canvas-pattern': 'none',
+        '--canvas-pattern-size': 'auto',
+        '--press-transform': 'translateY(0.5px)', '--press-shadow': 'none',
+        '--active-bg': 'var(--ink)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': 'none',
+        '--brand-style': 'normal', '--brand-weight': '700',
+        '--brand-track': '0', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '1px', '--bd-line': '2px', '--bd-bold': '3px',
+        '--shadow-panel': 'none', '--shadow-float': '0 4px 16px var(--shadow)',
+        '--shadow-modal': '0 12px 48px var(--shadow-strong)',
+        '--fw-label': '700', '--fw-strong': '800',
+        '--ui-sans': "'Inter', system-ui, sans-serif",
+        '--r-control': '2px', '--r-surface': '4px', '--label-track': '0.06em',
         '--bg': '#FFFFFF', '--bg-canvas': '#FFFFFF', '--bg-toolbar': '#FFFFFF',
         '--bg-soft': '#F2F2F2', '--surface': '#FFFFFF', '--surface-strong': '#000000',
         '--stash-bg': '#F2F2F2',
@@ -4444,7 +4736,399 @@ document.addEventListener('DOMContentLoaded', function() {
         '--err-bg': 'rgba(251, 233, 233, 0.98)', '--err-line': 'rgba(140, 20, 20, 0.55)',
         '--err-ink': '#8E0000', '--ok-ink': '#155D3C'
       }
-    }
+    },
+    // SWISS. The grid is the idea: square corners everywhere, tight tracking, a
+    // near-neutral field and exactly one accent that is only ever used to point
+    // at something. A syntax tree is itself a strict grid — levels aligned,
+    // branches evenly spaced, labels centred — so the discipline of this style
+    // and the discipline of the diagram are the same discipline.
+    {
+      key: 'swiss', name: 'theme.swiss',
+      vars: {
+        '--ease-control': '0.1s linear',
+        '--canvas-pattern': 'repeating-linear-gradient(0deg, var(--canvas-dot) 0px, var(--canvas-dot) 0.5px, transparent 0.5px, transparent 24px), repeating-linear-gradient(90deg, var(--canvas-dot) 0px, var(--canvas-dot) 0.5px, transparent 0.5px, transparent 24px)',
+        '--canvas-pattern-size': '24px 24px',
+        '--press-transform': 'translateY(0.5px)', '--press-shadow': 'none',
+        '--active-bg': 'transparent', '--active-ink': 'var(--accent)',
+        '--active-shadow': 'inset 0 -2px 0 var(--accent)',
+        '--brand-style': 'normal', '--brand-weight': '600',
+        '--brand-track': '-0.01em', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '0.5px', '--bd-line': '0.5px', '--bd-bold': '1px',
+        '--shadow-panel': 'none', '--shadow-float': 'none',
+        '--shadow-modal': '0 8px 32px var(--shadow)',
+        '--fw-label': '400', '--fw-strong': '700',
+        '--ui-sans': "'Helvetica Neue', Helvetica, Arial, sans-serif",
+        '--bg': '#F2F2F0', '--bg-canvas': '#FFFFFF', '--bg-toolbar': '#F2F2F0',
+        '--bg-soft': '#E9E9E6', '--surface': '#FFFFFF', '--surface-strong': '#111111',
+        '--stash-bg': '#E9E9E6', '--ink': '#111111', '--ink-soft': '#5A5A58',
+        '--ink-faint': '#767673', '--ink-inverse': '#FFFFFF', '--line': '#D8D8D4',
+        '--line-strong': '#B4B4AF', '--canvas-dot': '#EDEDEB', '--trace-grey': '#84847F',
+        '--domain-tint': '#2540A8', '--tree-line': '#111111', '--tree-ink-strong': '#111111',
+        '--accent': '#D0021B', '--accent-strong': '#A00115', '--accent-wash': '#FBE9EB',
+        '--accent-tint': 'rgba(208, 2, 27, 0.07)', '--accent-tint-soft': 'rgba(208, 2, 27, 0.04)', '--accent-tint-strong': 'rgba(208, 2, 27, 0.30)',
+        '--glass': 'rgba(255, 255, 255, 0.90)', '--glass-strong': 'rgba(255, 255, 255, 0.95)', '--glass-soft': 'rgba(255, 255, 255, 0.45)',
+        '--hover-tint': 'rgba(0, 0, 0, 0.04)', '--backdrop': 'rgba(20, 20, 20, 0.34)', '--shadow': 'rgba(0, 0, 0, 0.10)',
+        '--shadow-strong': 'rgba(0, 0, 0, 0.26)', '--scroll-thumb': 'rgba(0, 0, 0, 0.22)', '--scroll-thumb-hover': 'rgba(0, 0, 0, 0.42)',
+        '--scroll-thumb-active': 'rgba(0, 0, 0, 0.60)', '--badge': '#D0021B', '--danger-bg': '#FDECEC',
+        '--danger-ink': '#8E1F1F', '--danger-line': '#F3B5B5', '--warn-bg': 'rgba(253, 248, 240, 0.97)',
+        '--warn-line': 'rgba(180, 140, 80, 0.45)', '--warn-ink': '#7A5320', '--err-bg': 'rgba(253, 240, 240, 0.95)',
+        '--err-line': 'rgba(192, 57, 43, 0.40)', '--err-ink': '#8E1F1F', '--ok-ink': '#26654A',
+        '--r-control': '0px', '--r-surface': '0px', '--label-track': '0.02em',
+      }
+    },
+    // BRUTALIST. Every line is black and full weight, shadows are hard and
+    // opaque rather than a blur, and the accent is loud. It is the most
+    // assertive of the skins and the one most likely to compete with the tree,
+    // which is why it is offered rather than made the default.
+    {
+      key: 'brutal', name: 'theme.brutal',
+      vars: {
+        '--ease-control': '0s',
+        '--canvas-pattern': 'repeating-linear-gradient(0deg, var(--canvas-dot) 0px, var(--canvas-dot) 1px, transparent 1px, transparent 32px), repeating-linear-gradient(90deg, var(--canvas-dot) 0px, var(--canvas-dot) 1px, transparent 1px, transparent 32px)',
+        '--canvas-pattern-size': '32px 32px',
+        '--press-transform': 'translate(2px, 2px)', '--press-shadow': '0 0 0 var(--ink)',
+        '--active-bg': 'var(--ink)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': '0 0 0 2px var(--ink)',
+        '--brand-style': 'normal', '--brand-weight': '800',
+        '--brand-track': '0.02em', '--brand-case': 'uppercase',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '1.5px', '--bd-line': '2px', '--bd-bold': '3px',
+        '--shadow-panel': '2px 2px 0 var(--ink)', '--shadow-float': '4px 4px 0 var(--ink)',
+        '--shadow-modal': '8px 8px 0 var(--ink)',
+        '--fw-label': '700', '--fw-strong': '800',
+        '--ui-sans': "'Arial Black', 'Helvetica Neue', Impact, sans-serif",
+        '--bg': '#FFFFFF', '--bg-canvas': '#FFFFFF', '--bg-toolbar': '#FFFFFF',
+        '--bg-soft': '#F0F0F0', '--surface': '#FFFFFF', '--surface-strong': '#000000',
+        '--stash-bg': '#F0F0F0', '--ink': '#000000', '--ink-soft': '#333333',
+        '--ink-faint': '#666666', '--ink-inverse': '#FFFFFF', '--line': '#000000',
+        '--line-strong': '#000000', '--canvas-dot': '#EDEDED', '--trace-grey': '#666666',
+        '--domain-tint': '#2540A8', '--tree-line': '#000000', '--tree-ink-strong': '#000000',
+        '--accent': '#E72300', '--accent-strong': '#B81C00', '--accent-wash': '#FFE8E3',
+        '--accent-tint': 'rgba(231, 35, 0, 0.10)', '--accent-tint-soft': 'rgba(231, 35, 0, 0.05)', '--accent-tint-strong': 'rgba(231, 35, 0, 0.35)',
+        '--glass': 'rgba(255, 255, 255, 0.90)', '--glass-strong': 'rgba(255, 255, 255, 0.95)', '--glass-soft': 'rgba(255, 255, 255, 0.45)',
+        '--hover-tint': 'rgba(0, 0, 0, 0.06)', '--backdrop': 'rgba(20, 20, 20, 0.34)', '--shadow': 'rgba(0, 0, 0, 0.90)',
+        '--shadow-strong': 'rgba(0, 0, 0, 1)', '--scroll-thumb': 'rgba(0, 0, 0, 0.22)', '--scroll-thumb-hover': 'rgba(0, 0, 0, 0.42)',
+        '--scroll-thumb-active': 'rgba(0, 0, 0, 0.60)', '--badge': '#E72300', '--danger-bg': '#FDECEC',
+        '--danger-ink': '#8E1F1F', '--danger-line': '#F3B5B5', '--warn-bg': 'rgba(253, 248, 240, 0.97)',
+        '--warn-line': 'rgba(180, 140, 80, 0.45)', '--warn-ink': '#7A5320', '--err-bg': 'rgba(253, 240, 240, 0.95)',
+        '--err-line': 'rgba(192, 57, 43, 0.40)', '--err-ink': '#8E1F1F', '--ok-ink': '#26654A',
+        '--r-control': '0px', '--r-surface': '0px', '--label-track': '0.04em',
+      }
+    },
+    // TERMINAL. Monospace throughout the chrome, square corners, rules instead
+    // of shadows, and a green on near-black borrowed from a phosphor screen.
+    //
+    // The monospace is the one part of this that is not merely a costume here:
+    // labelled bracket notation, which this program imports and exports, IS a
+    // monospaced form, and so are the shortcuts and the numeric readouts. What
+    // the skin does is extend that to the rest of the chrome.
+    //
+    // The TREE stays in its serif, as under every skin. A phosphor-green tree
+    // in a monospaced face would be a different diagram, not a different theme,
+    // and the figure is what the reader is working on.
+    {
+      key: 'terminal', name: 'theme.terminal',
+      vars: {
+        '--ease-control': '0s',
+        '--canvas-pattern': 'repeating-linear-gradient(180deg, var(--canvas-dot) 0px, var(--canvas-dot) 1px, transparent 1px, transparent 4px)',
+        '--canvas-pattern-size': '100% 4px',
+        '--press-transform': 'none', '--press-shadow': 'inset 0 0 0 1px var(--accent)',
+        '--active-bg': 'var(--accent)', '--active-ink': 'var(--bg-canvas)',
+        '--active-shadow': 'none',
+        '--brand-style': 'normal', '--brand-weight': '700',
+        '--brand-track': '0', '--brand-case': 'lowercase',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '1px', '--bd-line': '1px', '--bd-bold': '1px',
+        '--shadow-panel': 'none', '--shadow-float': 'none', '--shadow-modal': 'none',
+        '--fw-label': '400', '--fw-strong': '600', '--r-control': '0px',
+        '--r-surface': '0px', '--label-track': '0.08em', '--bg': '#080B08',
+        '--bg-canvas': '#0B0F0B', '--bg-toolbar': '#080B08', '--bg-soft': '#111811',
+        '--surface': '#0B0F0B', '--surface-strong': '#33FF33', '--stash-bg': '#0E140E',
+        '--ink': '#C8FFC8', '--ink-soft': '#7FAF7F', '--ink-faint': '#6E9E6E',
+        '--ink-inverse': '#080B08', '--line': '#1E2E1E', '--line-strong': '#33552F',
+        '--canvas-dot': '#162116', '--trace-grey': '#5A8A5A', '--domain-tint': '#8FA8FF',
+        '--tree-line': '#B8FFB8', '--tree-ink-strong': '#D6FFD6', '--accent': '#33FF33',
+        '--accent-strong': '#5CFF5C', '--accent-wash': '#0F1A0F', '--accent-tint': 'rgba(51, 255, 51, 0.10)',
+        '--accent-tint-soft': 'rgba(51, 255, 51, 0.05)', '--accent-tint-strong': 'rgba(51, 255, 51, 0.35)', '--glass': 'rgba(26, 24, 21, 0.90)',
+        '--glass-strong': 'rgba(26, 24, 21, 0.95)', '--glass-soft': 'rgba(40, 36, 30, 0.50)', '--hover-tint': 'rgba(51, 255, 51, 0.08)',
+        '--backdrop': 'rgba(0, 0, 0, 0.55)', '--shadow': 'rgba(51, 255, 51, 0.18)', '--shadow-strong': 'rgba(51, 255, 51, 0.30)',
+        '--scroll-thumb': 'rgba(200, 190, 170, 0.22)', '--scroll-thumb-hover': 'rgba(210, 200, 180, 0.42)', '--scroll-thumb-active': 'rgba(220, 210, 190, 0.60)',
+        '--badge': '#33FF33', '--danger-bg': '#3A1E1C', '--danger-ink': '#F5A9A0',
+        '--danger-line': '#6B2E2A', '--warn-bg': 'rgba(46, 33, 24, 0.97)', '--warn-line': 'rgba(200, 130, 90, 0.40)',
+        '--warn-ink': '#E0A472', '--err-bg': 'rgba(48, 26, 24, 0.95)', '--err-line': 'rgba(200, 80, 70, 0.45)',
+        '--err-ink': '#F0928A', '--ok-ink': '#6BBF8F', '--ui-sans': "'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace",
+      }
+    },
+    // EDITORIAL. Two families set against each other — a serif for the three
+    // pieces of display text, the body face for everything else — a warm stock,
+    // hairline rules, no shadows at all, and the wide letterspacing a magazine
+    // gives its rubrics.
+    //
+    // ITS LIMITS ARE HONEST. The style is built for long-form pages: columns,
+    // drop caps, a masthead with an issue number. None of that exists here,
+    // because the canvas holds a tree rather than an article. What CAN be taken
+    // is the typographic contrast, and this skin exists to try that rather than
+    // to reproduce a magazine.
+    //
+    // The display face is the one lever no other skin uses. Until this build the
+    // wordmark, the dialog titles and the empty-state heading each named their
+    // own size and family; routing them through --ui-display and --fs-display is
+    // what lets a skin set two families in relation at all.
+    {
+      key: 'editorial', name: 'theme.editorial',
+      vars: {
+        '--ease-control': '0.16s ease',
+        '--canvas-pattern': 'none',
+        '--canvas-pattern-size': 'auto',
+        '--press-transform': 'none', '--press-shadow': 'inset 0 -2px 0 var(--accent)',
+        '--active-bg': 'transparent', '--active-ink': 'var(--accent)',
+        '--active-shadow': 'inset 0 -1px 0 var(--accent)',
+        '--brand-style': 'italic', '--brand-weight': '600',
+        '--brand-track': '0.16em', '--brand-case': 'uppercase',
+        '--bd-hair': '0.5px', '--bd-line': '0.5px', '--bd-bold': '1px',
+        '--shadow-panel': 'none', '--shadow-float': 'none', '--shadow-modal': '0 10px 40px var(--shadow)',
+        '--fw-label': '400', '--fw-strong': '600', '--r-control': '0px',
+        '--r-surface': '0px', '--label-track': '0.14em', '--bg': '#EFEBE2',
+        '--bg-canvas': '#F4F1EA', '--bg-toolbar': '#EFEBE2', '--bg-soft': '#E6E1D6',
+        '--surface': '#FBF9F4', '--surface-strong': '#1C1A15', '--stash-bg': '#E9E4D9',
+        '--ink': '#1C1A15', '--ink-soft': '#57534A', '--ink-faint': '#6C675B',
+        '--ink-inverse': '#FBF9F4', '--line': '#D5CFC1', '--line-strong': '#A8A192',
+        '--canvas-dot': '#DDD7C9', '--trace-grey': '#8A8577', '--domain-tint': '#2A4A6B',
+        '--tree-line': '#1C1A15', '--tree-ink-strong': '#0F0E0A', '--accent': '#8C2F1E',
+        '--accent-strong': '#6E2416', '--accent-wash': '#F5E7E2', '--accent-tint': 'rgba(140, 47, 30, 0.08)',
+        '--accent-tint-soft': 'rgba(140, 47, 30, 0.04)', '--accent-tint-strong': 'rgba(140, 47, 30, 0.30)', '--glass': 'rgba(252, 251, 249, 0.88)',
+        '--glass-strong': 'rgba(252, 251, 249, 0.94)', '--glass-soft': 'rgba(255, 255, 255, 0.40)', '--hover-tint': 'rgba(28, 26, 21, 0.04)',
+        '--backdrop': 'rgba(20, 18, 15, 0.34)', '--shadow': 'rgba(44, 42, 38, 0.10)', '--shadow-strong': 'rgba(0, 0, 0, 0.28)',
+        '--scroll-thumb': 'rgba(120, 110, 95, 0.30)', '--scroll-thumb-hover': 'rgba(80, 70, 55, 0.55)', '--scroll-thumb-active': 'rgba(60, 50, 40, 0.75)',
+        '--badge': '#8C2F1E', '--danger-bg': '#fee', '--danger-ink': '#900',
+        '--danger-line': '#faa', '--warn-bg': 'rgba(255, 250, 245, 0.97)', '--warn-line': 'rgba(176, 106, 90, 0.45)',
+        '--warn-ink': '#8A4B26', '--err-bg': 'rgba(255, 244, 242, 0.95)', '--err-line': 'rgba(192, 57, 43, 0.40)',
+        '--err-ink': '#922B21', '--ok-ink': '#2F6F4E', '--ui-sans': "'Inter', system-ui, sans-serif",
+        '--ui-display': "'Fraunces', 'Iowan Old Style', Georgia, serif", '--fs-display': '19px',
+      }
+    },
+    // Y2K. Capsule controls, candy colours, a plastic sheen along the top edge of
+    // every panel, chrome gradients on the surfaces.
+    //
+    // THE CANVAS IS DELIBERATELY A FLAT COLOUR while the chrome carries the
+    // gradients, and one of the two reasons is a trap worth recording: the
+    // contrast gate reads --bg-canvas as a hex value, so a gradient there would
+    // fail to parse and the skin would be SKIPPED rather than reported — a green
+    // gate examining nothing. The other reason is that the tree needs an even
+    // field behind it more than the panels need a sheen.
+    //
+    // The gloss rides on the shadow tokens as an inset highlight, which is what
+    // a plastic surface is: a bright line where light catches the top edge.
+    {
+      key: 'y2k', name: 'theme.y2k',
+      vars: {
+        '--ease-control': '0.2s cubic-bezier(0.34, 1.56, 0.64, 1)',
+        '--canvas-pattern': 'radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0)',
+        '--canvas-pattern-size': '20px 20px',
+        '--press-transform': 'translateY(0.5px)', '--press-shadow': 'none',
+        '--active-bg': 'var(--ink)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': '0 0 0 2px var(--accent), 0 0 14px var(--accent-tint-strong)',
+        '--brand-style': 'normal', '--brand-weight': '800',
+        '--brand-track': '0.02em', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '16px',
+        '--bd-hair': '1px', '--bd-line': '1px',
+        '--bd-bold': '2px', '--shadow-panel': 'inset 0 1px 0 rgba(255,255,255,0.9), 0 3px 10px var(--shadow)',
+        '--shadow-float': 'inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 20px var(--shadow)', '--shadow-modal': '0 16px 50px var(--shadow-strong)',
+        '--fw-label': '600', '--fw-strong': '700',
+        '--ui-sans': "'Inter', system-ui, sans-serif", '--r-control': '999px',
+        '--r-surface': '18px', '--label-track': '0.04em',
+        '--bg': 'linear-gradient(160deg, #F4E7FB 0%, #E8F0FE 55%, #FDE9F3 100%)', '--bg-canvas': '#F7FAFF',
+        '--bg-toolbar': 'linear-gradient(180deg, #FFFFFF 0%, #EDF2FC 100%)', '--bg-soft': '#EDF2FC',
+        '--surface': 'linear-gradient(180deg, #FFFFFF 0%, #F2F6FE 100%)', '--surface-strong': '#2A1E3F',
+        '--stash-bg': 'linear-gradient(180deg, #F3EDFC 0%, #FBE9F5 100%)', '--ink': '#2A1E3F',
+        '--ink-soft': '#5B4A78', '--ink-faint': '#6E5C8C',
+        '--ink-inverse': '#FFFFFF', '--line': '#D9CFEC',
+        '--line-strong': '#B9A9DA', '--canvas-dot': '#DCE6F8',
+        '--trace-grey': '#8878A8', '--domain-tint': '#5A2FD0',
+        '--tree-line': '#2A1E3F', '--tree-ink-strong': '#1B1230',
+        '--accent': '#D6187B', '--accent-strong': '#A80F5E',
+        '--accent-wash': '#FDE9F3', '--accent-tint': 'rgba(214, 24, 123, 0.10)',
+        '--accent-tint-soft': 'rgba(214, 24, 123, 0.05)', '--accent-tint-strong': 'rgba(214, 24, 123, 0.32)',
+        '--glass': 'rgba(252, 251, 249, 0.88)', '--glass-strong': 'rgba(252, 251, 249, 0.94)',
+        '--glass-soft': 'rgba(255, 255, 255, 0.40)', '--hover-tint': 'rgba(122, 92, 255, 0.08)',
+        '--backdrop': 'rgba(20, 18, 15, 0.34)', '--shadow': 'rgba(122, 92, 255, 0.22)',
+        '--shadow-strong': 'rgba(122, 92, 255, 0.34)', '--scroll-thumb': 'rgba(120, 110, 95, 0.30)',
+        '--scroll-thumb-hover': 'rgba(80, 70, 55, 0.55)', '--scroll-thumb-active': 'rgba(60, 50, 40, 0.75)',
+        '--badge': '#D6187B', '--danger-bg': '#fee',
+        '--danger-ink': '#900', '--danger-line': '#faa',
+        '--warn-bg': 'rgba(255, 250, 245, 0.97)', '--warn-line': 'rgba(176, 106, 90, 0.45)',
+        '--warn-ink': '#8A4B26', '--err-bg': 'rgba(255, 244, 242, 0.95)',
+        '--err-line': 'rgba(192, 57, 43, 0.40)', '--err-ink': '#922B21',
+        '--ok-ink': '#2F6F4E',
+      }
+    },
+    // CONSOLE. Not a second dark skin: the existing one is a warm brown with an
+    // orange accent and the same shapes as plain, which makes it a palette. This
+    // is built on the three things that distinguish the style — LAYERED GREYS
+    // rather than one black, so a surface reads as being in front of another
+    // without any shadow at all; ONE SIGNAL COLOUR, spent only on state and
+    // action, so that a green thing on the screen means something; and content
+    // carrying the page, which here means the tree keeps the brightest ink on
+    // the screen while the chrome stays a step back.
+    //
+    // The layers are a sixteenth of a stop apart, enough to separate them and
+    // not enough to stripe the interface.
+    {
+      key: 'console', name: 'theme.console',
+      vars: {
+        '--ease-control': '0.14s ease-out',
+        '--canvas-pattern': 'radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0)',
+        '--canvas-pattern-size': '20px 20px',
+        '--press-transform': 'none', '--press-shadow': 'inset 0 0 0 1px var(--accent)',
+        '--active-bg': 'var(--accent-wash)', '--active-ink': 'var(--accent)',
+        '--active-shadow': 'inset 0 0 0 1px var(--accent)',
+        '--brand-style': 'normal', '--brand-weight': '700',
+        '--brand-track': '-0.01em', '--brand-case': 'none',
+        '--ui-display': "'SF Mono', 'JetBrains Mono', Menlo, monospace", '--fs-display': '15px',
+        '--bd-hair': '0.5px', '--bd-line': '0.5px',
+        '--bd-bold': '1px', '--shadow-panel': 'none',
+        '--shadow-float': '0 8px 24px var(--shadow)', '--shadow-modal': '0 20px 60px var(--shadow-strong)',
+        '--fw-label': '400', '--fw-strong': '600',
+        '--ui-sans': "'Inter', system-ui, sans-serif", '--r-control': '4px',
+        '--r-surface': '8px', '--label-track': '0.05em',
+        '--bg': '#0B0D10', '--bg-canvas': '#12151A',
+        '--bg-toolbar': 'linear-gradient(100deg, #0B0D10 0%, #12101C 55%, #0B0D10 100%)', '--bg-soft': '#181C22',
+        '--surface': 'linear-gradient(180deg, #1B1826 0%, #181C22 100%)', '--surface-strong': '#E6EAF0',
+        '--stash-bg': 'linear-gradient(180deg, #0F1216 0%, #0E0C16 100%)', '--ink': '#E6EAF0',
+        '--ink-soft': '#A8B2C0', '--ink-faint': '#8792A3',
+        '--ink-inverse': '#0B0D10', '--line': '#242A33',
+        '--line-strong': '#39414D', '--canvas-dot': '#1C212A',
+        '--trace-grey': '#6B7686', '--domain-tint': '#A594FF',
+        '--tree-line': '#D8E0EC', '--tree-ink-strong': '#E6EAF0',
+        '--accent': '#3DD68C', '--accent-strong': '#2FB876',
+        '--accent-wash': '#0F2118', '--accent-tint': 'rgba(61, 214, 140, 0.10)',
+        '--accent-tint-soft': 'rgba(61, 214, 140, 0.05)', '--accent-tint-strong': 'rgba(61, 214, 140, 0.32)',
+        '--glass': 'rgba(26, 24, 21, 0.90)', '--glass-strong': 'rgba(26, 24, 21, 0.95)',
+        '--glass-soft': 'rgba(40, 36, 30, 0.50)', '--hover-tint': 'rgba(230, 234, 240, 0.05)',
+        '--backdrop': 'rgba(0, 0, 0, 0.55)', '--shadow': 'rgba(0, 0, 0, 0.55)',
+        '--shadow-strong': 'rgba(0, 0, 0, 0.75)', '--scroll-thumb': 'rgba(200, 190, 170, 0.22)',
+        '--scroll-thumb-hover': 'rgba(210, 200, 180, 0.42)', '--scroll-thumb-active': 'rgba(220, 210, 190, 0.60)',
+        '--badge': '#3DD68C', '--danger-bg': '#3A1E1C',
+        '--danger-ink': '#F5A9A0', '--danger-line': '#6B2E2A',
+        '--warn-bg': 'rgba(46, 33, 24, 0.97)', '--warn-line': 'rgba(200, 130, 90, 0.40)',
+        '--warn-ink': '#E0A472', '--err-bg': 'rgba(48, 26, 24, 0.95)',
+        '--err-line': 'rgba(200, 80, 70, 0.45)', '--err-ink': '#F0928A',
+        '--ok-ink': '#6BBF8F',
+      }
+    },
+    // NEUMORPHIC. Surfaces and ground share one colour and only light tells
+    // them apart: a white glow from the top left, a blue-grey shade to the
+    // bottom right, so a panel reads as pressed out of the background rather
+    // than laid on it. Large soft radii to match.
+    //
+    // ONE DEPARTURE FROM THE PURE FORM, made deliberately. The style proper
+    // gives borders the background colour, leaving them at a contrast of 1.0 —
+    // invisible — and it is known for exactly that, panels whose edges and
+    // pressed states cannot be made out. Here a panel edge does work: a popup
+    // sits against the node it describes, the holding area abuts the canvas.
+    // The outline stays at 1.45 against the ground: faint enough to keep the
+    // manner of the style, firm enough to find.
+    {
+      key: 'neumorph', name: 'theme.neumorph',
+      vars: {
+        '--ease-control': '0.22s ease-in-out',
+        '--canvas-pattern': 'radial-gradient(circle at 1px 1px, var(--canvas-dot) 1px, transparent 0)',
+        '--canvas-pattern-size': '20px 20px',
+        '--press-transform': 'none',
+        '--press-shadow': 'inset 3px 3px 6px var(--shadow), inset -3px -3px 6px rgba(255,255,255,0.85)',
+        '--active-bg': 'var(--surface)', '--active-ink': 'var(--accent)',
+        '--active-shadow': 'inset 3px 3px 6px var(--shadow), inset -3px -3px 6px rgba(255,255,255,0.85)',
+        '--brand-style': 'normal', '--brand-weight': '700',
+        '--brand-track': '0', '--brand-case': 'none',
+        '--ui-display': 'var(--ui-sans)', '--fs-display': '15px',
+        '--bd-hair': '1px', '--bd-line': '1px',
+        '--bd-bold': '1px', '--shadow-panel': '-4px -4px 8px rgba(255,255,255,0.85), 4px 4px 10px var(--shadow)',
+        '--shadow-float': '-6px -6px 12px rgba(255,255,255,0.90), 6px 6px 16px var(--shadow)', '--shadow-modal': '-8px -8px 20px rgba(255,255,255,0.90), 10px 10px 28px var(--shadow-strong)',
+        '--fw-label': '600', '--fw-strong': '700',
+        '--ui-sans': "'Inter', system-ui, sans-serif", '--r-control': '10px',
+        '--r-surface': '16px', '--label-track': '0.05em',
+        '--bg': '#EDF1F8', '--bg-canvas': '#EDF1F8',
+        '--bg-toolbar': '#EDF1F8', '--bg-soft': '#DCE3EE',
+        '--surface': '#EDF1F8', '--surface-strong': '#2A3444',
+        '--stash-bg': '#E0E6F0', '--ink': '#2A3444',
+        '--ink-soft': '#4E5A6E', '--ink-faint': '#59667B',
+        '--ink-inverse': '#FFFFFF', '--line': '#B8C4D6',
+        '--line-strong': '#9FAEC5', '--canvas-dot': '#D2DAE7',
+        '--trace-grey': '#7C8AA0', '--domain-tint': '#2F49B0',
+        '--tree-line': '#2A3444', '--tree-ink-strong': '#1C2531',
+        '--accent': '#3B5BDB', '--accent-strong': '#2F49B0',
+        '--accent-wash': '#DDE4F7', '--accent-tint': 'rgba(59, 91, 219, 0.09)',
+        '--accent-tint-soft': 'rgba(59, 91, 219, 0.05)', '--accent-tint-strong': 'rgba(59, 91, 219, 0.30)',
+        '--glass': 'rgba(255, 255, 255, 0.90)', '--glass-strong': 'rgba(255, 255, 255, 0.95)',
+        '--glass-soft': 'rgba(255, 255, 255, 0.45)', '--hover-tint': 'rgba(42, 52, 68, 0.04)',
+        '--backdrop': 'rgba(20, 20, 20, 0.34)', '--shadow': 'rgba(163, 177, 198, 0.60)',
+        '--shadow-strong': 'rgba(163, 177, 198, 0.85)', '--scroll-thumb': 'rgba(0, 0, 0, 0.22)',
+        '--scroll-thumb-hover': 'rgba(0, 0, 0, 0.42)', '--scroll-thumb-active': 'rgba(0, 0, 0, 0.60)',
+        '--badge': '#3B5BDB', '--danger-bg': '#FDECEC',
+        '--danger-ink': '#8E1F1F', '--danger-line': '#F3B5B5',
+        '--warn-bg': 'rgba(253, 248, 240, 0.97)', '--warn-line': 'rgba(180, 140, 80, 0.45)',
+        '--warn-ink': '#7A5320', '--err-bg': 'rgba(253, 240, 240, 0.95)',
+        '--err-line': 'rgba(192, 57, 43, 0.40)', '--err-ink': '#8E1F1F',
+        '--ok-ink': '#26654A',
+      }
+    },
+    // ART DECO, taking three of its four elements and saying which one it
+    // cannot take.
+    //
+    // STEPPED CONTOUR: the panel shadows are three solid rings drawing back
+    // from the edge with no blur at all — the setback of a tower rather than a
+    // cast shadow. RADIATING MOTIF: the canvas ground is a fan of rays from a
+    // centre below, which is why the pattern had to become a token and not
+    // merely its colour. METALLIC ACCENT: gold, and only on the accent, since
+    // the whole point of the guidance is that gold everywhere is not this style.
+    //
+    // CENTRAL AXIS is the one it cannot have. That symmetry is where the
+    // order in this style comes from, and the interface is a toolbar over a
+    // holding area beside a canvas — asymmetric by function. The tree in the
+    // middle is often near-symmetric, which is as close as an interface built
+    // around a document can honestly get.
+    {
+      key: 'deco', name: 'theme.deco',
+      vars: {
+        '--ease-control': '0.18s ease-out',
+        '--press-transform': 'none', '--press-shadow': 'inset 0 0 0 2px var(--accent-strong)',
+        '--active-bg': 'var(--accent)', '--active-ink': 'var(--ink-inverse)',
+        '--active-shadow': '0 0 0 1px var(--accent-strong)', '--brand-style': 'normal',
+        '--brand-weight': '600', '--brand-track': '0.18em',
+        '--brand-case': 'uppercase', '--ui-display': 'var(--ui-sans)',
+        '--fs-display': '16px', '--bd-hair': '1px',
+        '--bd-line': '1px', '--bd-bold': '2px',
+        '--shadow-panel': '0 0 0 1px #3A3222, 0 0 0 3px #12100C, 0 0 0 4px #6B5C39', '--shadow-float': '0 0 0 1px #6B5C39, 0 0 0 3px #12100C, 0 0 0 4px #C9A227',
+        '--shadow-modal': '0 0 0 1px #6B5C39, 0 0 0 4px #12100C, 0 0 0 6px #C9A227, 0 24px 60px var(--shadow-strong)', '--fw-label': '500',
+        '--fw-strong': '700', '--ui-sans': "'Inter', system-ui, sans-serif",
+        '--r-control': '0px', '--r-surface': '0px',
+        '--label-track': '0.16em', '--bg': '#0D0B08',
+        '--bg-canvas': '#12100C', '--bg-toolbar': '#0D0B08',
+        '--bg-soft': '#1A160F', '--surface': '#17130D',
+        '--surface-strong': '#C9A227', '--stash-bg': '#100D09',
+        '--ink': '#EDE4CE', '--ink-soft': '#BCAE8E',
+        '--ink-faint': '#9A8E73', '--ink-inverse': '#12100C',
+        '--line': '#3A3222', '--line-strong': '#6B5C39',
+        '--canvas-dot': '#2A2417', '--trace-grey': '#8A7F66',
+        '--domain-tint': '#D9B84A', '--tree-line': '#EDE4CE',
+        '--tree-ink-strong': '#F5EEDD', '--accent': '#C9A227',
+        '--accent-strong': '#A8871C', '--accent-wash': '#231C0C',
+        '--accent-tint': 'rgba(201, 162, 39, 0.12)', '--accent-tint-soft': 'rgba(201, 162, 39, 0.06)',
+        '--accent-tint-strong': 'rgba(201, 162, 39, 0.35)', '--glass': 'rgba(26, 24, 21, 0.90)',
+        '--glass-strong': 'rgba(26, 24, 21, 0.95)', '--glass-soft': 'rgba(40, 36, 30, 0.50)',
+        '--hover-tint': 'rgba(201, 162, 39, 0.10)', '--backdrop': 'rgba(0, 0, 0, 0.55)',
+        '--shadow': 'rgba(0, 0, 0, 0.70)', '--shadow-strong': 'rgba(0, 0, 0, 0.85)',
+        '--scroll-thumb': 'rgba(200, 190, 170, 0.22)', '--scroll-thumb-hover': 'rgba(210, 200, 180, 0.42)',
+        '--scroll-thumb-active': 'rgba(220, 210, 190, 0.60)', '--badge': '#C9A227',
+        '--danger-bg': '#3A1E1C', '--danger-ink': '#F5A9A0',
+        '--danger-line': '#6B2E2A', '--warn-bg': 'rgba(46, 33, 24, 0.97)',
+        '--warn-line': 'rgba(200, 130, 90, 0.40)', '--warn-ink': '#E0A472',
+        '--err-bg': 'rgba(48, 26, 24, 0.95)', '--err-line': 'rgba(200, 80, 70, 0.45)',
+        '--err-ink': '#F0928A', '--ok-ink': '#6BBF8F',
+        '--canvas-pattern': 'repeating-conic-gradient(from 0deg at 50% 100%, #2A2417 0deg 1.2deg, transparent 1.2deg 6deg)', '--canvas-pattern-size': '100% 100%',
+      }
+    },
   ];
 
   var currentTheme = 'paper';
@@ -4514,13 +5198,41 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Writes the skin onto the document element. Called at startup and on every
   // change; it does not render, so startup can use it before render exists.
+  // Every property any skin has ever written, so switching can clear what the
+  // previous one set. Kept as the union rather than a fixed list: a skin that
+  // defines a token no other skin does — which is the whole point of a skin
+  // that changes shape as well as colour — would otherwise leave that token
+  // behind when the reader switched away from it, and the next skin would
+  // silently inherit it.
+  var _appliedThemeProps = {};
+
+  // Relative luminance, the same measure the contrast gate uses. Below the
+  // midpoint the ground is dark enough that dark ink on it fails.
+  function isDarkColor(hex) {
+    var m = /#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(String(hex || ''));
+    if (!m) return false;
+    var c = [1, 2, 3].map(function (i) {
+      var v = parseInt(m[i], 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 0.25;
+  }
+
   function applyTheme(key) {
     var th = themeByKey(key) || themeByKey('paper');
     currentTheme = th.key;
     var root = document.documentElement;
+    for (var old in _appliedThemeProps) {
+      if (Object.prototype.hasOwnProperty.call(_appliedThemeProps, old) &&
+          !Object.prototype.hasOwnProperty.call(th.vars, old)) {
+        root.style.removeProperty(old);
+      }
+    }
+    _appliedThemeProps = {};
     for (var name in th.vars) {
       if (Object.prototype.hasOwnProperty.call(th.vars, name)) {
         root.style.setProperty(name, th.vars[name]);
+        _appliedThemeProps[name] = true;
       }
     }
     screenInk = th.vars['--tree-line'];
@@ -4532,6 +5244,10 @@ document.addEventListener('DOMContentLoaded', function() {
     screenFaint = th.vars['--ink-faint'];
     screenTraceGrey = th.vars['--trace-grey'];
     screenDomainTint = th.vars['--domain-tint'] || '#2540A8';
+    // Chosen by the canvas, not by the skin name: any skin dark enough that a
+    // near-black node would disappear gets the light set, including one added
+    // later that nobody thought to list.
+    NODE_COLORS = isDarkColor(th.vars['--bg-canvas']) ? NODE_COLORS_DARK : NODE_COLORS_LIGHT;
   }
 
   function setTheme(key) {
@@ -13223,7 +13939,7 @@ document.addEventListener('DOMContentLoaded', function() {
     tb.appendChild(label);
 
     // Preset swatches
-    var presets = ['#2C2A26', '#B5471F', '#3C6E47', '#205070', '#7B377F', '#A57C00'];
+    var presets = ['#2C2A26', '#B5471F', '#3C6E47', '#205070', '#7B377F', '#8A6800'];
     if (allowNone === 'none') presets.unshift('none');
 
     for (var i = 0; i < presets.length; i++) {
@@ -18582,7 +19298,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // mode it's a local pre-set toggle applied at commit time.
     var triangleState = isEdit ? !!opts.isTriangle : false;
     var triangleBtnHtml = ((isEdit && opts.showTriangle) || !isEdit)
-      ? '<button type="button" class="btn-secondary" data-role="triangle" title="' +
+      ? '<button type="button" class="btn-secondary' + (triangleState ? ' active' : '') +
+          '" data-role="triangle" title="' +
           t('popup.triangle.title') + ' (' + fmtShortcut('Alt+T') + ')">' +
           (triangleState ? t('popup.triangle.on') : t('popup.triangle.off')) +
         '</button>'
@@ -18723,8 +19440,14 @@ document.addEventListener('DOMContentLoaded', function() {
         var b = ntypeBtns[qi];
         var on = (b.getAttribute('data-ntype') || '') === currentNominalType;
         b.classList.toggle('active', on);
-        b.style.background = on ? 'var(--ink)' : '';
-        b.style.color = on ? 'var(--ink-inverse)' : '';
+        // Through the tokens, not the raw ink: a skin decides what ON looks
+        // like, and the neumorphic one presses the control in rather than
+        // inverting it. Written inline here because these buttons are styled
+        // from script, which is exactly why they were missed when the CSS
+        // rules were routed through the same tokens.
+        b.style.background = on ? 'var(--active-bg)' : '';
+        b.style.color = on ? 'var(--active-ink)' : '';
+        b.style.boxShadow = on ? 'var(--active-shadow)' : '';
       }
     }
     for (var qb = 0; qb < ntypeBtns.length; qb++) {
@@ -19045,6 +19768,10 @@ document.addEventListener('DOMContentLoaded', function() {
           // popup open so the user can keep editing.
           triangleState = !triangleState;
           triangleBtn.textContent = triangleState ? t('popup.triangle.on') : t('popup.triangle.off');
+          // The word changed and nothing else did, so the control looked the
+          // same whether the triangle was on or off — under every skin, not
+          // just the one that presses its switches in.
+          setToggleState(triangleBtn, triangleState);
         }
       });
     }
@@ -19244,8 +19971,14 @@ document.addEventListener('DOMContentLoaded', function() {
         var b = ntypeBtns[qi];
         var on = (b.getAttribute('data-ntype') || '') === currentNominalType;
         b.classList.toggle('active', on);
-        b.style.background = on ? 'var(--ink)' : '';
-        b.style.color = on ? 'var(--ink-inverse)' : '';
+        // Through the tokens, not the raw ink: a skin decides what ON looks
+        // like, and the neumorphic one presses the control in rather than
+        // inverting it. Written inline here because these buttons are styled
+        // from script, which is exactly why they were missed when the CSS
+        // rules were routed through the same tokens.
+        b.style.background = on ? 'var(--active-bg)' : '';
+        b.style.color = on ? 'var(--active-ink)' : '';
+        b.style.boxShadow = on ? 'var(--active-shadow)' : '';
       }
     }
     for (var qb = 0; qb < ntypeBtns.length; qb++) {
@@ -19298,8 +20031,9 @@ document.addEventListener('DOMContentLoaded', function() {
       var btns = popup.querySelectorAll('.cand-btn');
       for (var k = 0; k < btns.length; k++) {
         var on = (k === candIndex);
-        btns[k].style.background = on ? 'var(--ink)' : '';
-        btns[k].style.color = on ? 'var(--ink-inverse)' : '';
+        btns[k].style.background = on ? 'var(--active-bg)' : '';
+        btns[k].style.color = on ? 'var(--active-ink)' : '';
+        btns[k].style.boxShadow = on ? 'var(--active-shadow)' : '';
       }
       syncBindingAvailability();
       liveSync();
@@ -19469,6 +20203,18 @@ document.addEventListener('DOMContentLoaded', function() {
   // Opened by double-clicking a movement arrow (or a ghost arrow).
   // Layout strategy: keep one row per concept, drop the quickbtn row,
   // pack offsets into a single line. Header shows the group letter.
+  // ONE PLACE THAT KNOWS WHAT ON LOOKS LIKE. The tokens decide the appearance;
+  // this decides which element wears it, and it is a function because the
+  // buttons that need it are built from script and were each doing it slightly
+  // differently, or in the triangle case not at all.
+  function setToggleState(el, on) {
+    if (!el) return;
+    el.classList.toggle('active', !!on);
+    el.style.background = on ? 'var(--active-bg)' : '';
+    el.style.color = on ? 'var(--active-ink)' : '';
+    el.style.boxShadow = on ? 'var(--active-shadow)' : '';
+  }
+
   function showArrowPopup(opts) {
     closeActivePopup();
     var group = opts.group;
@@ -21357,13 +22103,19 @@ document.addEventListener('DOMContentLoaded', function() {
              esc(text) + '</div>';
     }
     // One row per choice, the same shape the menus use for a single choice.
-    function choiceRow(group, value, label, active) {
+    // The optional fifth argument is a quiet aside beside the label. Only the
+    // minimal skin uses one, and only while it is the skin in force: a joke
+    // that is always on the screen stops being one, and a row that carries it
+    // when unselected reads as part of the name.
+    function choiceRow(group, value, label, active, aside) {
       return '<div data-choice="' + group + '" data-value="' + value + '" ' +
              'style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;' +
              'cursor:pointer;font-size:13px;' + (active ? 'background:var(--accent-tint);' : '') + '">' +
                '<span style="width:14px;display:inline-block;color:var(--accent);">' +
                  (active ? '\u2713' : '') +
                '</span>' + esc(label) +
+               (aside ? '<span style="color:var(--ink-faint);font-size:11.5px;' +
+                        'margin-left:6px;">' + esc(aside) + '</span>' : '') +
              '</div>';
     }
 
@@ -21385,8 +22137,10 @@ document.addEventListener('DOMContentLoaded', function() {
       var html = '';
       if (selectedPane === 'appearance') {
         for (var i = 0; i < THEMES.length; i++) {
+          var isOn = currentTheme === THEMES[i].key;
           html += choiceRow('theme', THEMES[i].key, t('view.theme.' + THEMES[i].key),
-                            currentTheme === THEMES[i].key);
+                            isOn,
+                            (THEMES[i].key === 'plain' && isOn) ? t('view.theme.plain.aside') : '');
         }
       } else if (selectedPane === 'newdoc') {
         html += note(t('prefs.newDocColors.note'));
