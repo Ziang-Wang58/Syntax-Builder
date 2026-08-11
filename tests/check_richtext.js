@@ -171,7 +171,12 @@ t('压制的是颜色，不是文字',
   const d2 = new JSDOM('<!doctype html><body><div id="host"></div></body>');
   const saveDoc = global.document;
   global.document = d2.window.document;
-  const pal = S.match(/var NODE_COLORS = \[[^\]]+\]/)[0];
+  // The palette is two arrays now, one per ground, with NODE_COLORS pointing at
+  // whichever suits the canvas. Taking only the assignment gave a variable with
+  // no array in it.
+  const pal = S.match(/var NODE_COLORS_LIGHT = \[[^\]]+\]/)[0] + ';\n' +
+              S.match(/var NODE_COLORS_DARK\s*= \[[^\]]+\]/)[0] + ';\n' +
+              'var NODE_COLORS = NODE_COLORS_LIGHT';
   let M = null, err = null;
   try {
     M = new Function('t',

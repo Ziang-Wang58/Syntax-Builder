@@ -22,6 +22,21 @@ function keysOf(block) {
 const en = keysOf(objectRange(clean, '    en: {'));
 const zh = keysOf(objectRange(clean, '    zh: {'));
 
+// LANGUAGES BEING FILLED IN ARE HELD TO A DIFFERENT RULE. English and Chinese
+// are complete and must stay symmetric with each other; Spanish and Japanese
+// are being translated a batch at a time, and t() falls back to English for a
+// key it has not reached yet, so a partial dictionary is usable rather than
+// broken. What must hold for them is that every key they DO define exists in
+// English — a key defined only in Spanish is a typo, not work in progress.
+const PARTIAL = ['es', 'ja'];
+const partials = {};
+PARTIAL.forEach(function (code) {
+  // Absent is fine: a language that has not been started yet is not a fault.
+  let block = null;
+  try { block = objectRange(clean, '    ' + code + ': {'); } catch (e) { block = null; }
+  if (block) partials[code] = keysOf(block);
+});
+
 // Keys requested at runtime. A key built by concatenation — t('hint.empty.' +
 // side) — is recorded as a PREFIX and checked differently: at least one
 // defined key must extend it.
@@ -43,6 +58,21 @@ report('keys used but undefined in EN', [...used].filter(k => !en.has(k)));
 report('keys used but undefined in ZH', [...used].filter(k => !zh.has(k)));
 report('defined in EN only', [...en].filter(k => !zh.has(k)));
 report('defined in ZH only', [...zh].filter(k => !en.has(k)));
+Object.keys(partials).forEach(function (code) {
+  report('defined in ' + code.toUpperCase() + ' but not in EN',
+    [...partials[code]].filter(k => !en.has(k)));
+});
+
+// SPANISH AND JAPANESE ARE COMPLETE AS OF v263e, so they are held to the same
+// symmetry as the other two from here on. Kept in PARTIAL rather than moved
+// because the distinction is what allows the next language to be filled in a
+// batch at a time — what changes is that these two no longer have anything
+// missing, and a key dropped from either is now a regression rather than work
+// not yet done.
+Object.keys(partials).forEach(function (code) {
+  report('missing from ' + code.toUpperCase(),
+    [...en].filter(k => !partials[code].has(k)));
+});
 report('dynamic key prefixes matching nothing',
        [...prefixes].filter(p => ![...en].some(k => k.startsWith(p))));
 
@@ -80,7 +110,10 @@ report('dynamic key prefixes matching nothing',
 }
 
 if (!bad) {
-  console.log('I18N: ' + en.size + ' keys, complete and symmetric in both languages; ' +
+  const partialNote = Object.keys(partials).map(function (c) {
+  return c + ' ' + partials[c].size + '/' + en.size;
+}).join(', ');
+console.log('I18N: ' + en.size + ' keys, complete and symmetric in both languages; ' +
               used.size + ' literal keys requested at runtime, all defined; ' +
               prefixes.size + ' dynamic prefix(es) resolve');
 } else {

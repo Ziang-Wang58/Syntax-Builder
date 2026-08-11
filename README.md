@@ -31,12 +31,28 @@ convenient. What it currently decides:
 The engine is verified example by example against the course materials it was
 built for.
 
+## Interface
+
+- **Four languages** — English, 中文, Español, 日本語. The linguistic terms follow
+  each tradition rather than being translated from the English by sense:
+  mando-c and c統御, subyacencia and 下接の条件, Principio de la Categoría Vacía
+  and 空範疇原理
+- **Twelve skins**, differing in more than colour: corner radius, rule weight,
+  shadow, label weight, chrome typeface, canvas ground, how a selected control
+  looks and how fast a control answers are all per-skin. A gate requires a skin
+  calling itself a style to differ from the default on at least five of nine
+  such properties, and holds each one to its own signature — the capsule on
+  Y2K, the hard offset shadow on Brutalist, the layered greys on Console
+- Every colour in every skin is computed against its own canvas rather than
+  chosen by eye, and re-derived by a gate: body text, accent, link and the six
+  node colours a reader can apply all clear the reading threshold on all twelve
+
 ---
 
 ## Layout
 
 ```
-syntax_builder.html     the program itself (single file, ~1.2 MB)
+syntax_builder.html     the program itself (single file, ~1.4 MB)
 tests/                  eleven pre-delivery gates (run-all.js runs them all)
 examples/               trees for the worked examples (.json, load via File → Open)
 ```
@@ -60,7 +76,7 @@ this repository.
 
 ```bash
 cd tests
-node run-all.js         # eleven gates: 322 regression + 253 corpus + 298 wiring + 73 example trees
+node run-all.js         # eleven gates: 322 regression + 253 corpus + 321 wiring + 73 example trees
 ```
 
 `run-all.js` works on Windows, macOS and Linux (`run-all.sh` is macOS/Linux only).
@@ -73,7 +89,7 @@ run against deliberately broken files to confirm they catch what they claim to.
 - **Scope** — `check_refs.js`: identifiers called but declared in no scope
 - **Order** — `check_order.js`: function declarations inside bare blocks
 - **i18n** — `check_i18n.js`: keys passed to `t()` that do not exist; asymmetry
-  between the two languages
+  between the four languages
 - **Integrity** — `check_integrity.js`: document structure damaged by an edit script
 - **Regression** — `regress.js`: the binding and government engine, against the
   course handout throughout
@@ -95,7 +111,7 @@ existing tree?**
 
 The filename in the repository is fixed at `syntax_builder.html`, since git
 keeps the history and the test runner defaults to that path. **A copy handed to
-someone carries the version** (`syntax_builder_v254.html`, and likewise for an
+someone carries the version** (`syntax_builder_v263e.html`, and likewise for an
 archive of the repository): browsers save same-named downloads as `(1)`, `(2)`,
 `(3)`, and a reader then cannot tell which build is which.
 

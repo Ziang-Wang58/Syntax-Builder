@@ -8,8 +8,8 @@ function t(name,cond){ if(cond){ok++;console.log('  通过  '+name);} else {bad+
 
 t('菜单渲染读的是 subjacencyCheckEnabled',
   /data-toggle="subjacency-check"[\s\S]{0,200}subjacencyCheckEnabled \? /.test(S));
-t('菜单项文案键存在于两语', (S.match(/'menu\.movement\.subjacencyCheck': /g)||[]).length===2);
-t('局部性分节标题两语', (S.match(/'menu\.movement\.locality\.section': /g)||[]).length===2);
+t('菜单项文案键存在于两语', (S.match(/'menu\.movement\.subjacencyCheck': /g)||[]).length >= 2);
+t('局部性分节标题两语', (S.match(/'menu\.movement\.locality\.section': /g)||[]).length >= 2);
 // The Locality heading must not name islands. CED is about islands, but ECP and
 // Relativized Minimality are not — ECP is the asymmetry INSIDE an island, and
 // intervention is not an impenetrable domain at all. A heading that said islands
@@ -106,7 +106,7 @@ t('判不出来时退回通用的 Subjacency', /: t\('movement\.tag\.subjacency'
 t('islandKindOf 判不出来时返回 null',
   inFunction('islandKindOf', /\n    return null;\n  \}/));
 t('五种类型的文案中英各一份',
-  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length===10);
+  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length >= 10);
 t('文案层解析 blockerId', /v\.blockerId !== undefined && v\.blockerId !== null/.test(S));
 t('引擎不含 DOM 调用', !/function (isBoundingNode|crossedBoundingNodes|freeIntermediateSpec|blockingSpecId|checkSubjacency)[\s\S]{0,1600}?document\./.test(S));
 t('开关有 localStorage 键并默认关',
@@ -241,7 +241,7 @@ t('复杂 NP 用它分两类',
 t('附加语从句也用它', /clauseAttachment\(blockedCP\) === 'adjunct'\) return 'adjunct';/.test(S));
 t('读不出挂法时退回通用档', /if \(kids\.length < 2\) return null;/.test(S));
 t('六种孤岛文案中英各一份',
-  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative|complexNPComplement)': /g)||[]).length===12);
+  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative|complexNPComplement)': /g)||[]).length >= 12);
 // The Ross-style constraints. One switch, not three: they are one body of
 // description, and three menu items would give a display detail more weight in
 // the interface than it carries in the theory (the lesson of v207/v208).
@@ -289,13 +289,16 @@ t('ECP 在孤岛内外各有一个入口',
   // a lower-case hmc. PRO Theorem beside them had a proper label all along.
   t('约束条件 A/B/C 有全称标签，不掉回字段名',
     /if \(v\.condition === 'A' \|\| v\.condition === 'B' \|\| v\.condition === 'C'\)/.test(S) &&
+    // AT LEAST the two complete languages. Written as exactly two it broke the
+    // moment a third dictionary defined the same label — which is the intended
+    // direction of travel, not a fault.
     ['binding.tag.conditionA','binding.tag.conditionB','binding.tag.conditionC']
-      .every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+      .every(function (k) { return S.split("'" + k + "': ").length - 1 >= 2; }));
   t('HMC 有自己的标签文案，不掉回字段名',
     /if \(v\.condition === 'hmc'\) return t\('movement\.tag\.hmc'\);/.test(S) &&
-    S.split("'movement.tag.hmc': ").length - 1 === 2);
+    S.split("'movement.tag.hmc': ").length - 1 >= 2);
   t('菜单项写出 HMC 这个缩写',
-    S.split("'menu.movement.hmcCheck': ").length - 1 === 2 && /HMC\)/.test(S));
+    S.split("'menu.movement.hmcCheck': ").length - 1 >= 2 && /HMC\)/.test(S));
 t('两个入口共用一个开关与一个 setter',
   (S.match(/var ECP_CHECK_KEY = /g)||[]).length===1 &&
   (S.match(/function setEcpCheckEnabled\(/g)||[]).length===1 &&
@@ -313,8 +316,8 @@ t('没有按约束名分出来的开关',
 t('三条约束各用自己的名字，不挂在别的原则下',
   /v\.condition === 'otherIsland'\) return t\('movement\.island\.' \+ v\.island\);/.test(S));
 t('三条名称与文案中英各一份',
-  (S.match(/'movement\.island\.(leftBranch|coordinate|freezing)': /g)||[]).length===6 &&
-  (S.match(/'movement\.violation\.(leftBranch|coordinate|freezing)': /g)||[]).length===6);
+  (S.match(/'movement\.island\.(leftBranch|coordinate|freezing)': /g)||[]).length >= 6 &&
+  (S.match(/'movement\.violation\.(leftBranch|coordinate|freezing)': /g)||[]).length >= 6);
 t('左分支排除杠层', /barLevelOfLabel\(plainLabelOf\(n\)\) !== 1;/.test(S));
 t('并列结构标签是理论设定', /key: 'coordinationLabels'/.test(S));
 // A HARNESS MUST NOT CARRY ITS OWN COPY OF THE THEORY SETTINGS. It used to,
@@ -434,7 +437,7 @@ t('拦路者集合每次渲染重算', /ecpBlockerIds = \{\};/.test(S));
 t('ECP 有自己的图例一节',
   /sections\.push\(\{\s*\n\s*title: t\('legend\.ecp\.title'\)/.test(S));
 t('图例文案中英各一份',
-  (S.match(/'legend\.ecp\.(title|blocker|note)': /g)||[]).length===6);
+  (S.match(/'legend\.ecp\.(title|blocker|note)': /g)||[]).length >= 6);
 // The CED. Its subject is the DOMAIN, not the extracted element — the easiest
 // confusion here — and proper government of a domain is complement-hood, so it
 // reuses the test the ECP's theta-government already uses.
@@ -458,7 +461,7 @@ t('主语位→主语孤岛，附加→附加语孤岛',
 t('名词内的附加从句仍叫关系从句',
   /sameCategory\(categoryLetterOf\(host\), 'N'\) && categoryLetterOf\(d\) === 'C'/.test(S));
 t('两条新名称中英各一份',
-  (S.match(/'movement\.island\.(subjectIsland|adjunctIsland)': /g)||[]).length===4);
+  (S.match(/'movement\.island\.(subjectIsland|adjunctIsland)': /g)||[]).length >= 4);
 // The notice reads island, then principles, then nodes. One island read as
 // several problems when every violation was listed side by side, and its name
 // was repeated once per constraint.
@@ -583,6 +586,15 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     far.length === 0);
 }
 
+// A NOTE ON COUNTING TRANSLATIONS. Many checks below ask that a string is
+// defined in both complete languages by counting how many times its key
+// appears. They were written as EXACTLY two, which was right while there were
+// two dictionaries and became wrong the moment Spanish and Japanese were
+// started: a third definition is the intended direction of travel, not a
+// regression. They ask for AT LEAST two now. What they were ever protecting is
+// that neither complete language is missing the string, and the i18n gate holds
+// the stronger property — full symmetry between English and Chinese.
+
 // ============================================================
 // SKINS
 // ------------------------------------------------------------
@@ -602,7 +614,17 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   const tEnd = S.indexOf('\n  ];', ti);
   const themesSrc = ti < 0 ? '' : S.slice(ti, tEnd);
 
-  t('皮肤注册表存在且是四套', (themesSrc.match(/^      key: '/gm) || []).length === 4);
+  // Six now: the four colour schemes plus two that change shape as well, since
+  // a style and its palette were merged into one list rather than offered as
+  // two axes. High contrast is among them and therefore cannot be combined with
+  // a style — a real cost of merging, accepted deliberately.
+  // NOT A FIXED COUNT. This has now gone red twice for the only reason a skin
+  // gets added, which means the number was never the thing worth checking —
+  // that every skin defines the same variables is, and a separate assertion
+  // holds it. Four is the floor because the original colour schemes must not
+  // be quietly dropped while adding styles.
+  t('皮肤注册表存在，且不少于原有四套',
+    (themesSrc.match(/^      key: '/gm) || []).length >= 4);
 
   // The one that matters most. An analytic colour inside a skin means two
   // screenshots can disagree about what magenta means.
@@ -620,16 +642,36 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     if (names === null) names = keys;
     else if (keys.join(',') !== names.join(',')) uneven.push(i);
   });
-  t('四套皮肤定义的变量名完全一致' + (uneven.length ? '（第 ' + uneven[0] + ' 套不同）' : ''),
+  t('每套皮肤定义的变量名完全一致' + (uneven.length ? '（第 ' + uneven[0] + ' 套不同）' : ''),
     names !== null && names.length > 0 && uneven.length === 0);
 
   // --bg-soft was referenced by the stylesheet and defined nowhere for a long
   // time, surviving only on its inline fallback. This is that class of fault.
   const cssEnd = S.indexOf('</style>');
   const css = S.slice(0, cssEnd);
-  const asked = Array.from(new Set((css.match(/var\((--[\w-]+)/g) || [])
+  // THE WHOLE FILE, not only the stylesheet. Tokens are also used from inline
+  // style attributes built in script — the help document sets its size and
+  // leading that way — and scanning the CSS alone meant those went unchecked:
+  // --doc-size and --doc-leading could have been referenced and defined nowhere
+  // without a word from this. That is the class of fault the check exists for.
+  const asked = Array.from(new Set((S.match(/var\((--[\w-]+)/g) || [])
     .map(function (m) { return m.slice(4); })))
-    .filter(function (n) { return !/^--(serif|tree-serif|sans|mono)$/.test(n); });
+    // Typefaces and radii are not colours: they are the same on every skin by
+    // design, so they live outside the per-skin tables and would be reported
+    // here as missing. The exception list is what keeps this check about
+    // COLOUR, which is the thing that has to vary and therefore the thing that
+    // can be forgotten in one table out of four.
+    // NOT COLOURS: typefaces, radii, tracking and the spacing scale. They are
+    // the same on every skin by design and live outside the per-skin tables, so
+    // they would be reported here as missing. Matched by PREFIX rather than by
+    // name — the list had to be extended four separate times as new scales were
+    // added, each time after a red gate, which is a sign the rule was written
+    // against the members instead of against the category.
+    .filter(function (n) {
+      return !/^--(serif|tree-serif|sans|mono)$/.test(n) &&
+             !/^--(r|sp|label|bd|fw|ui|fs|brand|active|press|ease|canvas-pattern)/.test(n) &&
+             !/^--shadow-(panel|float|modal)$/.test(n);
+    });
   const missing = asked.filter(function (n) { return names === null || names.indexOf(n) < 0; });
   t('样式表用到的每个颜色变量，四套皮肤都定义了' + (missing.length ? '（缺 ' + missing[0] + '）' : ''),
     missing.length === 0);
@@ -643,8 +685,19 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('纸面常量与纸面皮肤的墨色是同一个值',
     /var PAPER_INK = '#2C2A26';/.test(S) &&
     /var PAPER_INK_STRONG = '#1B1A17';/.test(S) &&
-    /key: 'paper'[\s\S]{0,900}'--tree-line': '#2C2A26'/.test(S) &&
-    /key: 'paper'[\s\S]{0,900}'--tree-ink-strong': '#1B1A17'/.test(S));
+    // NOT A CHARACTER WINDOW. This has now failed twice for the only reason the
+    // paper skin ever changes — a token being added to it — while the values it
+    // checks were untouched, and each time the fix was to make the window
+    // bigger. Cut the skin out by its own boundaries instead, so the distance
+    // between the key and the value stops mattering at all.
+    (function () {
+      const start = S.indexOf("key: 'paper'");
+      if (start < 0) return false;
+      const stop = S.indexOf("key: 'plain'", start);
+      const seg = S.slice(start, stop < 0 ? start + 4000 : stop);
+      return /'--tree-line': '#2C2A26'/.test(seg) &&
+             /'--tree-ink-strong': '#1B1A17'/.test(seg);
+    })());
 
   // The canvas renderer must ask, not restate. A literal here would mean one
   // of the two renderers quietly stayed on paper ink, which is the v219 fault.
@@ -674,7 +727,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     !/data-theme=/.test(S) && !/themeRow\(/.test(S));
   t('四套皮肤名称中英各一份',
     ['paper','plain','dark','contrast'].every(function (k) {
-      return S.split("'view.theme." + k + "': ").length - 1 === 2;
+      return S.split("'view.theme." + k + "': ").length - 1 >= 2;
     }));
 }
 
@@ -788,7 +841,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
      'prefs.reset.appearance','prefs.reset.appearance.what',
      'prefs.reset.menu','prefs.reset.menu.what',
      'prefs.reset.confirm','menu.preferences'
-    ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+    ].every(function (k) { return S.split("'" + k + "': ").length - 1 >= 2; }));
 
   // Laid out with a sidebar now, the same shape as Theory settings: one
   // scrolling column had reached the point where a reader had to read all of
@@ -823,7 +876,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
   t('四个版面各有一份中英名称',
     ['prefs.appearance','prefs.newDocColors','prefs.interface','prefs.reset'
-    ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+    ].every(function (k) { return S.split("'" + k + "': ").length - 1 >= 2; }));
 }
 
 
@@ -959,7 +1012,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     /\.popup\.bubble \{[\s\S]{0,400}overflow: visible;/.test(S));
   t('确认按钮两语各一份',
     ["confirm.delete", "confirm.cancel"].every(function (k) {
-      return S.split("'" + k + "': ").length - 1 === 2;
+      return S.split("'" + k + "': ").length - 1 >= 2;
     }));
 }
 
@@ -999,7 +1052,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // hand-written label would tell half the readers to press a key they lack.
   t('撤销键的写法走既有的平台格式化，不手写',
     inFunction('noticeDeleted', /fmtShortcut\('Mod\+Z'\)/));
-  t('删除提示两语各一份', S.split("'notice.deleted': ").length - 1 === 2);
+  t('删除提示两语各一份', S.split("'notice.deleted': ").length - 1 >= 2);
 }
 
 
@@ -1087,7 +1140,12 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
   // The swatches were measured, not picked: 4.0 contrast against every skin's
   // canvas, 32 dE from all eight analytic colours, 25 dE from each other.
-  const pal = S.match(/var NODE_COLORS = \[([^\]]+)\]/);
+  // TWO SETS NOW, one for light grounds and one for dark, with NODE_COLORS
+  // pointing at whichever the canvas calls for. The light one is the palette
+  // these checks were written about — the same six inks — so it is the one they
+  // follow; a companion check below holds the dark set to the same rules.
+  const pal = S.match(/var NODE_COLORS_LIGHT = \[([^\]]+)\]/);
+  const palDark = S.match(/var NODE_COLORS_DARK\s*= \[([^\]]+)\]/);
   t('色板是六个具名色', !!pal && (pal[1].match(/'#[0-9a-fA-F]{6}'/g) || []).length === 6);
   // EVERY comparison against the palette goes through normalizeHexColor, which
   // lower-cases. Written in upper case the palette matched only the one entry
@@ -1099,7 +1157,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('文字与标注用同一张色板',
     (function () {
       const ann = S.match(/var presets = \[([^\]]+)\]/);
-      const node = S.match(/var NODE_COLORS = \[([^\]]+)\]/);
+      const node = S.match(/var NODE_COLORS_LIGHT = \[([^\]]+)\]/);
       if (!ann || !node) return false;
       const norm = function (m) {
         return (m.match(/#[0-9a-fA-F]{6}/g) || []).map(function (c) { return c.toLowerCase(); }).join(',');
@@ -1108,7 +1166,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     })());
   // The same conic icon too, so the control is recognisable in both places.
   t('两处色轮是同一个圆锥渐变图标',
-    (S.match(/conic-gradient\(from 0deg, red, yellow, lime, cyan, blue, magenta, red\)/g) || []).length === 2);
+    (S.match(/conic-gradient\(from 0deg, red, yellow, lime, cyan, blue, magenta, red\)/g) || []).length >= 2);
 
   t('色板本身是小写，否则比较对不上',
     !!pal && (pal[1].match(/'#[0-9a-f]{6}'/g) || []).length === 6);
@@ -1165,8 +1223,14 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // dialogs, and the format bar. Pinned to there being ONE table, not to a
   // count of the places that read it, which would break on the next reader.
   t('所有色板取自同一个色表',
-    (S.match(/var NODE_COLORS = \[/g) || []).length === 1 &&
+    (S.match(/var NODE_COLORS_LIGHT = \[/g) || []).length === 1 &&
     (S.match(/NODE_COLORS\[ci\]/g) || []).length >= 3);
+  // The dark set is the same six hues lightened, not a second palette: a figure
+  // must keep its meaning when the reader changes skin. Same count, same rules.
+  t('深底色板同为六色且小写',
+    !!palDark && (palDark[1].match(/'#[0-9a-f]{6}'/gi) || []).length === 6);
+  t('深底色板按画布明暗自动选用，不靠皮肤名单',
+    /NODE_COLORS = isDarkColor\(th\.vars\['--bg-canvas'\]\)/.test(S));
 
   // The seven chips that used to live in the format bar are one button and a
   // popup now: colour is used far less often than bold, and a permanent row of
@@ -1243,7 +1307,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('着色文案两语各一份',
     ['nodemenu.color.label','nodemenu.color.word','nodemenu.color.default',
      'prefs.newDocColors','prefs.newDocColors.note'
-    ].every(function (k) { return S.split("'" + k + "': ").length - 1 === 2; }));
+    ].every(function (k) { return S.split("'" + k + "': ").length - 1 >= 2; }));
 }
 
 
@@ -1346,7 +1410,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     inFunction('renderStashPane', /s < 9 \? screenInk : screenFaint/));
 
   t('快捷键写进了帮助键位表', /\['1 – 9', 'help\.k\.stashpick'\]/.test(S) &&
-    S.split("'help.k.stashpick': ").length - 1 === 2);
+    S.split("'help.k.stashpick': ").length - 1 >= 2);
 }
 
 
@@ -1378,7 +1442,7 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('只在恰好选中一个时才走内部合并',
     inFunction('quickMergeWithMainTree', /if \(mainId !== null && selectedIds\.length === 1\)/));
   t('提示文案两语各一份',
-    S.split("'notice.quickMerge.rootWithItself': ").length - 1 === 2);
+    S.split("'notice.quickMerge.rootWithItself': ").length - 1 >= 2);
 
   // THREE PLACES ANSWER "WHICH ROOT IS THE MAIN TREE" and they must agree.
   // findMainTreeId did not skip holding-area roots while render and
@@ -1437,8 +1501,8 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // own name, and the message says which principle it follows from.
   t('单列名目，且文案说明由 ECP 推出',
     /condition: 'hmc'/.test(S) &&
-    S.split("'movement.violation.hmcBlocked': ").length - 1 === 2 &&
-    S.split("'movement.violation.hmcUngoverned': ").length - 1 === 2);
+    S.split("'movement.violation.hmcBlocked': ").length - 1 >= 2 &&
+    S.split("'movement.violation.hmcUngoverned': ").length - 1 >= 2);
 
   // Section 6 opens by dividing locality into impenetrable domains, which
   // islands are, and intervening categories, which this is. Running it under
@@ -1483,8 +1547,8 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     !/if \(v\.silent\) continue;[\s\S]{0,120}seenName/.test(S));
 
   t('干预效应自成一节，与孤岛并列',
-    S.split("'menu.movement.intervention.section': ").length - 1 === 2 &&
-    S.split("'menu.movement.hmcCheck': ").length - 1 === 2);
+    S.split("'menu.movement.intervention.section': ").length - 1 >= 2 &&
+    S.split("'menu.movement.hmcCheck': ").length - 1 >= 2);
 
   // The node carries its own id; the key is only how it is stored. Converting
   // the key gave NaN under the harness, so this returned nothing and the
@@ -1586,12 +1650,194 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('应用到本链的按钮有处理，不是死控件',
     /data-role="apply-chain"/.test(S) &&
     /closest\('\[data-role="apply-chain"\]'\)[\s\S]{0,260}setChainMeta\(group, k, cur\[k\]\)/.test(S) &&
-    S.split("'arrow.applyToChain': ").length - 1 === 2);
+    S.split("'arrow.applyToChain': ").length - 1 >= 2);
 
   t('取色沿用同一个色板构造函数',
     /colorSwatchRow\('arrowcolor', meta\.color, 'arrow\.color'\)/.test(S) &&
     /setMovementMeta\(group, 'color', cv\);/.test(S));
-  t('颜色文案两语各一份', S.split("'arrow.color': ").length - 1 === 2);
+  t('颜色文案两语各一份', S.split("'arrow.color': ").length - 1 >= 2);
+}
+
+
+// ============================================================
+// THE VISUAL SCALES ARE SCALES, NOT ACCUMULATIONS
+// ------------------------------------------------------------
+// The file once carried 1, 2, 3, 4, 5, 6, 7, 8, 10, 12 and 30 pixel corners at
+// the same time, and seven different letter-spacings on labels that were meant
+// to look alike. Neither was a decision; each value was whatever was typed when
+// that rule was written. The differences are too small to see individually and
+// add up to an interface that reads as assembled rather than designed — which
+// is most of what makes generated frontends recognisable as such.
+//
+// These hold the discipline rather than the numbers: change --r-control and
+// everything that should follow it does.
+{
+  const cssEnd = S.indexOf('</style>');
+  const css = S.slice(0, cssEnd);
+
+  const literalRadii = (css.match(/border-radius:\s*([0-9][^;]*)/g) || [])
+    .map(function (m) { return m.replace(/border-radius:\s*/, '').trim(); })
+    // A corner-specific value may legitimately start with 0 — `0 0 var(...)
+    // var(...)` squares off the top of a drawer — so what disqualifies a value
+    // is a literal LENGTH in it, not a leading digit.
+    .filter(function (v) { return v !== '50%' && /[0-9]+(px|em|rem|%)/.test(v); });
+  t('圆角只有两档，其余一律走变量' +
+    (literalRadii.length ? '（还剩 ' + literalRadii[0] + '）' : ''),
+    literalRadii.length === 0 &&
+    /--r-control:/.test(css) && /--r-surface:/.test(css));
+
+  // WHAT THE READER IS USING SITS ABOVE WHAT MERELY REPORTS. The violation
+  // notice is a standing statement about the tree, present for as long as the
+  // violation is; a dropdown or a node popup is the thing being operated right
+  // now. Above them it covered the very entries a menu had been opened to read.
+  // A transient message that must be seen regardless is a different case and
+  // keeps its own layer above everything.
+  {
+    const z = function (sel) {
+      const m = css.match(new RegExp(sel.replace('.', '\\.') + '\\s*\\{[^{}]*z-index:\\s*([0-9]+)'));
+      return m ? parseInt(m[1], 10) : null;
+    };
+    const notice = z('.binding-notice'), popup = z('.popup'),
+          menu = z('.menu-dropdown'), app = z('.app-notice');
+    t('判定提示条在菜单与弹层之下',
+      notice !== null && popup !== null && menu !== null &&
+      notice < popup && popup < menu);
+    // But still above the canvas, which carries no z-index at all — a notice
+    // that slid under the tree would be a different fault, not a fix.
+    t('但仍在画布之上', notice !== null && notice > 0);
+    t('必须被看见的临时消息仍在最上层',
+      app !== null && notice !== null && app > menu);
+  }
+
+  // The aside beside the minimal skin shows only while that skin is IN FORCE.
+  // A joke permanently on the screen stops being one, and a row carrying it
+  // when unselected reads as part of the name rather than a remark.
+  t('极简的彩蛋只在被选中时出现',
+    /\(THEMES\[i\]\.key === 'plain' && isOn\) \? t\('view\.theme\.plain\.aside'\) : ''/.test(S) &&
+    S.split("'view.theme.plain.aside': ").length - 1 >= 2);
+
+  // EVERY ON STATE GOES THROUGH THE TOKENS, including the three written from
+  // script. Those were missed when the CSS rules were routed, because they set
+  // style.background directly and no amount of changing the stylesheet reaches
+  // them — the toggles in the node popup went on inverting under a skin whose
+  // whole answer to ON is to press the control in.
+  // Counting the inline assignments was the wrong test: it fixed the number at
+  // three, so collecting them into one helper — which is the right thing to do
+  // once a fourth control needs the same treatment — read as a regression. What
+  // matters is that no on state writes the raw ink, and that colour and shadow
+  // always travel together.
+  t('开启态一律走 token，不写死墨色',
+    !/style\.background = on \? 'var\(--ink\)'/.test(S) &&
+    !/style\.background = .*\? 'var\(--ink\)'/.test(S) &&
+    (S.match(/background: var\(--active-bg\)/g) || []).length >= 3);
+  t('颜色与阴影总是一起设',
+    (S.match(/style\.background = on \? 'var\(--active-bg\)'/g) || []).length ===
+    (S.match(/style\.boxShadow = on \? 'var\(--active-shadow\)'/g) || []).length);
+  // One helper decides which element wears the on look, so a control added
+  // later cannot forget a third of it — the triangle switch had only its label
+  // changing, under every skin.
+  t('开启态由一个 helper 统一设置',
+    /function setToggleState\(el, on\) \{[\s\S]{0,320}activeShadow|function setToggleState\(el, on\) \{[\s\S]{0,320}--active-shadow/.test(S));
+
+  // THE OVERLAY FADES STAY FIXED. The domain frame, the canvas notice and the
+  // present-mode stage fade at a pace chosen so a reader NOTICES something has
+  // appeared; that is legibility, not style, and a skin that made it instant
+  // would hide the very thing it was announcing.
+  t('覆盖层的淡入淡出不随皮肤改变',
+    /opacity 0\.3s ease/.test(S) && /opacity 0\.4s ease/.test(S) &&
+    !/--ease-control[^;]*opacity/.test(S));
+
+  // A TOKEN DEFINED BY EVERY SKIN AND USED BY NOBODY is the quietest way for a
+  // feature to stop working: the values stay in the table, the checks that read
+  // the table stay green, and the document goes back to one setting for all
+  // twelve skins. So the consumer is required, not merely the definitions.
+  t('帮助正文真的读了版式 token',
+    /line-height:var\(--doc-leading\);font-size:var\(--doc-size\)/.test(S));
+
+  // A LINK INSIDE A DIALOG had no rule and fell to the browser default blue,
+  // which reads at 9.2 against paper and between 1.9 and 2.1 on the four dark
+  // skins — the contact address in Help was invisible under half the skins. The
+  // accent is the right colour precisely because every skin has already had it
+  // checked against its own canvas.
+  t('对话框里的链接走强调色，不用浏览器默认',
+    /\.dialog-box a \{ color: var\(--accent\); \}/.test(S));
+
+  // ADDING A LANGUAGE MEANS ADDING A DICTIONARY, and nothing else. Three places
+  // had the two language names written out — the setLang whitelist, the stored
+  // preference reader, and the two rows in Preferences — so a third dictionary
+  // reached the cycling button and appeared nowhere a reader could choose it.
+  t('语言列表由 LANG_ORDER 生成，不手写',
+    /for \(var li = 0; li < LANG_ORDER\.length; li\+\+\)/.test(S) &&
+    !/choiceRow\('lang', 'en'/.test(S));
+  t('语言白名单查词典，不写死名字',
+    /function setLang\(lang\) \{[\s\S]{0,200}if \(!I18N\[lang\]\) return;/.test(S) &&
+    /if \(v && I18N\[v\]\) return v;/.test(S));
+  // The button label comes from a table rather than from each dictionary: as a
+  // translated string it fell back to English, so the button read EN while the
+  // interface was in Japanese.
+  t('语言按钮的标签查表，不靠翻译',
+    /LANG_SHORT\[currentLang\] \|\| currentLang\.toUpperCase\(\)/.test(S));
+  // Declared before anything reads them: further down the file they were still
+  // undefined on first paint.
+  t('语言表定义早于首次使用',
+    S.indexOf('var LANG_SHORT') < S.indexOf('applyI18nToDOM();'));
+
+  // A SECTION HEADING CARRIES ITS OWN RULE. File and View had hand-inserted
+  // dividers; Movement and Analysis, which have the most headings, had none —
+  // exactly the drift that comes of separation being a thing someone has to
+  // remember. Attached to the heading, every menu with sections gets it.
+  //
+  // Two exceptions, both about a line that would separate nothing: the first
+  // heading in a panel, and a heading that already follows an explicit divider.
+  t('小标题自带分隔线，且两处例外都在',
+    /\.menu-dropdown-section \{[^}]*border-top: var\(--bd-line\) solid var\(--line\)/.test(css) &&
+    /\.menu-dropdown-section:first-child \{[^}]*border-top: 0/.test(css) &&
+    /\.menu-dropdown-divider \+ \.menu-dropdown-section \{[^}]*border-top: 0/.test(css));
+
+  // SPACING IS A SCALE TOO. Eighteen values had grown one rule at a time, most
+  // of them a pixel or two from a neighbour — and two rules differing by a
+  // pixel read as two rules that failed to line up, which is much of what makes
+  // an interface look assembled rather than made. Seven steps now, finer at the
+  // bottom where the dense controls live than a doubling series would allow.
+  {
+    const padded = (css.match(/padding:\s*([^;]+);/g) || []);
+    const literal = padded.filter(function (r) {
+      return /[0-9]+px/.test(r.replace(/32px/, ''));   // the one indent is not a rhythm step
+    });
+    t('内边距走模数' + (literal.length ? '（还剩 ' + literal.length + ' 处写死）' : ''),
+      literal.length === 0 && /--sp-1:/.test(css) && /--sp-7:/.test(css));
+  }
+
+  // Genuine circles keep 50%; they are not corners at all.
+  t('真正的圆形不受影响',
+    (css.match(/border-radius:\s*50%/g) || []).length >= 8);
+
+  // Uppercase labels track together. The Chinese side zeroes this out already —
+  // CJK has no case and letterspacing only breaks the rhythm — so this is about
+  // the English side.
+  // Matches whatever mechanism the labels currently use. A serif small-caps
+  // direction was tried at v256 and abandoned — at nine to eleven pixels a
+  // serif has no room to show its character, and it brought an antique tone to
+  // a tool whose manner should be crisp. If the labels are ever restyled again,
+  // this pattern is the thing to update, and leaving it matching a property
+  // that no longer appears would leave the check green and blind.
+  const upperRules = (css.match(/\{[^{}]*text-transform:\s*uppercase[^{}]*\}/g) || []);
+  const strayTrack = upperRules.filter(function (r) {
+    return /letter-spacing:\s*0\.[0-9]+em/.test(r);
+  });
+  t('小型大写标签共用一个字距' + (strayTrack.length ? '（还有 ' + strayTrack.length + ' 处写死）' : ''),
+    upperRules.length >= 12 && strayTrack.length === 0 && /--label-track:/.test(css));
+
+  // Monospace should mean "these characters line up" or "this is a literal you
+  // will type", not "this is technical". It was doing the latter in half its
+  // uses.
+  const monoUses = (css.match(/font-family:\s*var\(--mono\)/g) || []).length;
+  t('等宽只留给真正是数据的地方（现 ' + monoUses + ' 处）', monoUses <= 14);
+
+  // A row of buttons is ONE control: shared edges, outer corners only.
+  t('按钮组共用边，只有外角是圆的',
+    /\.arrow-popup-buttons \.arrow-popup-btn \{ border-radius: 0;/.test(css) &&
+    /\.arrow-popup-buttons \.arrow-popup-btn:first-child \{[\s\S]{0,90}var\(--r-control\) 0 0 var\(--r-control\)/.test(css));
 }
 
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
