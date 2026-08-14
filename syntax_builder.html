@@ -161,6 +161,9 @@
 
   --ui-display: var(--ui-sans);
   --fs-display: 15px;
+  /* The violation notice, set by the reader from the View menu. Every size
+     inside that panel is in em, so this one moves all of them. */
+  --fs-notice: 13px;
 
   --sp-1: 2px;    /* hairline padding inside the smallest chips */
   --sp-2: 4px;    /* tight control padding, vertical */
@@ -1414,7 +1417,13 @@
   .binding-notice {
     position: absolute;
     top: 14px;   /* left / transform set by layoutOverlay */
-    font-size: 11.5px;
+    /* ONE NUMBER SETS THE WHOLE PANEL. Sizes inside are given in em so they
+       follow it: a reader who cannot make out the subscript on a trace turns
+       one dial rather than finding that the node got bigger and the island
+       label did not. Default raised from 11.5px, which was legible for the
+       words and not for the subscripts, and those are what a reader is
+       matching against the tree. */
+    font-size: var(--fs-notice, 13px);
     line-height: 1.45;
     color: var(--err-ink);
     /* THE WHOLE PANEL IS THE HANDLE. It began taking no pointer events at all,
@@ -1459,8 +1468,8 @@
   .binding-notice.is-dragging { box-shadow: var(--shadow-float); }
   .binding-notice.is-dragging { cursor: grabbing; }
   .binding-notice-mark {
-    width: 13px;
-    height: 13px;
+    width: 1.05em;
+    height: 1.05em;
     flex: none;
     align-self: center;
   }
@@ -1477,7 +1486,7 @@
      carries the name from here to the tree without re-reading it. */
   .binding-notice-node {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 0.94em;
     color: var(--err-ink);
     border: var(--bd-hair) solid var(--err-line);
     border-radius: var(--r-chip, 4px);
@@ -2434,7 +2443,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v267a (2026-08-13) — THE SAME ISLAND WAS NAMED TWICE. A wh-phrase extracted from a relative clause produced two rows both reading `complex NP, relative clause` and nothing else, one against the moved phrase and one against its trace. WHICH IS TWO CHECKS DESCRIBING ONE EXTRACTION. Subjacency reports at the landing site and the CED reports at the trace, and here they had found the same island by different routes. That is worth two rows while both principles are named — the reader learns which constraint each position falls foul of — and it is the same sentence twice once the principles are switched off, which is how it was being read when reported. THE IDENTITY OF A ROW IS WHAT IT SAYS, not where it is reported from. Two findings that name the same island and the same principle are one problem, and the positions merge into a single row rather than the later one being dropped: both are places a reader may want to look. With the principles listed the tree that prompted this still shows three rows, one per constraint; with them off it shows one, naming both positions. A NODE IS NOT AN IDENTIFIER OF A PROBLEM, and the earlier rule had made it one — it compared node, island and principle and treated a difference in any of the three as a different problem. That let a position distinguish two rows saying nothing else. The same tree with two DIFFERENT islands on one node still gives two rows, which is the case that rule was written for and which the new one keeps.');
+  console.log('[Syntax Builder] build v268 (2026-08-13) — THE SUBSCRIPTS WERE TOO SMALL TO READ. A trace in the notice is written with a Unicode subscript character, small by construction, and at a base of 11.5px a reader could not tell one index from another — which is the one thing this panel exists to let them do, since its whole job is to send someone to a position in the tree. The base is 13px now, and there is a slider in the View menu from 10 to 22. EVERY SIZE INSIDE THE PANEL IS IN em. It had three hard-coded pixel sizes, one for the text, one for the node and one for the mark, and a dial that moved only the first would have made the node grow while its island label stayed put — worse than the problem it fixed. One number sets the panel and the rest follow. A check requires it: no rule under the notice may pin itself to a pixel and sit out the change. THE VARIABLE IS CALLED --fs-notice AND NOT --notice-size, which matters more than it sounds. The gate that checks every custom property is defined in all twelve skins carries an exception list for the things that are not colors, and its own comment records that the list had been extended four separate times, each after a red gate, and that this is a sign the rule was written against the members rather than against the category. --fs is the prefix that category already uses for a type size. Naming it correctly meant the exception list did not need a fifth entry. A SLIDER THAT NOTHING LISTENS TO IS THE SAME FAULT AS A VALUE NOBODY READS, so the check requires the name to appear twice — once on the row in the menu, once in the selector that finds it. Written the obvious way, matching the name once, it stayed green when the row was removed, because the selector still mentioned it. Found by breaking it.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -2773,6 +2782,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'tree.projection.xbarNvp': 'X-bar, no vacuous projections',
       'tree.collapse': 'Collapsed triangles',
       'tree.collapse.hideSilent': 'Hide silent elements (∅, Op, traces)',
+      'view.noticeSize': 'Violation notice',
+      'view.noticeSize.label': 'Text size',
       'view.spacing': 'Tree spacing',
       'view.spacing.vertical': 'Vertical',
       'view.spacing.horizontal': 'Horizontal',
@@ -3263,6 +3274,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'tree.projection.xbarNvp': 'X-bar（不生成空投射）',
       'tree.collapse': '折叠三角形',
       'tree.collapse.hideSilent': '隐藏空成分（∅、Op、语迹）',
+      'view.noticeSize': '判定提示条',
+      'view.noticeSize.label': '文字大小',
       'view.spacing': '树间距',
       'view.spacing.vertical': '纵向',
       'view.spacing.horizontal': '横向',
@@ -4007,6 +4020,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'view.lineStyle.solid': 'Continua',
       'view.lineWidth': 'Grosor de línea',
       'view.presentAnim': 'Animar los movimientos en el modo presentación',
+      'view.noticeSize': 'Aviso de infracción',
+      'view.noticeSize.label': 'Tamaño del texto',
       'view.spacing': 'Espaciado del árbol',
       'view.spacing.breathing': 'Espaciado entre subárboles',
       'view.spacing.compact': 'Ángulo de las ramas',
@@ -4494,6 +4509,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'view.lineStyle.solid': '実線',
       'view.lineWidth': '線の太さ',
       'view.presentAnim': '提示モードで移動をアニメーション表示',
+      'view.noticeSize': '違反の通知',
+      'view.noticeSize.label': '文字サイズ',
       'view.spacing': '樹形図の間隔',
       'view.spacing.breathing': '部分木の間隔',
       'view.spacing.compact': '枝の角度',
@@ -5393,7 +5410,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v267a';
+  var BUILD_VERSION = 'v268';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -6248,7 +6265,8 @@ document.addEventListener('DOMContentLoaded', function() {
     { key: 'merge.syntaxtree.ccommandShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display',  reset: 'menu' },
-    { key: 'merge.syntaxtree.noticePos.v1',           kind: 'display',  reset: 'appearance' }
+    { key: 'merge.syntaxtree.noticePos.v1',           kind: 'display',  reset: 'appearance' },
+    { key: 'merge.syntaxtree.noticeSize.v1',          kind: 'display',  reset: 'appearance' }
   ];
 
   function storageKeysOfKind(kind) {
@@ -9661,6 +9679,34 @@ document.addEventListener('DOMContentLoaded', function() {
   // the canvas area, not the page, so a resized window does not strand it, and
   // they are clamped on every layout so it can never be dragged out of reach.
   var NOTICE_POS_KEY = 'merge.syntaxtree.noticePos.v1';
+  // ONE DIAL FOR THE WHOLE PANEL. The subscript on a trace is a Unicode
+  // subscript character — small by construction, and at the old base size small
+  // enough that a reader could not tell one index from another, which is the
+  // one thing the notice is there to let them do. Every size inside is in em,
+  // so this number moves all of them together.
+  var NOTICE_SIZE_KEY = 'merge.syntaxtree.noticeSize.v1';
+  var NOTICE_SIZE_MIN = 10, NOTICE_SIZE_MAX = 22, NOTICE_SIZE_DEFAULT = 13;
+  var noticeSize = NOTICE_SIZE_DEFAULT;
+  function loadNoticeSize() {
+    try {
+      var v = parseFloat(localStorage.getItem(NOTICE_SIZE_KEY));
+      if (v >= NOTICE_SIZE_MIN && v <= NOTICE_SIZE_MAX) noticeSize = v;
+    } catch (e) {}
+    applyNoticeSize();
+  }
+  function applyNoticeSize() {
+    document.documentElement.style.setProperty('--fs-notice', noticeSize + 'px');
+  }
+  function setNoticeSize(v) {
+    noticeSize = Math.min(Math.max(v, NOTICE_SIZE_MIN), NOTICE_SIZE_MAX);
+    applyNoticeSize();
+    try { localStorage.setItem(NOTICE_SIZE_KEY, String(noticeSize)); } catch (e) {}
+    // The panel changed size, so a position stored against its old size may now
+    // put an edge off the canvas.
+    var el = document.querySelector('.binding-notice');
+    if (el) layoutOverlay(el);
+  }
+  loadNoticeSize();
   var noticePos = null;                    // {dx, dy} from the canvas top-left
   function loadNoticePos() {
     try {
@@ -22452,6 +22498,14 @@ document.addEventListener('DOMContentLoaded', function() {
           'value="' + arrowDefaults.lineWidth + '" data-slider="line-width" />' +
       '</div>' +
       '<div class="menu-dropdown-divider"></div>' +
+      '<div class="menu-dropdown-section">' + t('view.noticeSize') + '</div>' +
+      '<div class="menu-dropdown-spacing-row">' +
+        '<span class="menu-dropdown-spacing-label">' + t('view.noticeSize.label') + '</span>' +
+        '<input type="range" class="menu-dropdown-slider" min="' + NOTICE_SIZE_MIN + '" max="' + NOTICE_SIZE_MAX + '" step="0.5" ' +
+          'value="' + noticeSize + '" data-slider="notice-size" />' +
+        '<span class="menu-dropdown-spacing-value" data-spacing-value="notice-size">' + noticeSize + 'px</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-section">' + t('view.spacing') + '</div>' +
       '<div class="menu-dropdown-spacing-row">' +
         '<span class="menu-dropdown-spacing-label">' + t('view.spacing.vertical') + '</span>' +
@@ -22504,6 +22558,19 @@ document.addEventListener('DOMContentLoaded', function() {
       });
       slider.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });
       slider.addEventListener('click', function(ev) { ev.stopPropagation(); });
+    }
+
+    var noticeSlider = dropdown.querySelector('[data-slider="notice-size"]');
+    var noticeValueEl = dropdown.querySelector('[data-spacing-value="notice-size"]');
+    if (noticeSlider) {
+      noticeSlider.addEventListener('input', function(ev) {
+        ev.stopPropagation();
+        var v = parseFloat(noticeSlider.value);
+        if (noticeValueEl) noticeValueEl.textContent = v + 'px';
+        setNoticeSize(v);
+      });
+      noticeSlider.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });
+      noticeSlider.addEventListener('click', function(ev) { ev.stopPropagation(); });
     }
 
     // Tree spacing sliders (level-gap = vertical, sibling-gap = horizontal)

@@ -2105,6 +2105,28 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
       }
       return used.length > 0;
     })());
+    // ONE DIAL FOR THE WHOLE PANEL. The subscript on a trace is a Unicode
+    // subscript character, small by construction, and at the old base size a
+    // reader could not tell one index from another — which is the one thing the
+    // notice exists to let them do. Every size inside is in em so they move
+    // together; a node that grew while its island label did not would be worse
+    // than the problem.
+    t('提示条字号由一个变量统辖，内部尺寸用 em',
+      /\.binding-notice \{[^}]*font-size: var\(--fs-notice, 13px\)/.test(css) &&
+      /\.binding-notice-node \{[^}]*font-size: [0-9.]+em/.test(css) &&
+      /\.binding-notice-mark \{[^}]*width: [0-9.]+em/.test(css) &&
+      // nothing inside may pin itself to a pixel and sit out the change
+      !/\.binding-notice[a-z-]* \{[^}]*font-size: [0-9.]+px/.test(css));
+    t('View 菜单有调整提示条字号的滑杆，且会夹取与保存',
+      // Twice: the row in the menu and the selector that finds it. Changing one
+      // and not the other leaves a slider nothing listens to, or a listener with
+      // no slider — and matching the name once is satisfied by either half.
+      (S.match(/data-slider="notice-size"/g) || []).length === 2 &&
+      /setNoticeSize\(v\)/.test(S) &&
+      inFunction('setNoticeSize', /Math\.min\(Math\.max\(v, NOTICE_SIZE_MIN\), NOTICE_SIZE_MAX\)/) &&
+      inFunction('setNoticeSize', /localStorage\.setItem\(NOTICE_SIZE_KEY/) &&
+      // resizing changes the panel, so a stored position may need clamping again
+      inFunction('setNoticeSize', /layoutOverlay\(el\)/));
     // EVERY FIXED CORNER IS SOMEBODY'S TREE. The notice sat at the top center,
     // which is where a root is, and covered the node a reader had to click next.
     // Rather than choose another corner it is draggable and remembers where it
