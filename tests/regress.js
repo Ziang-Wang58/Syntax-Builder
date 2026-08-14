@@ -20,7 +20,7 @@ const NAMES = [
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'chainLandingKinds', 'depthOf', 'checkImproperMovement',
+  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'chainOrderCompare', 'chainLandingKinds', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
@@ -1055,6 +1055,24 @@ section('中心语移位限制：它由 ECP 推出，但单独报');
   const v2 = c2.hmc();
   eq('(39c) 画成复杂中心语时仍然违规', v2.length, 1);
   eq('(39c) 拦路者仍是 could，不是宿主 C', v2.length && c2.name(v2[0].blockerId), 'could');
+
+  // A HEAD THAT ADJOINS TO THE HEAD IMMEDIATELY ABOVE ITS OWN TRACE lands at the
+  // SAME STRUCTURAL DEPTH as that trace: inside the complex T, `was` is three
+  // nodes from the root, and its trace under V-bar is three nodes from the root.
+  // Chain order was decided by depth, so the comparator returned zero, the chain
+  // came out mover-first, and properGovernmentOf — which looks for the trace
+  // among all but the LAST member — did not find it and answered `not properly
+  // governed`. An ordinary passive was reported as breaking the HMC.
+  //
+  // Depth had itself replaced pixel height, rejected because two members at the
+  // same drawn height sort arbitrarily. It has the same defect and hides it
+  // better. What orders a chain is c-command, and asked that way there is
+  // nothing to tie.
+  const pas = load("TP[ DP:John{mg=1,copy} ; T'[ T{head}[ V:was{mg=2,copy} ; T: ] ; " +
+    "V'[ V:{mg=2,trace} ; VP[ V:believed ; TP[ DP:{mg=1,trace} ; T'[ T:to ; " +
+    "VP[ V:have ; VP[ V:been ; VP[ V:attacked ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ]");
+  eq('中心语移到紧邻上方的中心语：链序不受同深度影响', pas.hmc().length, 0);
+  eq('同一棵树的 ECP 也不误报', pas.ecp().length, 0);
 
   // V-to-v raising, which is what a vP shell needs and has no intervener.
   const vv = load("vP[ v'[ v{head}[ V:put{mg=6,copy} ; v:0 ] ; " +

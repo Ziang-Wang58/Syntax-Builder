@@ -50,10 +50,30 @@ t('管线复用那次结果，不重算', /var allIsland = subjViolations/.test(
 // second, so nothing appeared on screen and all nine gates passed. Both are
 // asserted separately now, by name, because "the code is somewhere in the file"
 // was exactly the evidence that misled.
+// A FUNCTION'S BODY, NOT A FIXED NUMBER OF CHARACTERS AFTER ITS NAME. This
+// took a window of 12000, and adding sixty lines near the top of
+// buildPresentInnerSVG pushed two targets past the end of it — both assertions
+// red, neither feature touched. That is §5.16 twice over, so the window is
+// gone: the body is sliced at its own closing brace, and how far into it a
+// thing sits stops mattering.
+//
+// The end is found the way check_richtext.js already finds it: these functions
+// are declared at two spaces of indent inside the one IIFE, so the brace that
+// closes one is the first "\n  }" after it. Nested functions close deeper and
+// are stepped over. Counting braces would be the general answer, but it would
+// have to skip strings, comments and regex literals to be right, and this file
+// has a settled shape that answers the question without any of that.
+function functionBody(name) {
+  const i = S.indexOf('  function ' + name + '(');
+  if (i < 0) return null;
+  const end = S.indexOf('\n  }', i);
+  if (end < 0) return null;
+  return S.slice(i, end + 4);
+}
 function inFunction(name, re) {
-  const i = S.indexOf('function ' + name + '(');
-  if (i < 0) return false;
-  return re.test(S.slice(i, i + 12000));
+  const body = functionBody(name);
+  if (body === null) return false;
+  return re.test(body);
 }
 // The variable holding the diagnostic colour was renamed to diag in v238, when
 // a reader-set colour became the base it overrides. What these three assertions
@@ -467,14 +487,25 @@ t('两条新名称中英各一份',
 // was repeated once per constraint.
 // The prefix matters: without it a reader saw `complex NP, relative clause`
 // and had no way to know the line was about an island at all.
-t('提示条以孤岛点题，按孤岛、原则、节点三段',
-  /'island\.notice': 'Island: \{island\} — violates \{principles\} — \{list\}'/.test(S));
-t('构型性约束没有原则可列时另有措辞', /'island\.notice\.noPrinciple'/.test(S));
+// THE ISLAND IS NAMED WHERE THE NODE IS. It used to head the notice, so a
+// reader with two islands and two principles had to work the pairing out from
+// the tree. Each row states its own island: a row is a whole problem — where,
+// which island, which principle.
+t('每行自带孤岛名，与节点同行',
+  /island: pk\.island,/.test(S) &&
+  /row\.appendChild\(chip\('binding-notice-island', rows\[i\]\.island\)\)/.test(S));
+// A configurational constraint states no principle — its name IS the island —
+// so that column stays empty rather than repeating the island beside itself.
+t('构型性约束不列原则，只留孤岛名',
+  /else if \(v\.condition === 'otherIsland'\) principle = '';/.test(S));
 // Counted over what is SHOWN rather than over everything collected: a silenced
 // violation contributes no item, so the unfiltered count introduced a list
 // shorter than the number in front of it.
-t('局部性以外仍用原来的列表',
-  /msg = shown\.length === 1\s*\n\s*\? t\('binding\.notice\.one'/.test(S));
+// THE NUMBER AND THE LIST MUST AGREE. Counting everything collected while
+// listing only some of it put a number in front of a shorter list. Counting the
+// rows states that property directly, whatever the rows turn out to be.
+t('计数与所列的行数一致',
+  /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
 // A LOCALITY VIOLATION MUST NAME ITS PRINCIPLE SOMEWHERE. The island summary
 // names them itself — `Island: wh-island — violates Subjacency — who` — so the
 // list beneath it carries bare node names rather than saying it twice. When
@@ -482,17 +513,34 @@ t('局部性以外仍用原来的列表',
 // outside an island at all, nothing else was left to name it: the notice read
 // `1 violation — t` while the legend beside it explained an ECP the notice
 // never mentioned. The list carries the tag in that case.
-t('没有孤岛摘要时，列表带上原则名',
-  /var useIslandSummary = /.test(S) &&
-  /if \(isLoc2 && useIslandSummary\) \{ if \(parts\.indexOf\(wk\) < 0\) parts\.push\(wk\); \}/.test(S));
-// One decision, consulted twice, rather than the same test written out again —
-// the wording and the list would otherwise be able to disagree about which
-// shape the notice is in.
-t('措辞与列表用同一个判断',
-  /if \(useIslandSummary\) \{/.test(S) &&
-  (S.match(/localityCount === violations\.length/g) || []).length === 1);
-t('孤岛名去重', /if \(v\.island && !seenName\[v\.island\]\)/.test(S));
-t('原则名去重，且静默的不算', /if \(!v\.silent && pr && !seenPrin\[pr\]\)/.test(S));
+// WHICH NODE BREAKS WHICH PRINCIPLE. Every violation carries its own
+// condition, and the heading used to gather them all — leaving the reader to
+// work out the pairing from the tree. Each row carries its own now, and the
+// heading drops the chip rather than saying it twice.
+t('每行带自己的原则，头部只报条数',
+  /tag: tagk/.test(S) &&
+  /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
+// THE ISLAND SUMMARY IS GONE. It existed to choose the wording of a one-line
+// message — lead with the island, or with a count — and there is no one-line
+// message to word. Every row names its own island, so nothing needs to decide
+// which shape the notice is in.
+t('不再有孤岛摘要那套判断',
+  !/useIslandSummary/.test(S) && !/localityCount/.test(S));
+// The island is named on the row that has it, so there is no separate list of
+// names to keep unique.
+t('孤岛名逐行给出，不另存名单',
+  /island: pk\.island,/.test(S) && !/seenName/.test(S));
+// A ROW IS A PROBLEM AND THE NODE IS ONLY WHERE IT IS REPORTED. Subjacency
+// reports at the landing site and the CED at the trace, which is one extraction
+// out of one island described twice — different rows while both principles are
+// listed, the same sentence twice once they are switched off. Identity is what
+// the row SAYS; the positions merge into it.
+t('说同一件事的行合并，位置并列',
+  /function mergeRow\(rows, r\)/.test(S) &&
+  /if \(rows\[i\]\.island !== r\.island \|\| rows\[i\]\.tag !== r\.tag\) continue;/.test(S) &&
+  /rows\[i\]\.nodes\.push\(r\.node\)/.test(S) &&
+  // and the renderer shows every one of them, not just the first
+  /for \(var q = 0; q < rows\[i\]\.nodes\.length; q\+\+\)/.test(S));
 // THE SUB-SWITCHES NEVER DECIDE WHETHER SOMETHING IS LOOKED FOR, only whether
 // it is listed. Twice now a sub-switch has crept into a condition that gates
 // the computation — first in the pipeline, then in the pre-render pass that
@@ -1562,20 +1610,29 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // it ask which principle to blame, and a reader who has only asked the first
   // question should still be told where the island is. Pinned to the loop over
   // `shown` this read as one rule and blocked that.
-  t('静默的违规不作为原因出现，也不计数',
-    inFunction('updateBindingNotice', /if \(!violations\[si\]\.silent\) shown\.push\(violations\[si\]\);/) &&
-    // the count and the plain list both run off `shown`
-    inFunction('updateBindingNotice', /shown\.length === 1/) &&
-    // and a tagged entry — the one that names the principle — is guarded
-    inFunction('updateBindingNotice', /else if \(!vk\.silent\) parts\.push/) &&
-    !inFunction('updateBindingNotice', /violations = \(violations \|\| \[\]\)\.filter/));
-  // The island half may draw on every violation, since position is not a reason.
-  t('孤岛摘要里的位置来自全部违规，不只是未静默的',
-    inFunction('updateBindingNotice', /var listFrom = useIslandSummary \? violations : shown;/));
-  t('但静默的违规仍然贡献孤岛名',
-    inFunction('updateBindingNotice', /if \(v\.island && !seenName\[v\.island\]\) \{/) &&
-    !/if \(v\.silent\) continue;[\s\S]{0,120}seenName/.test(S));
-
+  // A SILENCED VIOLATION STILL NAMES ITS ISLAND. The master switch asks whether
+  // islands are checked; the three under it ask which principle to blame. A
+  // reader who turned a principle off answered the second question, not the
+  // first, and still wants the island shown. Filtering silenced violations at
+  // the door removed exactly that, and it is the thing this notice is for.
+  t('静默的违规仍然给出孤岛名',
+    inFunction('updateBindingNotice', /for \(var k = 0; k < violations\.length; k\+\+\)/) &&
+    inFunction('updateBindingNotice', /var tagk = vk\.silent \? '' : pk\.principle;/) &&
+    // Iterating the full list is not enough on its own: a skip inside the loop
+    // would undo it and the check would stay green. The ONLY thing silencing may
+    // decide is whether the principle column is filled.
+    (function () {
+      var body = functionBody('updateBindingNotice') || '';
+      var uses = body.match(/\.silent/g) || [];
+      return uses.length === 1;
+    })());
+  // But a row must SAY something. With neither a principle nor an island left,
+  // a row is a node beside two empty columns — the unexplained line that made
+  // an earlier shape unreadable. It contributes nothing, and so is not counted:
+  // the number and the list stay in step because the number IS the list.
+  t('说不出东西的违规不占行、也不计数',
+    inFunction('updateBindingNotice', /if \(!pk\.island && !tagk\) continue;/) &&
+    /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
   t('干预效应自成一节，与孤岛并列',
     S.split("'menu.movement.intervention.section': ").length - 1 >= 2 &&
     S.split("'menu.movement.hmcCheck': ").length - 1 >= 2);
@@ -1915,6 +1972,176 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   // this pattern is the thing to update, and leaving it matching a property
   // that no longer appears would leave the check green and blind.
   const upperRules = (css.match(/\{[^{}]*text-transform:\s*uppercase[^{}]*\}/g) || []);
+  // A PHRASE AND ITS OWN CHILDREN IN TWO PLACES AT ONCE. Present mode grew a
+  // phrasal mover's subtree before the movement fired, which is right, but drew
+  // it at the LANDING while the mover itself stood at the base — `PP` at the
+  // foot of the tree with its `P` and `DP` up at the top and no branch between.
+  // It survived every gate because the half that was missing was a value that
+  // was computed and never read: the source held a base-state layout, a
+  // per-node offset table and a comment saying they were applied, and nothing
+  // anywhere consumed them. A gate reading the source saw a mechanism.
+  //
+  // Three things hold it now, and they are the three that were separately
+  // absent. The subtree is drawn inside the phantom, which is the layer the hop
+  // animation moves, so parent and children cannot come apart. The real nodes
+  // at the landing wait for the movement step. And the offsets are gone, so
+  // there is nothing left that looks like it does this and does not.
+  {
+    const present = functionBody('buildPresentInnerSVG');
+    t('演示里移位短语的子树画在会飞的那一层',
+      !!present && /traceRole === 'base'\)\s*\{[\s\S]{0,300}phantomSubtreeMarkup\(moverNode, n, n\.movementGroup/.test(present));
+    t('子树用基位置与落点的差做刚性平移',
+      !!present && /var dx = posNode\.x - moverNode\.x, dy = posNode\.y - moverNode\.y;/.test(present));
+    t('落点处的真实子树等移位那一步才出现',
+      !!present && /baseGrowGroupOf\[id\] && movementStepIndex\[baseGrowGroupOf\[id\]\]/.test(present));
+    // The two that v264j had to add. Both were wrong in the same direction:
+    // something appeared before the thing it hangs from.
+    t('落点子树交给动画，与短语同时落地',
+      !!present && /pendingGroup \? ' data-copy-group="'/.test(present) &&
+      /baseGrowGroupOf\[id\] && movementStepIndex\[baseGrowGroupOf\[id\]\]\)\s*\n\s*\? baseGrowGroupOf\[id\] : null\)/.test(present));
+    t('基位置上先长子节点、短语本身最后出现',
+      /order\.push\(\{ type: 'reveal', nodeId: bd\[bi\], baseGrow: bg \}\);[\s\S]{0,400}if \(!phrasalWrapperIds\[id\]\) \{\s*\n\s*order\.push\(\{ type: 'reveal', nodeId: id \}\);/.test(S));
+    t('没有算了又没人读的基态偏移量',
+      (S.match(/nodeOffset/g) || []).length === 0);
+    // The arrow aims below its target so the head clears the label. It took
+    // that depth from the FINAL layout, where a vacated position holds a small
+    // t — but in Present a position stays full-sized until its own chain
+    // moves, so the head landed inside a DP that had not left yet. Measured
+    // now, and measured at EVERY hop: the last one was previously given no
+    // clearance at all, and the last one is where a phrase lands.
+    t('箭头终点按此刻实际显示的高度算',
+      /function presentDisplayedHeight\(root\)/.test(S) &&
+      /function presentRestingHeightAt\(n\)/.test(S));
+    t('两个演示箭头调用点都用显示高度',
+      (S.match(/presentDisplayedHeight\(members\[members\.length - 1\]\)/g) || []).length === 2);
+    t('最后一跳也给净空',
+      !/endOv = isLast \? undefined/.test(S) && !/mode === 'over'\) \? getLeafTotalHeight/.test(S));
+    // The base is the one position where a phrase is drawn at full size in a
+    // slot the layout sized for a trace, so it is the position where covering
+    // was certain — and it was the one position excluded from the check.
+    t('基位置也算覆盖，且按整个短语算',
+      !!present && /traceRole === 'base'\)\s*\n\s*\? phantomCoveredIds\(moverNode, n\)/.test(present) &&
+      /function phantomCoveredIds\(moverNode, posNode\)/.test(present));
+    t('短语不把自己的子节点算成被覆盖',
+      !!present && /if \(own\[t\]\) continue;/.test(present));
+    // Dimming everything the finished phrase will eventually cover took nodes
+    // back several steps before anything was on top of them.
+    t('被覆盖的节点记下压住它的东西哪一步出现',
+      !!present && /out\.push\(\{ id: k, step: earliest\[k\] \}\)/.test(present));
+    t('压住它的东西出现之后才变灰',
+      /var onTopYet = presentState\.currentStep >= covered\[cv\]\.step;/.test(S) &&
+      /if \(mi === done && onTopYet\) cel\.classList\.add\('covered-by-mover'\);/.test(S));
+  }
+
+  // THE NOTICE IS BUILT AS PARTS, NOT AS A SENTENCE. Three kinds of information
+  // — what the island is, which principle it breaks, which node — used to be
+  // joined with em-dashes at one size and one weight, so finding the node meant
+  // reading the line. They are separate elements now, and more than one
+  // violation gets a row each instead of a longer line.
+  {
+    t('提示条按元素写，不拼 innerHTML',
+      inFunction('renderNoticeBody', /s\.textContent = text;/) &&
+      !inFunction('renderNoticeBody', /innerHTML/));
+    // A row earns its line by carrying a reason. Nodes with no principle beside
+    // them are a list of words, and stacking those put one word on each line
+    // under a heading holding everything else.
+    // Count, rule, one problem per line — the same shape however many there are,
+    // after two builds spent being clever about when to stack.
+    t('计数在上，横线隔开，每处违反各占一行',
+      inFunction('renderNoticeBody', /notice\.className = 'binding-notice' \+ \(rows\.length \? ' notice-stacked' : ' notice-inline'\)/) &&
+      inFunction('renderNoticeBody', /if \(!rows\.length\) return;/) &&
+      // Sliced at the rule's own closing brace. A window of 200 characters
+      // reached past it to the next rule's border-top and passed with the line
+      // deleted, which is §5.16 in a CSS check.
+      /\.binding-notice-rows \{[^}]*border-top:/.test(css));
+    // A DRAWN MARK, NOT A GLYPH AND NOT A FONT. U+26A0 renders as a color emoji
+    // on most platforms, unstyleable by any skin; an icon font is a dependency
+    // this single file does not have. An inline SVG stroked in currentColor
+    // takes the skin's ink like the text beside it.
+    t('警示记号是内联 SVG，随皮肤墨色',
+      inFunction('renderNoticeBody', /createElementNS\(NS, 'svg'\)/) &&
+      inFunction('renderNoticeBody', /stroke., .currentColor./) &&
+      !inFunction('renderNoticeBody', /mark\.textContent/));
+    // U+26A0 renders as a colour emoji on most platforms — unstyleable by any
+    // skin, and wrong in a tool of this kind.
+    t('提示条里不出现 emoji 码位',
+      !/binding-notice[\s\S]{0,4000}\\u26A0/.test(S));
+    // Suspended checks are not a violation: the program cannot judge yet, and a
+    // mark there would assert a fault it has not found.
+    t('未标注成分的提示不挂违反记号',
+      /renderNoticeBody\(pnotice, pmsg, \[\], false\)/.test(S) &&
+      /renderNoticeBody\(notice, headText, rows, true\)/.test(S));
+    // Every colour is the skin's; the contrast gate recomputes them per skin.
+    // A FLOOR AS WELL AS A CEILING. Shrink-to-fit sized the box to its longest
+    // row, so a short report came out a stub barely wider than the two words in
+    // it. Capped at the viewport as well, or the floor pushes it off a narrow
+    // canvas — a min-width without that cap is the fix that breaks small screens.
+    t('提示条有最小宽度，且不超出画布',
+      /\.binding-notice \{[^}]*min-width: min\([0-9]+px, 100%\)/.test(css) &&
+      /\.binding-notice \{[^}]*max-width:/.test(css));
+    // TWO FILLED CHIPS ON CONSECUTIVE ROWS MEET EDGE TO EDGE. A chip is nearly
+    // as tall as its line box, so the line spacing that separates text rows does
+    // not separate these — they read as one shape. The rows need a gap of their
+    // own, and it belongs between them rather than inside them, or the rule
+    // above the list moves with it.
+    t('带底色的行之间有间距',
+      /\.binding-notice-rows \{[^}]*flex-direction: column/.test(css) &&
+      /\.binding-notice-rows \{[^}]*gap: var\(--sp-[0-9]\)/.test(css));
+    // OUTLINED, NOT FILLED. --err-line is the panel border color at forty
+    // percent; as a fill it is a solid mid-red block on a pale panel, which
+    // stands out by being heavier than everything near it rather than by being
+    // legible. The outline uses the color the panel border and the divider
+    // already use, so the chip belongs to the same drawing.
+    t('节点 chip 用描边，不用填色',
+      /\.binding-notice-node \{[^}]*border: var\(--bd-hair\) solid var\(--err-line\)/.test(css) &&
+      !/\.binding-notice-node \{[^}]*background:/.test(css));
+    // Every class in the stylesheet is created by the renderer. A rule for a
+    // class nothing builds is dead weight that reads like a live style.
+    t('提示条没有无人创建的样式类', (function () {
+      var used = css.match(/\.binding-notice-[a-z]+/g) || [];
+      for (var i = 0; i < used.length; i++) {
+        var cls = used[i].slice(1);
+        if (S.indexOf('' + '\'' + cls + '\'') < 0) return false;
+      }
+      return used.length > 0;
+    })());
+    // EVERY FIXED CORNER IS SOMEBODY'S TREE. The notice sat at the top center,
+    // which is where a root is, and covered the node a reader had to click next.
+    // Rather than choose another corner it is draggable and remembers where it
+    // was left.
+    t('提示条可拖动，且松手时保存位置',
+      /var NOTICE_POS_KEY = 'merge\.syntaxtree\.noticePos\.v1';/.test(S) &&
+      inFunction('makeNoticeDraggable', /addEventListener\('mousedown'/) &&
+      // In the mouseup handler specifically, sliced at its own closing brace.
+      // saveNoticePos also appears in the reset, so merely finding the name
+      // proved nothing — deleting the call that ends a drag left this green.
+      (function () {
+        var i = S.indexOf('function up() {');
+        if (i < 0) return false;
+        var end = S.indexOf('\n      }', i);
+        return end > i && S.slice(i, end).indexOf('saveNoticePos();') > -1;
+      })());
+    // THE WHOLE PANEL IS THE HANDLE. It took no pointer events at first, so a
+    // click passed through to the tree — right while the panel could not be
+    // moved and might be sitting over the node you needed. Then the heading
+    // alone became the handle, which on a panel this small leaves half of it
+    // unresponsive to the drag a reader tries first. The panel is movable now,
+    // so a reader who finds it over a node moves it rather than clicking past
+    // it, and the whole surface answers to a grab.
+    t('整块提示条都能抓，光标一致',
+      /\.binding-notice \{[^}]*pointer-events: auto/.test(css) &&
+      /\.binding-notice \{[^}]*cursor: grab/.test(css) &&
+      !/\.binding-notice-head \{[^}]*pointer-events/.test(css) &&
+      inFunction('makeNoticeDraggable', /notice\.addEventListener\('mousedown'/));
+    // Dragged past the edge it would otherwise be unreachable, with no way back
+    // but the storage key.
+    t('拖出画布会被夹回，且双击可复位',
+      inFunction('layoutOverlay', /Math\.min\(Math\.max\(noticePos\.dx, 0\), maxX\)/) &&
+      inFunction('makeNoticeDraggable', /addEventListener\('dblclick'/));
+    t('提示条的颜色全部走皮肤变量',
+      !/\.binding-notice[\s\S]{0,1400}(background|color):\s*#[0-9a-fA-F]{3,8}/.test(css));
+  }
+
   const strayTrack = upperRules.filter(function (r) {
     return /letter-spacing:\s*0\.[0-9]+em/.test(r);
   });
@@ -1931,6 +2158,56 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('按钮组共用边，只有外角是圆的',
     /\.arrow-popup-buttons \.arrow-popup-btn \{ border-radius: 0;/.test(css) &&
     /\.arrow-popup-buttons \.arrow-popup-btn:first-child \{[\s\S]{0,90}var\(--r-control\) 0 0 var\(--r-control\)/.test(css));
+}
+
+
+// ============================================================
+// NOTHING IN THE REPOSITORY THAT IS NOT MEANT TO BE THERE
+// ------------------------------------------------------------
+// Twice now a file written FOR one delivery has been dropped into the package
+// and committed by the reader: an exclude list at v264a, which was inert
+// anywhere but .git/info/exclude and so let five private documents onto the
+// public remote, and a note explaining the package at v264e, which had to be
+// cleaned out of the history the same way. Both times the fault was the same
+// shape — a file that belongs to the conversation was put where the repository
+// lives, and a reader unpacking a zip into a working directory commits what
+// they find there.
+//
+// Writing the rule down is what CLAUDE.md is for, and it did not hold: the
+// build that learned the lesson the second time reported having recorded it
+// and had not. So the rule is also structural here. The manifest is deliberate
+// rather than clever — a new file in the repository root or in docs/ SHOULD
+// stop and require a decision, because that is exactly the moment the mistake
+// gets made. Adding a genuine one means adding a line here.
+{
+  const ROOT_ALLOWED = [
+    '.gitattributes', '.gitignore', '.vercelignore', 'CHANGELOG.md',
+    'CITATION.cff', 'CLAUDE.md', 'LICENSE', 'README.md', 'README.zh-CN.md',
+    'package.json', 'syntax_builder.html', 'vercel.json', '交接说明.md',
+    // Directories.
+    'docs', 'examples', 'tests',
+    // Local only, never delivered: npm output, editor and OS noise.
+    'node_modules', 'package-lock.json', '.git', '.DS_Store', '.vscode', '.idea'
+  ];
+  const DOCS_ALLOWED = ['ROADMAP.md', 'TERMINOLOGY.md', '技术规范.md'];
+
+  const repo = path.dirname(path.resolve(target));
+  let strayRoot = [], strayDocs = [];
+  try {
+    strayRoot = fs.readdirSync(repo).filter(function (f) {
+      return ROOT_ALLOWED.indexOf(f) === -1;
+    });
+    strayDocs = fs.readdirSync(path.join(repo, 'docs')).filter(function (f) {
+      return DOCS_ALLOWED.indexOf(f) === -1;
+    });
+  } catch (e) { /* checking a copy on its own; nothing to compare */ }
+
+  const stray = strayRoot.concat(strayDocs.map(function (f) { return 'docs/' + f; }));
+  t('仓库里没有清单之外的文件' +
+    (stray.length ? '（多出：' + stray.join('、') + '。若确是该有的文件，'
+                  + '把它加进 check_wiring.js 的清单；若是只为这次交付写的说明，'
+                  + '不要放进包里，见 CLAUDE.md 第 6 节）' : ''),
+    stray.length === 0);
 }
 
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);

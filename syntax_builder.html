@@ -1417,16 +1417,94 @@
     font-size: 11.5px;
     line-height: 1.45;
     color: var(--err-ink);
-    pointer-events: none;
+    /* THE WHOLE PANEL IS THE HANDLE. It began taking no pointer events at all,
+       so a click went through to the tree underneath — which was the right
+       answer while the panel could not be moved and might be sitting over the
+       node you needed. It can be moved now, and a handle limited to the
+       heading means half of a small panel does not respond to a drag, which
+       is what a reader tries first. Grab it anywhere. */
+    pointer-events: auto;
+    cursor: grab;
     user-select: none;
     background: var(--err-bg);
     padding: var(--sp-3) var(--sp-5);
     border-radius: var(--r-surface);
     border: var(--bd-hair) solid var(--err-line);
     box-shadow: var(--shadow-panel);
+    /* A FLOOR AS WELL AS A CEILING. Shrink-to-fit made the box the width of its
+       longest row, so a short report came out as a stub barely wider than the
+       two words in it and read as a fragment rather than a panel. Capped at the
+       viewport too, so the floor cannot push it off a narrow canvas. */
+    min-width: min(240px, 100%);
     max-width: 70%;
     text-align: center;
     z-index: 15;
+  }
+  /* THREE KINDS OF INFORMATION, THREE TREATMENTS. What the island is, which
+     principle it violates, and which node — run together in one typeface these
+     read as a sentence to be parsed rather than three facts to be picked out.
+     Every colour here is a theme variable: the palette is a skin's business,
+     and the contrast gate recomputes it per skin. */
+  /* THE HANDLE. The notice itself takes no pointer events, so the rows stay
+     transparent to clicks and a node under them is still reachable; the heading
+     is the one part that accepts a pointer, which is where a floating panel is
+     grabbed anyway. */
+  .binding-notice-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .binding-notice.is-dragging { box-shadow: var(--shadow-float); }
+  .binding-notice.is-dragging { cursor: grabbing; }
+  .binding-notice-mark {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    align-self: center;
+  }
+  .binding-notice-text { font-weight: 500; }
+  /* Monospaced because that is what the canvas uses for a node, so the eye can
+     carry the name from here to the tree without re-reading it. */
+  /* THE NODE IS THE THING TO LOOK FOR, so it is set apart from the text beside
+     it — but OUTLINED rather than filled. --err-line is the panel border color
+     at forty percent, which as a fill is a solid mid-red block on a pale panel:
+     it stood out by being heavier than everything around it, which is not the
+     same as being legible. The outline is the same color the panel border and
+     the divider already use, so the chip belongs to the same drawing.
+     Monospaced because that is what the canvas uses for a node — the eye
+     carries the name from here to the tree without re-reading it. */
+  .binding-notice-node {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--err-ink);
+    border: var(--bd-hair) solid var(--err-line);
+    border-radius: var(--r-chip, 4px);
+    padding: var(--sp-1) var(--sp-3);
+    flex: none;
+  }
+  .binding-notice-tag { opacity: 0.85; }
+  .notice-stacked { text-align: left; }
+  .notice-stacked .binding-notice-head { justify-content: flex-start; }
+  .binding-notice-rows {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2);
+    border-top: var(--bd-hair) solid var(--err-line);
+    /* SEPARATED, BECAUSE THE ROWS CARRY FILLS. Text rows are told apart by their
+       line boxes alone, but a filled chip is nearly as tall as its line, so two
+       of them on consecutive rows meet edge to edge and read as one shape. The
+       gap is between the rows rather than padding inside them, so the rule above
+       stays where it is. */
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .binding-notice-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
   }
 
   /* Curve drag handle: small dot at the bezier midpoint that lets the user
@@ -2356,7 +2434,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v264f (2026-08-11) — THE RECORD LAYER HAD DRIFTED FROM THE PROGRAM IN FOUR PLACES, found on picking the project up and repaired here without touching a line of what the program does. THE v264e ENTRY NEVER REACHED CHANGELOG.md. It survived only as the console marker inside the HTML — which is where the log used to live and is now no more than a version stamp — so the one build after the move is the one build the log lost. It is recovered here verbatim, British spellings and all, because past entries are a record rather than prose to be tidied. AND v264 WAS WRITTEN TWICE, byte for byte. NEITHER FAULT COULD HAVE BEEN SEEN BY THE GATE THAT GUARDS THIS FILE, for the reason this project keeps relearning: the gate asks whether the file holds at least as many entries as it once did, and a duplicate satisfies that count while a dropped build hides behind it. It now also requires every version heading to appear exactly once. The property is that entries are only ever added and each build is recorded once; the count was merely how that property happened to be expressed. FOUR DOCUMENTS STILL NAMED v263e AS THE CURRENT BUILD, five behind, and five quoted the gate totals — with the wiring gate given as 321, 298 and 321 in three separate places and the shading gate as 43 and 7. Every number here was read off a real run rather than carried across: 322, 253, 325, 73, 75, 44. THIS IS THE DRIFT §8 OF THE ROADMAP ALREADY DESCRIBES, recurring exactly as that entry predicts it will, because nothing checks prose against the program and the documents are updated only when the author asks.');
+  console.log('[Syntax Builder] build v267a (2026-08-13) — THE SAME ISLAND WAS NAMED TWICE. A wh-phrase extracted from a relative clause produced two rows both reading `complex NP, relative clause` and nothing else, one against the moved phrase and one against its trace. WHICH IS TWO CHECKS DESCRIBING ONE EXTRACTION. Subjacency reports at the landing site and the CED reports at the trace, and here they had found the same island by different routes. That is worth two rows while both principles are named — the reader learns which constraint each position falls foul of — and it is the same sentence twice once the principles are switched off, which is how it was being read when reported. THE IDENTITY OF A ROW IS WHAT IT SAYS, not where it is reported from. Two findings that name the same island and the same principle are one problem, and the positions merge into a single row rather than the later one being dropped: both are places a reader may want to look. With the principles listed the tree that prompted this still shows three rows, one per constraint; with them off it shows one, naming both positions. A NODE IS NOT AN IDENTIFIER OF A PROBLEM, and the earlier rule had made it one — it compared node, island and principle and treated a difference in any of the three as a different problem. That let a position distinguish two rows saying nothing else. The same tree with two DIFFERENT islands on one node still gives two rows, which is the case that rule was written for and which the new one keeps.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -2913,11 +2991,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.violation.A': 'Condition A: the anaphor {word}ᵢ is not bound in its {domain} (no coindexed c-commanding antecedent inside that domain).',
       'binding.violation.B': 'Condition B: the pronoun {word}ᵢ is bound in its {domain} (it must be free there).',
       'binding.violation.C': 'Condition C: the R-expression {word}ᵢ is bound (it must be free everywhere — no coindexed c-commander anywhere).',
-      'island.notice': 'Island: {island} — violates {principles} — {list}',
-      'island.notice.noPrinciple': 'Island: {island} — {list}',
-      'island.notice.sep': ', ',
-      'binding.notice.one': '1 violation — {list}',
-      'binding.notice.many': '{n} violations — {list}',
+      'binding.notice.drag': 'Drag to move; double-click to reset',
+      'binding.notice.count': '{n} violations',
       'binding.notice.pending': '{n} constituent(s) are still unlabeled (?), so the checks are suspended.',
       'menu.help': 'Help',
       'help.title': 'Help',
@@ -3406,11 +3481,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.violation.A': '条件 A：照应语 {word}ᵢ 在其{domain}内未被约束（该域内没有与之同标且 c-统制它的先行词）。',
       'binding.violation.B': '条件 B：代词 {word}ᵢ 在其{domain}内被约束（它在该域内本应自由）。',
       'binding.violation.C': '条件 C：指称语 {word}ᵢ 被约束（它本应处处自由——任何位置都不得被同标成分 c-统制）。',
-      'island.notice': '孤岛：{island} — 违反 {principles} — {list}',
-      'island.notice.noPrinciple': '孤岛：{island} — {list}',
-      'island.notice.sep': '\u3001',
-      'binding.notice.one': '1 处违反 — {list}',
-      'binding.notice.many': '{n} 处违反 — {list}',
+      'binding.notice.drag': '拖动可移动，双击恢复原位',
+      'binding.notice.count': '{n} 处违反',
       'binding.notice.pending': '树中还有 {n} 个未标注的成分（?），判定暂不进行。',
       'menu.help': '帮助',
       'help.title': '帮助',
@@ -3623,8 +3695,6 @@ document.addEventListener('DOMContentLoaded', function() {
       // Términos según la tradición hispánica de la Rección y Ligamiento:
       // mando-c, rección, ligamiento, huella, subyacencia, Principio de la
       // Categoría Vacía. Las claves que faltan recaen en inglés.
-      'binding.notice.many': '{n} infracciones — {list}',
-      'binding.notice.one': '1 infracción — {list}',
       'binding.tag.conditionA': 'Principio A',
       'binding.tag.conditionB': 'Principio B',
       'binding.tag.conditionC': 'Principio C',
@@ -3638,9 +3708,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'gc.legend.subject': 'Sujeto',
       'gc.legend.title': 'Categoría rectora',
       'gc.legend.title.pro': 'Teorema de PRO',
-      'island.notice': 'Isla: {island} — infringe {principles} — {list}',
-      'island.notice.noPrinciple': 'Isla: {island} — {list}',
-      'island.notice.sep': ', ',
+      'binding.notice.drag': 'Arrastra para mover; doble clic para restablecer',
+      'binding.notice.count': '{n} infracciones',
       'btn.annotation': '+ Anotación ▾',
       'btn.lang.title': 'Cambiar idioma / Switch language',
       'btn.leaf': '+ Nodo',
@@ -4113,8 +4182,6 @@ document.addEventListener('DOMContentLoaded', function() {
     ja: {
       // 術語は日本の生成文法の慣用に従う（c統御・統率・束縛・痕跡・下接の条件・
       // 空範疇原理）。未訳のキーは英語にフォールバックする。
-      'binding.notice.many': '違反 {n} 件 — {list}',
-      'binding.notice.one': '違反 1 件 — {list}',
       'binding.tag.conditionA': '束縛原理A',
       'binding.tag.conditionB': '束縛原理B',
       'binding.tag.conditionC': '束縛原理C',
@@ -4128,9 +4195,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'gc.legend.subject': '主語',
       'gc.legend.title': '統率範疇',
       'gc.legend.title.pro': 'PRO定理',
-      'island.notice': '島: {island} — {principles} に違反 — {list}',
-      'island.notice.noPrinciple': '島: {island} — {list}',
-      'island.notice.sep': '、',
+      'binding.notice.drag': 'ドラッグで移動、ダブルクリックで元に戻す',
+      'binding.notice.count': '違反 {n} 件',
       'btn.annotation': '+ 注釈 ▾',
       'btn.lang.title': '言語を切り替える / Switch language',
       'btn.leaf': '+ 節点',
@@ -5327,7 +5393,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v264f';
+  var BUILD_VERSION = 'v267a';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -6181,7 +6247,8 @@ document.addEventListener('DOMContentLoaded', function() {
     { key: 'merge.syntaxtree.autoSpeed.v1',           kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.ccommandShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display',  reset: 'menu' },
-    { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display',  reset: 'menu' }
+    { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.noticePos.v1',           kind: 'display',  reset: 'appearance' }
   ];
 
   function storageKeysOfKind(kind) {
@@ -8141,6 +8208,29 @@ document.addEventListener('DOMContentLoaded', function() {
   // of the whole chain can be read off: [A-bar … A … A] and the like. The base
   // is not a landing site — nothing moved there — so it is reported as the
   // position it occupies, which is what makes an improper chain visible.
+  // THE ORDER OF A CHAIN IS C-COMMAND, NOT DEPTH. Ordering by drawn height was
+  // rejected long ago because two members at the same height sort arbitrarily,
+  // and depth was put in its place — which has exactly the same defect and hides
+  // it better. A head that adjoins to the head IMMEDIATELY above its own trace
+  // lands at the same depth as that trace: `was` moving to T sits inside the
+  // complex T, three nodes from the root, and its trace under V-bar is also
+  // three nodes from the root. The comparator then returned zero and the chain
+  // came out mover-first. properGovernmentOf looks for the trace among all but
+  // the last member, did not find it there, and fell through to `not properly
+  // governed` — so an ordinary passive was reported as violating the Head
+  // Movement Constraint.
+  //
+  // What actually orders a chain is that the higher member c-commands the lower.
+  // Asked that way there is nothing to tie: an adjoined head is asked from the
+  // complex head it is now part of, which is the same position that does the
+  // governing. Depth remains as a fallback for members that command neither way,
+  // which should not arise in a well-formed chain but must not throw if it does.
+  function chainOrderCompare(a, b) {
+    if (cCommands(commandingPositionOf(a.id), b.id)) return 1;   // a higher
+    if (cCommands(commandingPositionOf(b.id), a.id)) return -1;  // b higher
+    return depthOf(b.id) - depthOf(a.id);
+  }
+
   function chainLandingKinds(group) {
     var members = [], keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
@@ -8148,7 +8238,7 @@ document.addEventListener('DOMContentLoaded', function() {
       if (o && o.movementGroup === group && (o.isTrace || o.isCopy)) members.push(o);
     }
     if (members.length < 2) return null;
-    members.sort(function(a, b) { return depthOf(b.id) - depthOf(a.id); });
+    members.sort(chainOrderCompare);
     var out = [];
     for (var m = 0; m < members.length; m++) {
       out.push({ node: members[m], kind: landingKindOf(members[m].id) });
@@ -9525,6 +9615,26 @@ document.addEventListener('DOMContentLoaded', function() {
     return v.condition;
   }
 
+  // ISLAND AND PRINCIPLE, SEPARATELY. violationTagText joins them into one
+  // phrase — `Subjacency: adjunct island` — which is right for a single line
+  // and wrong for a row, where each belongs in its own column. Splitting them
+  // here rather than taking the joined phrase apart afterwards keeps one
+  // source for each: the island comes off the violation, the principle is the
+  // constraint that named it.
+  //
+  // The configurational constraints have no principle to state; their name IS
+  // the island, so the principle column is empty rather than repeating it.
+  function violationParts(v) {
+    var island = v.island ? t('movement.island.' + v.island) : '';
+    var principle = '';
+    if (v.condition === 'subjacency') principle = t('movement.tag.subjacency');
+    else if (v.condition === 'ced') principle = t('movement.tag.ced');
+    else if (v.condition === 'ecp') principle = t('movement.tag.ecp');
+    else if (v.condition === 'otherIsland') principle = '';
+    else { principle = violationTagText(v); island = ''; }
+    return { island: island, principle: principle };
+  }
+
   // ---- Canvas overlays -------------------------------------------------
   // These float ABOVE the canvas and must not move when it scrolls or zooms.
   // They used to be appended to #canvasArea, which is the scroll container —
@@ -9541,10 +9651,47 @@ document.addEventListener('DOMContentLoaded', function() {
     el._overlayPlace = place;
     layoutOverlay(el);
   }
+  // WHERE THE READER PUT IT. The notice floated at the top center of the canvas,
+  // which is where the root of a tree is: it covered the very node a reader had
+  // to click to keep building. Clicks passed through it — it takes no pointer
+  // events — but a node you cannot SEE is a node you cannot aim at.
+  //
+  // Every fixed corner is somebody's tree. Rather than choose one, the notice is
+  // draggable and remembers where it was left. Offsets are stored relative to
+  // the canvas area, not the page, so a resized window does not strand it, and
+  // they are clamped on every layout so it can never be dragged out of reach.
+  var NOTICE_POS_KEY = 'merge.syntaxtree.noticePos.v1';
+  var noticePos = null;                    // {dx, dy} from the canvas top-left
+  function loadNoticePos() {
+    try {
+      var v = JSON.parse(localStorage.getItem(NOTICE_POS_KEY));
+      if (v && typeof v.dx === 'number' && typeof v.dy === 'number') noticePos = v;
+    } catch (e) {}
+  }
+  function saveNoticePos() {
+    try {
+      if (noticePos) localStorage.setItem(NOTICE_POS_KEY, JSON.stringify(noticePos));
+      else localStorage.removeItem(NOTICE_POS_KEY);
+    } catch (e) {}
+  }
+  loadNoticePos();
+
   function layoutOverlay(el) {
     var area = document.getElementById('canvasArea');
     if (!area || !el) return;
     var left = area.offsetLeft;
+    // A NOTICE THE READER HAS MOVED STAYS MOVED. Clamped to the canvas on every
+    // layout, so a window narrowed after the drag brings it back into view
+    // rather than leaving it somewhere off the edge with no way to reach it.
+    if (el.classList.contains('binding-notice') && noticePos) {
+      var w = el.offsetWidth || 0, h = el.offsetHeight || 0;
+      var maxX = Math.max(0, area.clientWidth - w);
+      var maxY = Math.max(0, area.clientHeight - h);
+      el.style.left = (left + Math.min(Math.max(noticePos.dx, 0), maxX)) + 'px';
+      el.style.top = Math.min(Math.max(noticePos.dy, 0), maxY) + 'px';
+      el.style.transform = '';
+      return;
+    }
     if (el._overlayPlace === 'bottom-left') {
       el.style.left = (left + 14) + 'px';
       el.style.transform = '';
@@ -9589,21 +9736,83 @@ document.addEventListener('DOMContentLoaded', function() {
     }, ms || 2600);
   }
 
+  // DRAGGED BY ITS HEADING, AND ONLY BY ITS HEADING. The body of the notice
+  // takes no pointer events, so a click anywhere over the rows still reaches the
+  // tree underneath exactly as it did before — the one thing this must not
+  // change is that a notice sitting over a node stops being transparent to
+  // clicks. The heading is the handle, which is where a floating panel is
+  // normally grabbed anyway.
+  //
+  // Double-click puts it back. A panel that can be moved needs a way home, or a
+  // reader who drags it somewhere useless has to find the storage key.
+  function makeNoticeDraggable(notice) {
+    // WIRED TO THE PANEL, NOT TO THE HEADING. The heading was the handle at
+    // first, on the reasoning that the rows should stay transparent to clicks so
+    // a node beneath them is still reachable. On a panel this small that leaves
+    // half of it unresponsive to the drag a reader tries first, and the reason
+    // for the click-through has gone: the panel is movable now, so a reader who
+    // finds it over a node moves it instead of clicking past it.
+    //
+    // On the panel rather than the heading also means the wiring survives a
+    // re-render, since the heading is rebuilt each time and the panel is not.
+    if (notice._dragWired) { notice.title = t('binding.notice.drag'); return; }
+    notice._dragWired = true;
+    notice.title = t('binding.notice.drag');
+
+    notice.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      var area = document.getElementById('canvasArea');
+      if (!area) return;
+      e.preventDefault();
+      var startX = e.clientX, startY = e.clientY;
+      var rect = notice.getBoundingClientRect();
+      var areaRect = area.getBoundingClientRect();
+      var baseX = rect.left - areaRect.left, baseY = rect.top - areaRect.top;
+      notice.classList.add('is-dragging');
+
+      function move(ev) {
+        noticePos = { dx: baseX + (ev.clientX - startX), dy: baseY + (ev.clientY - startY) };
+        layoutOverlay(notice);
+      }
+      function up() {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        notice.classList.remove('is-dragging');
+        // Written from the clamped result, not from the pointer: dropping it
+        // past the edge would otherwise store a position off the canvas that
+        // every later layout has to correct.
+        var a2 = document.getElementById('canvasArea');
+        if (a2) {
+          var r2 = notice.getBoundingClientRect(), ar2 = a2.getBoundingClientRect();
+          noticePos = { dx: r2.left - ar2.left, dy: r2.top - ar2.top };
+        }
+        saveNoticePos();
+      }
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+
+    notice.addEventListener('dblclick', function () {
+      noticePos = null;
+      saveNoticePos();
+      notice.style.top = '';
+      layoutOverlay(notice);
+    });
+  }
+
   // Show / update / clear the top notice summarizing binding violations.
   function updateBindingNotice(violations, pending) {
     var existing = document.querySelector('.binding-notice');
     if (pending) {
       var pmsg = t('binding.notice.pending', { n: pending });
-      if (existing) {
-        var ps = existing.querySelector('.binding-notice-text');
-        if (ps) ps.textContent = pmsg;
-        return;
+      var pnotice = existing;
+      if (!pnotice) {
+        pnotice = document.createElement('div');
+        pnotice.className = 'binding-notice';
+        mountOverlay(pnotice, 'top-center');
       }
-      var pnotice = document.createElement('div');
-      pnotice.className = 'binding-notice';
-      pnotice.innerHTML = '<span class="binding-notice-text"></span>';
-      pnotice.querySelector('.binding-notice-text').textContent = pmsg;
-      mountOverlay(pnotice, 'top-center');
+      renderNoticeBody(pnotice, pmsg, [], false);
+      makeNoticeDraggable(pnotice);
       return;
     }
     if (!violations || !violations.length) {
@@ -9636,125 +9845,148 @@ document.addEventListener('DOMContentLoaded', function() {
       return richToPlain(n.label || '') || '?';
     }
 
-    // THE ISLAND FIRST, THEN WHY, THEN WHERE.
+    // ONE ROW PER PROBLEM: which node, which island, which principle. Every
+    // violation carries all three, and every earlier shape of this notice lost
+    // one of them — gathered into a heading, joined into a phrase, or dropped
+    // so a row would not repeat the heading. In columns each is read where it
+    // is looked for, and the pairing between node and principle, which the
+    // program has always known, is on screen.
     //
-    // An island is one thing a reader is looking at, and the constraints are
-    // reasons for it. Listing every violation side by side — `Who (Subjacency:
-    // relative clause), t (CED)` — made one island read as several problems and
-    // repeated its name. It now reads: the island, the principles it falls foul
-    // of, the nodes involved.
+    // A SILENCED VIOLATION STILL NAMES ITS ISLAND. The master switch asks
+    // whether islands are checked; the three under it ask which principle to
+    // blame. A reader who has turned a principle off has answered the second
+    // question, not the first, and still wants to be shown the island. This is
+    // the behavior the notice had before the rows existed, and losing it was
+    // the whole cost of a build that filtered silenced violations at the door.
     //
-    // Only for locality. This notice also carries the binding conditions and
-    // the rest, which are not about islands and keep the plain list.
-    var islandNames = [], principles = [], seenName = {}, seenPrin = {};
-    var localityCount = 0;
-    for (var i = 0; i < violations.length; i++) {
-      var v = violations[i];
-      var isLocality = v.condition === 'subjacency' || v.condition === 'ced' ||
-                       v.condition === 'ecp' || v.condition === 'otherIsland';
-      if (!isLocality) continue;
-      localityCount++;
-      if (v.island && !seenName[v.island]) {
-        seenName[v.island] = true;
-        islandNames.push(t('movement.island.' + v.island));
-      }
-      // The Left Branch Condition and its neighbours are stated as
-      // configurations, not derived from a principle, so they contribute a name
-      // and nothing to this list — which is why it is allowed to come out empty.
-      var pr = v.condition === 'subjacency' ? 'movement.tag.subjacency'
-             : (v.condition === 'ced' ? 'movement.tag.ced'
-             : (v.condition === 'ecp' ? 'movement.tag.ecp' : null));
-      // A silenced principle still contributes the island's name, since the
-      // island is what the master switch is about; it simply is not listed.
-      if (!v.silent && pr && !seenPrin[pr]) { seenPrin[pr] = true; principles.push(t(pr)); }
-    }
-
-    // A SILENCED VIOLATION IS NOT LISTED, BUT IT IS NOT ERASED EITHER. The loop
-    // above collects the ISLAND NAMES from silenced violations on purpose: the
-    // island is what the master switch is about, and a principle switched off
-    // stops being named as a reason without the island ceasing to exist. What
-    // must not happen is a silenced violation appearing as an item.
-    //
-    // Filtering the whole list at the door was tried first and was too blunt —
-    // it took the island names with it, so a tree whose principles were all off
-    // reported one island where it had named two. The filter belongs here,
-    // where items are built, and in the count below.
-    var shown = [];
-    for (var si = 0; si < violations.length; si++) {
-      if (!violations[si].silent) shown.push(violations[si]);
-    }
-
-    // DECIDED BEFORE THE LIST IS BUILT, because it governs how the list reads.
-    // The island summary names the principles itself — `Island: wh-island —
-    // violates Subjacency — who` — so repeating the name against every node
-    // would say it twice. Without that summary there is nothing else to say it,
-    // and a locality violation came out as a bare node name: the notice read
-    // `1 violation — t` while the legend beside it explained an ECP the notice
-    // never mentioned.
-    var useIslandSummary = !!(localityCount && localityCount === violations.length &&
-                              islandNames.length);
-
-    // WHAT AN ISLAND IS AND WHERE IT IS, SEPARATELY FROM WHY. The master switch
-    // asks whether islands are checked at all; the three under it ask which
-    // principle should be named as the reason. Those are different questions,
-    // so a silenced violation still contributes its NODE — the island is there
-    // and the reader is told where — and contributes no principle.
-    //
-    // Built from every violation rather than from `shown`, because `shown` was
-    // filtering out exactly the ones the master switch is about: with the three
-    // sub-switches off, every island violation is silent, so the list came out
-    // empty and the notice read `Island: wh-island —` and stopped.
-    var parts = [];
-    var listFrom = useIslandSummary ? violations : shown;
-    for (var k = 0; k < listFrom.length; k++) {
-      var vk = listFrom[k];
-      var isLoc2 = vk.condition === 'subjacency' || vk.condition === 'ced' ||
-                   vk.condition === 'ecp' || vk.condition === 'otherIsland';
-      var nk = nodes[vk.nodeId];
-      var wk = violationSubjectName(nk);
-      if (isLoc2 && useIslandSummary) { if (parts.indexOf(wk) < 0) parts.push(wk); }
-      else if (!vk.silent) parts.push(wk + ' (' + violationTagText(vk) + ')');
-    }
-    var listStr = parts.join(', ');
-
-    var msg;
-    // NO NAME, NO ISLAND HEADING. Some locality reports are not island effects
-    // at all: a long movement drawn without its intermediate trace, or an
-    // extraction from an object nominal, which the handout's Subjacency
-    // over-generates on. Calling those `Island: unnamed` would assert something
-    // the program did not find. They fall back to the plain list.
-    if (useIslandSummary) {
-      msg = t('island.notice', {
-        island: islandNames.join(t('island.notice.sep')),
-        principles: principles.join(t('island.notice.sep')),
-        list: listStr
+    // A ROW MUST SAY SOMETHING, THOUGH. A silenced violation with no island
+    // name to give — a bare Subjacency report, say — has neither a reason nor a
+    // phenomenon left to state, and a row holding a node and two empty columns
+    // is the unexplained line that made the previous shape unreadable. It
+    // contributes nothing rather than an empty row, and so is not counted
+    // either: the number and the list stay in step because the number IS the
+    // list.
+    var rows = [];
+    for (var k = 0; k < violations.length; k++) {
+      var vk = violations[k];
+      var pk = violationParts(vk);
+      var tagk = vk.silent ? '' : pk.principle;
+      if (!pk.island && !tagk) continue;
+      mergeRow(rows, {
+        node: violationSubjectName(nodes[vk.nodeId]),
+        island: pk.island,
+        tag: tagk
       });
-      if (!principles.length) msg = t('island.notice.noPrinciple', {
-        island: islandNames.join(t('island.notice.sep')),
-        list: listStr
-      });
-    } else {
-      // Counted over what is SHOWN. A silenced violation contributes no item,
-      // so counting the unfiltered list gave a number larger than the list it
-      // introduced.
-      if (!shown.length) { if (existing) existing.remove(); return; }
-      msg = shown.length === 1
-        ? t('binding.notice.one', { list: listStr })
-        : t('binding.notice.many', { n: shown.length, list: listStr });
     }
+    if (!rows.length) { if (existing) existing.remove(); return; }
 
-    if (existing) {
-      // Update text in place.
-      var textSpan = existing.querySelector('.binding-notice-text');
-      if (textSpan) textSpan.textContent = msg;
+    var headText = t('binding.notice.count', { n: rows.length });
+
+    var notice = existing;
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.className = 'binding-notice';
+      mountOverlay(notice, 'top-center');
+    }
+    renderNoticeBody(notice, headText, rows, true);
+    makeNoticeDraggable(notice);
+  }
+
+  // A ROW IS A PROBLEM, AND THE NODE IS ONLY WHERE IT IS REPORTED. Two checks
+  // may name the same island from different positions — Subjacency reports at
+  // the landing site, the CED at the trace — and that is one extraction out of
+  // one island, described twice. While both principles are listed the two rows
+  // differ and both are worth reading; with the principles switched off they
+  // collapse to the same sentence and the notice says the same thing twice.
+  //
+  // So the identity of a row is WHAT IT SAYS: the island and the principle.
+  // Where they match, the positions are merged into the row that already exists
+  // rather than the second one being dropped, since both are places a reader
+  // may want to look.
+  function mergeRow(rows, r) {
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].island !== r.island || rows[i].tag !== r.tag) continue;
+      if (rows[i].nodes.indexOf(r.node) < 0) rows[i].nodes.push(r.node);
       return;
     }
-    var notice = document.createElement('div');
-    notice.className = 'binding-notice';
-    notice.innerHTML = '<span class="binding-notice-text"></span>';
-    notice.querySelector('.binding-notice-text').textContent = msg;
-    mountOverlay(notice, 'top-center');
+    rows.push({ nodes: [r.node], island: r.island, tag: r.tag });
   }
+
+
+  // WRITTEN AS ELEMENTS, NOT AS MARKUP. The node names come from user text, so
+  // they are set with textContent; building an innerHTML string here would put
+  // whatever a reader typed into a label straight into the DOM.
+  //
+  // The single-row case stays on one line — a heading above one item repeats
+  // itself — and only a list gets the stacked form.
+  function renderNoticeBody(notice, headText, rows, marked) {
+    while (notice.firstChild) notice.removeChild(notice.firstChild);
+    notice.className = 'binding-notice' + (rows.length ? ' notice-stacked' : ' notice-inline');
+
+    function chip(cls, text) {
+      var s = document.createElement('span');
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    }
+
+    var head = document.createElement('div');
+    head.className = 'binding-notice-head';
+    // A DRAWN MARK, NOT A GLYPH. U+26A0 renders as a color emoji on most
+    // platforms — unstyleable by any skin and wrong in a tool of this kind —
+    // and an icon font is a dependency this single file does not have. An
+    // inline SVG stroked in currentColor is neither: it takes the skin's ink
+    // like the text beside it, at any size, in every skin.
+    //
+    // Not on the suspended-checks message, which is not a violation. It says
+    // the program cannot judge yet, and marking it would assert a fault where
+    // the program has found none.
+    if (marked) {
+      var NS = 'http://www.w3.org/2000/svg';
+      var mark = document.createElementNS(NS, 'svg');
+      mark.setAttribute('class', 'binding-notice-mark');
+      mark.setAttribute('viewBox', '0 0 16 16');
+      mark.setAttribute('aria-hidden', 'true');
+      var tri = document.createElementNS(NS, 'path');
+      tri.setAttribute('d', 'M8 1.8 L15 14.2 H1 Z');
+      tri.setAttribute('fill', 'none');
+      tri.setAttribute('stroke', 'currentColor');
+      tri.setAttribute('stroke-width', '1.4');
+      tri.setAttribute('stroke-linejoin', 'round');
+      mark.appendChild(tri);
+      var bang = document.createElementNS(NS, 'path');
+      bang.setAttribute('d', 'M8 6 V9.6 M8 11.6 V11.7');
+      bang.setAttribute('fill', 'none');
+      bang.setAttribute('stroke', 'currentColor');
+      bang.setAttribute('stroke-width', '1.4');
+      bang.setAttribute('stroke-linecap', 'round');
+      mark.appendChild(bang);
+      head.appendChild(mark);
+    }
+    if (headText) head.appendChild(chip('binding-notice-text', headText));
+    notice.appendChild(head);
+    if (!rows.length) return;
+
+    // THE COUNT, A RULE, THEN ONE PROBLEM PER LINE. Three columns, each read
+    // where it is looked for: where it is, what island it is, which principle
+    // it breaks. Every earlier shape put two of the three in one place and lost
+    // the third.
+    var list = document.createElement('div');
+    list.className = 'binding-notice-rows';
+    for (var i = 0; i < rows.length; i++) {
+      var row = document.createElement('div');
+      row.className = 'binding-notice-row';
+      // Every position the problem was reported at, then what it is.
+      for (var q = 0; q < rows[i].nodes.length; q++) {
+        row.appendChild(chip('binding-notice-node', rows[i].nodes[q]));
+      }
+      if (rows[i].island) row.appendChild(chip('binding-notice-island', rows[i].island));
+      if (rows[i].tag) row.appendChild(chip('binding-notice-tag', rows[i].tag));
+      list.appendChild(row);
+    }
+    notice.appendChild(list);
+  }
+
 
   // Pick the next available subscript index. Uses i, j, k, l, m, n, ...,
   // skipping any already in use.
@@ -12064,26 +12296,34 @@ document.addEventListener('DOMContentLoaded', function() {
 
   var presentState = null;   // { steps, currentStep, autoPlay, autoPlayTimer, overlayEl, controlsHideTimer }
 
-  // ---- Plan B (Present mode): base-state whole-tree layout transition ----
+  // ---- Present mode: growing a moved phrase at its base position ----
   // When a tree contains EXACTLY ONE phrasal-movement chain that is SINGLE-HOP
-  // (one trace + a mover that carries a subtree), we present it faithfully:
-  // the moved phrase is built at its BASE position (with real room — no
-  // overlap) and then the WHOLE tree smoothly transitions from the base-state
-  // layout to the final-state layout as the phrase moves up.
+  // (one trace + a mover that carries a subtree), the moved phrase is built at
+  // its BASE position and then travels to its landing as one constituent,
+  // which is what a derivation does and what a reader needs to see.
   //
-  // Implementation (route 1 — per-node transform tween): every present-node is
-  // rendered at its FINAL coordinates but given an initial CSS transform that
-  // offsets it to its BASE-state position. On the movement step we tween that
-  // transform to zero, so the tree "tightens" from base to final layout while
-  // the phrase slides to its landing.
+  // The subtree is drawn inside the phantom — the layer already parked at the
+  // base and already moved by a transform when the hop fires — so the phrase
+  // and its children travel together for free. Its internal shape is the same
+  // wherever it hangs, so the final coordinates shifted by (base - landing)
+  // reproduce it exactly; no relayout is involved.
+  //
+  // WHAT THIS DOES NOT DO is make the rest of the tree give way. The base slot
+  // was sized by a layout computed for the final state, where it holds nothing
+  // but a small t, so a phrase of any size is drawn over whatever sits beside
+  // it. An earlier attempt to fix that by laying the whole tree out in its base
+  // state got as far as computing the coordinates and never applied them; see
+  // computeBaseLayout for why finishing it is not a small change. What remains
+  // of it here is the EXTENT of that base-state layout, which sizes the canvas
+  // so the phrase drawn at the base has somewhere to be.
   //
   // baseLayout: {
   //   group,                    // the single phrasal chain's movement group
   //   moverId,                  // the mover copy's id
-  //   nodeOffset: { id: {dx,dy} } // BASE - FINAL offset per node (final+off=base)
-  //   descIds: [ ... ]          // mover's descendants (for base-grow reveals)
-  //   descOrderBottomUp: [...]  // descendants bottom-up (reveal order at base)
-  // } | null when Plan B doesn't apply (falls back to v148 behavior).
+  //   traceId,                  // its single trace
+  //   descIds / descOrderBottomUp,  // descendants, bottom-up reveal order
+  //   baseBounds                // extent of the base-state tree (canvas sizing)
+  // } | null when it doesn't apply (falls back to v148 behavior).
   var baseLayout = null;
 
   // Compute the order of nodes to reveal, returning an array of node ids.
@@ -12331,19 +12571,23 @@ document.addEventListener('DOMContentLoaded', function() {
           visit(ordered[i]);
         }
       }
-      // For phrasal wrappers, skip the reveal step — wrapper appears with
-      // the movement step instead.
-      if (!phrasalWrapperIds[id]) {
-        order.push({ type: 'reveal', nodeId: id });
-      }
-      // Plan B base-grow: right after the chain's base trace is revealed, grow
-      // the mover's subtree bottom-up at the base (before movement).
+      // A PHRASE IS BUILT BEFORE IT EXISTS AS A PHRASE. The subtree grown at
+      // the base is emitted BEFORE the position itself, so the order there is
+      // the order everywhere else in this mode: children first, bottom-up and
+      // right-first, and the mother last. Emitting it after showed PP standing
+      // alone and then sprouting a P and a DP underneath, which is the one
+      // order the rest of the program never uses.
       var bg = baseTraceOfGroup[id];
       if (bg && baseDescOrder[bg]) {
         var bd = baseDescOrder[bg];
         for (var bi = 0; bi < bd.length; bi++) {
           order.push({ type: 'reveal', nodeId: bd[bi], baseGrow: bg });
         }
+      }
+      // For phrasal wrappers, skip the reveal step — wrapper appears with
+      // the movement step instead.
+      if (!phrasalWrapperIds[id]) {
+        order.push({ type: 'reveal', nodeId: id });
       }
       // If this node is the landing trigger for one or more hops, emit those
       // hop movement steps now (ordered by hop index).
@@ -12471,26 +12715,24 @@ document.addEventListener('DOMContentLoaded', function() {
       if (finalCoords[nn3.id]) { nn3.x = finalCoords[nn3.id].x; nn3.y = finalCoords[nn3.id].y; }
     }
 
-    // --- Per-node offset = base - final (final + offset = base position). ---
-    // Only nodes present in BOTH layouts get an offset. The trace exists only
-    // in the final tree (base uses the mover in its place); the mover exists in
-    // both. Nodes whose base position we didn't get keep offset 0 (they simply
-    // don't move during the transition).
-    var nodeOffset = {};
-    for (var k4 = 0; k4 < allKeys.length; k4++) {
-      var id = allKeys[k4];
-      var f = finalCoords[id], ba = baseCoords[id];
-      if (f && ba) nodeOffset[id] = { dx: ba.x - f.x, dy: ba.y - f.y };
-      else nodeOffset[id] = { dx: 0, dy: 0 };
-    }
-    // The trace: in the base layout the mover occupies that slot, so align the
-    // trace's transition target to the mover's base position.
-    if (baseCoords[mover.id]) {
-      nodeOffset[trace.id] = {
-        dx: baseCoords[mover.id].x - finalCoords[trace.id].x,
-        dy: baseCoords[mover.id].y - finalCoords[trace.id].y
-      };
-    }
+    // WHAT THE BASE LAYOUT IS FOR, AND WHAT IT IS NOT FOR. It once also
+    // produced a per-node offset (base - final) for every node, the idea being
+    // that the whole tree would be drawn in its base state and would then tween
+    // to the final one as the element moved. Nothing ever read those offsets:
+    // the subtree was revealed early, as the plan required, but at its FINAL
+    // coordinates, so a phrase sat at the landing while its own mother stood at
+    // the base. The offsets are gone rather than left lying about, because a
+    // value that is computed and never read reads like a working mechanism —
+    // a comment further down asserted the offsets were applied, and they never
+    // had been.
+    //
+    // Applying them is not a small change: branch lines are drawn parent-to-
+    // child in absolute coordinates inside the parent's own group, so moving
+    // each node by its own offset tears every branch apart. That would need the
+    // renderer's geometry separated from its markup so both ends could be
+    // tweened. What the base layout still earns its keep for is its EXTENT:
+    // baseBounds sizes the canvas so that the subtree drawn at the base has
+    // somewhere to be.
 
     // Mover descendants, bottom-up (for base-grow reveal order).
     var descOrderBottomUp = [];
@@ -12505,7 +12747,6 @@ document.addEventListener('DOMContentLoaded', function() {
       group: group,
       moverId: mover.id,
       traceId: trace.id,
-      nodeOffset: nodeOffset,
       descIds: descOrderBottomUp.slice(),
       descOrderBottomUp: descOrderBottomUp,
       baseBounds: baseBounds
@@ -12650,11 +12891,22 @@ document.addEventListener('DOMContentLoaded', function() {
   function buildPresentInnerSVG(rootId) {
     var stepIndex = {};  // nodeId -> step number (1-based)
     var movementStepIndex = {};  // group -> step number where movement plays
+    // Nodes grown INSIDE the base phantom (a phrasal mover's own subtree), and
+    // the chain each belongs to. Their real counterparts are held back until
+    // the phantom lands — see the step assignment in walk().
+    var baseGrowStepOf = {};
+    var baseGrowGroupOf = {};
+    var firstBaseGrowStepOf = {};   // group -> earliest base-grow step
     var steps = computePresentSteps(rootId);
     for (var i = 0; i < steps.length; i++) {
       var st = steps[i];
       if (st.type === 'reveal') {
         stepIndex[st.nodeId] = i + 1;
+        if (st.baseGrow) {
+          baseGrowStepOf[st.nodeId] = i + 1;
+          baseGrowGroupOf[st.nodeId] = st.baseGrow;
+          if (!firstBaseGrowStepOf[st.baseGrow]) firstBaseGrowStepOf[st.baseGrow] = i + 1;
+        }
       } else if (st.type === 'movement') {
         movementStepIndex[st.group] = i + 1;
       }
@@ -12759,6 +13011,82 @@ document.addEventListener('DOMContentLoaded', function() {
              '</g>';
     }
 
+    // A PHRASAL MOVER CARRIES ITS SUBTREE, and before it moves that subtree
+    // belongs at the base with it. Drawing only the mover's own label there
+    // left `PP` standing at the base while its `P` and `DP` were drawn at the
+    // landing — one node and its children in two different places, with no
+    // branch between them, which is what a reader saw for the whole stretch
+    // before the movement fired.
+    //
+    // The subtree's INTERNAL shape does not depend on where it hangs, so no
+    // relayout is needed: taking the final coordinates and shifting them all
+    // by (base - landing) reproduces it exactly. Drawing it inside the
+    // phantom's own <g> also means the existing animation carries it — the
+    // phantom is moved by a transform, and a transform moves what is inside it.
+    //
+    // A TRACE INSIDE THE SUBTREE belongs to a different chain. While the
+    // phantom is on screen that chain has usually not moved yet, so the
+    // position should show the element itself and not a trace: `which bank`,
+    // not `t`. Which of the two is right is decided by comparing the two
+    // chains' movement steps, not guessed.
+    function phantomSubtreeMarkup(moverNode, posNode, moverGroup, moverStepNo) {
+      if (!moverNode.children || !moverNode.children.length) return '';
+      var dx = posNode.x - moverNode.x, dy = posNode.y - moverNode.y;
+      var moverStep = movementStepIndex[moverGroup] || 0;
+      var out = '';
+
+      function contentFor(d, shifted) {
+        // A trace whose own chain moves only AFTER this phantom has landed has
+        // not vacated yet: show what is still sitting there.
+        if (d.isTrace && d.movementGroup && groupNodes[d.movementGroup] &&
+            groupNodes[d.movementGroup].mover) {
+          var otherStep = movementStepIndex[d.movementGroup] || 0;
+          if (otherStep > moverStep) {
+            return renderNodeContent(groupNodes[d.movementGroup].mover, shifted, false, true);
+          }
+        }
+        return renderNodeContent(d, shifted, !!d.isTrace, true);
+      }
+
+      // Branches from `d` down to its children, exactly as the real renderer
+      // draws them: they belong to the PARENT and so appear when the parent
+      // does. The subtree is grown bottom-up, so a branch held with the child
+      // would hang from a mother not yet on screen.
+      function linesFrom(d) {
+        if (!d.children || !d.children.length) return '';
+        var topY = (d.y + dy) + labelHeightOf(d) + LINE_GAP_BELOW;
+        var pX = d.x + dx;
+        var m = '';
+        for (var c = 0; c < d.children.length; c++) {
+          var ch = nodes[d.children[c]];
+          if (!ch) continue;
+          var cX = (d.children.length === 1) ? pX : (ch.x + dx);
+          m += '<line x1="' + pX + '" y1="' + topY + '" x2="' + cX +
+               '" y2="' + ((ch.y + dy) - LINE_GAP_ABOVE) + '" stroke="' + screenInk +
+               '" stroke-width="1"/>';
+        }
+        return m;
+      }
+
+      function emit(id) {
+        var d = nodes[id];
+        if (!d) return;
+        var shifted = { x: d.x + dx, y: d.y + dy };
+        out += '<g class="present-node" data-step="' + (baseGrowStepOf[id] || 0) + '">' +
+                 linesFrom(d) + contentFor(d, shifted) +
+               '</g>';
+        if (d.children) for (var c = 0; c < d.children.length; c++) emit(d.children[c]);
+      }
+      for (var i0 = 0; i0 < moverNode.children.length; i0++) emit(moverNode.children[i0]);
+
+      // The phrase itself, last, carrying the branches down to its children.
+      out += '<g class="present-node" data-step="' + moverStepNo + '">' +
+               linesFrom(moverNode) +
+               renderNodeContent(moverNode, posNode, false, true) +
+             '</g>';
+      return out;
+    }
+
     // A constituent RESTING at a trace position is drawn in a slot the layout
     // sized for a small t, because the layout is computed for the FINAL state
     // where that slot holds only a trace. A phrase of any size therefore lands
@@ -12808,6 +13136,63 @@ document.addEventListener('DOMContentLoaded', function() {
         hit.push(o.id);
       }
       return hit;
+    }
+
+    // WHAT A WHOLE PHRASE AT ITS BASE SITS ON TOP OF. The base slot was sized
+    // by a layout computed for the final state, where it holds a small t, so a
+    // phrase built there is drawn over its neighbours — and since v264h it is
+    // drawn there complete, with its children, so the area it covers is the
+    // area of the whole subtree rather than of one label.
+    //
+    // Nothing is hidden and nothing is moved: the covered nodes are taken back
+    // while the phrase is over them and returned the moment it leaves, which is
+    // the same treatment a resting element already got at every position except
+    // this one. Members of the phrase itself are excluded — a phrase does not
+    // cover its own children.
+    // Each entry is { id, step }: the node covered, and the step at which the
+    // thing that covers it actually appears. A phrase is grown here over
+    // several steps, so a node at the far side of it is not covered by anything
+    // until the part that reaches it has been drawn — dimming it from the first
+    // step took it back before there was anything on top of it.
+    function phantomCoveredIds(moverNode, posNode) {
+      var dx = posNode.x - moverNode.x, dy = posNode.y - moverNode.y;
+      var moverStep = movementStepIndex[moverNode.movementGroup] || 0;
+      var own = {};
+      (function mark(id) {
+        own[id] = true;
+        var d = nodes[id];
+        if (d && d.children) for (var i = 0; i < d.children.length; i++) mark(d.children[i]);
+      })(moverNode.id);
+
+      var earliest = {};
+      (function visit(id) {
+        var d = nodes[id];
+        if (!d) return;
+        var shifted = { x: d.x + dx, y: d.y + dy };
+        // A position inside the phrase whose own chain has not moved yet is
+        // showing that element, and it is that element that does the covering.
+        var contentNode = d;
+        if (d.isTrace && d.movementGroup && groupNodes[d.movementGroup] &&
+            groupNodes[d.movementGroup].mover &&
+            (movementStepIndex[d.movementGroup] || 0) > moverStep) {
+          contentNode = groupNodes[d.movementGroup].mover;
+        }
+        // The mover itself appears at the position's own step; a descendant at
+        // the step it is grown on.
+        var at = (d.id === moverNode.id) ? (stepIndex[posNode.id] || 0)
+                                         : (baseGrowStepOf[d.id] || 0);
+        var covered = nodesCoveredBy(restingElementBox(contentNode, shifted), moverNode, posNode);
+        for (var c = 0; c < covered.length; c++) {
+          var t = covered[c];
+          if (own[t]) continue;
+          if (!(t in earliest) || at < earliest[t]) earliest[t] = at;
+        }
+        if (d.children) for (var i = 0; i < d.children.length; i++) visit(d.children[i]);
+      })(moverNode.id);
+
+      var out = [];
+      for (var k in earliest) out.push({ id: k, step: earliest[k] });
+      return out;
     }
 
     function renderNodeContent(contentNode, posNode, forceTraceLook, suppressSubscript) {
@@ -12950,8 +13335,21 @@ document.addEventListener('DOMContentLoaded', function() {
         step = movementStepIndex[n.movementGroup];
       } else if (isPhrasalWrapper && adjGroup && movementStepIndex[adjGroup]) {
         step = movementStepIndex[adjGroup];
+      } else if (baseGrowGroupOf[id] && movementStepIndex[baseGrowGroupOf[id]]) {
+        // Grown inside the phantom at the base. The real node at the landing
+        // waits for the phantom to arrive — showing it earlier is what put the
+        // subtree at the landing while its own mother was still at the base.
+        step = movementStepIndex[baseGrowGroupOf[id]];
       } else {
         step = stepIndex[id] || 0;
+      }
+      // The base position of a phrasal chain holds the whole phrase, grown
+      // inside it before the position itself is named. Its container therefore
+      // has to be open from the FIRST of those steps, or the subtree nested in
+      // it would be waiting on an ancestor that is still hidden.
+      if (n.isTrace && n.movementGroup && baseTraceId[n.movementGroup] === id &&
+          firstBaseGrowStepOf[n.movementGroup]) {
+        step = Math.min(step || Infinity, firstBaseGrowStepOf[n.movementGroup]);
       }
       var contentMarkup;
 
@@ -12966,24 +13364,36 @@ document.addEventListener('DOMContentLoaded', function() {
         // trace is already showing an index below, and the moved constituent
         // must carry the same one — a chain whose foot is marked while its
         // resting head is not says nothing coherent.
-        var preLayer = renderNodeContent(moverNode, n, false, true);
-        if (traceRole !== 'base') {
-          preLayer += chainSubscriptMarkup(moverNode, n, n.movementGroup,
-                        'pre-subscript', ' data-anim-node="' + n.id + '"');
+        var preLayer;
+        if (traceRole === 'base') {
+          // The whole phrase is built here: children first, the phrase itself
+          // last, all inside the layer that later flies.
+          preLayer = phantomSubtreeMarkup(moverNode, n, n.movementGroup, stepIndex[n.id] || 0);
+          if (!preLayer) preLayer = renderNodeContent(moverNode, n, false, true);
+        } else {
+          preLayer = renderNodeContent(moverNode, n, false, true) +
+                     chainSubscriptMarkup(moverNode, n, n.movementGroup,
+                       'pre-subscript', ' data-anim-node="' + n.id + '"');
         }
         // Record which nodes this position's resting element covers, so they
         // can be dimmed for exactly as long as it is there.
         //
-        // Not at the BASE, for two reasons. That is where the element belongs
-        // before it moves, so nothing needs to give way to it. And the check
-        // could not be trusted there anyway: for a single-hop phrasal chain
-        // the whole tree is laid out in the BASE state and every node is drawn
-        // at an offset, while the boxes here are built from the FINAL
-        // coordinates the nodes carry. Comparing the two answers a question
-        // about a picture that is not on screen.
-        if (traceRole !== 'base') {
-          coveredByTrace[n.id] = nodesCoveredBy(restingElementBox(moverNode, n), moverNode, n);
-        }
+        // The BASE used to be left out, on the reasoning that a phrase belongs
+        // there and so nothing needs to give way to it. True of where it
+        // belongs; not true of the room it is given, which the layout sized for
+        // a trace. It is the one position where a phrase is drawn at full size
+        // in a slot meant for nothing, so it is the position that needed this
+        // most, and since v264h it is drawn there complete with its children.
+        //
+        // A second reason was once given and was never true: that at the base
+        // the whole tree was in its base-state layout, so boxes built from the
+        // final coordinates would answer a question about a picture that was
+        // not on screen. That layout was computed and never applied, and the
+        // note outlived the mechanism it described.
+        coveredByTrace[n.id] = (traceRole === 'base')
+          ? phantomCoveredIds(moverNode, n)
+          : nodesCoveredBy(restingElementBox(moverNode, n), moverNode, n)
+              .map(function (cid) { return { id: cid, step: 0 }; });
         var postLayer = renderNodeContent(n, n, true);
         // Only the BASE shows the mover's content before movement; intermediate
         // (mid) positions stay empty until the phantom passes through.
@@ -13004,8 +13414,17 @@ document.addEventListener('DOMContentLoaded', function() {
         contentMarkup = renderNodeContent(n, n, false);
       }
 
-      var pendingClass = (n.isCopy && n.movementGroup) ? ' movement-pending' : '';
-      var copyGroupAttr = (n.isCopy && n.movementGroup) ? ' data-copy-group="' + escapeXml(n.movementGroup) + '"' : '';
+      // WHAT ARRIVES WITH THE PHRASE WAITS FOR THE PHRASE. The mover copy is
+      // held back by the hop animation and released when it lands; its own
+      // subtree at the landing was not, so the moment the movement step opened,
+      // a P and a DP appeared at the destination with nothing above them while
+      // the phrase was still down at the base. They are handed to the same
+      // mechanism, by the same attribute, so they land when it does.
+      var pendingGroup = (n.isCopy && n.movementGroup) ? n.movementGroup
+                       : ((baseGrowGroupOf[id] && movementStepIndex[baseGrowGroupOf[id]])
+                            ? baseGrowGroupOf[id] : null);
+      var pendingClass = pendingGroup ? ' movement-pending' : '';
+      var copyGroupAttr = pendingGroup ? ' data-copy-group="' + escapeXml(pendingGroup) + '"' : '';
 
       // Adjunction target_origs (the head label that becomes the wrapper's
       // non-mover child) also belong to the expanded layer — they should
@@ -13264,6 +13683,44 @@ document.addEventListener('DOMContentLoaded', function() {
   // path "d" via setAttribute — NOT innerHTML (setting innerHTML on an SVG <g>
   // is unreliable in Chrome and produced d-less paths). When `animate` is true
   // and the arrow is on screen, the path morphs smoothly to the new geometry.
+  // HOW TALL THE MOVED THING ACTUALLY IS ON SCREEN, which is not what the
+  // layout says. The arrow aims below its target so the head does not land in
+  // the label, and it took that depth from the FINAL layout, where a vacated
+  // position holds a small t. In Present mode a position is only small once
+  // its own chain has moved: until then it displays the element still sitting
+  // there, triangle, yield text and all. A phrase whose subtree contains such
+  // a position is therefore drawn taller than the layout records, and the
+  // arrowhead landed inside it — on `Which bank` sitting in a PP that had
+  // already moved while its own DP had not.
+  //
+  // Measured, not assumed: every position in the subtree is asked what it is
+  // showing at the current step, and the deepest answer wins.
+  function presentRestingHeightAt(n) {
+    var own = getLeafTotalHeight(n);
+    if (!n.isTrace || !n.movementGroup) return own;
+    var members = chainMembersDeepestFirst(n.movementGroup);
+    if (!members) return own;
+    // After `done` hops the element rests on member `done`; below that it has
+    // left, above it has not arrived.
+    var done = completedHopsForGroup(n.movementGroup);
+    if (!members[done] || members[done].id !== n.id) return own;
+    return Math.max(own, getLeafTotalHeight(members[members.length - 1]));
+  }
+
+  // Height of the whole subtree as displayed, expressed from the root down, so
+  // it can be applied wherever that subtree is currently resting.
+  function presentDisplayedHeight(root) {
+    if (!root) return 0;
+    var bottom = root.y + getLeafTotalHeight(root);
+    (function visit(n) {
+      if (!n) return;
+      var b = n.y + presentRestingHeightAt(n);
+      if (b > bottom) bottom = b;
+      if (n.children) for (var i = 0; i < n.children.length; i++) visit(nodes[n.children[i]]);
+    })(root);
+    return bottom - root.y;
+  }
+
   function setPresentArrowGeometry(group, hopIndex, mode, animate) {
     if (!presentState) return null;
     var overlay = presentState.overlayEl;
@@ -13277,7 +13734,10 @@ document.addEventListener('DOMContentLoaded', function() {
     var isTopLink = (hopIndex === members.length - 2);
     var treeMaxY = 0;
     for (var nk in nodes) { var nn = nodes[nk]; if (!nn) continue; var bb = nn.y + getLeafTotalHeight(nn); if (bb > treeMaxY) treeMaxY = bb; }
-    var endOverride = (mode === 'over') ? getLeafTotalHeight(members[members.length - 1]) : undefined;
+    // Every hop, not only the resting ones: the LAST hop lands the phrase at a
+    // position whose own subtree may still be displaying an element that has
+    // not moved yet, so it needs the same clearance.
+    var endOverride = presentDisplayedHeight(members[members.length - 1]);
     var markup = buildArrowMarkup(lower, higher, meta, group, false, 0, treeMaxY, isTopLink, undefined, true, endOverride);
     var dm = markup.match(/d="([^"]+)"/);
     var newD = dm ? dm[1] : null;
@@ -13338,12 +13798,19 @@ document.addEventListener('DOMContentLoaded', function() {
       // Nodes under the element while it rests here. They are taken back
       // rather than hidden, and only while it is actually over them: the
       // moment it moves on, the tree is exactly as it was.
+      //
+      // And not before it is over them. A phrase is grown at its base across
+      // several steps, so a node beside it is covered only once the part that
+      // reaches it has been drawn; dimming everything the finished phrase will
+      // eventually cover took nodes back while there was still nothing on top
+      // of them.
       var covered = _presentCoveredByTrace[mem.id];
       if (covered) {
         for (var cv = 0; cv < covered.length; cv++) {
-          var cel = overlay.querySelector('.present-node[data-node-id="' + covered[cv] + '"]');
+          var cel = overlay.querySelector('.present-node[data-node-id="' + covered[cv].id + '"]');
           if (!cel) continue;
-          if (mi === done) cel.classList.add('covered-by-mover');
+          var onTopYet = presentState.currentStep >= covered[cv].step;
+          if (mi === done && onTopYet) cel.classList.add('covered-by-mover');
           else cel.classList.remove('covered-by-mover');
         }
       }
@@ -13676,7 +14143,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var isTopA = (hop === members.length - 2);
       var tMaxY = 0;
       for (var nkA in nodes) { var nnA = nodes[nkA]; if (!nnA) continue; var bbA = nnA.y + getLeafTotalHeight(nnA); if (bbA > tMaxY) tMaxY = bbA; }
-      var endOv = isLast ? undefined : getLeafTotalHeight(members[members.length - 1]);
+      var endOv = presentDisplayedHeight(members[members.length - 1]);
       var targetMarkup = buildArrowMarkup(src, dst, metaA, group, false, 0, tMaxY, isTopA, undefined, true, endOv);
       var tdm = targetMarkup.match(/d="([^"]+)"/);
       var targetD = tdm ? tdm[1] : vp.getAttribute('d');
