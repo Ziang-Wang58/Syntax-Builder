@@ -34,7 +34,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
-'landingKindOf','depthOf','chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','effectiveLabelOf','isBoundingNode',
+'landingKindOf','depthOf','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','effectiveLabelOf','isBoundingNode',
 'interventionTypeOf','isPotentialAntecedentFor','typedInterveners','commandingPositionOf','antecedentGoverns','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 

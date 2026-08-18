@@ -85,7 +85,7 @@ this repository.
 
 ```bash
 cd tests
-node run-all.js         # eleven gates: 324 regression + 253 corpus + 355 wiring + 73 example trees
+node run-all.js         # twelve gates: 331 regression + 253 corpus + 376 wiring + 73 example trees
 ```
 
 `run-all.js` works on Windows, macOS and Linux (`run-all.sh` is macOS/Linux only).

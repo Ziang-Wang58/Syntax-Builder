@@ -20,7 +20,8 @@ const gates = [
   ['check_wiring.js',    '接线'],
   ['check_examples.js',  '例句树'],
   ['check_richtext.js',  '富文本链'],
-  ['check_domainshade.js','域底纹']
+  ['check_domainshade.js','域底纹'],
+  ['check_corpus_trees.js','树库基线']
 ];
 
 let failed = 0;
@@ -48,4 +49,4 @@ if (failed) {
   console.log('有 ' + failed + ' 关未通过，不要交付这一版。');
   process.exit(1);
 }
-console.log('十一关全部通过，可以交付。');
+console.log('十二关全部通过，可以交付。');

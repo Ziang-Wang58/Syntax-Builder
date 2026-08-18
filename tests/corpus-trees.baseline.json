@@ -1,0 +1,206 @@
+{
+ "2-1.json": [],
+ "2-10.json": [],
+ "2-11 (projection mode).json": [],
+ "2-12 (Annotation演示).json": [],
+ "2-13 clausal subject.json": [],
+ "2-2.json": [],
+ "2-3.json": [],
+ "2-4.json": [],
+ "2-5.json": [],
+ "2-6.json": [],
+ "2-7.json": [],
+ "2-8.json": [],
+ "2-9.json": [],
+ "3-1 (Theta role).json": [],
+ "4-1 (Case).json": [],
+ "4-2 (Case features).json": [],
+ "4-3 (relativized clause).json": [],
+ "4-4 （轮廓咬合).json": [],
+ "5-1 (ECM).json": [],
+ "5-2 （ECM).json": [],
+ "5-3 （vP).json": [],
+ "6-1 (Binding Theory).json": [
+  "A@4"
+ ],
+ "6-10 (Object position, Subject in SPEC DP, Anaphor).json": [],
+ "6-11 (Object position, Subject in SPEC DP, Anaphor).json": [
+  "A@1"
+ ],
+ "6-12 (Object position, Subject in SPEC DP, Pronoun).json": [
+  "B@1"
+ ],
+ "6-13 (Object position, Subject in SPEC DP, Pronoun).json": [],
+ "6-14 (Object position, Subject in SPEC DP, Possessive pronouns, Pronoun).json": [],
+ "6-15 (Object position, Subject in SPEC DP, Possessive pronouns, Anaphor).json": [
+  "A@1"
+ ],
+ "6-16 (Bracket to Tree).json": [],
+ "6-17 (Bracket to Tree2).json": [],
+ "6-18 (PRO Theorem).json": [
+  "PRO@10"
+ ],
+ "6-19 (PRO Theorem violations).json": [
+  "PRO@4"
+ ],
+ "6-2 (Binding Test).json": [
+  "crossover@4",
+  "crossover@8"
+ ],
+ "6-20 (PRO Theorem violations).json": [
+  "PRO@6"
+ ],
+ "6-21 (PRO Theorem violations).json": [],
+ "6-3 (Violation of Principle A).json": [
+  "A@1"
+ ],
+ "6-4 (Subject position, Finite IP, Anaphor).json": [
+  "A@7"
+ ],
+ "6-5 (Subject position, Finite IP, Pronoun).json": [],
+ "6-6 (Subject position, ECM non-Finite IP, Anaphor).json": [],
+ "6-7 (Subject position, ECM non-Finite IP, Pronoun).json": [
+  "B@5"
+ ],
+ "6-8 (Object position, Subject in SPEC IP, Anaphor).json": [
+  "A@1"
+ ],
+ "6-9 (Object position, Subject in SPEC IP, Pronoun).json": [
+  "B@1"
+ ],
+ "7-1 (Simple Wh-movement).json": [],
+ "7-10 (Op violation 1).json": [],
+ "7-11 (Op violation 2).json": [],
+ "7-12 (Subject wh-question).json": [],
+ "7-13 (Polish Multiple wh-movement).json": [],
+ "7-2 (French Wh-movement).json": [],
+ "7-3 (Medium Strong Q Wh-movement).json": [],
+ "7-4 (ECM-Passivization Wh-movement).json": [
+  "subjacency@1"
+ ],
+ "7-5 (Cyclicity).json": [],
+ "7-6 (Improper Movement A-bar to A).json": [],
+ "7-7 (Relative Clause - wh ).json": [],
+ "7-8 (Relative Clause - Op ).json": [],
+ "7-9 (Violation of Doubly filled COMP filter).json": [],
+ "8-1 (Subjacency - Wh-island).json": [
+  "ecp@22",
+  "subjacency@8"
+ ],
+ "8-10 (Subjacency parameter - Italian example, CP bounding).json": [
+  "subjacency@4"
+ ],
+ "8-11 (Subjacency parameter - Italian example, NP bounding).json": [
+  "subjacency@4"
+ ],
+ "8-12 (Violation of ECP).json": [
+  "ecp@28",
+  "subjacency@10"
+ ],
+ "8-13 (ECP and Relativized Minimality).json": [],
+ "8-14 (Op as an A' potential governer).json": [
+  "ced@27",
+  "ecp@27",
+  "subjacency@4"
+ ],
+ "8-15 (ECP and Relativized Minimality 2).json": [
+  "subjacency@8"
+ ],
+ "8-16 (Left branch Island).json": [
+  "otherIsland@15",
+  "subjacency@3"
+ ],
+ "8-17 (Left branch Island 2).json": [
+  "otherIsland@14",
+  "subjacency@4"
+ ],
+ "8-18 (Coordinate structure Constraint 2).json": [
+  "otherIsland@16"
+ ],
+ "8-19 (Coordinate structure Constraint).json": [
+  "otherIsland@16"
+ ],
+ "8-2 (Subjacency - Complex NP(DP) Island complement clause).json": [
+  "subjacency@2"
+ ],
+ "8-20 (Subject Island 1).json": [
+  "ced@23",
+  "otherIsland@23",
+  "subjacency@3"
+ ],
+ "8-21 (Subject Island 2).json": [
+  "ced@16",
+  "subjacency@6"
+ ],
+ "8-22 (Subject Island 3).json": [
+  "ced@18",
+  "subjacency@5"
+ ],
+ "8-23 (Subject Island 4).json": [
+  "ced@16"
+ ],
+ "8-24 (Adjunct Island 1).json": [
+  "ced@16"
+ ],
+ "8-25 (Adjunct Island 2).json": [
+  "ced@18"
+ ],
+ "8-26 (Adjunct Island 3).json": [
+  "ced@15"
+ ],
+ "8-27 (Freezing effect - Heavy-NP-Shift).json": [
+  "ced@25",
+  "otherIsland@25",
+  "subjacency@5"
+ ],
+ "8-28 (Freezing effect - PP Extraposition).json": [
+  "ced@22",
+  "otherIsland@22"
+ ],
+ "8-29 (Super-raising).json": [
+  "A@19",
+  "ecp@19"
+ ],
+ "8-3 (Subjacency - Complex NP(DP) Island relative clause).json": [
+  "ced@25",
+  "subjacency@2"
+ ],
+ "8-30 (Violation of HMC).json": [
+  "hmc@12"
+ ],
+ "8-31 (ECP A'-movement).json": [
+  "ecp@24",
+  "subjacency@4"
+ ],
+ "8-32 (Negation and Relativized Minimality).json": [],
+ "8-4 (Subjacency - Complex NP(DP) Island relative clause 2).json": [
+  "ced@25",
+  "ecp@25",
+  "subjacency@6"
+ ],
+ "8-5 (Subjacency - Adjunct Island).json": [
+  "ced@22",
+  "subjacency@2"
+ ],
+ "8-6 (Subjacency - Adjunct Island 2).json": [
+  "ced@25",
+  "subjacency@9"
+ ],
+ "8-7 (Subjacency - Sentential Subject Island).json": [
+  "ced@22",
+  "subjacency@6"
+ ],
+ "8-8 (Subjacency - Non-island, complement clause of verb).json": [],
+ "8-9 (Subjacency parameter - Italian example, TP is not a bounding node).json": [
+  "ecp@28",
+  "subjacency@5"
+ ],
+ "9-1 (LF movement 1).json": [],
+ "9-2 (LF movement 2).json": [],
+ "9-3 (bound anaphora).json": [],
+ "9-4 (Strong Crossover at SS).json": [
+  "crossover@12",
+  "crossover@6"
+ ],
+ "9-5 (Condition-C).json": []
+}

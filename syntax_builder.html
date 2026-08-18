@@ -1374,11 +1374,26 @@
   .tree-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   /* Verdict line under the colour key, used when probing PRO: the interesting
      fact there is whether a governor exists at all, which no colour can say. */
+  /* NUMBERED LINES WRAP UNDER THEIR TEXT, not under their number. A hanging
+     indent is what makes a numbered list read as a list once any item runs past
+     one line — without it the second line starts under the (1) and the numbers
+     stop being a column. */
+  .tree-legend-note-line {
+    margin-top: 3px;
+    padding-left: 1.6em;
+    text-indent: -1.6em;
+  }
   .tree-legend-note {
     margin-top: 4px;
     padding-top: 4px;
     border-top: var(--bd-hair) solid var(--line);
-    max-width: 260px;
+    /* WIDE ENOUGH TO SAY ONE CLAUSE PER LINE. At 260px the numbered items broke
+       after a few words each, which turned two statements into five ragged
+       lines and buried the numbering that was added to make them countable.
+       Capped against the viewport as well: the legend floats over the canvas at
+       the bottom left, and a note that grows without limit covers the tree it
+       is annotating. */
+    max-width: min(380px, 42vw);
     white-space: normal;
     color: var(--ink-soft);
   }
@@ -2443,7 +2458,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v268 (2026-08-13) — THE SUBSCRIPTS WERE TOO SMALL TO READ. A trace in the notice is written with a Unicode subscript character, small by construction, and at a base of 11.5px a reader could not tell one index from another — which is the one thing this panel exists to let them do, since its whole job is to send someone to a position in the tree. The base is 13px now, and there is a slider in the View menu from 10 to 22. EVERY SIZE INSIDE THE PANEL IS IN em. It had three hard-coded pixel sizes, one for the text, one for the node and one for the mark, and a dial that moved only the first would have made the node grow while its island label stayed put — worse than the problem it fixed. One number sets the panel and the rest follow. A check requires it: no rule under the notice may pin itself to a pixel and sit out the change. THE VARIABLE IS CALLED --fs-notice AND NOT --notice-size, which matters more than it sounds. The gate that checks every custom property is defined in all twelve skins carries an exception list for the things that are not colors, and its own comment records that the list had been extended four separate times, each after a red gate, and that this is a sign the rule was written against the members rather than against the category. --fs is the prefix that category already uses for a type size. Naming it correctly meant the exception list did not need a fifth entry. A SLIDER THAT NOTHING LISTENS TO IS THE SAME FAULT AS A VALUE NOBODY READS, so the check requires the name to appear twice — once on the row in the menu, once in the selector that finds it. Written the obvious way, matching the name once, it stayed green when the row was removed, because the selector still mentioned it. Found by breaking it.');
+  console.log('[Syntax Builder] build v273a (2026-08-17) — THE SHORTCUT FOR A NEW DOCUMENT HAD NEVER BEEN CONNECTED. Reported as a clash with the browser, and it is one — Mod+N opens a window and a page cannot preventDefault it — but the program was not losing that fight. It was not in it. The branch for Mod+N in the key handler was empty, with a comment saying the combination belongs to the browser and is left alone, while the File menu printed Mod+N beside the item and the help panel listed it under keys that are bound. Three statements, each true on its own, promising a reader something none of them could deliver. NEW DOCUMENT IS Mod+Alt+N NOW. Mod+Shift+N is reserved as well, for an incognito window, so Alt is the modifier left. The letter stays N: bare N already makes a node, and the two readings of N are worth keeping beside each other rather than sending one of them off to another letter. Bare Mod+N still goes to the browser, and now says so in a branch that exists on purpose rather than by omission — a page that swallowed it would take away the window the reader asked for. THE CHECK IS THE PROMISE, NOT THE KEY. Every Mod combination the menus name must have a handler. The browser-reserved ones are the point of it rather than an exception: if a combination cannot be had, do not print it. Seven of the eight advertised were bound all along and one was not, which is the ratio that makes a rule worth writing — a single gap in an otherwise honest set is exactly what nobody goes looking for.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -2542,6 +2557,14 @@ document.addEventListener('DOMContentLoaded', function() {
   var activePopup = null;
   var firstSide = 'left';  // where the first-selected node goes after Merge: 'left' or 'right'
   var movementMeta = {};   // per-movement-group settings (saved/loaded as part of doc)
+  // SPELL-OUT IS A POINT IN A DERIVATION, NOT A VIEW SETTING. Once a tree has
+  // passed it, everything built afterwards is covert: the movement happens, and
+  // nothing of it is pronounced. The switch is therefore one-way — a derivation
+  // does not run backwards — and it belongs to the DOCUMENT rather than to the
+  // application, so it is saved with the tree, restored with it, and carried in
+  // undo snapshots. Undo crossing back out of it is right and is not a way to
+  // flip the switch: the derivation cannot go back, an editor can.
+  var lfMode = false;      // past Spell-Out (saved/loaded as part of doc)
 
   // In-app clipboard for copying subtrees (separate from system clipboard,
   // which is used for rich text inside popups). Holds:
@@ -2782,6 +2805,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'tree.projection.xbarNvp': 'X-bar, no vacuous projections',
       'tree.collapse': 'Collapsed triangles',
       'tree.collapse.hideSilent': 'Hide silent elements (∅, Op, traces)',
+      'menu.movement.lf.section': 'Levels of representation',
+      'menu.movement.lf.enter': 'Pass Spell-Out (enter LF)',
+      'menu.movement.lf.on': 'Past Spell-Out (at LF)',
+      'lf.confirm': 'Pass Spell-Out and continue at LF?\n\nMovements made from now on are covert and are drawn dashed. A derivation does not run backwards, so this cannot be switched off again — though Undo still steps back past it.',
+      'lf.entered': 'At LF. Movement from here is covert; no new material can be merged in.',
+      'lf.refused': 'Past Spell-Out only Move-alpha and deletion apply: the lexicon feeds D-Structure, so no new material can be merged in.',
       'view.noticeSize': 'Violation notice',
       'view.noticeSize.label': 'Text size',
       'view.spacing': 'Tree spacing',
@@ -2861,6 +2890,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.opCheck': 'Check null operators (Op)',
       'menu.binding.section': 'Binding Theory',
       'menu.binding.check': 'Check Conditions A/B/C',
+      'menu.binding.crossover': 'Check Crossover (strong / weak)',
       'menu.binding.proCheck': 'Check the PRO Theorem',
       'menu.binding.proCheck.simpleHint': 'The theorem is stated over government, which the binding domain does not use; switch to the governing category to apply it.',
       'menu.theorySettings': 'Theory settings…',
@@ -2986,6 +3016,14 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.coordinationLabels.desc': 'Which labels name a coordinate structure. Notation varies and none is more correct than the others, so edit the list to match how you draw. Matched on the whole label.',
       'lexicon.coordinationLabels.affects': 'the Coordinate Structure Constraint',
       'lexicon.coordinationLabels.ph': 'e.g. &P',
+      'legend.crossover.title': 'Crossover',
+      'legend.crossover.variable': 'the variable — the trace the quantifier binds',
+      'legend.crossover.pronoun': 'the pronoun that was to be read as a variable',
+      'legend.crossover.strong': 'Strong crossover: both requirements fail.',
+      'legend.crossover.strong.1': '(1) The pronoun is in an A-position and c-commands the trace, so the variable is not A-free.',
+      'legend.crossover.strong.2': '(2) The trace does not c-command the pronoun, so no bound reading is available.',
+      'legend.crossover.weak': 'Weak crossover: one requirement fails.',
+      'legend.crossover.weak.1': '(1) The trace does not c-command the pronoun, so no bound reading is available. The variable is still A-free — a possessor c-commands only within its own phrase — which is why this is the weaker of the two.',
       'legend.ecp.title': 'ECP',
       'legend.ecp.blocker': 'blocks the antecedent-government',
       'legend.ecp.note': 'Theta-government does not hold either: the trace is not the complement of a head.',
@@ -3001,6 +3039,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.violation.subjacencyNoLanding': 'Subjacency: this step crosses {n} bounding nodes ({nodes}), and a single step may cross only one. There is no intermediate Spec-CP on the path to touch down in, so the step cannot be shortened.',
       'binding.violation.A': 'Condition A: the anaphor {word}ᵢ is not bound in its {domain} (no coindexed c-commanding antecedent inside that domain).',
       'binding.violation.B': 'Condition B: the pronoun {word}ᵢ is bound in its {domain} (it must be free there).',
+      'crossover.violation.variableBound': 'Condition C: the trace of {word} is a variable, and a variable must be A-free. The coindexed pronoun sits in an A-position and c-commands it.',
+      'crossover.violation.notBound': 'Bound variable: {word}ᵢ can only be read as a variable if the trace of the quantifier c-commands it, and an object trace c-commands nothing in the subject.',
+      'crossover.strong': 'strong crossover',
+      'crossover.weak': 'weak crossover',
       'binding.violation.C': 'Condition C: the R-expression {word}ᵢ is bound (it must be free everywhere — no coindexed c-commander anywhere).',
       'binding.notice.drag': 'Drag to move; double-click to reset',
       'binding.notice.count': '{n} violations',
@@ -3274,6 +3316,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'tree.projection.xbarNvp': 'X-bar（不生成空投射）',
       'tree.collapse': '折叠三角形',
       'tree.collapse.hideSilent': '隐藏空成分（∅、Op、语迹）',
+      'menu.movement.lf.section': '表达层次',
+      'menu.movement.lf.enter': '经过 Spell-Out（进入 LF）',
+      'menu.movement.lf.on': '已过 Spell-Out（处于 LF）',
+      'lf.confirm': '经过 Spell-Out，在 LF 上继续？\n\n此后建立的移位都是隐性的，画成虚线。推导不能倒着走，所以这个开关不能再关掉——但撤销仍可退回到它之前。',
+      'lf.entered': '已处于 LF。此后的移位为隐性，且不能再并入新的词项。',
+      'lf.refused': 'Spell-Out 之后只剩 Move-α 与删除：词库供给的是 D-结构，此后不能再并入新的词项。',
       'view.noticeSize': '判定提示条',
       'view.noticeSize.label': '文字大小',
       'view.spacing': '树间距',
@@ -3353,6 +3401,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.opCheck': '检查空算子（Op）',
       'menu.binding.section': '约束理论',
       'menu.binding.check': '检查条件 A/B/C',
+      'menu.binding.crossover': '检查跨越效应（强／弱）',
       'menu.binding.proCheck': '检查 PRO 定理',
       'menu.binding.proCheck.simpleHint': '该定理用管辖陈述，而约束域定义不涉及管辖；切换至管辖范畴方可生效。',
       'menu.theorySettings': '理论设定…',
@@ -3478,6 +3527,14 @@ document.addEventListener('DOMContentLoaded', function() {
       'lexicon.coordinationLabels.desc': '哪些标签表示并列结构。记法各家不同，也没有哪一种更正确，按你自己的画法编辑即可。按整个标签匹配。',
       'lexicon.coordinationLabels.affects': '并列结构约束',
       'lexicon.coordinationLabels.ph': '例如 &P',
+      'legend.crossover.title': '跨越效应',
+      'legend.crossover.variable': '变项——量化词所约束的语迹',
+      'legend.crossover.pronoun': '本应读作变项的那个代词',
+      'legend.crossover.strong': '强跨越：两条要求都不满足。',
+      'legend.crossover.strong.1': '（1）代词处于 A 位置并 c-统制语迹，故变项不是 A-自由的。',
+      'legend.crossover.strong.2': '（2）语迹 c-统制不到代词，故得不到约束变项读。',
+      'legend.crossover.weak': '弱跨越：只有一条要求不满足。',
+      'legend.crossover.weak.1': '（1）语迹 c-统制不到代词，故得不到约束变项读。变项仍是 A-自由的——领属语只在本短语内 c-统制——这正是它比强跨越轻的缘故。',
       'legend.ecp.title': 'ECP',
       'legend.ecp.blocker': '挡住了先行词管辖',
       'legend.ecp.note': '题元管辖同样不成立：该语迹不是中心语的补语。',
@@ -3493,6 +3550,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.violation.subjacencyNoLanding': 'Subjacency：这一步跨过了 {n} 个界限节点（{nodes}），而一步只能跨一个。路径上没有可供停靠的中间 Spec-CP，这一步无法拆短。',
       'binding.violation.A': '条件 A：照应语 {word}ᵢ 在其{domain}内未被约束（该域内没有与之同标且 c-统制它的先行词）。',
       'binding.violation.B': '条件 B：代词 {word}ᵢ 在其{domain}内被约束（它在该域内本应自由）。',
+      'crossover.violation.variableBound': '条件 C：{word} 的语迹是变项，变项须 A-自由。而与之同标的代词处于 A 位置并 c-统制它。',
+      'crossover.violation.notBound': '变项约束：{word}ᵢ 要读作变项，须被量化词的语迹 c-统制；而宾语位的语迹统制不到主语一带。',
+      'crossover.strong': '强跨越',
+      'crossover.weak': '弱跨越',
       'binding.violation.C': '条件 C：指称语 {word}ᵢ 被约束（它本应处处自由——任何位置都不得被同标成分 c-统制）。',
       'binding.notice.drag': '拖动可移动，双击恢复原位',
       'binding.notice.count': '{n} 处违反',
@@ -3845,6 +3906,14 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.violation.opBindsNothing': 'Este operador nulo no liga nada. Un operador necesita una variable — una huella que mande-c.',
       'movement.violation.opNotAbar': 'Un operador nulo debe ocupar una posición A-barra, ya que liga una variable.',
       'legend.ecp.blocker': 'bloquea la rección por antecedente',
+      'legend.crossover.title': 'Cruce',
+      'legend.crossover.variable': 'la variable: la huella que liga el cuantificador',
+      'legend.crossover.pronoun': 'el pronombre que debía leerse como variable',
+      'legend.crossover.strong': 'Cruce fuerte: fallan ambos requisitos.',
+      'legend.crossover.strong.1': '(1) El pronombre ocupa una posición A y manda-c la huella, de modo que la variable no está A-libre.',
+      'legend.crossover.strong.2': '(2) La huella no manda-c el pronombre, de modo que no hay lectura ligada.',
+      'legend.crossover.weak': 'Cruce débil: falla un solo requisito.',
+      'legend.crossover.weak.1': '(1) La huella no manda-c el pronombre, de modo que no hay lectura ligada. La variable sigue A-libre — un poseedor solo manda-c dentro de su propia frase — y por eso este cruce es el más leve.',
       'legend.ecp.title': 'PCV',
       'legend.subjacency.crossed': 'cruzado por el paso señalado',
       'legend.subjacency.note': 'Un solo paso puede cruzar únicamente un nodo limitativo.',
@@ -3868,6 +3937,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.binding.mode.gc': 'Categoría rectora',
       'menu.binding.mode.section': 'Definición del dominio de localidad',
       'menu.binding.mode.simple': 'Dominio de ligamiento',
+      'menu.binding.crossover': 'Comprobar el cruce (fuerte / débil)',
       'menu.binding.proCheck': 'Comprobar el Teorema de PRO',
       'menu.binding.section': 'Teoría del Ligamiento',
       'menu.edit': 'Edición',
@@ -4020,6 +4090,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'view.lineStyle.solid': 'Continua',
       'view.lineWidth': 'Grosor de línea',
       'view.presentAnim': 'Animar los movimientos en el modo presentación',
+      'menu.movement.lf.section': 'Niveles de representación',
+      'menu.movement.lf.enter': 'Pasar el Spell-Out (entrar en FL)',
+      'menu.movement.lf.on': 'Tras el Spell-Out (en FL)',
+      'lf.confirm': '¿Pasar el Spell-Out y seguir en FL?\n\nLos movimientos hechos a partir de ahora son encubiertos y se dibujan discontinuos. Una derivación no corre hacia atrás, así que esto no puede desactivarse — aunque Deshacer sí retrocede más allá.',
+      'lf.entered': 'En FL. Desde aquí el movimiento es encubierto y no puede fusionarse material nuevo.',
+      'lf.refused': 'Tras el Spell-Out solo caben Mover-alfa y el borrado: el léxico alimenta la Estructura-P, así que ya no puede fusionarse material nuevo.',
       'view.noticeSize': 'Aviso de infracción',
       'view.noticeSize.label': 'Tamaño del texto',
       'view.spacing': 'Espaciado del árbol',
@@ -4096,6 +4172,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.notice.pending': 'Quedan {n} constituyente(s) sin etiquetar (?), así que las comprobaciones están suspendidas.',
       'binding.violation.A': 'Principio A: la anáfora {word}ᵢ no está ligada en su {domain} (no hay antecedente coindizado que la mande-c dentro de ese dominio).',
       'binding.violation.B': 'Principio B: el pronombre {word}ᵢ está ligado en su {domain} (allí debe estar libre).',
+      'crossover.violation.variableBound': 'Principio C: la huella de {word} es una variable y una variable debe estar A-libre. El pronombre coindizado ocupa una posición A y la manda-c.',
+      'crossover.violation.notBound': 'Variable ligada: {word}ᵢ solo se lee como variable si la huella del cuantificador la manda-c, y una huella de objeto no manda-c nada dentro del sujeto.',
+      'crossover.strong': 'cruce fuerte',
+      'crossover.weak': 'cruce débil',
       'binding.violation.C': 'Principio C: la expresión referencial {word}ᵢ está ligada (debe estar libre en todas partes — sin ningún elemento coindizado que la mande-c).',
       'binding.violation.pro': 'Teorema de PRO: PRO no debe estar regido, pero esta posición está regida por {gov}.',
       'binding.violation.trace': 'Principio A: la huella de SN no está ligada en su {domain} — su antecedente queda fuera de ese dominio.',
@@ -4334,6 +4414,14 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.violation.opBindsNothing': 'この空演算子は何も束縛していません。演算子には変項が必要です — c 統御する痕跡が要ります。',
       'movement.violation.opNotAbar': '空演算子は変項を束縛するため、A′ 位置になければなりません。',
       'legend.ecp.blocker': '先行詞統率を阻む',
+      'legend.crossover.title': '交差効果',
+      'legend.crossover.variable': '変項 — 量化詞が束縛する痕跡',
+      'legend.crossover.pronoun': '変項として読まれるはずだった代名詞',
+      'legend.crossover.strong': '強い交差：二つの要件がいずれも満たされません。',
+      'legend.crossover.strong.1': '(1) 代名詞が A 位置にあり痕跡を c 統御するため、変項は A 自由ではありません。',
+      'legend.crossover.strong.2': '(2) 痕跡が代名詞を c 統御しないため、束縛変項の解釈が得られません。',
+      'legend.crossover.weak': '弱い交差：満たされない要件は一つです。',
+      'legend.crossover.weak.1': '(1) 痕跡が代名詞を c 統御しないため、束縛変項の解釈が得られません。変項は依然 A 自由です（所有者は自分の句の内部しか c 統御しません）。それがこちらが軽い理由です。',
       'legend.ecp.title': 'ECP',
       'legend.subjacency.crossed': 'この移動で越えられた節点',
       'legend.subjacency.note': '一回の移動で越えられる境界節点は一つだけです。',
@@ -4357,6 +4445,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.binding.mode.gc': '統率範疇',
       'menu.binding.mode.section': '局所領域の定義',
       'menu.binding.mode.simple': '束縛領域',
+      'menu.binding.crossover': '交差効果（強／弱）を検査',
       'menu.binding.proCheck': 'PRO 定理を検査',
       'menu.binding.section': '束縛理論',
       'menu.edit': '編集',
@@ -4509,6 +4598,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'view.lineStyle.solid': '実線',
       'view.lineWidth': '線の太さ',
       'view.presentAnim': '提示モードで移動をアニメーション表示',
+      'menu.movement.lf.section': '表示レベル',
+      'menu.movement.lf.enter': 'Spell-Out を通過（LF へ）',
+      'menu.movement.lf.on': 'Spell-Out 通過済み（LF）',
+      'lf.confirm': 'Spell-Out を通過して LF で続けますか？\n\n以降の移動はすべて非顕在的になり、破線で描かれます。派生は逆行しないため、この設定は元に戻せません（ただし取り消しでその前まで戻ることはできます）。',
+      'lf.entered': 'LF です。以降の移動は非顕在的で、新しい要素の併合はできません。',
+      'lf.refused': 'Spell-Out 以降は移動と削除のみです。語彙が供給するのは D 構造なので、新しい要素を併合することはできません。',
       'view.noticeSize': '違反の通知',
       'view.noticeSize.label': '文字サイズ',
       'view.spacing': '樹形図の間隔',
@@ -4585,6 +4680,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'binding.notice.pending': '{n} 個の構成素がまだ未標示（?）のため、検査を保留しています。',
       'binding.violation.A': '束縛原理A：照応詞 {word}ᵢ はその{domain}内で束縛されていません（その領域内に同一指標で c 統御する先行詞がありません）。',
       'binding.violation.B': '束縛原理B：代名詞 {word}ᵢ はその{domain}内で束縛されています（そこでは自由でなければなりません）。',
+      'crossover.violation.variableBound': '束縛原理C：{word} の痕跡は変項であり、変項は A 自由でなければなりません。同一指標の代名詞が A 位置にあり、これを c 統御しています。',
+      'crossover.violation.notBound': '束縛変項：{word}ᵢ が変項として解釈されるには量化詞の痕跡に c 統御される必要がありますが、目的語位置の痕跡は主語の中を c 統御しません。',
+      'crossover.strong': '強い交差',
+      'crossover.weak': '弱い交差',
       'binding.violation.C': '束縛原理C：指示表現 {word}ᵢ が束縛されています（どこにおいても自由でなければならず、同一指標で c 統御する要素があってはなりません）。',
       'binding.violation.pro': 'PRO 定理：PRO は統率されていてはなりませんが、この位置は {gov} に統率されています。',
       'binding.violation.trace': '束縛原理A：NP 痕跡はその{domain}内で束縛されていません — 先行詞がその領域の外にあります。',
@@ -4805,6 +4904,27 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof render === 'function') render();
   }
 
+  // Crossover is switched separately again, and defaults OFF like the rest. It
+  // is not a fourth binding condition: it is what Condition C and the bound
+  // variable requirement produce TOGETHER when a phrase moves across a pronoun
+  // it is coindexed with, and a course reaches it well after A/B/C.
+  //
+  // Switching it on brings A-bar traces under Condition C, which they had been
+  // exempt from. Trees drawn before it existed may therefore start reporting a
+  // violation they did not report — correctly, since that is strong crossover —
+  // which is why it is a switch of its own and starts off.
+  var CROSSOVER_CHECK_KEY = 'merge.syntaxtree.crossoverCheck.v1';
+  var crossoverCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(CROSSOVER_CHECK_KEY); } catch (e) {}
+    return v === '1' ? true : false;   // default OFF
+  })();
+  function setCrossoverCheckEnabled(v) {
+    crossoverCheckEnabled = !!v;
+    try { localStorage.setItem(CROSSOVER_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
   // Improper movement is switched separately again. It constrains the SHAPE OF
   // A CHAIN rather than where a nominal may be bound, and a course reaches it
   // with A-bar movement rather than with the binding conditions.
@@ -4992,6 +5112,24 @@ document.addEventListener('DOMContentLoaded', function() {
   // crossed bounding nodes are marked: the message names it, and a reader
   // should not have to hunt for it on a tree of thirty nodes.
   var ecpBlockerIds = {};
+
+  // THE TWO POSITIONS A CROSSOVER VERDICT IS ABOUT. Weak crossover is hard to
+  // read off a tree because what fails is a REACH — an object trace does not
+  // c-command into the subject — and a reach is spatial. Marking both ends says
+  // it without a sentence: here is the variable, here is the pronoun that was
+  // supposed to be bound by it, look at where they are.
+  //
+  // NO NEW COLORS. The eight analytic colors were measured over several builds
+  // for separation from the ink and from one another, and their hues now cover
+  // the wheel: ten candidates were checked and one cleared both a hue distance
+  // of 25 from all eight and a contrast of 3 on light and dark canvases. A ninth
+  // and tenth would collide, and a collision means two screenshots disagree
+  // about what a color means. These reuse two whose existing sense carries over
+  // — the deep orange already marks the element under examination, and the blue
+  // already belongs to c-command.
+  var crossoverVariableIds = {};   // the trace: blue, the c-command color
+  var crossoverPronounIds = {};    // the pronoun: deep orange, the examined one
+  var crossoverStrongSeen = false; // a variable reported A-bound: strong, not weak
 
   // gcActiveDomainRoot = the TP subtree id to shade, computed each render.
   var gcProbeId = null;
@@ -5184,7 +5322,20 @@ document.addEventListener('DOMContentLoaded', function() {
     return {
       arrowVisible: (entry && typeof entry.arrowVisible === 'boolean') ? entry.arrowVisible : arrowDefaults.arrowVisible,
       arrowStyle: (entry && ARROW_SHAPES.indexOf(entry.arrowStyle) >= 0) ? entry.arrowStyle : arrowDefaults.arrowStyle,
-      lineStyle: (entry && ARROW_LINE_STYLES.indexOf(entry.lineStyle) >= 0) ? entry.lineStyle : arrowDefaults.lineStyle,
+      // COVERT IS A FACT ABOUT THE DERIVATION, and it is resolved here because
+      // this is where a movement decides what it is. It had been written into
+      // movementMeta and read nowhere: this resolver is a WHITELIST — every
+      // field is picked out and checked, and one that is not listed is dropped
+      // silently on the way back. That is the fault recorded four lines below
+      // about the chain colour, repeated by someone who had just read it.
+      covert: !!(entry && entry.covert),
+      // A covert chain is dashed unless the reader has said otherwise. Deciding
+      // it in the renderer with `meta.lineStyle || (covert ? dashed : null)` put
+      // the dashes behind a test that can never fail: the resolver always hands
+      // back a real style, so the right-hand side was dead the moment it was
+      // written, and the arcs stayed solid.
+      lineStyle: (entry && ARROW_LINE_STYLES.indexOf(entry.lineStyle) >= 0) ? entry.lineStyle
+        : ((entry && entry.covert) ? 'dashed' : arrowDefaults.lineStyle),
       lineWidth: entry ? pickNum(entry.lineWidth, 0.5, 5, arrowDefaults.lineWidth) : arrowDefaults.lineWidth,
       arrowHead: (entry && ARROW_HEADS.indexOf(entry.arrowHead) >= 0) ? entry.arrowHead : arrowDefaults.arrowHead,
       arrowAtStart: (entry && typeof entry.arrowAtStart === 'boolean') ? entry.arrowAtStart : arrowDefaults.arrowAtStart,
@@ -5410,7 +5561,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v268';
+  var BUILD_VERSION = 'v273a';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -6266,7 +6417,8 @@ document.addEventListener('DOMContentLoaded', function() {
     { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.noticePos.v1',           kind: 'display',  reset: 'appearance' },
-    { key: 'merge.syntaxtree.noticeSize.v1',          kind: 'display',  reset: 'appearance' }
+    { key: 'merge.syntaxtree.noticeSize.v1',          kind: 'display',  reset: 'appearance' },
+    { key: 'merge.syntaxtree.crossoverCheck.v1',      kind: 'theory',   reset: 'menu' }
   ];
 
   function storageKeysOfKind(kind) {
@@ -6714,6 +6866,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var snap = JSON.parse(JSON.stringify({
       nextId: nextId, nodes: nodes, firstSide: firstSide,
       movementMeta: movementMeta,
+      lfMode: lfMode,
       annotations: annotations,
       nextAnnotationId: nextAnnotationId
     }));
@@ -6734,6 +6887,7 @@ document.addEventListener('DOMContentLoaded', function() {
     nodes = JSON.parse(JSON.stringify(snap.nodes));
     firstSide = snap.firstSide || 'right';
     movementMeta = snap.movementMeta ? JSON.parse(JSON.stringify(snap.movementMeta)) : {};
+    lfMode = !!snap.lfMode;
     annotations = Array.isArray(snap.annotations) ? JSON.parse(JSON.stringify(snap.annotations)) : [];
     nextAnnotationId = snap.nextAnnotationId || 1;
     selectedAnnotationIds = [];
@@ -6750,6 +6904,7 @@ document.addEventListener('DOMContentLoaded', function() {
     nodes = JSON.parse(JSON.stringify(snap.nodes));
     firstSide = snap.firstSide || 'right';
     movementMeta = snap.movementMeta ? JSON.parse(JSON.stringify(snap.movementMeta)) : {};
+    lfMode = !!snap.lfMode;
     annotations = Array.isArray(snap.annotations) ? JSON.parse(JSON.stringify(snap.annotations)) : [];
     nextAnnotationId = snap.nextAnnotationId || 1;
     selectedAnnotationIds = [];
@@ -6821,6 +6976,7 @@ document.addEventListener('DOMContentLoaded', function() {
         nodes: nodes,
         firstSide: firstSide,
         movementMeta: movementMeta,
+        lfMode: lfMode,
         annotations: annotations,
         nextAnnotationId: nextAnnotationId,
         docLabelColor: docLabelColor,
@@ -6863,6 +7019,9 @@ document.addEventListener('DOMContentLoaded', function() {
     movementMeta = (data.movementMeta && typeof data.movementMeta === 'object')
       ? JSON.parse(JSON.stringify(data.movementMeta))
       : {};
+    // Absent in files written before this was introduced, and absent means the
+    // tree never passed Spell-Out — which is what an older tree was.
+    lfMode = !!data.lfMode;
     // Annotations: optional field, default empty list
     annotations = Array.isArray(data.annotations)
       ? JSON.parse(JSON.stringify(data.annotations))
@@ -8090,19 +8249,51 @@ document.addEventListener('DOMContentLoaded', function() {
   // Is there a node coindexed with `nodeId` that c-commands it, within the
   // subtree rooted at `domainId` (for A/B) or anywhere (for C, pass root)?
   // Returns the binder's id, or null.
+  // ONE LETTER, ONE INDEX. The two numbering systems share a letter pool, and
+  // the note above collectUsedIndices states the consequence: within one tree a
+  // letter belongs to at most one of them, so `i` is never ambiguous. The
+  // binding checks had not been reading it that way — they compared refIndex
+  // only, so a phrase whose subscript came from its chain was coindexed with
+  // nothing, and a tree showing who-i, John-i and t-i reported no violation
+  // while displaying three identical subscripts.
+  //
+  // A chain index IS a referential index in every notation this program is
+  // modelled on: the handout writes who-i with t-i below it and John-i beside
+  // it, one letter doing both jobs. Reading the letter is reading what is on
+  // screen, which is the thing a reader is judging by.
+  //
+  // refIndex wins where both are present, because a hand-set index is a
+  // statement about reference and a chain index is a by-product of drawing a
+  // movement.
+  function bindingIndexOf(node) {
+    if (!node) return null;
+    return node.refIndex || node.movementGroup || null;
+  }
+
   function findCoindexedCCommander(nodeId, domainId) {
     var node = nodes[nodeId];
     if (!node || !node.refIndex) return null;
+    // THE TRACE IS PREFERRED WHERE BOTH WOULD DO. A moved quantifier and the
+    // trace it left are coindexed and both may c-command a pronoun, so a scan
+    // that takes the first match returns whichever the node table happened to
+    // hold first — and it kept returning the quantifier. That is the one member
+    // of the chain that cannot be doing the binding: in its landing position it
+    // is an operator, and the constraint on bound anaphora is stated in terms of
+    // the TRACE, which is the argument position. Naming the wrong one gives a
+    // reader a relation drawn from a place the theory says it cannot come from.
     var keys = Object.keys(nodes);
+    var fallback = null;
     for (var i = 0; i < keys.length; i++) {
       var other = nodes[keys[i]];
       if (!other || other.id === node.id) continue;
-      if (other.refIndex !== node.refIndex) continue;      // must be coindexed
+      if (bindingIndexOf(other) !== bindingIndexOf(node)) continue;   // must be coindexed
       // The binder must sit within the domain we're checking.
       if (domainId !== undefined && domainId !== null && !isAncestor(domainId, other.id)) continue;
-      if (cCommands(other.id, node.id)) return other.id;
+      if (!cCommands(other.id, node.id)) continue;
+      if (other.isTrace) return other.id;
+      if (fallback === null) fallback = other.id;
     }
-    return null;
+    return fallback;
   }
 
   // The antecedent of a trace is the other end of its movement chain. Chain
@@ -8424,7 +8615,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var o = nodes[keys[j]];
         if (!o || o.id === op.id) continue;
         var sameChain = op.movementGroup && o.movementGroup === op.movementGroup && o.isTrace;
-        var sameIndex = op.refIndex && o.refIndex === op.refIndex;
+        var sameIndex = bindingIndexOf(op) && bindingIndexOf(o) === bindingIndexOf(op);
         if ((sameChain || sameIndex) && cCommands(op.id, o.id)) { bound = true; break; }
       }
       if (!bound) {
@@ -9207,6 +9398,107 @@ document.addEventListener('DOMContentLoaded', function() {
     return null;
   }
 
+  // ---- Crossover -------------------------------------------------------
+  //
+  // A phrase moves to an A-bar position across a pronoun it is coindexed with,
+  // and the result is bad in one of two ways depending on where that pronoun
+  // sits. Two separate requirements are at work, they are checked separately,
+  // and the DIFFERENCE between one and both is what makes crossover strong or
+  // weak. Reporting a single `crossover` verdict would hide exactly the fact
+  // the pair of examples exists to show.
+  //
+  //   Strong    *He_j likes every man_j        the pronoun IS the subject
+  //   Weak      ?*His_j mother likes every child_j   it is inside the subject
+  //
+  // (i) THE VARIABLE MUST BE A-FREE. An A-bar trace is a variable and patterns
+  //     as an r-expression, so it falls under Condition C. The binding checks
+  //     had left A-bar traces alone entirely — deliberately, and with the
+  //     comment saying so — which is why strong crossover was invisible: the
+  //     half that distinguishes it from weak was the half not being checked.
+  //     A pronoun that is itself the subject c-commands the trace in object
+  //     position and A-binds it; one buried inside the subject does not,
+  //     because a possessor c-commands only within its own NP.
+  //
+  // (ii) THE PRONOUN MUST BE C-COMMANDED BY THE TRACE to be read as a bound
+  //     variable (Reinhart 1983). This is what fails in BOTH cases, and it is
+  //     why weak crossover is bad at all: an object trace c-commands nothing in
+  //     the subject, so nothing up there can be bound by it.
+  //
+  // WHY THE TRACE AND NOT THE OPERATOR. In its landing position a quantifier is
+  // an operator, not an argument: it binds a variable rather than referring, and
+  // the position that counts as an argument is the one the trace holds. If
+  // binding could be read off the landing site instead, raising a quantifier
+  // would let it bind anything at all in the sentence and weak crossover would
+  // never arise. The requirement pins what may be bound to what the ORIGINAL
+  // position c-commands.
+  function checkCrossover() {
+    var out = [];
+    if (!crossoverCheckEnabled) return out;
+    var keys = Object.keys(nodes);
+
+    for (var i = 0; i < keys.length; i++) {
+      var pron = nodes[keys[i]];
+      if (!pron || pron.nominalType !== 'pronoun' || !pron.refIndex) continue;
+
+      // The operator this pronoun is meant to be bound by: a moved phrase whose
+      // own referential index matches. A pronoun coindexed with something that
+      // never moved is an ordinary binding question and is answered by
+      // Conditions A to C.
+      var opId = null, traceIds = [];
+      for (var k = 0; k < keys.length; k++) {
+        var o = nodes[keys[k]];
+        if (!o || !o.isCopy || bindingIndexOf(o) !== bindingIndexOf(pron)) continue;
+        // NOT `it must have landed in an A-bar position`. That test read the
+        // landing site against the A-bar head list, and a raised quantifier
+        // adjoins to TP: its mother is a TP, so the position came back A and
+        // every crossover tree reported nothing at all. Quantifier raising does
+        // not target Spec-CP, and requiring it to would have made the check
+        // answer only the cases it was not written for.
+        //
+        // What matters is that the phrase MOVED and binds from where it landed.
+        // Whether that landing is Spec-CP or an adjunction to TP is a question
+        // about which movement it was, not about whether the pronoun below can
+        // be read as a variable.
+        opId = o.id;
+        for (var m = 0; m < keys.length; m++) {
+          var tr = nodes[keys[m]];
+          if (tr && tr.isTrace && tr.movementGroup === o.movementGroup) traceIds.push(tr.id);
+        }
+        break;
+      }
+      if (opId === null || !traceIds.length) continue;
+
+      // The FOOT of the chain is the argument position, and it is what a bound
+      // reading is measured from. An intermediate landing site is passed
+      // through, not occupied.
+      var foot = traceIds[0];
+      for (var f = 1; f < traceIds.length; f++) {
+        if (isAncestor(foot, traceIds[f]) || depthOf(traceIds[f]) > depthOf(foot)) foot = traceIds[f];
+      }
+
+      // (ii) Bound variable construal.
+      var bound = cCommands(foot, pron.id);
+      // (i) Condition C on the variable: is the pronoun in an A-position and
+      // does it c-command the trace?
+      var aBinds = (landingKindOf(pron.id) !== 'A-bar') && cCommands(pron.id, foot);
+
+      if (bound) continue;                    // no crossover: the trace binds it
+
+      if (aBinds) {
+        // Strong: both requirements fail. Two entries rather than one, because
+        // they are two facts and the count is what the reader is comparing.
+        out.push({ nodeId: foot, condition: 'crossover', kind: 'strong',
+                   reason: 'crossover.violation.variableBound',
+                   binderId: pron.id, operatorId: opId });
+      }
+      out.push({ nodeId: pron.id, condition: 'crossover',
+                 kind: aBinds ? 'strong' : 'weak',
+                 reason: 'crossover.violation.notBound',
+                 traceId: foot, operatorId: opId });
+    }
+    return out;
+  }
+
   function checkOtherIslands() {
     var out = [], seen = {}, keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
@@ -9535,6 +9827,32 @@ document.addEventListener('DOMContentLoaded', function() {
       });
     }
 
+    // CROSSOVER. Two rows, because the verdict is about a pair of positions and
+    // the whole difficulty is which of them reaches the other. Strong or weak is
+    // said in the note: strong fails both requirements, weak only the second, and
+    // that is the difference the two handout examples exist to show.
+    var crossVarAny = false, crossPronAny = false;
+    for (var xk in crossoverVariableIds) { crossVarAny = true; break; }
+    for (var xp in crossoverPronounIds) { crossPronAny = true; break; }
+    var crossStrong = crossoverStrongSeen;
+    if (crossVarAny || crossPronAny) {
+      var crossRows = [];
+      if (crossVarAny) crossRows.push({ color: '#1565D8', text: t('legend.crossover.variable') });
+      if (crossPronAny) crossRows.push({ color: '#E65100', text: t('legend.crossover.pronoun') });
+      sections.push({
+        title: t('legend.crossover.title'),
+        rows: crossRows,
+        // Strong is weak plus one: the variable is A-bound as well. So the note
+        // is chosen by whether the variable itself was reported, not by counting.
+        note: crossStrong
+          ? [t('legend.crossover.strong'),
+             t('legend.crossover.strong.1'),
+             t('legend.crossover.strong.2')]
+          : [t('legend.crossover.weak'), t('legend.crossover.weak.1')],
+        noteIsViolation: true
+      });
+    }
+
     if (!sections.length) { if (existing) existing.remove(); return; }
 
     var html = '';
@@ -9548,9 +9866,20 @@ document.addEventListener('DOMContentLoaded', function() {
                   '<span>' + escapeXml(sec.rows[i].text) + '</span>' +
                 '</div>';
       }
-      if (sec.note) {
-        html += '<div class="tree-legend-note' + (sec.noteIsViolation ? ' is-violation' : '') + '">' +
-                  escapeXml(sec.note) + '</div>';
+      // A NOTE MAY BE SEVERAL. Where a verdict rests on more than one
+      // requirement, running them together as a paragraph flattens the very
+      // thing the reader is counting — strong crossover IS two failures, and
+      // saying so in prose while printing one block undoes the distinction the
+      // section exists to draw. Each gets its own line, numbered, so the count
+      // is visible before the sentences are read.
+      var notes = sec.note ? (Array.isArray(sec.note) ? sec.note : [sec.note]) : [];
+      if (notes.length) {
+        html += '<div class="tree-legend-note' + (sec.noteIsViolation ? ' is-violation' : '') + '">';
+        for (var ni = 0; ni < notes.length; ni++) {
+          html += (ni ? '<div class="tree-legend-note-line">' : '<div>') +
+                    escapeXml(notes[ni]) + '</div>';
+        }
+        html += '</div>';
       }
       html += '</div>';
     }
@@ -9629,6 +9958,18 @@ document.addEventListener('DOMContentLoaded', function() {
     // had a proper label all along.
     if (v.condition === 'A' || v.condition === 'B' || v.condition === 'C') {
       return t('binding.tag.condition' + v.condition);
+    }
+    // ONE CROSSOVER IS ONE PROBLEM, so both entries carry the same tag and the
+    // notice merges them into a single row naming both positions — the same
+    // reading it already gives Subjacency and the CED when they find one island
+    // by two routes. What the tag has to say is WHICH crossover, because strong
+    // and weak are the whole distinction; how many requirements failed is the
+    // legend, which has the room to say it.
+    //
+    // It had been falling through to the line below and printing the internal
+    // field name, lower case and untranslated.
+    if (v.condition === 'crossover') {
+      return t(v.kind === 'strong' ? 'crossover.strong' : 'crossover.weak');
     }
     return v.condition;
   }
@@ -13109,7 +13450,7 @@ document.addEventListener('DOMContentLoaded', function() {
           var cX = (d.children.length === 1) ? pX : (ch.x + dx);
           m += '<line x1="' + pX + '" y1="' + topY + '" x2="' + cX +
                '" y2="' + ((ch.y + dy) - LINE_GAP_ABOVE) + '" stroke="' + screenInk +
-               '" stroke-width="1"/>';
+               '" stroke-width="1"' + (d.lfBorn ? ' stroke-dasharray="4 3"' : '') + '/>';
         }
         return m;
       }
@@ -13351,14 +13692,18 @@ document.addEventListener('DOMContentLoaded', function() {
       if (n.children && n.children.length === 1) {
         var c1 = nodes[n.children[0]];
         var topY = n.y + labelHeightOf(n) + LINE_GAP_BELOW;
+        // A branch under a node that exists only at LF is dashed here too. The
+        // canvas and this mode draw branches from separate code, so a rule put
+        // into one of them is in half the program — which is how the dashes came
+        // to be right on the canvas and missing from a demonstration of it.
         var botY = c1.y - LINE_GAP_ABOVE;
-        lineMarkup += '<line x1="' + n.x + '" y1="' + topY + '" x2="' + n.x + '" y2="' + botY + '" stroke="' + screenInk + '" stroke-width="0.8"/>';
+        lineMarkup += '<line x1="' + n.x + '" y1="' + topY + '" x2="' + n.x + '" y2="' + botY + '" stroke="' + screenInk + '" stroke-width="0.8"' + (n.lfBorn ? ' stroke-dasharray="4 3"' : '') + '/>';
       } else if (n.children && n.children.length >= 2) {
         var topY2 = n.y + labelHeightOf(n) + LINE_GAP_BELOW;
         for (var ci = 0; ci < n.children.length; ci++) {
           var c2 = nodes[n.children[ci]];
           var botY2 = c2.y - LINE_GAP_ABOVE;
-          lineMarkup += '<line x1="' + n.x + '" y1="' + topY2 + '" x2="' + c2.x + '" y2="' + botY2 + '" stroke="' + screenInk + '" stroke-width="0.8"/>';
+          lineMarkup += '<line x1="' + n.x + '" y1="' + topY2 + '" x2="' + c2.x + '" y2="' + botY2 + '" stroke="' + screenInk + '" stroke-width="0.8"' + (n.lfBorn ? ' stroke-dasharray="4 3"' : '') + '/>';
         }
       }
 
@@ -16814,6 +17159,21 @@ document.addEventListener('DOMContentLoaded', function() {
   // ============================================================
   // ACTIONS
   // ============================================================
+  // WHAT MAY STILL HAPPEN AFTER SPELL-OUT. Move-alpha and delete-alpha, and
+  // nothing else: the lexicon feeds D-Structure, so no new lexical material
+  // enters a derivation once it has passed Spell-Out. External merge is
+  // therefore refused past that point, and internal merge — which is movement —
+  // is not.
+  //
+  // Refused rather than hidden. A control that vanishes leaves a reader
+  // wondering what they did wrong; one that says why is the rule being taught,
+  // which is the whole reason this mode restricts anything at all.
+  function refusedPastSpellOut() {
+    if (!lfMode) return false;
+    showNotice(t('lf.refused'));
+    return true;
+  }
+
   function addLeafNode(label, word, above, below, refIndex, nominalType, triangle) {
     var id = nextId++;
     nodes[id] = {
@@ -16831,6 +17191,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
     var ri = (refIndex || '').trim();
     if (ri) nodes[id].refIndex = ri;
+    propagateRefIndexAcrossChain(id);
     var nt = (nominalType || '').trim();
     if (nt) nodes[id].nominalType = nt;
     setWordContent(nodes[id], word || '', above || [], below || []);
@@ -16867,6 +17228,7 @@ document.addEventListener('DOMContentLoaded', function() {
     n.label = newLabel;
     propagateLabelAcrossChain(id);
     if (newRefIndex) n.refIndex = newRefIndex; else delete n.refIndex;
+    propagateRefIndexAcrossChain(id);
     setWordContent(n, newWord, newAbove, newBelow);
     snapshot();
     render();
@@ -16879,9 +17241,32 @@ document.addEventListener('DOMContentLoaded', function() {
   // left the trace behind. It shows up most after an import, where a chain
   // often arrives labelled ? at both ends and only the top gets corrected.
   // Editing ANY member now relabels the rest; which end the user works from is
-  // their business. Only the label travels: the word does not, a trace being
-  // unpronounced, and the referential index does not, being a separate system
-  // (§2.7) whose values are not shared along a chain.
+  // their business. The word does not travel, a trace being unpronounced.
+  //
+  // THE REFERENTIAL INDEX DOES TRAVEL, and this note used to say the opposite —
+  // that it is a separate system whose values are not shared along a chain. The
+  // first half is true and the conclusion drawn from it was not. A chain is one
+  // constituent in several positions, so its members are necessarily coindexed,
+  // and the constraint on bound anaphora is stated in terms of the TRACE of a
+  // quantifier: with the index stopping at the landing site, a trace could bind
+  // nothing and the reading could not be drawn at all.
+  // COPIED AT CREATION IS NOT KEPT IN STEP. The trace took the index from the
+  // mover when it was made, which is right and is not enough: the index is
+  // usually typed AFTER the movement is drawn, and a value copied once stays at
+  // whatever it was copied from. Propagated on every edit instead, from whichever
+  // member the reader is working on.
+  function propagateRefIndexAcrossChain(id) {
+    var n = nodes[id];
+    if (!n || !n.movementGroup) return;
+    var keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var o = nodes[keys[i]];
+      if (!o || o.id === n.id) continue;
+      if (o.movementGroup !== n.movementGroup) continue;
+      if (n.refIndex) o.refIndex = n.refIndex; else delete o.refIndex;
+    }
+  }
+
   function propagateLabelAcrossChain(id) {
     var n = nodes[id];
     if (!n || !n.movementGroup) return;
@@ -16912,6 +17297,7 @@ document.addEventListener('DOMContentLoaded', function() {
     propagateLabelAcrossChain(id);
     var ri = (refIndex || '').trim();
     if (ri) nodes[id].refIndex = ri; else delete nodes[id].refIndex;
+    propagateRefIndexAcrossChain(id);
     var nt = (nominalType || '').trim();
     if (nt) nodes[id].nominalType = nt; else delete nodes[id].nominalType;
     setWordContent(nodes[id], word || '', above || [], below || []);
@@ -16926,6 +17312,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (arguments.length > 2) {
       var ri = (refIndex || '').trim();
       if (ri) nodes[id].refIndex = ri; else delete nodes[id].refIndex;
+      propagateRefIndexAcrossChain(id);
       var nt = (nominalType || '').trim();
       if (nt) nodes[id].nominalType = nt; else delete nodes[id].nominalType;
     }
@@ -17373,6 +17760,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function doMerge(parentLabel) {
+    if (refusedPastSpellOut()) return;
     if (selectedIds.length !== 2) return;
     var firstRoot = getRoot(nodes[selectedIds[0]].id);
     var secondRoot = getRoot(nodes[selectedIds[1]].id);
@@ -17742,6 +18130,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     var idx = nextMovementIndex();
+    markIfCovert(idx);
 
     // 1) Create trace node at mover's old location
     var traceId = nextId++;
@@ -17757,6 +18146,19 @@ document.addEventListener('DOMContentLoaded', function() {
       isHead: true,
       isTrace: true,
       movementGroup: idx,
+      // A TRACE AND ITS ANTECEDENT ARE ONE CONSTITUENT IN TWO PLACES, so they
+      // share a referential index. The chain subscript and the referential index
+      // are separate systems here — one says which movement this is, the other
+      // says what is coindexed with what — and a trace carried only the first.
+      // It was therefore invisible to binding, and the constraint on bound
+      // anaphora is stated in terms of a trace: a pronoun is read as a variable
+      // when the TRACE of a quantifier c-commands it. The binder the program
+      // could name was the quantifier in its landing position, which is the one
+      // thing that cannot do the binding — an operator there, not an argument.
+      //
+      // Both trace-creating sites, phrasal and head movement. One of the two
+      // would have left the property true of some chains and not others.
+      refIndex: moverNode.refIndex,
       parentId: moverNode.parentId,
       children: []
     };
@@ -17824,6 +18226,37 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
 
+
+  // MARKED WHERE THE CHAIN IS BORN. Covert is not a style a reader picks and not
+  // a mode the drawing is viewed in: it is a fact about WHEN the movement was
+  // made. Recording it here, at the one point a chain comes into existence,
+  // means it cannot be set wrongly and cannot drift out of step with the tree.
+  //
+  // It rides on movementMeta, which is saved with the document, restored with
+  // it and carried in undo snapshots — so a chain built after Spell-Out stays
+  // covert however the file is put down and picked up again. The dashed drawing
+  // is DERIVED from it rather than stored beside it: a line style set by hand
+  // would then be a second opinion about the same thing.
+  // ONE WAY, AND SAID SO BEFORE IT HAPPENS. A derivation does not run backwards,
+  // so this does not come back off — and a control that cannot be undone has to
+  // say as much while the reader can still decline. Undo is a different matter
+  // and still works: the switch is part of the document state and travels in
+  // snapshots, so stepping back past it leaves the tree where it was. What
+  // cannot be done is flipping it back while standing still.
+  function enterLFMode() {
+    if (lfMode) return;
+    if (!window.confirm(t('lf.confirm'))) return;
+    lfMode = true;
+    snapshot();
+    render();
+    showNotice(t('lf.entered'));
+  }
+
+  function markIfCovert(group) {
+    if (!lfMode) return;
+    if (!movementMeta[group]) movementMeta[group] = {};
+    movementMeta[group].covert = true;
+  }
 
   function doInternalMerge(parentLabel) {
     if (selectedIds.length !== 2) return;
@@ -17916,6 +18349,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // traces, rather than orphaning the original trace.
     var reuseGroup = (moverNode.isCopy && moverNode.movementGroup);
     var idx = reuseGroup ? moverNode.movementGroup : nextMovementIndex();
+    markIfCovert(idx);
 
     // Strategy:
     //   - The MOVER node itself (with its entire subtree) is relocated to the
@@ -17943,6 +18377,19 @@ document.addEventListener('DOMContentLoaded', function() {
       isHead: !!moverNode.isHead,
       isTrace: true,
       movementGroup: idx,
+      // A TRACE AND ITS ANTECEDENT ARE ONE CONSTITUENT IN TWO PLACES, so they
+      // share a referential index. The chain subscript and the referential index
+      // are separate systems here — one says which movement this is, the other
+      // says what is coindexed with what — and a trace carried only the first.
+      // It was therefore invisible to binding, and the constraint on bound
+      // anaphora is stated in terms of a trace: a pronoun is read as a variable
+      // when the TRACE of a quantifier c-commands it. The binder the program
+      // could name was the quantifier in its landing position, which is the one
+      // thing that cannot do the binding — an operator there, not an argument.
+      //
+      // Both trace-creating sites, phrasal and head movement. One of the two
+      // would have left the property true of some chains and not others.
+      refIndex: moverNode.refIndex,
       parentId: moverNode.parentId,
       children: []
     };
@@ -17977,7 +18424,14 @@ document.addEventListener('DOMContentLoaded', function() {
       parentId: null,
       children: [leftChildId, rightChildId],
       isLeaf: false,
-      isHead: false   // phrasal new top — XP
+      isHead: false,  // phrasal new top — XP
+      // STRUCTURE THAT EXISTS ONLY AT LF. This node is brought into being by the
+      // movement: past Spell-Out it is not part of the pronounced tree, and the
+      // handout draws it, and the branches under it, dashed — the node quantifier
+      // raising creates above TP is drawn exactly that way. Marked on the node
+      // rather than worked out from the chain, because the node is what the
+      // branches hang from and a chain can be edited away beneath it.
+      lfBorn: lfMode || undefined
     };
 
     // Mover is now a copy living under the new top
@@ -18394,6 +18848,12 @@ document.addEventListener('DOMContentLoaded', function() {
       if (normalY > 0) { normalX = -normalX; normalY = -normalY; }
     }
 
+    // A COVERT MOVEMENT IS DRAWN DASHED, and the dashes are derived from the
+    // fact rather than stored as a style: recorded once where the chain is born,
+    // so nothing can set a chain covert and leave it looking overt, or the
+    // reverse. A line style chosen by hand still wins, because a reader who has
+    // reached for that control is answering a question about the drawing and not
+    // about the derivation.
     var dashAttr = '';
     if (meta.lineStyle === 'dashed') dashAttr = ' stroke-dasharray="6 4"';
     else if (meta.lineStyle === 'dotted') dashAttr = ' stroke-dasharray="1.5 3"';
@@ -18836,6 +19296,9 @@ document.addEventListener('DOMContentLoaded', function() {
     var ecpViolations = [];
     var hmcViolations = [];
     ecpBlockerIds = {};
+    crossoverVariableIds = {};
+    crossoverPronounIds = {};
+    crossoverStrongSeen = false;
     // COMPUTED UNDER THE MASTER SWITCH ALONE. These run before the tree is
     // drawn because the labels need to know which nodes to colour, and they
     // must run whether or not their own principle is being listed: the island
@@ -18877,6 +19340,30 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!er || er.id !== mainTreeId) continue;
         var bid = ecpViolations[evi].blockerId;
         if (ecpCheckEnabled && bid !== null && bid !== undefined) ecpBlockerIds[bid] = true;
+      }
+    }
+
+    // BEFORE THE TREE IS DRAWN, which is where the other two colour sets are
+    // filled and where this one has to be. It sat with the notice instead, four
+    // hundred lines below the call that renders the nodes — so the marks were
+    // computed from the tree that had just been drawn and applied to the next
+    // one. On a tree that stops changing, that is never.
+    var crossoverViolations = (typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
+                               placeholderCount(mainTreeId) === 0) ? checkCrossover() : [];
+    for (var xi = 0; xi < crossoverViolations.length; xi++) {
+      var xv = crossoverViolations[xi];
+      var xn = nodes[xv.nodeId];
+      var xr = xn ? getRoot(xn.id) : null;
+      if (!xr || xr.id !== mainTreeId) continue;      // stash fragments are not judged
+      if (xv.reason === 'crossover.violation.variableBound') {
+        crossoverVariableIds[xv.nodeId] = true;
+        // STRONG IS WEAK PLUS ONE, and this is the one. The variable set is
+        // filled by both — weak marks the trace too, since a reader needs to see
+        // the reach that failed — so its contents cannot tell them apart.
+        crossoverStrongSeen = true;
+      } else {
+        crossoverPronounIds[xv.nodeId] = true;
+        if (xv.traceId != null) crossoverVariableIds[xv.traceId] = true;
       }
     }
 
@@ -18926,6 +19413,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (improperCheckEnabled) bindViolations = bindViolations.concat(checkImproperMovement());
         if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
         if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
+        bindViolations = bindViolations.concat(crossoverViolations);
 
         // THE HMC IS NOT AN ISLAND. Section 6 of the handout opens by dividing
         // locality in two: impenetrable domains, which is what islands are, and
@@ -19382,7 +19870,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!forExport && ccommandDomainSet[n.id] && ccommandDomainSet[c.id]) {
           lc1 = '#1565D8'; lw1 = '1.3';
         }
-        lines += '<line x1="' + n.x + '" y1="' + topY + '" x2="' + n.x + '" y2="' + botY + '" stroke="' + lc1 + '" stroke-width="' + lw1 + '"/>';
+        // A branch under a node that exists only at LF is dashed.
+        var dsh1 = n.lfBorn ? ' stroke-dasharray="4 3"' : '';
+        lines += '<line x1="' + n.x + '" y1="' + topY + '" x2="' + n.x + '" y2="' + botY + '" stroke="' + lc1 + '" stroke-width="' + lw1 + '"' + dsh1 + '/>';
       } else if (n.children && n.children.length >= 2) {
         var topY2 = n.y + labelHeightOf(n) + LINE_GAP_BELOW;
         for (var i = 0; i < n.children.length; i++) {
@@ -19392,7 +19882,8 @@ document.addEventListener('DOMContentLoaded', function() {
           if (!forExport && ccommandDomainSet[n.id] && ccommandDomainSet[c2.id]) {
             lc2 = '#1565D8'; lw2 = '1.3';
           }
-          lines += '<line x1="' + n.x + '" y1="' + topY2 + '" x2="' + c2.x + '" y2="' + botY2 + '" stroke="' + lc2 + '" stroke-width="' + lw2 + '"/>';
+          var dsh2 = n.lfBorn ? ' stroke-dasharray="4 3"' : '';
+          lines += '<line x1="' + n.x + '" y1="' + topY2 + '" x2="' + c2.x + '" y2="' + botY2 + '" stroke="' + lc2 + '" stroke-width="' + lw2 + '"' + dsh2 + '/>';
         }
       }
 
@@ -19424,6 +19915,10 @@ document.addEventListener('DOMContentLoaded', function() {
           diag = '#8E44AD';  // blocks an antecedent-government — its own colour
         } else if (subjacencyCrossedIds[n.id]) {
           diag = '#C0392B';  // a bounding node the reported step crossed
+        } else if (crossoverPronounIds[n.id]) {
+          diag = '#E65100';  // the pronoun that was to be read as a variable
+        } else if (crossoverVariableIds[n.id]) {
+          diag = '#1565D8';  // the variable, and the reach that failed
         }
       }
       var inkColor = diag || labelColorOf(n, forExport);
@@ -20117,10 +20612,23 @@ document.addEventListener('DOMContentLoaded', function() {
     var style = currentTraceStyle || 'strikethrough';
     var subFs = baseFontSize * 0.7;
     var dy = baseFontSize * 0.18;
+    // BOTH INDEX SYSTEMS, as everywhere else. A trace took only the chain
+    // subscript, which is what a trace was for as long as it could not enter
+    // into binding — and once it could, the index reached it in the data and
+    // stopped here, at the last step before the screen. The propagation was
+    // written, the value was there, and the reader was shown a t with one
+    // subscript and told the feature did not work. It was the drawing.
+    //
+    // Traces render through their own branch: the label path a few hundred
+    // lines up composes chain and referential indices together and this never
+    // saw it. Two renderers again, and the rule reached one of them.
+    var idxParts = [];
+    if (node.movementGroup) idxParts.push(String(node.movementGroup));
+    if (node.refIndex) idxParts.push(String(node.refIndex));
     var subscript = '';
-    if (node.movementGroup) {
+    if (idxParts.length) {
       subscript = '<tspan font-size="' + subFs + '" dy="' + dy + '">' +
-                    escapeXml(node.movementGroup) +
+                    escapeXml(idxParts.join(',')) +
                   '</tspan>' +
                   '<tspan dy="' + (-dy) + '"></tspan>';
     }
@@ -21920,6 +22428,7 @@ document.addEventListener('DOMContentLoaded', function() {
       banner: t('popup.newLeaf'),
       buttonText: t('popup.add'),
       onCommit: function(label, word, above, below, refIndex, nominalType, triangle) {
+        if (refusedPastSpellOut()) return;
         addLeafNode(label, word, above, below, refIndex, nominalType, triangle);
       }
     });
@@ -22301,6 +22810,14 @@ document.addEventListener('DOMContentLoaded', function() {
     nextId = 1;
     nodes = {};
     movementMeta = {};
+    // A NEW TREE HAS NOT PASSED SPELL-OUT. This was left out when the switch was
+    // added, and leaving it out is not a cosmetic slip: past Spell-Out external
+    // merge is refused, so a reader who had entered LF once could open a new
+    // document and find they could not add a single node, with no way back
+    // because the switch is one-way by design. The two lines above are the same
+    // kind of state and were reset; this one was written into five other places
+    // and not into the one that matters most.
+    lfMode = false;
     annotations = [];
     selectedIds = [];
     selectedAnnotationIds = [];
@@ -22323,7 +22840,7 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdown.style.left = rect.left + 'px';
     var noTree = hasDrawableTree() ? '' : ' disabled';
     dropdown.innerHTML =
-      '<div class="menu-dropdown-item" data-action="new">' + t('file.new') + ' <span class="shortcut">' + fmtShortcut('Mod+N') + '</span></div>' +
+      '<div class="menu-dropdown-item" data-action="new">' + t('file.new') + ' <span class="shortcut">' + fmtShortcut('Mod+Alt+N') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-item" data-action="open">' + t('file.open') + ' <span class="shortcut">' + fmtShortcut('Mod+O') + '</span></div>' +
       '<div class="menu-dropdown-item" data-action="save">' + t('file.save') + ' <span class="shortcut">' + fmtShortcut('Mod+S') + '</span></div>' +
@@ -23035,6 +23552,14 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdown.style.left = rect.left + 'px';
     dropdown.style.minWidth = '240px';
     dropdown.innerHTML =
+      '<div class="menu-dropdown-section">' + t('menu.movement.lf.section') + '</div>' +
+      '<div class="menu-dropdown-item' + (lfMode ? ' is-inactive' : '') + '" data-action="enter-lf">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (lfMode ? '\u2713' : '') + '</span>' +
+          t(lfMode ? 'menu.movement.lf.on' : 'menu.movement.lf.enter') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.section') + '</div>' +
       '<div class="menu-dropdown-item" data-toggle="improper-check">' +
         '<span class="label-with-check">' +
@@ -23127,6 +23652,11 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdown.style.top = topM + 'px';
 
     dropdown.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-action="enter-lf"]')) {
+        closeActiveMenu();
+        enterLFMode();
+        return;
+      }
       if (ev.target.closest('[data-toggle="improper-check"]')) {
         closeActiveMenu();
         setImproperCheckEnabled(!improperCheckEnabled);
@@ -23200,6 +23730,12 @@ document.addEventListener('DOMContentLoaded', function() {
           t('menu.binding.check') +
         '</span>' +
       '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="crossover-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (crossoverCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.binding.crossover') +
+        '</span>' +
+      '</div>' +
       '<div class="menu-dropdown-item" data-toggle="pro-check">' +
         '<span class="label-with-check">' +
           '<span class="check">' + (proTheoremCheckEnabled ? '\u2713' : '') + '</span>' +
@@ -23231,6 +23767,12 @@ document.addEventListener('DOMContentLoaded', function() {
       if (toggleTarget) {
         closeActiveMenu();
         setBindingCheckEnabled(!bindingCheckEnabled);
+        return;
+      }
+      var crossToggle = ev.target.closest('[data-toggle="crossover-check"]');
+      if (crossToggle) {
+        closeActiveMenu();
+        setCrossoverCheckEnabled(!crossoverCheckEnabled);
         return;
       }
       var proToggle = ev.target.closest('[data-toggle="pro-check"]');
@@ -23313,7 +23855,7 @@ document.addEventListener('DOMContentLoaded', function() {
       ['Mod+Wheel', 'help.k.zwheel'], ['Space+Drag', 'help.k.pan']
     ]],
     ['help.keys.file', [
-      ['Mod+N', 'help.k.new'], ['Mod+O', 'help.k.open'], ['Mod+S', 'help.k.save']
+      ['Mod+Alt+N', 'help.k.new'], ['Mod+O', 'help.k.open'], ['Mod+S', 'help.k.save']
     ]],
     ['help.keys.edit', [
       ['Mod+Z', 'help.k.undo'], ['Mod+Y', 'help.k.redo'],
@@ -24210,9 +24752,21 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
         arrangeAnnotation(selectedAnnotationIds[0], e.shiftKey ? 'back' : 'backward');
       }
-    } else if (meta && (e.key === 'n' || e.key === 'N')) {
-      // Cmd+N usually opens a new browser window — only intercept Shift+Cmd+N
-      // (Cmd+N can't be intercepted reliably; we leave it to the browser)
+    } else if (meta && e.altKey && (e.key === 'n' || e.key === 'N')) {
+      // NEW DOCUMENT. Mod+N is a browser-reserved combination — it opens a
+      // window and a page cannot preventDefault it — which the branch here used
+      // to acknowledge by doing nothing at all, while the File menu and the help
+      // panel both went on printing Mod+N. Three places promising a key, one of
+      // them knowing it could never fire.
+      //
+      // Mod+Shift+N is reserved too (an incognito window), so the modifier that
+      // is left is Alt. The letter stays N because bare N already makes a node
+      // and the two readings of N are worth keeping together.
+      e.preventDefault();
+      newDocument();
+    } else if (meta && !e.altKey && (e.key === 'n' || e.key === 'N')) {
+      // Bare Mod+N still belongs to the browser. Left alone deliberately: a page
+      // that swallowed it would break the window the reader asked for.
     } else if (!meta && !e.shiftKey && !e.altKey && (e.key === 'm' || e.key === 'M')) {
       // Bare M → Merge (when two nodes selected). Bare letter shortcuts
       // only fire when no modifier is held; this guard also keeps them

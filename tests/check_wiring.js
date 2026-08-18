@@ -1393,14 +1393,14 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     ['IMPROPER_CHECK_KEY', '不当移位'], ['DFC_CHECK_KEY', '双重填充 COMP'],
     ['OP_CHECK_KEY', '空算子'], ['SUBJACENCY_CHECK_KEY', 'Subjacency'],
     ['ISLAND_CHECK_KEY', '孤岛'], ['CED_CHECK_KEY', 'CED'], ['ECP_CHECK_KEY', 'ECP'],
-    ['HMC_CHECK_KEY', '中心语移位限制']
+    ['HMC_CHECK_KEY', '中心语移位限制'], ['CROSSOVER_CHECK_KEY', '跨越效应']
   ];
   let stillOn = null;
   OFF.forEach(function (pair) {
     const re = new RegExp('getItem\\(' + pair[0] + '\\)[\\s\\S]{0,80}v === \'1\' \\? true : false');
     if (!re.test(S)) stillOn = pair[1];
   });
-  t('九个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
+  t('十一个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
 
   // No switch may be left out of that list without being noticed.
   const declared = (S.match(/getItem\([A-Z_]*CHECK_KEY\)/g) || []).length;
@@ -2127,6 +2127,287 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
       inFunction('setNoticeSize', /localStorage\.setItem\(NOTICE_SIZE_KEY/) &&
       // resizing changes the panel, so a stored position may need clamping again
       inFunction('setNoticeSize', /layoutOverlay\(el\)/));
+    // SPELL-OUT IS A POINT IN A DERIVATION, NOT A VIEW SETTING, so the switch
+    // belongs to the document: saved with the tree, restored with it, and in
+    // undo snapshots. Six places, and a value written in five of them is a
+    // setting that quietly resets.
+    // SEVEN, NOT SIX. The first version of this counted the places it knew
+    // about — save, load, snapshot, undo, redo — and passed while newDocument
+    // reset movementMeta beside it and left this alone. A reader who had entered
+    // LF once could then open a new tree and add no node at all, because past
+    // Spell-Out external merge is refused and the switch is one-way.
+    //
+    // So the count is not the test. movementMeta is the same kind of state, and
+    // wherever one of them is written the other must be: that is the property,
+    // and it holds however many places there turn out to be.
+    t('凡写 movementMeta 处必写 lfMode', (function () {
+      const sites = S.match(/movementMeta[ ]*=[ ]*(\{\}|snap\.|JSON\.parse|movementMeta)/g) || [];
+      const mine = S.match(/lfMode[ ]*=[ ]*(false|!!snap\.lfMode|!!data\.lfMode)/g) || [];
+      // The declarations of each, plus every reset and restore.
+      return sites.length >= 4 && mine.length >= sites.length - 1;
+    })());
+    t('LF 模式属于文档，七处都接上了',
+      /var lfMode = false;/.test(S) &&
+      /lfMode: lfMode,\n      annotations/.test(S) &&          // snapshot
+      /lfMode: lfMode,\n        annotations/.test(S) &&        // saved file
+      (S.match(/lfMode = !!snap\.lfMode;/g) || []).length === 2 &&  // undo and redo
+      /lfMode = !!data\.lfMode;/.test(S) &&
+      // and the new-document path, which resets movementMeta right beside it
+      /movementMeta = \{\};[\s\S]{0,600}lfMode = false;/.test(S));
+    // Covert is a fact about WHEN a chain was made, recorded where chains are
+    // born so it cannot be set wrongly, and the dashes are derived from it. A
+    // stored line style would be a second opinion about the same thing.
+    t('隐性在建链处标记，虚线由它派生',
+      /function markIfCovert\(group\)/.test(S) &&
+      (S.match(/markIfCovert\(idx\);/g) || []).length === 2 &&
+      // Resolved where a movement decides what it is. getMovementMeta is a
+      // WHITELIST — a field it does not list is dropped silently — so covert has
+      // to be listed there or it is written and never read. And the dashes fall
+      // out of the resolver rather than being worked out at the drawing site:
+      // `meta.lineStyle || (covert ? dashed : null)` put them behind a test that
+      // can never fail, because the resolver always hands back a real style.
+      /covert: !!\(entry && entry\.covert\),/.test(S) &&
+      /\(entry && entry\.covert\) \? 'dashed' : arrowDefaults\.lineStyle/.test(S));
+    // The other half: the node a covert movement CREATES exists only at LF, and
+    // the handout draws it and the branches under it dashed.
+    // A TRACE AND ITS ANTECEDENT ARE ONE CONSTITUENT IN TWO PLACES. The chain
+    // subscript and the referential index are separate systems here, and a trace
+    // had only the first, which left it invisible to binding — while the
+    // constraint on bound anaphora is stated in terms of the TRACE of a
+    // quantifier. Both trace-creating sites, phrasal and head movement: one of
+    // the two would make the property true of some chains and not others.
+    t('语迹继承移位成分的指称指标（两处造语迹都要）',
+      (S.match(/refIndex: moverNode\.refIndex,/g) || []).length === 2 &&
+      (S.match(/isTrace: true,/g) || []).length === 2);
+    // A KEY THE MENU PRINTS MUST BE A KEY THAT FIRES. Mod+N was advertised in
+    // the File menu and in the help panel, and its branch in the key handler was
+    // empty with a comment explaining that the browser takes that combination
+    // and a page cannot have it. All three statements were true and together
+    // they promised the reader something that could never happen.
+    //
+    // Every Mod combination the menu names is required to have a handler. The
+    // browser-reserved ones are the point of the check, not an exception to it:
+    // if one is reserved, do not print it.
+    t('菜单承诺的组合键都真的接了线', (function () {
+      const promised = (S.match(/fmtShortcut\('(Mod\+[A-Za-z0-9+]+)'\)/g) || [])
+        .map(function (m) { return m.replace(/^fmtShortcut\('/, '').replace(/'\)$/, ''); });
+      if (!promised.length) return false;
+      return promised.every(function (spec) {
+        const parts = spec.split('+');
+        const key = parts[parts.length - 1];
+        const alt = parts.indexOf('Alt') >= 0;
+        // Plus/Minus/digits are matched by their literal key values.
+        const lit = key === 'Plus' ? "['=+]" : key === 'Minus' ? "'-'" : "'" + key.toLowerCase() + "'";
+        const re = new RegExp('meta && ' + (alt ? 'e\\.altKey && ' : '') +
+                              '\\(?e\\.key === ' + (lit === "['=+]" ? "'='" : lit));
+        return re.test(S);
+      });
+    })());
+    // And Mod+N is left to the browser on purpose, not by omission.
+    t('Mod+N 明确让给浏览器，且新建文档改用 Mod+Alt+N',
+      /meta && e\.altKey && \(e\.key === 'n' \|\| e\.key === 'N'\)[\s\S]{0,900}newDocument\(\);/.test(S) &&
+      /fmtShortcut\('Mod\+Alt\+N'\)/.test(S) &&
+      /\['Mod\+Alt\+N', 'help\.k\.new'\]/.test(S));
+
+    // ONE LETTER, ONE INDEX. The two numbering systems share a letter pool, and
+    // the note above collectUsedIndices already draws the consequence: within a
+    // tree a letter belongs to at most one of them, so `i` is never ambiguous.
+    // The binding checks were not reading it that way — they compared refIndex
+    // only, so a phrase whose subscript came from its chain was coindexed with
+    // nothing, and a tree showing who-i, John-i and t-i reported no violation
+    // while displaying three identical subscripts.
+    //
+    // Every comparison goes through the one helper. Two of the three would leave
+    // the property true of binding and false of crossover, which is worse than
+    // false everywhere because it works while it is being tried.
+    t('约束判定按有效指标比对，三处都走同一个助手',
+      /function bindingIndexOf\(node\)/.test(S) &&
+      /return node\.refIndex \|\| node\.movementGroup \|\| null;/.test(S) &&
+      (S.match(/bindingIndexOf\(/g) || []).length >= 7 &&   // 1 declaration + 6 uses
+      // and nothing compares the raw field any more
+      !/\.refIndex !== [a-z]+\.refIndex/.test(S) &&
+      !/o\.refIndex === op\.refIndex/.test(S));
+
+    // NO INTERNAL FIELD NAME MAY REACH THE SCREEN. violationTagText ends in a
+    // fallback that returns the condition field itself, which is how the notice
+    // came to print `crossover` in lower case and untranslated. The fallback is
+    // worth keeping — better a word than an empty tag — but nothing should be
+    // reaching it, and a check that says so turns a silent leak into a red gate
+    // the day a new kind of check is added without its wording.
+    //
+    // Derived from the source both ways rather than listed here: a list would
+    // need updating by the same person who forgot the wording.
+    t('每种判定都有自己的措辞，不落到字段名', (function () {
+      const produced = {};
+      (S.match(/condition: '[a-zA-Z]+'/g) || []).forEach(function (m) {
+        produced[m.split("'")[1]] = true;
+      });
+      const body = functionBody('violationTagText') || '';
+      const handled = {};
+      (body.match(/v\.condition === '[a-zA-Z]+'/g) || []).forEach(function (m) {
+        handled[m.split("'")[1]] = true;
+      });
+      const keys = Object.keys(produced);
+      return keys.length >= 10 && keys.every(function (c) { return handled[c]; });
+    })());
+    // And crossover says WHICH one, since strong versus weak is the distinction
+    // the pair of examples is made of.
+    t('跨越的措辞分强弱',
+      inFunction('violationTagText', /v\.kind === 'strong' \? 'crossover\.strong' : 'crossover\.weak'/));
+
+    // A NUMBERED LIST NEEDS ROOM AND A HANGING INDENT. At the old width the
+    // items broke after a few words, so two statements came out as five ragged
+    // lines and the numbering added to make them countable was the first thing
+    // lost. And a wrapped line that starts under its own number stops the
+    // numbers being a column. Capped against the viewport too: the legend floats
+    // over the canvas, and a note that grows without limit covers the tree it is
+    // annotating.
+    t('图例说明够宽，且编号条目悬挂缩进',
+      /\.tree-legend-note \{[^}]*max-width: min\([0-9]+px, [0-9]+vw\)/.test(css) &&
+      /\.tree-legend-note-line \{[^}]*text-indent: -[0-9.]+em/.test(css) &&
+      /\.tree-legend-note-line \{[^}]*padding-left: [0-9.]+em/.test(css));
+
+    // STRONG CROSSOVER IS TWO FAILURES, and running them together as a paragraph
+    // flattens the one thing the reader is counting. A note may be several lines
+    // now, numbered, so the count is visible before the sentences are read — and
+    // the strong case must supply both of them, or the section says two and
+    // shows one.
+    t('图例说明可多行，强跨越给出两条',
+      /var notes = sec\.note \? \(Array\.isArray\(sec\.note\) \? sec\.note : \[sec\.note\]\) : \[\];/.test(S) &&
+      /t\('legend\.crossover\.strong\.1'\)/.test(S) &&
+      /t\('legend\.crossover\.strong\.2'\)/.test(S) &&
+      /t\('legend\.crossover\.weak\.1'\)/.test(S) &&
+      // and no weak.2, since weak is one failure and inventing a second would
+      // be the distinction thrown away from the other side
+      !/legend\.crossover\.weak\.2/.test(S));
+
+    // A COLOR SET FILLED AFTER THE TREE IS DRAWN COLORS THE NEXT TREE. The marks
+    // were computed beside the notice, four hundred lines below the call that
+    // renders the nodes, so they applied one render late — which on a tree that
+    // has stopped changing is never. The two older sets are filled before that
+    // call; this one has to be as well, and the check is the ORDER rather than
+    // the presence, because presence was already true when it did not work.
+    t('诊断色的填充都在树生成之前', (function () {
+      const draw = S.indexOf('svgContent += renderSubtreeSVG(mainTreeId);');
+      if (draw < 0) return false;
+      return ['subjacencyCrossedIds[ids[', 'ecpBlockerIds[bid] = true',
+              'crossoverVariableIds[xv.nodeId] = true'].every(function (fill) {
+        const at = S.indexOf(fill);
+        return at > 0 && at < draw;
+      });
+    })());
+
+    // WEAK CROSSOVER IS A FAILED REACH, and a reach is spatial: an object trace
+    // does not c-command into the subject. Marking both ends says that without a
+    // sentence. NO NEW COLORS — the eight analytic colors were measured over
+    // several builds and their hues now cover the wheel, so a ninth collides and
+    // a collision means two screenshots disagree about what a color means. These
+    // reuse two whose sense carries: orange already marks the element under
+    // examination, blue already belongs to c-command.
+    t('跨越标出变项与代词，且不新增诊断色',
+      /crossoverPronounIds\[n\.id\]\) \{\s*\n\s*diag = '#E65100'/.test(S) &&
+      /crossoverVariableIds\[n\.id\]\) \{\s*\n\s*diag = '#1565D8'/.test(S) &&
+      // both sets cleared each render, or a stale mark outlives its verdict
+      /crossoverVariableIds = \{\};\s*\n\s*crossoverPronounIds = \{\};/.test(S));
+    // Strong is weak plus one, and the variable set is filled by both — weak
+    // marks the trace too, since the reader needs to see the reach that failed.
+    // So the set cannot tell them apart, and the first version of this legend
+    // called every weak crossover strong.
+    t('图例的强弱由是否报变项被 A-约束决定',
+      /crossoverStrongSeen = true;/.test(S) &&
+      /var crossStrong = crossoverStrongSeen;/.test(S) &&
+      /crossoverStrongSeen = false;/.test(S) &&
+      !/for \(var xq in crossoverVariableIds\) \{ crossStrong = true/.test(S));
+
+    // AND THE DRAWING HAS TO SHOW IT. Traces render through a branch of their
+    // own, which composed the chain subscript and nothing else — right for as
+    // long as a trace could not enter into binding, wrong the moment it could.
+    // The propagation was written, the value was in the node, and the reader was
+    // shown a t with one subscript and told the feature did not work. Two
+    // renderers again, and the rule had reached one of them.
+    t('语迹下标同时画链号与指称指标',
+      inFunction('labelTspansForTraceNode', /if \(node\.movementGroup\) idxParts\.push/) &&
+      inFunction('labelTspansForTraceNode', /if \(node\.refIndex\) idxParts\.push/) &&
+      // the same pair the ordinary label path composes
+      /if \(node\.movementGroup\) idxParts\.push\(String\(node\.movementGroup\)\);/.test(S) &&
+      /if \(node\.refIndex\) idxParts\.push\(String\(node\.refIndex\)\);/.test(S));
+
+    // COPIED AT CREATION IS NOT KEPT IN STEP. Inheriting the index when the trace
+    // is made is right and is not enough — the index is usually typed AFTER the
+    // movement is drawn, which is how it was reported: an indexed quantifier
+    // above a trace still carrying nothing. Every place the index is written
+    // must propagate, or the property holds from some entry points and not
+    // others, which is worse than not holding at all.
+    t('指称指标跨链同步，且每个写入点都调用',
+      /function propagateRefIndexAcrossChain\(id\)/.test(S) &&
+      (S.match(/propagateRefIndexAcrossChain\(id\);/g) || []).length ===
+      (S.match(/nodes\[id\]\.refIndex = ri|n\.refIndex = newRefIndex/g) || []).length &&
+      // clearing travels too, or one end keeps an index the other has dropped
+      inFunction('propagateRefIndexAcrossChain', /else delete o\.refIndex;/));
+
+    // And it is the trace that gets named as the binder where both would serve.
+    // In its landing position a quantifier is an operator, not an argument, so
+    // naming it draws the relation from the one place the theory says it cannot
+    // come from. The moved phrase remains the answer when the trace does not
+    // c-command — an object trace reaches nothing in the subject.
+    t('约束者优先取语迹，够不着时才回落',
+      inFunction('findCoindexedCCommander', /if \(other\.isTrace\) return other\.id;/) &&
+      inFunction('findCoindexedCCommander', /if \(fallback === null\) fallback = other\.id;/) &&
+      inFunction('findCoindexedCCommander', /return fallback;/));
+
+    // ONE MENU, ONE PHRASING. The three switches under Binding Theory are read
+    // as a list, so a label worded unlike its neighbours reads as a different
+    // KIND of thing — Crossover shipped without the verb the other two carry.
+    //
+    // WHAT THIS DOES NOT TRY TO DO is work out where the verb is. It opens the
+    // phrase in English and Spanish, closes it in Japanese, and Chinese writes
+    // without spaces, so `first word` is not a thing that exists in all four —
+    // a version of this test that split on spaces called the Chinese labels
+    // inconsistent when they are not. Formalising the general property across
+    // four languages is not worth what it costs to get wrong.
+    //
+    // So the check is the concrete one: every label carries the same verb as
+    // Conditions A/B/C, given per language, and adding a language means adding
+    // its verb here. That is a list, and a list is honest about being one.
+    t('约束菜单三条开关共用同一个动词', (function () {
+      const VERBS = ['Check', '检查', 'Comprobar', '検査'];
+      const re = /'menu\.binding\.(?:check|crossover|proCheck)': '([^']*)'/g;
+      const vals = [];
+      let m;
+      while ((m = re.exec(S))) vals.push(m[1]);
+      if (vals.length !== 12) return false;      // three labels, four languages
+      return vals.every(function (v) {
+        return VERBS.some(function (verb) { return v.indexOf(verb) >= 0; });
+      });
+    })());
+
+    // BOTH RENDERERS, OR HALF THE PROGRAM. The canvas and Present mode draw
+    // branches from separate code. The rule went into one of them, so the dashes
+    // were right on the canvas and absent from a demonstration of the very thing
+    // they mark — and a demonstration is where a reader is being shown it.
+    t('LF 才有的节点，其下枝条在两套渲染里都画虚线',
+      /lfBorn: lfMode \|\| undefined/.test(S) &&
+      // renderSubtreeSVG: one-child and multi-child
+      (inFunction('renderSubtreeSVG', /n\.lfBorn \? ' stroke-dasharray="4 3"' : ''/g) ? true : false) &&
+      // buildPresentInnerSVG: the same two, plus the phantom subtree
+      (S.match(/n\.lfBorn \? ' stroke-dasharray="4 3"' : ''/g) || []).length === 4 &&
+      /d\.lfBorn \? ' stroke-dasharray="4 3"' : ''/.test(S));
+    // The lexicon feeds D-Structure: no new material after Spell-Out. Movement
+    // and deletion are untouched, and the refusal says why rather than hiding
+    // the control.
+    t('过了 Spell-Out 只剩移位与删除',
+      inFunction('refusedPastSpellOut', /if \(!lfMode\) return false;/) &&
+      inFunction('refusedPastSpellOut', /showNotice\(t\('lf\.refused'\)\)/) &&
+      (S.match(/if \(refusedPastSpellOut\(\)\) return;/g) || []).length === 2 &&
+      // internal merge is movement and must NOT be gated
+      !inFunction('doInternalMerge', /refusedPastSpellOut/));
+    // A control that cannot be undone has to say so while it can still be
+    // declined.
+    t('进入 LF 前先确认，且不可再关',
+      inFunction('enterLFMode', /if \(lfMode\) return;/) &&
+      inFunction('enterLFMode', /window\.confirm\(t\('lf\.confirm'\)\)/) &&
+      !/lfMode = false;\s*\n\s*(render|snapshot)/.test(S));
+
     // EVERY FIXED CORNER IS SOMEBODY'S TREE. The notice sat at the top center,
     // which is where a root is, and covered the node a reader had to click next.
     // Rather than choose another corner it is draggable and remembers where it
@@ -2206,8 +2487,9 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     '.gitattributes', '.gitignore', '.vercelignore', 'CHANGELOG.md',
     'CITATION.cff', 'CLAUDE.md', 'LICENSE', 'README.md', 'README.zh-CN.md',
     'package.json', 'syntax_builder.html', 'vercel.json', '交接说明.md',
-    // Directories.
-    'docs', 'examples', 'tests',
+    // Directories. corpus-trees holds the author's own saved documents, kept
+    // as a baseline rather than as fixtures — see tests/check_corpus_trees.js.
+    'docs', 'examples', 'tests', 'corpus-trees',
     // Local only, never delivered: npm output, editor and OS noise.
     'node_modules', 'package-lock.json', '.git', '.DS_Store', '.vscode', '.idea'
   ];

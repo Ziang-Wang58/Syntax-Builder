@@ -20,7 +20,7 @@ const NAMES = [
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'chainOrderCompare', 'chainLandingKinds', 'depthOf', 'checkImproperMovement',
+  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
@@ -36,13 +36,14 @@ function load(text, mode, switches) {
   const { store, rootId } = parseTree(text);
   const f = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
-    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled',
+    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled',
     BODY + '\nreturn {' + NAMES.join(',') + '};');
   const api = f(store, LEXICON, LEXICAL_CATEGORIES, mode || 'gc',
     switches ? switches.abc !== false : true, switches ? switches.pro !== false : true,
     switches ? switches.imp !== false : true,
     switches ? switches.dfc !== false : true, switches ? switches.op !== false : true,
-    switches ? switches.subj !== false : true);
+    switches ? switches.subj !== false : true,
+    switches ? switches.cross === true : false);
   return {
     api: api, store: store, rootId: rootId,
     word: w => Object.values(store).find(n => n.word === w),
@@ -52,6 +53,7 @@ function load(text, mode, switches) {
     // Mirrors render(): the two families of check are concatenated, so a test
     // asking for "the violations" gets what the user would see.
     hmc: () => api.checkHMC(),
+    crossover: () => api.checkCrossover(),
     ecp: () => api.checkECP(),
     violations: () => api.checkBindingConditions().concat(
       (switches && switches.imp === false) ? [] : api.checkImproperMovement()).concat(
@@ -1073,6 +1075,32 @@ section('中心语移位限制：它由 ECP 推出，但单独报');
     "VP[ V:have ; VP[ V:been ; VP[ V:attacked ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ]");
   eq('中心语移到紧邻上方的中心语：链序不受同深度影响', pas.hmc().length, 0);
   eq('同一棵树的 ECP 也不误报', pas.ecp().length, 0);
+
+  // CROSSOVER. Strong and weak differ by HOW MANY requirements fail, so the
+  // count is the test: reporting one verdict for both would hide the fact the
+  // pair of examples exists to show.
+  //
+  // A raised quantifier adjoins to TP, so its landing site is not an A-bar
+  // position by the head list — a first version required one and reported
+  // nothing at all on every crossover tree.
+  const sco = load("TP[ DP:every_man{mg=1,copy,i=j} ; TP[ DP:he{pron,i=j} ; " +
+    "VP[ V:likes ; DP:{mg=1,trace,i=j} ] ] ]", null, { cross: true });
+  eq('强跨越：两条违反', sco.crossover().length, 2);
+  eq('强跨越：变项被 A-约束', sco.crossover().some(v => v.reason === 'crossover.violation.variableBound'), true);
+  eq('强跨越：标为 strong', sco.crossover().every(v => v.kind === 'strong'), true);
+
+  const wco = load("TP[ DP:every_child{mg=1,copy,i=j} ; TP[ NP[ DP:his{pron,i=j} ; N:mother ] ; " +
+    "VP[ V:likes ; DP:{mg=1,trace,i=j} ] ] ]", null, { cross: true });
+  eq('弱跨越：只有一条违反', wco.crossover().length, 1);
+  eq('弱跨越：违反的是变项约束', (wco.crossover()[0] || {}).reason, 'crossover.violation.notBound');
+  eq('弱跨越：标为 weak', (wco.crossover()[0] || {}).kind, 'weak');
+
+  // The trace lands in subject position and c-commands the pronoun below, so
+  // the bound reading is available and nothing is reported.
+  const noco = load("TP[ DP:everyone{mg=1,copy,i=j} ; TP[ DP:{mg=1,trace,i=j} ; " +
+    "VP[ V:thinks ; CP[ Cbar[ C:that ; TP[ DP:he{pron,i=j} ; VP[ V:sleeps ] ] ] ] ] ] ]",
+    null, { cross: true });
+  eq('不跨越时不报', noco.crossover().length, 0);
 
   // V-to-v raising, which is what a vP shell needs and has no intervener.
   const vv = load("vP[ v'[ v{head}[ V:put{mg=6,copy} ; v:0 ] ; " +
