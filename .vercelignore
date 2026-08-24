@@ -1,3 +1,6 @@
+# The program itself is index.html + css/ + src/. Excluding either directory
+# here deploys a blank page — the site would load a document whose scripts and
+# stylesheet 404. Nothing under src/ or css/ belongs in this file.
 docs/
 tests/
 examples/

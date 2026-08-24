@@ -2,9 +2,9 @@
 // file. Catches the class of fault that produced two white screens
 // (scheduleRender, forExport).
 const fs = require('fs');
-const file = process.argv[2] || '../syntax_builder.html';
-const html = fs.readFileSync(file, 'utf8');
-const { stripNonCode, scriptBody } = require('./srcprep.js');
+const file = process.argv[2] || '../index.html';
+const { stripNonCode, scriptBody, loadSource } = require('./srcprep.js');
+const html = loadSource(file);
 const src = stripNonCode(scriptBody(html));
 
 // Everything declared anywhere: function decls, var/let/const, params,

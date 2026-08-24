@@ -2,8 +2,8 @@
 // the real checker over it. Generating a file is not evidence that it opens.
 const fs = require('fs');
 const path = require('path');
-const target = process.argv[2] || path.join(__dirname, '..', 'syntax_builder.html');
-const SRC = fs.readFileSync(target, 'utf8');
+const target = process.argv[2] || path.join(__dirname, '..', 'index.html');
+const SRC = require('./srcprep.js').loadSource(target);
 // The theory settings, read from the program rather than restated here.
 const DEFAULTS = require('./srcprep.js').lexiconDefaults(SRC);
 const LINES = SRC.split('\n');

@@ -1,8 +1,8 @@
 // Replicates the call sites the seven gates cannot reach: the menu markup,
 // the toggle handler, the pipeline, and the tag/message layer.
 const fs=require('fs'),path=require('path');
-const target=process.argv[2]||path.join(__dirname,'..','syntax_builder.html');
-const S=fs.readFileSync(target,'utf8');
+const target=process.argv[2]||path.join(__dirname,'..','index.html');
+const S=require('./srcprep.js').loadSource(target);
 let ok=0,bad=0;
 function t(name,cond){ if(cond){ok++;console.log('  通过  '+name);} else {bad++;console.log('  失败  '+name);} }
 
@@ -2680,6 +2680,33 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
 
 // ============================================================
+// THE DEPLOY MUST NOT EXCLUDE THE PROGRAM
+// ------------------------------------------------------------
+// Until v276 the whole program was one file, so .vercelignore could only ever
+// exclude things that were not it. It is now index.html plus css/app.css plus
+// fifty-five files under src/, and a line reading `src/` in that list deploys a
+// page whose every script 404s — a blank canvas, with nothing failing anywhere
+// a gate can see. The list is written by hand and read by nobody until the
+// site is next visited, which is the worst combination.
+{
+  let ignore = null;
+  try {
+    ignore = fs.readFileSync(path.join(path.dirname(path.resolve(target)), '.vercelignore'), 'utf8');
+  } catch (e) { /* checking a copy on its own */ }
+  if (ignore === null) {
+    console.log('  跳过  .vercelignore 不在此处（正在检查的是一份单独的副本）');
+  } else {
+    const rules = ignore.split('\n').map(l => l.trim())
+      .filter(l => l && l.charAt(0) !== '#')
+      .map(l => l.replace(/^\/+/, '').replace(/\/+$/, ''));
+    const fatal = rules.filter(r => r === 'src' || r === 'css' || r === 'index.html' || r === '*');
+    t('部署清单没有排除掉程序本身' + (fatal.length ? '（排除了：' + fatal.join('、') + '）' : ''),
+      fatal.length === 0);
+  }
+}
+
+
+// ============================================================
 // NOTHING IN THE REPOSITORY THAT IS NOT MEANT TO BE THERE
 // ------------------------------------------------------------
 // Twice now a file written FOR one delivery has been dropped into the package
@@ -2701,10 +2728,12 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   const ROOT_ALLOWED = [
     '.gitattributes', '.gitignore', '.vercelignore', 'CHANGELOG.md',
     'CITATION.cff', 'CLAUDE.md', 'LICENSE', 'README.md', 'README.zh-CN.md',
-    'package.json', 'syntax_builder.html', 'vercel.json', '交接说明.md',
+    'package.json', 'index.html', '交接说明.md',
     // Directories. corpus-trees holds the author's own saved documents, kept
     // as a baseline rather than as fixtures — see tests/check_corpus_trees.js.
-    'docs', 'examples', 'tests', 'corpus-trees',
+    // src/ and css/ are the program itself from v276 on: not test material,
+    // and not excludable from the deploy.
+    'docs', 'examples', 'tests', 'corpus-trees', 'src', 'css',
     // Local only, never delivered: npm output, editor and OS noise.
     'node_modules', 'package-lock.json', '.git', '.DS_Store', '.vscode', '.idea'
   ];

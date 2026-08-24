@@ -19,8 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const target = process.argv[2] || path.join(__dirname, '..', 'syntax_builder.html');
-const S = fs.readFileSync(target, 'utf8');
+const target = process.argv[2] || path.join(__dirname, '..', 'index.html');
+const S = require('./srcprep.js').loadSource(target);
 
 let JSDOM;
 try {

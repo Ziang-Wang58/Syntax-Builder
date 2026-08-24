@@ -5,8 +5,9 @@
 // rebuilds them from the lecture text, which is what they were built from.
 const fs = require('fs');
 const { parseTree } = require('./treeparse.js');
-const FILE = process.argv[2] || '../syntax_builder.html';
-const LINES = fs.readFileSync(FILE, 'utf8').split('\n');
+const FILE = process.argv[2] || '../index.html';
+const SRC = require('./srcprep.js').loadSource(FILE);
+const LINES = SRC.split('\n');
 
 function grab(name) {
   const start = LINES.findIndex(l => new RegExp('^  function ' + name + '\\s*\\(').test(l));
@@ -29,7 +30,7 @@ const NAMES = [
 const BODY = NAMES.map(grab).join('\n\n');
 // Read from the program, never restated here. A harness carrying its own copy
 // of the settings table tests the program as it used to be, silently.
-const LEXICON = require('./srcprep.js').lexiconDefaults(fs.readFileSync(FILE, 'utf8'));
+const LEXICON = require('./srcprep.js').lexiconDefaults(SRC);
 const LEXICAL_CATEGORIES = ['V','N','A','Adj','P','Adv'];
 
 function load(text, mode, switches) {
@@ -645,7 +646,7 @@ section('Shift+M picks the holding-area piece to merge');
 {
   // The rule is a pure function of the node set and the selection, so it can be
   // checked here even though the keystroke itself cannot.
-  const L = require('fs').readFileSync(FILE, 'utf8').split('\n');
+  const L = SRC.split('\n');
   const pick = (nodes, selected) => new Function('nodes', 'selectedIds',
     ['getRootIds', 'findMainTreeId', 'stashIdsInOrder', 'stashNodeForQuickMerge'].map(grab).join('\n') +
     '\nreturn { stash: stashNodeForQuickMerge(), main: findMainTreeId(),' +
@@ -708,7 +709,7 @@ section('Shift+M picks the holding-area piece to merge');
 
 section('shortcut labels read the same as the keyboard in front of you');
 {
-  const L = require('fs').readFileSync(FILE, 'utf8').split('\n');
+  const L = SRC.split('\n');
   const build = mac => new Function('navigator',
     ['isMacPlatform', 'shortcutKeys', 'fmtShortcut'].map(grab).join('\n') +
     '\nreturn { shortcutKeys, fmtShortcut };')(
@@ -834,7 +835,7 @@ section('m-统制：与 c-统制差在哪');
 
 section('存档标识：改了名字，但老文件还得打得开');
 {
-  const L2 = require('fs').readFileSync(FILE, 'utf8').split('\n');
+  const L2 = SRC.split('\n');
   const api = new Function(
     ['isKnownAppId'].map(grab).join('\n') +
     "\nvar KNOWN_APP_IDS = ['syntax-builder', 'merge-syntax-tree'];" +

@@ -12,8 +12,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const file = process.argv[2] || path.join(__dirname, '..', 'syntax_builder.html');
-const S = fs.readFileSync(file, 'utf8');
+const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
+const S = require('./srcprep.js').loadSource(file);
 
 let ok = 0, bad = 0;
 function t(name, cond) {

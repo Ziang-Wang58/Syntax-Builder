@@ -2,9 +2,9 @@
 // are block-scoped in strict mode and hoist unreliably; calling them from
 // outside that block is the fault that crashed syncBindingAccordion.
 const fs = require('fs');
-const { stripNonCode, scriptBody } = require('./srcprep.js');
-const file = process.argv[2] || '../syntax_builder.html';
-const src = stripNonCode(scriptBody(fs.readFileSync(file, 'utf8')));
+const { stripNonCode, scriptBody, loadSource } = require('./srcprep.js');
+const file = process.argv[2] || '../index.html';
+const src = stripNonCode(scriptBody(loadSource(file)));
 
 // Walk the brace structure, recording for every `function NAME` the chain of
 // enclosing blocks and whether the innermost one is a BARE block (a `{` that

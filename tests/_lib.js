@@ -1,6 +1,6 @@
 const fs=require("fs"), path=require("path"), glob=require("fs");
 const FILE=process.argv[2];
-const S=fs.readFileSync(FILE,"utf8");
+const S=require(__dirname+"/srcprep.js").loadSource(FILE);
 const rg=fs.readFileSync(__dirname+"/regress.js","utf8");
 const NAMES=eval("("+rg.match(/NAMES = (\[[\s\S]*?\n\];)/)[1].replace(/;$/,"")+")");
 function grab(n){const i=S.indexOf("  function "+n+"(");if(i<0)return "";const j=S.indexOf("\n  }",i);return S.slice(i,j+4);}

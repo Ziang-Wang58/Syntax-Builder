@@ -1,6 +1,6 @@
 // Run every gate that must pass before a build is handed over.
 //
-//     node run-all.js                    (checks ../syntax_builder.html)
+//     node run-all.js                    (checks ../index.html)
 //     node run-all.js path/to/file.html
 //
 // Written in Node rather than as a shell script so it runs the same on Windows,
@@ -8,13 +8,14 @@
 const { execFileSync } = require('child_process');
 const path = require('path');
 
-const target = process.argv[2] || path.join(__dirname, '..', 'syntax_builder.html');
+const target = process.argv[2] || path.join(__dirname, '..', 'index.html');
 const gates = [
   ['check_syntax.js',    '语法'],
   ['check_refs.js',      '作用域'],
   ['check_order.js',     '时序'],
   ['check_i18n.js',      'i18n'],
   ['check_integrity.js', '完整性'],
+  ['check_loadorder.js', '加载顺序'],
   ['regress.js',         '回归'],
   ['corpus.js',          '语料'],
   ['check_wiring.js',    '接线'],
@@ -49,4 +50,4 @@ if (failed) {
   console.log('有 ' + failed + ' 关未通过，不要交付这一版。');
   process.exit(1);
 }
-console.log('十二关全部通过，可以交付。');
+console.log('十三关全部通过，可以交付。');

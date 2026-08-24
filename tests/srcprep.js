@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 // Shared source preparation: strip comments, string literals and regex
 // literals with a single left-to-right scan. Regex-based stripping cannot do
 // this — an apostrophe inside a double-quoted string, or inside a character
@@ -151,3 +154,74 @@ function objectRange(src, marker) {
 
 module.exports.stripCommentsOnly = stripCommentsOnly;
 module.exports.objectRange = objectRange;
+
+// THE PROGRAM AS ONE DOCUMENT AGAIN.
+//
+// From v276 the program ships as a folder: index.html, css/app.css and the
+// fifty-five files under src/. Thirteen harnesses were written against a single
+// file, and they do not merely read it — check_wiring.js matches the whole
+// document 390 times, and a good many of those assertions match CSS rules
+// rather than JavaScript. Teaching each harness where the pieces now live would
+// have meant thirteen edits with thirteen ways to be subtly wrong.
+//
+// So this rebuilds the document they were written against: the local
+// stylesheet <link> becomes a <style> block again, and the run of <script src>
+// lines becomes ONE <script> block, in declaration order. Every harness changes
+// by one line.
+//
+// WHAT THIS CANNOT SEE, and why it is not the whole story: function
+// declarations hoist within a script block but NOT across separate files. A
+// file whose top-level statement calls a function declared in a later file
+// works perfectly here and throws ReferenceError in the browser — and that is
+// precisely the class of fault the split introduced. check_loadorder.js reads
+// the real files in the real order and is not optional.
+function scriptSources(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const out = [];
+  text.split('\n').forEach(function (line) {
+    const m = line.match(/^\s*<script src="([^"]+)"><\/script>\s*$/);
+    if (m && !/^https?:/i.test(m[1])) out.push(m[1]);
+  });
+  return out;
+}
+
+// Line endings are normalised on the way in, and that is not tidiness. This
+// repository carries `* text=auto` and the author's git has core.autocrlf=true,
+// so a fresh checkout on Windows writes CRLF — while the harnesses slice
+// functions out by comparing whole lines (`LINES[i] === '  }'`), which a
+// trailing \r defeats. Checked: without this, regress.js dies on the first
+// function it tries to lift. The program itself does not care either way; the
+// gates do.
+const lf = t => t.replace(/\r\n/g, '\n');
+
+function loadSource(file) {
+  const dir = path.dirname(path.resolve(file));
+  const read = function (rel) {
+    return lf(fs.readFileSync(path.join(dir, rel), 'utf8')).replace(/\n$/, '').split('\n');
+  };
+  const lines = lf(fs.readFileSync(file, 'utf8')).split('\n');
+  const out = [];
+  let inRun = false;
+  lines.forEach(function (line) {
+    const js = line.match(/^\s*<script src="([^"]+)"><\/script>\s*$/);
+    const css = line.match(/^\s*<link rel="stylesheet" href="([^"]+)">\s*$/);
+    if (js && !/^https?:/i.test(js[1])) {
+      if (!inRun) { out.push('<script>'); inRun = true; }
+      read(js[1]).forEach(function (l) { out.push(l); });
+      return;
+    }
+    if (inRun) { out.push('</script>'); inRun = false; }
+    if (css && !/^https?:/i.test(css[1])) {
+      out.push('<style>');
+      read(css[1]).forEach(function (l) { out.push(l); });
+      out.push('</style>');
+    } else {
+      out.push(line);
+    }
+  });
+  if (inRun) out.push('</script>');
+  return out.join('\n');
+}
+
+module.exports.loadSource = loadSource;
+module.exports.scriptSources = scriptSources;

@@ -4,8 +4,8 @@
 // assign them: deciding that a word is an anaphor is an analysis, not a fact of
 // the notation.
 const fs = require('fs');
-const FILE = process.argv[2] || '../syntax_builder.html';
-const SRC = fs.readFileSync(FILE, 'utf8');
+const FILE = process.argv[2] || '../index.html';
+const SRC = require('./srcprep.js').loadSource(FILE);
 // The theory settings, read from the program rather than restated here.
 const DEFAULTS = require('./srcprep.js').lexiconDefaults(SRC);
 const LINES = SRC.split('\n');

@@ -2,8 +2,8 @@
 
 # Syntax Builder
 
-A tool for drawing and analysing syntactic trees. A single file, no dependencies,
-entirely client-side: open the HTML in any browser and it runs.
+A tool for drawing and analysing syntactic trees. No dependencies, no build step,
+entirely client-side: open `index.html` in any browser and it runs.
 
 ---
 
@@ -55,23 +55,37 @@ built for.
 ## Layout
 
 ```
-syntax_builder.html     the program itself (single file, ~1.4 MB)
-tests/                  eleven pre-delivery gates (run-all.js runs them all)
+index.html              the page: its markup, and the list of files it loads
+css/app.css             every style
+src/                    the program, 55 files loaded in the order index.html gives
+src/engine/             the decision engine: binding, government, locality, islands
+tests/                  thirteen pre-delivery gates (run-all.js runs them all)
 examples/               trees for the worked examples (.json, load via File → Open)
+corpus-trees/           92 trees drawn while working through a course, kept as a
+                        baseline: not a claim about what is right, a record of
+                        what this engine says today
 ```
+
+Plain `<script src>` tags sharing one global scope — no modules, no bundler. ES
+modules do not work under `file://`, which would break the promise that matters
+most here: unzip it, double-click it, it runs. A concatenating build was
+considered and rejected: the product would have to be committed for the deploy,
+so every commit would carry a regenerated 1.2 MB file and cancel the readable
+diff that is the point of splitting at all.
 
 ## Before changing anything
 
-The program is the specification. Read `syntax_builder.html` — every judgement
-carries a comment saying which part of the course material it implements and
-why it is drawn that way.
+The program is the specification. Read `src/` — every judgement carries a
+comment saying which part of the course material it implements and why it is
+drawn that way. Start from the file list in `index.html`; the names say what
+each piece is.
 
-Then read [`CHANGELOG.md`](CHANGELOG.md). It holds 233 builds of reasoning:
+Then read [`CHANGELOG.md`](CHANGELOG.md). It holds 290 builds of reasoning:
 which alternative was rejected and on what grounds, which bug survived four
 builds and what finally caught it, which conclusion turned out to be wrong and
 how. **It is not optional** — the project is built across many sessions, and
-that log is how the reasoning survives between them. It lived inside the HTML
-until v264, where it had grown to a fifth of the file.
+that log is how the reasoning survives between them. It lived inside the program
+until v264, where it had grown to a fifth of it.
 
 Then read `tests/`. The gates are the other half of the specification: they say
 what must remain true, and several of them exist because something once shipped
@@ -85,50 +99,70 @@ this repository.
 
 ```bash
 cd tests
-node run-all.js         # twelve gates: 373 regression + 253 corpus + 390 wiring + 73 example trees
+node run-all.js         # thirteen gates: 373 regression + 253 corpus + 391 wiring
+                        # + 73 example trees + 92 baseline trees
 ```
 
 `run-all.js` works on Windows, macOS and Linux (`run-all.sh` is macOS/Linux only).
-To check a different file: `node run-all.js path/to/file.html`
+To check a copy elsewhere: `node run-all.js path/to/index.html`
 
 **If any gate fails, do not deliver that build.** The checks have themselves been
 run against deliberately broken files to confirm they catch what they claim to.
 
-- **Syntax** — `check_syntax.js`: does the script block parse
+- **Syntax** — `check_syntax.js`: does every file parse, each named on its own
 - **Scope** — `check_refs.js`: identifiers called but declared in no scope
 - **Order** — `check_order.js`: function declarations inside bare blocks
 - **i18n** — `check_i18n.js`: keys passed to `t()` that do not exist; asymmetry
   between the four languages
-- **Integrity** — `check_integrity.js`: document structure damaged by an edit script
+- **Integrity** — `check_integrity.js`: document structure damaged by an edit
+  script; a file `index.html` names but which is missing, or a file under `src/`
+  that nothing loads
+- **Load order** — `check_loadorder.js`: executes the real files in the real
+  order under jsdom. Function declarations hoist within a script block and not
+  across script tags, so a call to something declared in a later file works in
+  every gate that reads the reassembled source and throws in the browser. This
+  is the one gate that can see it
 - **Regression** — `regress.js`: the binding and government engine, against the
   course handout throughout
 - **Corpus** — `corpus.js`: worked examples written as full brackets, parsed by
   **the program's own importer** and judged by **its own checker**, asserting
   agreement with the handout's own asterisks
+- **Wiring** — `check_wiring.js`: the call sites. An engine that is right is not
+  yet an engine that is connected
+- **Example trees** — `check_examples.js`: the trees in `examples/`, loaded the
+  way a saved document is loaded and judged by the real checker
+- **Rich text** — `check_richtext.js`: the one gate that RUNS the code, against a
+  real DOM. Needs `jsdom`, and says so when skipping rather than passing quietly
+- **Colour arithmetic** — `check_domainshade.js`: every skin's colours re-derived
+  against its own canvas
+- **Baseline** — `check_corpus_trees.js`: 92 real trees against a recorded
+  baseline. It cannot say a verdict is right; it says loudly when one has changed
 
 If you add or rename an engine function, update the function lists in all three
 harnesses (see §5b).
 
 ## Versions
 
-The version number and change log live in `syntax_builder.html`, in
-`console.log('[Syntax Builder] build …')`.
+The version number and change log live in `src/01-state.js`, in
+`console.log('[Syntax Builder] build …')`; `BUILD_VERSION` is in
+`src/07-i18n-runtime.js`, and a gate keeps the two in step.
 
 Whether to increment the integer or add a letter suffix is settled by one
 question (§0): **would this change alter the verdict or the appearance of an
 existing tree?**
 
-The filename in the repository is fixed at `syntax_builder.html`, since git
-keeps the history and the test runner defaults to that path. **A copy handed to
-someone carries the version** (`syntax_builder_v263e.html`, and likewise for an
-archive of the repository): browsers save same-named downloads as `(1)`, `(2)`,
-`(3)`, and a reader then cannot tell which build is which.
+The entry point in the repository is fixed at `index.html`, since git keeps the
+history and the test runner defaults to that path. **An archive handed to
+someone carries the version** (`Syntax_Builder_v276.zip`): browsers save
+same-named downloads as `(1)`, `(2)`, `(3)`, and a reader then cannot tell which
+build is which.
 
 ## Environment
 
 - Running it: any modern browser. Nothing to install, no network needed.
-- Running the tests: Node.js (the scripts slice functions out of the HTML and
-  execute them in Node)
+- Running the tests: Node.js. The scripts reassemble the source into one document
+  and slice functions out of it, then execute them in Node. Two gates need
+  `jsdom` — `npm i`
 - LaTeX / forest changes must be compiled to an actual figure before delivery
 
 ## To do
@@ -136,15 +170,14 @@ archive of the repository): browsers save same-named downloads as `(1)`, `(2)`,
 
 **Done since**: the whole of locality — Subjacency and bounding nodes, the five
 island types, the CED, the ECP over both A-bar and A-movement, the Head Movement
-Constraint, and the intervention half of Relativized Minimality.
+Constraint, and the intervention half of Relativized Minimality; and strong
+crossover, which puts A-bar variables under a Condition C-type constraint.
 
 Still outstanding:
 
-1. A-bar variables under a Condition C-type constraint (strong crossover) —
-   cheapest to add, and it completes the typology of nominal expressions
-2. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
+1. Long-distance anaphora, the SE / SELF typology (`ziji` vs `ta-ziji`) — the
    greatest cross-linguistic value
-3. Chomsky (1986) on a domain in which the binding conditions *could* be
+2. Chomsky (1986) on a domain in which the binding conditions *could* be
    satisfied, as a third locality definition
-4. Types of control (subject control, object control and so on) — needs a
+3. Types of control (subject control, object control and so on) — needs a
    lexicon of control verbs

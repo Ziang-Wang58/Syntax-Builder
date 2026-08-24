@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syntax Builder</title>
+<!-- WEBFONTS ARE AN ENHANCEMENT, NOT A DEPENDENCY. The program runs with no
+     network at all — that is one of its design commitments — and without one
+     these requests simply fail and the stacks fall back to the system faces.
+     What that costs is that the same file can look slightly different in two
+     places: Inter where the fonts loaded, Segoe UI or SF Pro where they did
+     not, and those differ most visibly in their heavier weights.
+
+     EVERY WEIGHT THE SKINS USE MUST BE REQUESTED. Only 400 and 500 were, while
+     the skins ask for 400, 500, 600, 700 and 800 — so three of the five were
+     SYNTHESISED, the browser thickening a lighter face by its own arithmetic,
+     which differs between browsers and platforms. That is what made the same
+     wordmark come out at two different weights locally and on the deployed
+     copy. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="errorBar" class="err-bar"></div>
+<div class="app">
+  <div class="menubar">
+    <span class="brand">Syntax Builder</span>
+    <span class="divider"></span>
+    <span class="menu-item" id="menuFile" data-i18n="menu.file">File</span>
+    <span class="menu-item" id="menuEdit" data-i18n="menu.edit">Edit</span>
+    <span class="menu-item" id="menuView" data-i18n="menu.view">View</span>
+    <span class="menu-item" id="menuTree" data-i18n="menu.tree">Tree</span>
+    <span class="menu-item" id="menuAnnotation" data-i18n="menu.annotation">Annotation</span>
+    <span class="menu-item" id="menuAnimation" data-i18n="menu.animation">Animation</span>
+    <span class="menu-item" id="menuMovement" data-i18n="menu.movement">Movement</span>
+      <span class="menu-item" id="menuBinding" data-i18n="menu.binding">Binding</span>
+    <span class="menu-item" id="menuAnalysis" data-i18n="menu.analysis">Analysis</span>
+    <span class="menu-item" id="menuHelp" data-i18n="menu.help">Help</span>
+    <span class="menubar-spacer"></span>
+    <span class="doc-name" data-i18n="doc.untitled">Untitled tree</span>
+    <span class="lang-btn" id="btnLang" data-i18n-title="btn.lang.title" title="Switch language / 切换语言">EN</span>
+  </div>
+  <input type="file" id="fileOpenInput" accept=".json,.tree,application/json" style="display:none;">
+
+  <div class="toolbar">
+    <button class="btn btn-add" id="btnAdd" data-i18n="btn.leaf" title="New node (N)">+ Node</button>
+    <button class="btn btn-merge" id="btnMerge" disabled data-i18n="btn.merge" data-i18n-title="btn.merge.title" title="Merge selected nodes (M)">⊕ Merge</button>
+    <button class="btn btn-project" id="btnProject" disabled data-i18n="btn.project" data-i18n-title="btn.project.title" title="Project (Cmd/Ctrl+Shift+P) — wrap one node in a new parent">↑ Project</button>
+    <div class="annotation-btn-wrap">
+      <button class="btn btn-annotation" id="btnAnnotation" data-i18n="btn.annotation" title="Add annotation">+ Annotation ▾</button>
+      <div class="annotation-menu" id="annotationMenu" style="display:none;"></div>
+    </div>
+    <button class="btn btn-icon" id="btnUndo" disabled data-i18n-title="btn.undo.title" title="Undo (Cmd/Ctrl+Z)">←</button>
+    <button class="btn btn-icon" id="btnRedo" disabled data-i18n-title="btn.redo.title" title="Redo (Cmd/Ctrl+Shift+Z)">→</button>
+    <span class="merge-hint" id="mergeHint">select two nodes — 1st goes left</span>
+    <div class="format-bar disabled" id="formatBar">
+      <button class="fmt-btn bold" data-fmt="bold" title="Bold (Cmd/Ctrl+B)">B</button>
+      <button class="fmt-btn italic" data-fmt="italic" title="Italic (Cmd/Ctrl+I)">I</button>
+      <button class="fmt-btn underline" data-fmt="underline" title="Underline (Cmd/Ctrl+U)">U</button>
+      <button class="fmt-btn strike" data-fmt="strikeThrough" title="Strikethrough">S</button>
+      <span class="fmt-divider"></span>
+      <button class="fmt-btn sup" data-fmt="superscript" title="Superscript">x²</button>
+      <button class="fmt-btn sub" data-fmt="subscript" title="Subscript">x₂</button>
+      <span class="fmt-divider"></span>
+      <button class="fmt-btn fmt-color-btn" id="fmtColorBtn" data-i18n-title="fmt.color.title" title="Text colour">A<span class="fmt-color-bar" id="fmtColorBar"></span></button>
+    </div>
+    <span class="toolbar-spacer"></span>
+    <div class="head-toggle" id="headToggle" data-i18n-title="head.title" title="Click to toggle which side the first-selected node goes">
+      <span class="ht-label" data-i18n="head.label">1st →</span>
+      <span class="ht-value" id="headValue">left</span>
+      <span class="ht-arrow">⇄</span>
+    </div>
+    <button class="btn btn-present" id="btnPresent" data-i18n="btn.present">▶ Present</button>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="stash-pane" id="stashPane">
+      <div class="stash-pane-header"><span class="stash-label" id="stashLabel" data-i18n="stash.label">Holding area</span></div>
+      <div class="stash-pane-scroll" id="stashScroll">
+        <svg class="stash-pane-svg" id="stashSvg"></svg>
+      </div>
+    </div>
+    <div class="pane-splitter" id="paneSplitter" title="Drag to resize · double-click to reset"></div>
+    <div class="canvas-area" id="canvasArea">
+      <div class="canvas-content" id="canvasContent">
+        <svg class="gc-overlay-svg" id="gcOverlaySvg"></svg>
+        <svg class="canvas-svg" id="canvasSvg"></svg>
+        <div class="annotation-layer" id="annotationLayer"></div>
+      </div>
+    </div>
+    <div class="canvas-hint" id="canvasHint"></div>
+  </div>
+</div>
+
+<script src="src/00-error-overlay.js"></script>
+<script src="src/01-state.js"></script>
+<script src="src/02-i18n-dict.js"></script>
+<script src="src/03-prefs-view.js"></script>
+<script src="src/04-prefs-checks.js"></script>
+<script src="src/05-context-menu.js"></script>
+<script src="src/06-movement-meta.js"></script>
+<script src="src/07-i18n-runtime.js"></script>
+<script src="src/08-themes-registry.js"></script>
+<script src="src/09-themes-apply.js"></script>
+<script src="src/10-storage-registry.js"></script>
+<script src="src/11-triangle-yield.js"></script>
+<script src="src/12-history-document.js"></script>
+<script src="src/13-relations-overlay.js"></script>
+<script src="src/engine/lexicon.js"></script>
+<script src="src/engine/government.js"></script>
+<script src="src/engine/domains.js"></script>
+<script src="src/engine/chains.js"></script>
+<script src="src/engine/movement-filters.js"></script>
+<script src="src/engine/subjacency.js"></script>
+<script src="src/engine/minimality.js"></script>
+<script src="src/engine/ecp.js"></script>
+<script src="src/engine/ced.js"></script>
+<script src="src/engine/islands.js"></script>
+<script src="src/engine/crossover.js"></script>
+<script src="src/engine/islands-check.js"></script>
+<script src="src/engine/barriers.js"></script>
+<script src="src/engine/subjacency-check.js"></script>
+<script src="src/engine/binding.js"></script>
+<script src="src/20-notice-legend.js"></script>
+<script src="src/21-export-image.js"></script>
+<script src="src/22-export-brackets.js"></script>
+<script src="src/23-import-brackets.js"></script>
+<script src="src/24-bracket-dialogs.js"></script>
+<script src="src/25-present-build.js"></script>
+<script src="src/26-present-run.js"></script>
+<script src="src/27-clipboard.js"></script>
+<script src="src/28-annotations-model.js"></script>
+<script src="src/29-annotation-toolbar.js"></script>
+<script src="src/30-annotation-markup.js"></script>
+<script src="src/31-annotation-drag.js"></script>
+<script src="src/32-layout.js"></script>
+<script src="src/33-tree-actions.js"></script>
+<script src="src/34-merge-project.js"></script>
+<script src="src/35-arrows.js"></script>
+<script src="src/36-render.js"></script>
+<script src="src/37-bounds-subtree.js"></script>
+<script src="src/38-popup-frame.js"></script>
+<script src="src/39-richtext.js"></script>
+<script src="src/40-popups-node.js"></script>
+<script src="src/41-popups-arrow.js"></script>
+<script src="src/42-events-canvas.js"></script>
+<script src="src/43-menus.js"></script>
+<script src="src/44-dialogs.js"></script>
+<script src="src/45-boot.js"></script>
+</body>
+</html>

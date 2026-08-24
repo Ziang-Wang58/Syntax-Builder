@@ -2,8 +2,8 @@
 // the two dictionaries must define the same set of keys. This is the check
 // that would have caught tree.omitBar being shown raw in the menu.
 const fs = require('fs');
-const file = process.argv[2] || '../syntax_builder.html';
-const html = fs.readFileSync(file, 'utf8');
+const file = process.argv[2] || '../index.html';
+const html = require('./srcprep.js').loadSource(file);
 const body = /<script\b[^>]*>([\s\S]*?)<\/script>/i.exec(html)[1];
 
 const { stripCommentsOnly, objectRange } = require('./srcprep.js');

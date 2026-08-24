@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software in teaching or research, please cite it as below."
 title: "Syntax Builder: interactive construction and formal evaluation of syntactic structures"
 abstract: >-
-  A single-file, dependency-free, entirely client-side tool for drawing
+  A dependency-free, entirely client-side tool for drawing
   syntactic trees and deciding their well-formedness under Government and
   Binding theory and the Minimalist Program.
 type: software
@@ -11,8 +11,8 @@ authors:
   - family-names: "Wang"
     given-names: "Ziang"
 
-version: "275a"
-date-released: "2026-08-17"
+version: "276"
+date-released: "2026-08-24"
 license: CC-BY-NC-SA-4.0
 
 repository-code: "https://github.com/Ziang-Wang58/Syntax-Builder"

@@ -10,3 +10,6 @@ Thumbs.db
 
 # Node, if a package is ever added
 node_modules/
+
+# npm lockfile: local only, the delivered product has no dependencies
+package-lock.json

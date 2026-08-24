@@ -27,10 +27,10 @@ const path = require('path');
 
 const target = process.argv[2] && process.argv[2].indexOf('--') !== 0
   ? process.argv[2]
-  : path.join(__dirname, '..', 'syntax_builder.html');
+  : path.join(__dirname, '..', 'index.html');
 const BLESS = process.argv.indexOf('--bless') >= 0;
 
-const SRC = fs.readFileSync(target, 'utf8');
+const SRC = require('./srcprep.js').loadSource(target);
 const DEFAULTS = require('./srcprep.js').lexiconDefaults(SRC);
 const LINES = SRC.split('\n');
 

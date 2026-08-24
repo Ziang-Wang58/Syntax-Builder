@@ -1,20 +1,40 @@
-// Check 1 — SYNTAX. Pull every <script> block out of the file and parse it.
+// Check 1 — SYNTAX. Parse every piece of JavaScript the page loads.
+//
+// Until v276 that was one inline <script> block. It is now fifty-five files
+// named by index.html, and the point of parsing them SEPARATELY rather than
+// parsing the reconstruction is the error message: a stray brace used to be
+// reported as "unexpected end of input" at line 22000 of one file, and is now
+// reported against the file that contains it.
 const fs = require('fs');
-const file = process.argv[2] || '../syntax_builder.html';
+const path = require('path');
+const { scriptSources } = require('./srcprep.js');
+const file = process.argv[2] || '../index.html';
 const html = fs.readFileSync(file, 'utf8');
-const re = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
-let m, i = 0, bad = 0;
-while ((m = re.exec(html)) !== null) {
-  i++;
-  const body = m[1];
-  const before = html.slice(0, m.index).split('\n').length;
+const dir = path.dirname(path.resolve(file));
+
+let bad = 0, n = 0;
+function parse(label, body) {
+  n++;
   try {
     new Function(body);
-    console.log('  OK    script block #' + i + ' (line ' + before + '), ' + body.split('\n').length + ' lines');
+    console.log('  OK    ' + label + ', ' + body.split('\n').length + ' lines');
   } catch (e) {
     bad++;
-    console.log('  FAIL  script block #' + i + ' (line ' + before + '): ' + e.message);
+    console.log('  FAIL  ' + label + ': ' + e.message);
   }
 }
-console.log(bad ? '\nSYNTAX: ' + bad + ' block(s) failed' : '\nSYNTAX: all ' + i + ' block(s) parse');
+
+scriptSources(file).forEach(function (rel) {
+  parse(rel, fs.readFileSync(path.join(dir, rel), 'utf8'));
+});
+
+// Inline blocks too, if any are ever added back to the page.
+const re = /<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+let m, i = 0;
+while ((m = re.exec(html)) !== null) {
+  i++;
+  parse('inline script block #' + i + ' (line ' + html.slice(0, m.index).split('\n').length + ')', m[1]);
+}
+
+console.log(bad ? '\nSYNTAX: ' + bad + ' file(s) failed' : '\nSYNTAX: all ' + n + ' file(s) parse');
 process.exit(bad ? 1 : 0);
