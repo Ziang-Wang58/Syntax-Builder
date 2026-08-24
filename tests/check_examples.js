@@ -16,9 +16,9 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryL
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
-'landingKindOf','depthOf','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
+'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
 'isComplementiserWord','movementKindOf','effectiveLabelOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
-'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','typedInterveners','commandingPositionOf','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
+'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
 
@@ -33,12 +33,12 @@ function load(file, bounding) {
   Object.keys(doc.data.nodes).forEach(k => { store[k] = doc.data.nodes[k]; });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','dfcCheckEnabled',
-    'opCheckEnabled','subjacencyCheckEnabled',
+    'opCheckEnabled','subjacencyCheckEnabled','localityFramework',
     BODY + '\nreturn {checkSubjacency, checkOtherIslands, checkECP, checkCED, checkBindingConditions, checkImproperMovement,' +
     ' checkDoublyFilledComp, checkNullOperators};')(
     store,
     Object.assign({}, DEFAULTS, bounding ? { boundingNodes: bounding } : {}),
-    ['V','N','A','Adj','P','Adv','D','T','C'], 'gc', true, true, true, true, true, true);
+    ['V','N','A','Adj','P','Adv','D','T','C'], 'gc', true, true, true, true, true, true, 'bounding');
   return { api, store, doc };
 }
 
@@ -275,10 +275,10 @@ EXPECT.forEach(([base, n, kind]) => {
     });
     if (!n) return;
     const judge2 = st => {
-      const api2 = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
+      const api2 = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode','localityFramework',
         BODY + '\nreturn {checkSubjacency, checkCED, checkECP, checkOtherIslands};')(
         st, Object.assign({}, DEFAULTS),
-        ['V','N','A','Adj','P','Adv'], 'gc');
+        ['V','N','A','Adj','P','Adv'], 'gc', 'bounding');
       return [api2.checkSubjacency().length, api2.checkCED().length,
               api2.checkECP().length, api2.checkOtherIslands().length].join('/');
     };

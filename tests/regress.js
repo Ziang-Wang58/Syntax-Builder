@@ -20,11 +20,11 @@ const NAMES = [
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
+  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 // Read from the program, never restated here. A harness carrying its own copy
@@ -36,14 +36,15 @@ function load(text, mode, switches) {
   const { store, rootId } = parseTree(text);
   const f = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
-    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled',
+    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled','localityFramework',
     BODY + '\nreturn {' + NAMES.join(',') + '};');
   const api = f(store, LEXICON, LEXICAL_CATEGORIES, mode || 'gc',
     switches ? switches.abc !== false : true, switches ? switches.pro !== false : true,
     switches ? switches.imp !== false : true,
     switches ? switches.dfc !== false : true, switches ? switches.op !== false : true,
     switches ? switches.subj !== false : true,
-    switches ? switches.cross === true : false);
+    switches ? switches.cross === true : false,
+    (switches && switches.framework) || 'bounding');
   return {
     api: api, store: store, rootId: rootId,
     word: w => Object.values(store).find(n => n.word === w),
@@ -1102,6 +1103,61 @@ section('中心语移位限制：它由 ECP 推出，但单独报');
     null, { cross: true });
   eq('不跨越时不报', noco.crossover().length, 0);
 
+  // BARRIERS (Chomsky 1986), checked against the tables the handout works out
+  // node by node. Those tables are the closest thing to a specification this
+  // machinery has, and a barrier count is exactly the kind of number that can
+  // be plausible and wrong.
+  section('barriers: the handout counts them node by node');
+  function barriersOn(tree) { return load(tree, null, { framework: 'barriers' }); }
+  function stepBarriers(L, from, to) {
+    return L.api.crossedBarriers(from, to).map(n => n.label).join(',');
+  }
+  // (66a) relative clause: NP and CP2, two barriers.
+  const b66 = barriersOn("CP[ DP:Who{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:know ; NP[ Nbar[ N:date ] ; CP[ AdvP:when ; Cbar[ C: ; IP[ DP:Mary ; " +
+    "Ibar[ I: ; VP[ Vbar[ V:invited ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  eq('(66a) 关系从句：跨 CP2 与 NP 两道屏障',
+     stepBarriers(b66, b66.trace().id, Object.values(b66.store).find(n => n.isCopy).id), 'CP,NP');
+  // (70a) complement clause of a verb: cyclic movement, no barrier on either step.
+  const b70 = barriersOn("CP[ AdvP:how{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:think ; CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; IP[ DP:John ; Ibar[ I:could ; " +
+    "VP[ Vbar[ V:solve ; DP:problem ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ]");
+  const ch70 = b70.api.chainLandingKinds(Object.values(b70.store).find(n => n.movementGroup).movementGroup);
+  eq('(70a) 动词补语从句：低段零屏障', stepBarriers(b70, ch70[0].node.id, ch70[1].node.id), '');
+  eq('(70a) 动词补语从句：高段零屏障', stepBarriers(b70, ch70[1].node.id, ch70[2].node.id), '');
+  // The intermediate trace sits in Spec-CP, so IP2 does not dominate it and CP2
+  // inherits nothing. That relativisation is the whole reason cyclic movement
+  // escapes, and a version that cached barrierhood per node would lose it.
+  eq('(70a) CP2 对中间语迹不是屏障',
+     b70.api.barrierIsBarrierFor(b70.store[ch70[1].node.parentId].id, ch70[1].node.id), false);
+  // (72c) sentential subject: one barrier, the NP, on the higher step only.
+  const b72 = barriersOn("CP[ AdvP:when{mg=1,copy} ; Cbar[ C:did ; IP[ NP[ Nbar[ N: ; " +
+    "CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:finished ; DP:book ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ; " +
+    "Ibar[ I: ; VP[ Vbar[ V:surprise ; DP:John ] ] ] ] ] ]");
+  const ch72 = b72.api.chainLandingKinds(Object.values(b72.store).find(n => n.movementGroup).movementGroup);
+  eq('(72c) 句子主语：低段零屏障', stepBarriers(b72, ch72[0].node.id, ch72[1].node.id), '');
+  eq('(72c) 句子主语：高段一道 NP', stepBarriers(b72, ch72[1].node.id, ch72[2].node.id), 'NP');
+
+  // WHAT SECTION 5 EXISTS FOR. Under bounding nodes the adjunct trace in a
+  // relative clause is antecedent-governed and no ECP violation can be derived,
+  // which the handout opens the section by calling a problem. Under barriers it
+  // is derived. The two accounts must therefore DISAGREE here, and a test that
+  // only checked one of them would not notice if they stopped.
+  const relAdj = "CP[ AdvP:When{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:know ; NP[ Nbar[ N:men ] ; CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; " +
+    "IP[ DP:Mary ; Ibar[ I: ; VP[ Vbar[ V:invited ; DP:her ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ]";
+  eq('界限节点那路推不出 ECP（这正是 §5 要补的洞）',
+     load(relAdj, null, { framework: 'bounding' }).ecp().length, 0);
+  eq('屏障那路推得出 ECP',
+     load(relAdj, null, { framework: 'barriers' }).ecp().length, 1);
+  // And the CED is not reported twice: under barriers a Blocking Category is
+  // what the CED was stating.
+  eq('屏障模式下 CED 并入，不单列',
+     load(relAdj, null, { framework: 'barriers' }).api.checkCED().length, 0);
+  eq('界限节点模式下 CED 照常单列',
+     load(relAdj, null, { framework: 'bounding' }).api.checkCED().length > 0, true);
+
   // V-to-v raising, which is what a vP shell needs and has no intervener.
   const vv = load("vP[ v'[ v{head}[ V:put{mg=6,copy} ; v:0 ] ; " +
     "VP[ DP:some-money ; V'[ V:{mg=6,trace} ; PP:into-it ] ] ] ]");
@@ -1131,6 +1187,206 @@ section('超级提升：教案给两条违规，不是一条');
     "TP[ DP:{mg=j,trace} ; T'[ T:to ; VP[ V:be-likely ; " +
     "TP[ DP:{mg=j,trace} ; T'[ T:to ; VP[ V:win ] ] ] ] ] ] ] ] ]");
   eq('(41a) 合法：ECP 无违规', ok.ecp().length, 0);
+}
+
+// ============================================================
+// BARRIERS (Chomsky 1986) — §5.2 of the handout, table by table
+// ============================================================
+//
+// The handout works six island types by hand and prints, for each node on the
+// path, whether it is a Blocking Category and whether it is a barrier. Those
+// tables are the specification, so they are what is checked here: not the final
+// verdict alone, but the intermediate values the verdict is built from. A rule
+// that reaches the right answer through the wrong BC is a rule that will reach
+// the wrong answer on the next tree.
+//
+// Two faults were found this way and neither showed in the verdicts. Bar levels
+// were being asked about, so V-bar and I-bar came out barriers and one ordinary
+// clause crossed a dozen. And L-marking was reading complementhood alone, so a
+// TP (sister of C) and a VP (sister of I) were both L-marked, nothing was a BC,
+// and the account found no barriers anywhere — the answers looked plausible
+// because reporting nothing looks like reporting nothing wrong.
+// A HEAD THAT RODE ON ANOTHER DID NOT SKIP WHAT IT RODE PAST. V adjoins to T,
+// then T moves to C carrying it: the V made one step, not two, and leaves no
+// trace at the intermediate position because it never occupied one separately.
+// The T-trace it now looks down on is the vehicle, and counting that as an
+// intervener reported ordinary V-to-T-to-C as a Head Movement Constraint
+// violation — on a tree the author had just drawn from the handout.
+//
+// The pair matters more than either case: excluding too much would let a real
+// skip through, and that is the thing the constraint is for.
+section('中心语搭乘：坐过的车不算路障');
+{
+  const rode = load("CP[ AdvP:When{mg=1,copy} ; C'[ C{head}[ T{head,mg=3,copy}[ V:have{mg=2,copy} ; T: ] ; C: ] ; " +
+    "TP[ DP:you ; T'[ T:{mg=3,trace} ; VP[ V:{mg=2,trace} ; VP[ V'[ V:heard ; DP:Mary ] ] ] ] ] ] ]");
+  eq('V→T→C：搭车不算跳过', rode.hmc().length, 0);
+
+  // The same shape with a head actually skipped: T is filled by a word of its
+  // own, so nothing carried the V and it went past a head under its own power.
+  const skipped = load("CP[ AdvP:When{mg=1,copy} ; C'[ C{head}[ V:have{mg=2,copy} ; C: ] ; " +
+    "TP[ DP:you ; T'[ T:did ; VP[ V:{mg=2,trace} ; VP[ V'[ V:heard ; DP:Mary ] ] ] ] ] ] ]");
+  eq('V 越过实词 T 进 C：仍报 HMC', skipped.hmc().length, 1);
+
+  // And the exclusion is about chains ridden, not about head traces in general:
+  // a trace of some other chain in the way still blocks.
+  eq('搭乘判断只认自己坐过的那条链',
+    rode.api.rodeOnChain(rode.word('have').id,
+      Object.values(rode.store).find(n => n.isTrace && n.movementGroup === '3')), true);
+  eq('不是自己坐过的链就不豁免',
+    rode.api.rodeOnChain(rode.word('have').id,
+      Object.values(rode.store).find(n => n.isTrace && n.movementGroup === '2')), false);
+}
+
+section('§5 屏障：逐格核对教案的 BC／屏障表');
+
+// A named node on the path, found by label and occurrence, so a test can ask
+// about the same node the handout names.
+function nth(L, label, i) {
+  const all = Object.values(L.store).filter(n => plainLabel(n.label) === label);
+  return all[i || 0];
+}
+function plainLabel(s) { return String(s || '').replace(/<[^>]*>/g, '').trim(); }
+
+// Reports [BC, barrier] for a node with respect to the trace, which is what the
+// handout's two rows say.
+function bcBar(L, node, target) {
+  return [L.api.barrierIsBC(node.id, target.id), L.api.barrierIsBarrierFor(node.id, target.id)];
+}
+
+// (66a) Relative clause: NP ✘BC ✔Barrier | CP2 ✔BC ✔Barrier | IP2 ✔BC ✘Barrier
+{
+  // A RELATIVE CLAUSE ADJOINS TO N-BAR, which the handout says in as many words:
+  // CP2 is an adjunct to N-prime, and that is exactly why it is not L-marked.
+  // The first version of this fixture hung the CP under NP as a sister of
+  // N-bar instead. It reached the right count — two barriers — through a wrong
+  // intermediate: IP2 came out not a BC, because a different node dominated the
+  // trace. Right answer, wrong working, which is what checking the table rather
+  // than the verdict is for, and this fixture was not obeying its own lesson.
+  const t = load("CP[ DP:Who{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:know ; " +
+    "NP[ D:the ; Nbar[ Nbar[ N:date ] ; CP[ AdvP:when ; Cbar[ C: ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:invited ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const tr = t.trace();
+  eq('(66a) NP 不是 BC', bcBar(t, nth(t, 'NP'), tr)[0], false);
+  eq('(66a) NP 是屏障（继承）', bcBar(t, nth(t, 'NP'), tr)[1], true);
+  eq('(66a) CP2 是 BC', bcBar(t, nth(t, 'CP', 1), tr)[0], true);
+  eq('(66a) CP2 是屏障', bcBar(t, nth(t, 'CP', 1), tr)[1], true);
+  eq('(66a) IP2 是 BC', bcBar(t, nth(t, 'IP', 1), tr)[0], true);
+  eq('(66a) IP2 不是屏障（IP 例外）', bcBar(t, nth(t, 'IP', 1), tr)[1], false);
+  const mover = Object.values(t.store).find(n => n.isCopy);
+  eq('(66a) 跨两道屏障', t.api.crossedBarriers(tr.id, mover.id).length, 2);
+}
+
+// (68) Adjunct clause: CP2 ✔BC ✔Barrier | IP2 ✔BC ✘Barrier. One barrier, so
+// Subjacency is mild; the ECP is what breaks, since government crosses CP2.
+{
+  const t = load("CP[ DP:Who{mg=1,copy} ; Cbar[ C:did ; IP[ DP:you ; Ibar[ I: ; " +
+    "VP[ VP[ Vbar[ V:visit ; DP:Boston ] ] ; CP[ AdvP:when ; Cbar[ C: ; " +
+    "IP[ DP:{mg=1,trace} ; Ibar[ I: ; VP[ Vbar[ V:graduated ; PP:MIT ] ] ] ] ] ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const tr = t.trace();
+  eq('(68) 附加语 CP2 是 BC', bcBar(t, nth(t, 'CP', 1), tr)[0], true);
+  eq('(68) 附加语 CP2 是屏障', bcBar(t, nth(t, 'CP', 1), tr)[1], true);
+  eq('(68) IP2 不是屏障', bcBar(t, nth(t, 'IP', 1), tr)[1], false);
+  const mover = Object.values(t.store).find(n => n.isCopy);
+  eq('(68) 只跨一道屏障', t.api.crossedBarriers(tr.id, mover.id).length, 1);
+}
+
+// (69) Wh-island: CP2 ✘BC ✔Barrier — L-marked by wonder, so not a BC, but it
+// inherits because this step crosses both IP2 and CP2 at once.
+{
+  const t = load("CP[ AdvP:How{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:wonder ; " +
+    "CP[ DP:what{mg=2,copy} ; Cbar[ C: ; IP[ DP:John ; Ibar[ I:could ; " +
+    "VP[ Vbar[ V:solve ; DP:{mg=2,trace} ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const adj = Object.values(t.store).find(n => n.isTrace && plainLabel(n.label) === 'AdvP');
+  eq('(69) wh-孤岛 CP2 不是 BC（被 wonder 题元管辖）', bcBar(t, nth(t, 'CP', 1), adj)[0], false);
+  eq('(69) wh-孤岛 CP2 仍是屏障（继承）', bcBar(t, nth(t, 'CP', 1), adj)[1], true);
+  eq('(69) IP2 不是屏障', bcBar(t, nth(t, 'IP', 1), adj)[1], false);
+}
+
+// (70a) Verb complement: no barriers at all, which is the case the whole
+// definition is shaped around — cyclic movement escapes because the
+// intermediate trace in Spec-CP is not dominated by the IP below it.
+{
+  const t = load("CP[ AdvP:how{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:think ; " +
+    "CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; IP[ DP:John ; Ibar[ I:could ; " +
+    "VP[ Vbar[ V:solve ; DP:problem ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const ch = t.api.chainLandingKinds(Object.values(t.store).find(n => n.movementGroup).movementGroup);
+  eq('(70a) 低段零屏障', t.api.crossedBarriers(ch[0].node.id, ch[1].node.id).length, 0);
+  eq('(70a) 高段零屏障', t.api.crossedBarriers(ch[1].node.id, ch[2].node.id).length, 0);
+  eq('(70a) 不报 Subjacency', t.api.checkSubjacency().length, 0);
+}
+
+// (72c) Sentential subject: NP ✔BC ✔Barrier — a subject is not theta-governed,
+// which is the CED restated. One barrier on the higher step.
+{
+  const t = load("CP[ AdvP:when{mg=1,copy} ; Cbar[ C:did ; IP[ NP[ Nbar[ N: ; " +
+    "CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:finished ; DP:book ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ; " +
+    "Ibar[ I: ; VP[ Vbar[ V:surprise ; DP:John ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const ch = t.api.chainLandingKinds(Object.values(t.store).find(n => n.movementGroup).movementGroup);
+  eq('(72c) 低段零屏障', t.api.crossedBarriers(ch[0].node.id, ch[1].node.id).length, 0);
+  eq('(72c) 高段跨一道', t.api.crossedBarriers(ch[1].node.id, ch[2].node.id).length, 1);
+  eq('(72c) 那一道是主语 NP',
+    plainLabel(t.api.crossedBarriers(ch[1].node.id, ch[2].node.id)[0].label), 'NP');
+}
+
+// §5.2.3 EXPLAINS THE WH-ISLAND WITH A BARRIER, NOT AN INTERVENER. The trace
+// cannot be antecedent-governed because the government crosses one barrier,
+// CP2 — the same sentence the adjunct island gets, and the wh-phrase in
+// Spec-CP2 is never mentioned. Relativized minimality is the other account's
+// mechanism and does not run here.
+{
+  const wh = "CP[ AdvP:How{mg=1,copy} ; Cbar[ C:do ; TP[ DP:you ; Tbar[ T: ; VP[ Vbar[ V:wonder ; " +
+    "CP[ DP:what{mg=2,copy} ; Cbar[ C: ; TP[ DP:John ; Tbar[ T:could ; " +
+    "VP[ Vbar[ V:solve ; DP:{mg=2,trace} ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ]";
+  const bar = load(wh, null, { framework: 'barriers' });
+  const bnd = load(wh, null, { framework: 'bounding' });
+  const kindOf = L => { const v = L.ecp(); return v.length ? v[0].blockedBy : null; };
+  eq('(69) 屏障模式：挡住管辖的是屏障', kindOf(bar), 'barrier');
+  eq('(69) 屏障模式：挡路者是 CP2', plainLabel((bar.store[bar.ecp()[0].blockerId] || {}).label), 'CP');
+  eq('(69) 界限节点模式仍走干预者', kindOf(bnd), 'intervener');
+}
+
+// ATTACHMENT IS WHAT DECIDES IT, under barriers as under bounding nodes. The
+// same noun with the same clause beneath it is an island or not depending on
+// whether the clause is the sister of the noun or adjoined to N-bar: a
+// complement is theta-marked by the noun and L-marked, an adjunct is neither.
+// §5.2.1 and §5.2.5 are that contrast, and the handout notes that the second
+// leaves a sentence it cannot condemn.
+{
+  const rel = load("CP[ DP:Who{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:know ; " +
+    "NP[ D:the ; Nbar[ Nbar[ N:date ] ; CP[ AdvP:when ; Cbar[ C: ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:invited ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const comp = load("CP[ DP:Who{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:hear ; " +
+    "NP[ D:the ; Nbar[ N:rumour ; CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:met ; DP:Paul ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]",
+    null, { framework: 'barriers' });
+  const cpOf = L => Object.values(L.store).filter(n => plainLabel(n.label) === 'CP')[1];
+  eq('关系从句的 CP2 是 BC（N′ 的附加语，未被 L-标记）',
+    rel.api.barrierIsBC(cpOf(rel).id, rel.trace().id), true);
+  eq('名词补语从句的 CP2 不是 BC（被 N 题元管辖）',
+    comp.api.barrierIsBC(cpOf(comp).id, Object.values(comp.store).filter(n => n.isTrace).pop().id), false);
+}
+
+// THE TWO FRAMEWORKS MUST DIVERGE, and where. Barriers is offered as another
+// account of the same sentences, so a mode that agreed with the old one
+// everywhere would be a mode that had not been wired up. The bounding-node
+// parameter is the clearest case: it is a setting barriers does not have.
+{
+  const T = "CP[ DP:Who{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:know ; " +
+    "NP[ Nbar[ N:date ] ; CP[ AdvP:when ; Cbar[ C: ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:invited ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]";
+  const bnd = load(T, null, { framework: 'bounding' });
+  const bar = load(T, null, { framework: 'barriers' });
+  eq('界限节点模式下 CED 单独报', bnd.api.checkCED().length > 0, true);
+  eq('屏障模式下 CED 并入，不再单报', bar.api.checkCED().length, 0);
+  eq('两套框架都判 (66a) 违反 Subjacency',
+    bnd.api.checkSubjacency().length > 0 && bar.api.checkSubjacency().length > 0, true);
 }
 
 console.log('\n' + '='.repeat(62));

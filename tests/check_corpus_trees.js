@@ -62,12 +62,12 @@ function verdictsFor(nodes) {
   const api = new Function(
     'nodes', 'specialLexicon', 'LEXICAL_CATEGORIES', 'bindingDomainMode',
     'bindingCheckEnabled', 'proTheoremCheckEnabled', 'improperCheckEnabled',
-    'dfcCheckEnabled', 'opCheckEnabled', 'subjacencyCheckEnabled', 'crossoverCheckEnabled',
+    'dfcCheckEnabled', 'opCheckEnabled', 'subjacencyCheckEnabled', 'crossoverCheckEnabled','localityFramework',
     BODY + '\nreturn { binding: checkBindingConditions, ecp: checkECP, hmc: checkHMC,' +
            ' subjacency: checkSubjacency, ced: checkCED, other: checkOtherIslands,' +
            ' crossover: checkCrossover };'
   )(nodes, DEFAULTS, ['V', 'N', 'A', 'Adj', 'P', 'Adv'], 'gc',
-    true, true, true, true, true, true, true);
+    true, true, true, true, true, true, true, 'bounding');
 
   const all = [].concat(api.binding(), api.ecp(), api.hmc(),
                         api.subjacency(), api.ced(), api.other(), api.crossover());

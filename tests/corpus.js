@@ -34,8 +34,8 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
-'landingKindOf','depthOf','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','effectiveLabelOf','isBoundingNode',
-'interventionTypeOf','isPotentialAntecedentFor','typedInterveners','commandingPositionOf','antecedentGoverns','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
+'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','effectiveLabelOf','isBoundingNode',
+'interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -68,10 +68,10 @@ function judge(brackets, types, mode, bounding) {
     n.nominalType = types[w];
   });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','localityFramework',
     ENGINE + '\nreturn {checkBindingConditions,checkSubjacency};')(store,
       Object.assign({}, DEFAULTS, bounding ? { boundingNodes: bounding } : {}),
-      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true);
+      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true, 'bounding');
   return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store };
 }
 
@@ -88,10 +88,10 @@ function judgeRM(brackets) {
   const store = {};
   Object.keys(p.nodes).forEach(k => { store[k] = p.nodes[k]; });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','localityFramework',
     ENGINE + '\nreturn {chainLandingKinds, antecedentGoverns, typedInterveners, interventionTypeOf, checkECP, properGovernmentOf, isComplementOfHead};')(store,
       Object.assign({}, DEFAULTS),
-      ['V','N','A','Adj','P','Adv'], 'gc', true, true, true, true);
+      ['V','N','A','Adj','P','Adv'], 'gc', true, true, true, true, 'bounding');
   return { api: api, nodes: store };
 }
 

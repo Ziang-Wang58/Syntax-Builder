@@ -1378,8 +1378,13 @@
      indent is what makes a numbered list read as a list once any item runs past
      one line — without it the second line starts under the (1) and the numbers
      stop being a column. */
-  .tree-legend-note-line {
-    margin-top: 3px;
+  .tree-legend-note-line { margin-top: 3px; }
+  /* HANGING INDENT ONLY WHERE THERE IS SOMETHING TO HANG. A numbered item wants
+     its wrapped lines under the text rather than under the (1), and that is what
+     this was written for. Applied to every note line it put a stray indent on
+     the second line of ordinary prose, which has no number for it to align
+     against — an indent that looks like a mistake, because it is one. */
+  .tree-legend-note-numbered {
     padding-left: 1.6em;
     text-indent: -1.6em;
   }
@@ -2458,7 +2463,7 @@ window.addEventListener('error', function(e) {
 document.addEventListener('DOMContentLoaded', function() {
 
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v273a (2026-08-17) — THE SHORTCUT FOR A NEW DOCUMENT HAD NEVER BEEN CONNECTED. Reported as a clash with the browser, and it is one — Mod+N opens a window and a page cannot preventDefault it — but the program was not losing that fight. It was not in it. The branch for Mod+N in the key handler was empty, with a comment saying the combination belongs to the browser and is left alone, while the File menu printed Mod+N beside the item and the help panel listed it under keys that are bound. Three statements, each true on its own, promising a reader something none of them could deliver. NEW DOCUMENT IS Mod+Alt+N NOW. Mod+Shift+N is reserved as well, for an incognito window, so Alt is the modifier left. The letter stays N: bare N already makes a node, and the two readings of N are worth keeping beside each other rather than sending one of them off to another letter. Bare Mod+N still goes to the browser, and now says so in a branch that exists on purpose rather than by omission — a page that swallowed it would take away the window the reader asked for. THE CHECK IS THE PROMISE, NOT THE KEY. Every Mod combination the menus name must have a handler. The browser-reserved ones are the point of it rather than an exception: if a combination cannot be had, do not print it. Seven of the eight advertised were bound all along and one was not, which is the ratio that makes a rule worth writing — a single gap in an otherwise honest set is exactly what nobody goes looking for.');
+  console.log('[Syntax Builder] build v275a (2026-08-17) — TWO ANSWERS ABOUT ONE STRETCH OF TREE. Subjacency said the higher cycle crossed no barrier and government said it crossed two, on the same step of the same movement. A nominal drawn as a DP shell yields the DP and the NP inside it, which is one nominal and one obstacle; Subjacency collapses them and government did not, because the collapse was added on the Subjacency side and government was written separately. Whichever count is right, having both is the fault. Government now counts the way Subjacency counts, and the noun-complement case from 5.2.5 reports no Subjacency violation, as the handout does. AND MINIMALITY IS PART OF BARRIERS AFTER ALL. The build before last removed the intervener test from barrier mode, reasoning that relativized minimality is Rizzi 1990 while Barriers is 1986. Chomsky 1986 has a minimality condition of its own, and 5.2.5 turns on it: the intermediate trace cannot be antecedent-governed by when, because the noun head governs into CP2 and is therefore a closer governor for that trace. I threw out a mechanism for resembling a later theory while the handout was using it on the facing page. Both are consulted now, barriers first, since 5.2.3 explains the wh-island with a barrier even where an intervener is also present. THE ASSERTION I WROTE AT THE TIME RECORDED THE MISTAKE AS A REQUIREMENT, which is the worst thing an assertion can do: it would have failed the correction and defended the error against the next reader. Replaced with the property that the two coexist and which is asked first. STILL NOT RIGHT, AND SAID PLAINLY: the noun-complement case now reaches the handout verdict — no Subjacency violation, an ECP violation — but by the wrong route. The program blames a barrier; the handout blames the noun head under minimality, a head governing into its complement, which is not what the intervener test models. Reaching the right answer for the wrong reason is what the barrier tables were checked cell by cell to avoid, and this one is not fixed by anything in this build.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -2881,6 +2886,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.animation': 'Animation',
       'menu.binding': 'Binding',
       'menu.movement': 'Movement',
+      'menu.movement.framework': 'Locality framework',
+      'menu.movement.framework.bounding': 'Bounding nodes',
+      'menu.movement.framework.barriers': 'Barriers',
       'menu.movement.section': 'Movement types',
       'menu.movement.improperCheck': 'Check for improper movement (A-bar → A)',
       'menu.movement.locality.section': 'Locality',
@@ -2995,6 +3003,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.tag.hmc': 'HMC',
       'movement.tag.ecp': 'ECP',
       'movement.tag.ced': 'CED',
+      'menu.movement.cedCheck.subsumed': 'Condition on Extraction Domain — subsumed by Blocking Categories',
       'menu.movement.cedCheck': 'Check the Condition on Extraction Domain (CED)',
       'movement.violation.cedSpecifier': 'CED: nothing may be extracted from {blocker}, which sits in a specifier position. A domain has to be properly governed to be extracted from, and a specifier is not. This is what makes a strong island strong: the object comes out no better than the subject or the adjunct.',
       'movement.violation.cedAdjunct': 'CED: nothing may be extracted from {blocker}, which is adjoined. A domain has to be properly governed to be extracted from, and an adjunct is not. This is what makes a strong island strong: the object comes out no better than the subject or the adjunct.',
@@ -3026,10 +3035,15 @@ document.addEventListener('DOMContentLoaded', function() {
       'legend.crossover.weak.1': '(1) The trace does not c-command the pronoun, so no bound reading is available. The variable is still A-free — a possessor c-commands only within its own phrase — which is why this is the weaker of the two.',
       'legend.ecp.title': 'ECP',
       'legend.ecp.blocker': 'blocks the antecedent-government',
+      'legend.ecp.note.intervener': 'Antecedent-government fails because a closer potential governor stands between the trace and its antecedent.',
+      'legend.ecp.note.barrierCrossed': 'Antecedent-government fails because it crosses a barrier — no closer governor is needed.',
       'legend.ecp.note': 'Theta-government does not hold either: the trace is not the complement of a head.',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': 'crossed by the step reported',
-      'legend.subjacency.note': 'A single step may cross only one bounding node.',
+      'legend.subjacency.crossed.barriers': 'crossed by the step reported',
+      'legend.subjacency.note.barriers': 'A single step cannot cross more than one barrier.',
+      'legend.ecp.blocker.barriers': 'a barrier between the trace and its antecedent',
+      'legend.subjacency.note': 'A single step cannot cross more than one bounding node.',
       'movement.violation.doublyFilledComp': 'Doubly filled COMP: an overt wh-phrase in Spec-CP and an overt complementiser in this C cannot both appear. Use the null operator Op in the specifier, or drop the complementiser.',
       'movement.violation.opNotAbar': 'A null operator must stand in an A-bar position, since it binds a variable from one.',
       'movement.violation.opBindsNothing': 'This null operator binds nothing. An operator needs a variable — a trace of its own chain, or a coindexed element it c-commands.',
@@ -3392,6 +3406,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.animation': '动画',
       'menu.binding': '约束',
       'menu.movement': '移位',
+      'menu.movement.framework': '局部性框架',
+      'menu.movement.framework.bounding': '界限节点',
+      'menu.movement.framework.barriers': '屏障',
       'menu.movement.section': '移位类型',
       'menu.movement.improperCheck': '检查不当移位（A′ → A）',
       'menu.movement.locality.section': '局部性',
@@ -3506,6 +3523,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'movement.tag.hmc': 'HMC',
       'movement.tag.ecp': 'ECP',
       'movement.tag.ced': 'CED',
+      'menu.movement.cedCheck.subsumed': '抽取域条件——已由阻断范畴涵盖',
       'menu.movement.cedCheck': '检查抽取域条件（CED）',
       'movement.violation.cedSpecifier': 'CED：不能从 {blocker} 中提取成分，它处在标志语位。一个域要能往外提取，必须受恰当管辖，而标志语位不受。强孤岛之所以强就在这里：提取宾语并不比提取主语或状语好。',
       'movement.violation.cedAdjunct': 'CED：不能从 {blocker} 中提取成分，它是附加上去的。一个域要能往外提取，必须受恰当管辖，而附加语位不受。强孤岛之所以强就在这里：提取宾语并不比提取主语或状语好。',
@@ -3537,10 +3555,15 @@ document.addEventListener('DOMContentLoaded', function() {
       'legend.crossover.weak.1': '（1）语迹 c-统制不到代词，故得不到约束变项读。变项仍是 A-自由的——领属语只在本短语内 c-统制——这正是它比强跨越轻的缘故。',
       'legend.ecp.title': 'ECP',
       'legend.ecp.blocker': '挡住了先行词管辖',
+      'legend.ecp.note.intervener': '先行语管辖不成立：语迹与其先行语之间隔着一个更近的潜在管辖者。',
+      'legend.ecp.note.barrierCrossed': '先行语管辖因跨过屏障而不成立——不需要更近的管辖者。',
       'legend.ecp.note': '题元管辖同样不成立：该语迹不是中心语的补语。',
       'legend.subjacency.title': 'Subjacency',
       'legend.subjacency.crossed': '被所报的那一步跨过的界限节点',
-      'legend.subjacency.note': '一步只能跨过一个界限节点。',
+      'legend.subjacency.crossed.barriers': '被所报的那一步跨过的屏障',
+      'legend.subjacency.note.barriers': '一步移位不能跨过一个以上的屏障。',
+      'legend.ecp.blocker.barriers': '语迹与其先行语之间的屏障',
+      'legend.subjacency.note': '一步移位不能跨过一个以上的界限节点。',
       'movement.violation.doublyFilledComp': '双重填充 COMP：Spec-CP 中的显性 wh 短语与该 C 中心的显性补语标句词不能共现。请在标志语位改用空算子 Op，或去掉补语标句词。',
       'movement.violation.opNotAbar': '空算子必须处于 A′ 位置——它正是从那里约束变项的。',
       'movement.violation.opBindsNothing': '该空算子没有约束任何变项。算子需要一个变项——同链的语迹，或它所 c-统制的共标成分。',
@@ -3822,6 +3845,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.islandCheck': 'Comprobar las islas',
       'menu.movement.locality.section': 'Localidad',
       'menu.movement.opCheck': 'Comprobar los operadores nulos (Op)',
+      'menu.movement.framework': 'Marco de localidad',
+      'menu.movement.framework.bounding': 'Nodos limítrofes',
+      'menu.movement.framework.barriers': 'Barreras',
       'menu.movement.section': 'Tipos de movimiento',
       'menu.movement.subjacencyCheck': 'Comprobar la Subyacencia',
       'view.theme.brutal': 'Brutalista',
@@ -3916,7 +3942,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'legend.crossover.weak.1': '(1) La huella no manda-c el pronombre, de modo que no hay lectura ligada. La variable sigue A-libre — un poseedor solo manda-c dentro de su propia frase — y por eso este cruce es el más leve.',
       'legend.ecp.title': 'PCV',
       'legend.subjacency.crossed': 'cruzado por el paso señalado',
-      'legend.subjacency.note': 'Un solo paso puede cruzar únicamente un nodo limitativo.',
+      'legend.subjacency.crossed.barriers': 'cruzadas por el paso indicado',
+      'legend.subjacency.note.barriers': 'Un solo paso no puede cruzar más de una barrera.',
+      'legend.ecp.blocker.barriers': 'una barrera entre la huella y su antecedente',
+      'legend.subjacency.note': 'Un solo paso no puede cruzar más de un nodo limitativo.',
       'legend.subjacency.title': 'Subyacencia',
       'menu.animation': 'Animación',
       'menu.annotation': 'Anotación',
@@ -3943,6 +3972,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.edit': 'Edición',
       'menu.file': 'Archivo',
       'menu.help': 'Ayuda',
+      'menu.movement.cedCheck.subsumed': 'Condición sobre el Dominio de Extracción — subsumida por las Categorías Bloqueadoras',
       'menu.movement.cedCheck': 'Comprobar la Condición sobre el Dominio de Extracción (CED)',
       'menu.preferences': 'Preferencias',
       'menu.theorySettings': 'Ajustes teóricos…',
@@ -4197,6 +4227,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.k.replay': 'Repetir el último movimiento',
       'help.k.restart': 'Reiniciar',
       'help.k.stashpick': 'Selecciona la pieza numerada de la zona de espera; púlselo de nuevo para deseleccionarla',
+      'legend.ecp.note.intervener': 'La rección por antecedente falla porque un rector potencial más cercano se interpone entre la huella y su antecedente.',
+      'legend.ecp.note.barrierCrossed': 'La rección por antecedente falla porque cruza una barrera: no hace falta un rector más cercano.',
       'legend.ecp.note': 'Tampoco hay rección temática: la huella no es complemento de ningún núcleo.',
       'menu.analysis.mcommand.hint': 'Como el mando-c, pero alcanzando toda la proyección máxima, de modo que un núcleo alcanza también a su especificador',
       'menu.binding.proCheck.simpleHint': 'El teorema se formula sobre la rección, que el dominio de ligamiento no utiliza; cambie a la categoría rectora para aplicarlo.',
@@ -4330,6 +4362,9 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.movement.islandCheck': '島を検査',
       'menu.movement.locality.section': '局所性',
       'menu.movement.opCheck': '空演算子（Op）を検査',
+      'menu.movement.framework': '局所性の枠組み',
+      'menu.movement.framework.bounding': '境界節点',
+      'menu.movement.framework.barriers': '障壁',
       'menu.movement.section': '移動の種類',
       'menu.movement.subjacencyCheck': '下接の条件を検査',
       'view.theme.brutal': 'ブルータリズム',
@@ -4424,7 +4459,10 @@ document.addEventListener('DOMContentLoaded', function() {
       'legend.crossover.weak.1': '(1) 痕跡が代名詞を c 統御しないため、束縛変項の解釈が得られません。変項は依然 A 自由です（所有者は自分の句の内部しか c 統御しません）。それがこちらが軽い理由です。',
       'legend.ecp.title': 'ECP',
       'legend.subjacency.crossed': 'この移動で越えられた節点',
-      'legend.subjacency.note': '一回の移動で越えられる境界節点は一つだけです。',
+      'legend.subjacency.crossed.barriers': '当該の移動が越えた障壁',
+      'legend.subjacency.note.barriers': '一回の移動で二つ以上の障壁を越えることはできません。',
+      'legend.ecp.blocker.barriers': '痕跡と先行詞の間にある障壁',
+      'legend.subjacency.note': '一回の移動で二つ以上の境界節点を越えることはできません。',
       'legend.subjacency.title': '下接の条件',
       'menu.animation': 'アニメーション',
       'menu.annotation': '注釈',
@@ -4451,6 +4489,7 @@ document.addEventListener('DOMContentLoaded', function() {
       'menu.edit': '編集',
       'menu.file': 'ファイル',
       'menu.help': 'ヘルプ',
+      'menu.movement.cedCheck.subsumed': '抜き出し領域条件 — 阻止範疇に吸収されます',
       'menu.movement.cedCheck': '抜き出し領域条件（CED）を検査',
       'menu.preferences': '環境設定',
       'menu.theorySettings': '理論設定…',
@@ -4705,6 +4744,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'help.k.replay': '直前の移動をもう一度',
       'help.k.restart': '最初から',
       'help.k.stashpick': '待機領域の番号付き部品を選択、もう一度押すと選択解除',
+      'legend.ecp.note.intervener': '先行詞統率が成立しません：痕跡と先行詞の間に、より近い潜在的統率者が介在しています。',
+      'legend.ecp.note.barrierCrossed': '先行詞統率は障壁を越えるため成立しません。より近い統率者は必要ありません。',
       'legend.ecp.note': 'θ 統率も成り立ちません：この痕跡はどの主要部の補部でもありません。',
       'menu.analysis.mcommand.hint': 'c 統御と同様ですが最大投射全体に及ぶため、主要部はその指定部にも達します',
       'menu.binding.proCheck.simpleHint': 'この定理は統率に基づいて述べられますが、束縛領域は統率を用いません。適用するには統率範疇に切り替えてください。',
@@ -5112,6 +5153,9 @@ document.addEventListener('DOMContentLoaded', function() {
   // crossed bounding nodes are marked: the message names it, and a reader
   // should not have to hunt for it on a tree of thirty nodes.
   var ecpBlockerIds = {};
+  // Projections the government could not cross, kept apart from interveners:
+  // the same colour, a different sentence.
+  var ecpBarrierIds = {};
 
   // THE TWO POSITIONS A CROSSOVER VERDICT IS ABOUT. Weak crossover is hard to
   // read off a tree because what fails is a REACH — an object trace does not
@@ -5561,7 +5605,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v273a';
+  var BUILD_VERSION = 'v275a';
 
   // NODE COLOUR
   // ------------------------------------------------------------
@@ -6387,6 +6431,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // dialog is not a menu and its lexicon is never reset from here.
     { key: 'merge.syntaxtree.projectionMode.v1',      kind: 'theory',   reset: 'menu' },
     { key: 'merge.bindingDomainMode.v1',              kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.localityFramework.v1',   kind: 'verdict',  reset: 'menu' },
     { key: 'merge.syntaxtree.bindingCheck.v1',        kind: 'verdict',  reset: 'menu' },
     { key: 'merge.syntaxtree.proTheoremCheck.v1',     kind: 'verdict',  reset: 'menu' },
     { key: 'merge.syntaxtree.improperCheck.v1',       kind: 'verdict',  reset: 'menu' },
@@ -8208,6 +8253,41 @@ document.addEventListener('DOMContentLoaded', function() {
   // The mode drives BOTH the on-canvas domain overlay AND the Condition
   // A/B/C checker, so the highlight and the verdict can never disagree.
   // ============================================================
+  // WHICH ACCOUNT OF LOCALITY IS IN FORCE. Lecture 8 states Subjacency over
+  // bounding nodes and the ECP over antecedent government blocked by a closer
+  // potential governor; Lecture 9 section 5 restates both over barriers, and
+  // says so in as many words — Subjacency with `barrier` written in place of
+  // `bounding node`, government blocked by one barrier. The CED comes with
+  // them: the handout notes that a Blocking Category recaptures it, so under
+  // barriers it is not a separate statement.
+  //
+  // A MODE AND NOT TWO SWITCHES. These are two accounts of one set of facts, so
+  // running both would report a sentence as violating Subjacency twice — under
+  // two theories that disagree about the count. The alternative considered was
+  // to leave both switchable and have one silently turn the other off, which is
+  // the same exclusivity with the reason hidden: a reader would find checks they
+  // had enabled quietly disabled, and turning the new one off again would leave
+  // no way to say what should come back. A mode puts the choice where it can be
+  // seen and makes it reversible without remembering anything.
+  //
+  // The binding domain is already offered this way, gc against simple, with a
+  // regression section asserting the two diverge where the handout says they do.
+  // This follows that.
+  var LOCALITY_FRAMEWORK_KEY = 'merge.syntaxtree.localityFramework.v1';
+  var localityFramework = (function() {
+    try {
+      var v = localStorage.getItem(LOCALITY_FRAMEWORK_KEY);
+      if (v === 'bounding' || v === 'barriers') return v;
+    } catch (e) {}
+    return 'bounding';   // Lecture 8, and what every existing tree was judged by
+  })();
+  function setLocalityFramework(m) {
+    if (m !== 'bounding' && m !== 'barriers') return;
+    localityFramework = m;
+    try { localStorage.setItem(LOCALITY_FRAMEWORK_KEY, m); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
   var BINDING_MODE_KEY = 'merge.bindingDomainMode.v1';
   var bindingDomainMode = (function() {
     try {
@@ -9010,6 +9090,22 @@ document.addEventListener('DOMContentLoaded', function() {
   // The interveners of the given kind that stand between an antecedent and its
   // trace: nodes that c-command the trace without c-commanding the antecedent —
   // the handout's own configuration (23) — restricted to the matching type.
+  // The movement chains whose complex heads carried this one upward: walk from
+  // the antecedent to the position it commands from, collecting the groups of
+  // the heads passed through. A trace of one of those is somewhere this head has
+  // already been.
+  function rodeOnChain(antecedentId, other) {
+    if (!other || !other.isTrace || !other.movementGroup) return false;
+    var top = commandingPositionOf(antecedentId);
+    if (top === antecedentId) return false;          // rode on nothing
+    var cur = nodes[antecedentId];
+    while (cur && cur.id !== top) {
+      cur = nodes[cur.parentId];
+      if (cur && cur.movementGroup === other.movementGroup) return true;
+    }
+    return false;
+  }
+
   function typedInterveners(antecedentId, traceId) {
     var kind = interventionTypeOf(antecedentId);
     var out = [], keys = Object.keys(nodes);
@@ -9032,6 +9128,19 @@ document.addEventListener('DOMContentLoaded', function() {
       // it moved TO.
       if (isAncestor(commandingPositionOf(antecedentId), id) ||
           id === commandingPositionOf(antecedentId)) continue;
+      // NOR THE TRACE OF A HEAD THIS ONE RODE ON. The note above says a head is
+      // not blocked by the thing it moved TO; this is the other half. When V
+      // adjoins to T and T then moves to C, the V did not skip T — it was inside
+      // T when T left, and leaves no trace of its own at the intermediate
+      // position because it made no separate step. The T-trace it now looks down
+      // on is the vehicle it travelled in, and treating that as an intervener
+      // reported ordinary V-to-T-to-C as a Head Movement Constraint violation.
+      //
+      // Which chains were ridden is read off the tree: the complex heads the
+      // antecedent is nested inside on the way up to the position it commands
+      // from. A trace of any of those chains is a place this head has been, not
+      // a head standing in its way.
+      if (rodeOnChain(antecedentId, nodes[id])) continue;
       if (!isPotentialAntecedentFor(id, kind)) continue;
       if (!cCommands(id, traceId)) continue;
       if (cCommands(id, antecedentId)) continue;
@@ -9065,7 +9174,42 @@ document.addEventListener('DOMContentLoaded', function() {
   function antecedentGoverns(antecedentId, traceId) {
     if (!nodes[antecedentId] || !nodes[traceId]) return false;
     if (!cCommands(commandingPositionOf(antecedentId), traceId)) return false;
-    return typedInterveners(antecedentId, traceId).length === 0;
+    if (typedInterveners(antecedentId, traceId).length) return false;
+    // A SECOND WAY TO BLOCK, IN THE OTHER ACCOUNT. Lecture 8 blocks government
+    // only with a closer potential governor; barriers add that government
+    // cannot cross one. Both apply in that mode — the handout does not withdraw
+    // relativized minimality, and its own worked cases use it: the intermediate
+    // adjunct trace in the wh-island is ungoverned because of the intervener
+    // whom, not because of a barrier.
+    //
+    // This is the piece that answers the question section 5 opens with. Under
+    // bounding nodes, (63b-d) have their traces antecedent-governed and no
+    // violation can be derived — which the handout states as a problem and
+    // barriers exist to solve.
+    if (localityFramework === 'barriers' &&
+        crossedBarriers(traceId, commandingPositionOf(antecedentId)).length) return false;
+    // GOVERNMENT CANNOT CROSS A BARRIER. In the bounding-node account the only
+    // thing that blocks antecedent government is a closer potential governor of
+    // the same type; under barriers there is a second way, and it is the one
+    // that lets the account reach the cases the first cannot — extraction from
+    // a relative clause, a sentential subject, a complement of a noun, all of
+    // which have no intervener on the path and were reported as fine.
+    //
+    // Asked about the TRACE, which is what is being governed. That relativity is
+    // the whole mechanism: an intermediate trace in Spec-CP is not dominated by
+    // the IP beneath it, so the CP above inherits nothing and a cyclic step
+    // crosses no barrier.
+    // COUNTED THE SAME WAY SUBJACENCY COUNTS IT. A nominal drawn as a DP shell
+    // yields both the DP and the NP inside it, which is one nominal and one
+    // obstacle; Subjacency collapses them and government was not, so the same
+    // step came out zero barriers in one check and two in the other. Two answers
+    // about one stretch of tree is a fault whichever of them is right.
+    if (localityFramework === 'barriers' &&
+        collapseExtendedProjections(
+          crossedBarriers(traceId, commandingPositionOf(antecedentId))).length > 0) {
+      return false;
+    }
+    return true;
   }
 
   // ============================================================
@@ -9110,8 +9254,50 @@ document.addEventListener('DOMContentLoaded', function() {
         if (chain[i].node.id !== traceId) continue;
         var up = chain[i + 1].node;
         if (antecedentGoverns(up.id, traceId)) return { ok: true, via: 'antecedent' };
+        // BARRIERS FIRST, AND UNDER BARRIERS ONLY BARRIERS. Relativized minimality
+        // is Rizzi 1990 and belongs to the account Lecture 8 states; Barriers is
+        // 1986 and has no interveners in it. Section 5.2.3 makes the point
+        // plainly: the wh-island is explained there exactly as the adjunct island
+        // is — the trace cannot be antecedent-governed because the government
+        // crosses one barrier, CP2 — and the wh-phrase sitting in Spec-CP2 is
+        // never mentioned. It is the inherited barrierhood that does the work.
+        //
+        // Reporting the intervener there attributed the fact to the mechanism of
+        // the other framework, in a mode chosen to state this one.
+        // BARRIERS FIRST, THEN MINIMALITY — BOTH BELONG TO THIS FRAMEWORK. The
+        // build before this removed the intervener test from barrier mode on the
+        // grounds that relativized minimality is Rizzi 1990 and Barriers is 1986.
+        // Barriers has a minimality condition of its own, and §5.2.5 turns on it:
+        // the intermediate trace cannot be antecedent-governed by when because
+        // the noun head governs into CP2 and is a closer governor for it. So the
+        // two coexist, and removing one because it resembled a later theory threw
+        // away a mechanism the handout uses on the facing page.
+        //
+        // Barriers are asked first because §5.2.3 explains the wh-island that way
+        // even though an intervener is available there.
+        if (localityFramework === 'barriers') {
+          var bars = collapseExtendedProjections(
+            crossedBarriers(traceId, commandingPositionOf(up.id)));
+          if (bars.length) {
+            return { ok: false, via: null, blockerId: bars[0].id, blockedBy: 'barrier' };
+          }
+        }
         var blockers = typedInterveners(up.id, traceId);
-        return { ok: false, via: null, blockerId: blockers.length ? blockers[0].id : null };
+        if (blockers.length) {
+          return { ok: false, via: null, blockerId: blockers[0].id, blockedBy: 'intervener' };
+        }
+        // THE BARRIER IS THE BLOCKER, and naming it is the point. Under bounding
+        // nodes the only thing that can stop antecedent government is a closer
+        // potential governor, so this asked for one and reported null when there
+        // was none. Barriers gives a second way to fail, and the first attempt at
+        // showing it recorded that the TRACE had failed and left the barrier
+        // itself unmarked — a legend saying government crossed a barrier without
+        // saying which, on a tree where nothing was coloured.
+        //
+        // A barrier is what stood in the way, so it goes in the same field. Every
+        // consumer then works unchanged: the node is coloured, the legend gets
+        // its row, and the notice can name it.
+        return { ok: false, via: null, blockerId: null };
       }
     }
     return { ok: false, via: null, blockerId: null };
@@ -9188,7 +9374,14 @@ document.addEventListener('DOMContentLoaded', function() {
         nodeId: n.id, condition: 'ecp', group: n.movementGroup,
         reason: r.blockerId !== null ? 'movement.violation.ecpBlocked'
                                      : 'movement.violation.ecpUngoverned',
-        blockerId: r.blockerId
+        blockerId: r.blockerId,
+        // WHICH KIND STOOD IN THE WAY. Both colour the same node and both fail
+        // the same principle, but they are different facts and the legend has to
+        // say the right one: an intervener is a closer potential governor, a
+        // barrier is a projection the government could not cross. Captioning by
+        // MODE rather than by kind mislabelled every intervener under barriers
+        // as a barrier, which is where relativized minimality still applies.
+        blockedBy: r.blockedBy || null
       });
     }
     return out;
@@ -9272,6 +9465,17 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function checkCED() {
+    // SUBSUMED BY BARRIERS. The handout notes that the Blocking Category
+    // recaptures the CED: a subject and an adjunct are islands because neither
+    // is theta-governed, which is exactly what makes a node a BC. Reporting both
+    // would count one fact twice, and the two would eventually disagree about a
+    // tree. Under this framework the CED is not a separate constraint.
+    if (localityFramework === 'barriers') return [];
+    // SUBSUMED UNDER BARRIERS. The handout notes that a Blocking Category
+    // recaptures the CED: a subject and an adjunct are islands because neither
+    // is L-marked, which is the same fact the CED states as a condition of its
+    // own. Reporting it separately in that mode would count one island twice.
+    if (localityFramework === 'barriers') return [];
     var out = [], seen = {}, keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
       var n = nodes[keys[i]];
@@ -9539,6 +9743,139 @@ document.addEventListener('DOMContentLoaded', function() {
     return out;
   }
 
+  // ---- Barriers (Chomsky 1986) -----------------------------------------
+  //
+  // An alternative account of the same locality facts, offered by the handout
+  // as a second pass over sentences Lecture 8 already judged with bounding
+  // nodes. It is not an addition to that account: Subjacency is restated with
+  // `barrier` in place of `bounding node`, government is said to be blocked by
+  // one barrier, and the Condition on Extraction Domains falls out of the
+  // definitions rather than being stated. So the two are a CHOICE, and the
+  // program makes it one — see localityFramework.
+  //
+  //   L-marking      A L-marks B if A theta-marks B.
+  //   Blocking Cat.  C is a BC for B iff C is not L-marked and C dominates B.
+  //   Barrier        A is a barrier for B iff
+  //                  (a) A is a maximal projection immediately dominating a
+  //                      BC for B, or
+  //                  (b) A is a BC for B and A is not IP.
+  //
+  // RELATIVE TO B, WHICH IS THE WHOLE MECHANISM. `A BC for B` requires C to
+  // dominate B, so barrierhood is not a property a node has — it is a property
+  // of a node with respect to the thing being governed or moved. An
+  // intermediate trace in Spec-CP is not dominated by the IP below it, so that
+  // IP is not a BC for it and the CP above inherits nothing. That is why cyclic
+  // movement escapes, and why this is computed per step rather than cached.
+  function barrierLMarked(id) {
+    // L-marking is theta-marking BY A LEXICAL HEAD, and both halves matter.
+    // Complementhood alone is not enough: a TP is the sister of C and a VP the
+    // sister of I, so a first version marked both of them L-marked, nothing in
+    // an ordinary clause came out a BC, and the whole account reported no
+    // barriers anywhere. C and I select their complements but assign no theta
+    // role, which is the distinction isLexicalCategoryLetter already draws and
+    // says so in its own note: a functional head projects a shell over a lexical
+    // projection, a lexical head selects arguments.
+    if (!isComplementOfHead(id)) return false;
+    var n = nodes[id];
+    var par = n ? nodes[n.parentId] : null;
+    if (!par) return false;
+    var kids = par.children || [];
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] === id) continue;
+      var sib = nodes[kids[i]];
+      if (!sib || !isSyntacticHead(sib)) continue;
+      if (isLexicalCategoryLetter(categoryLetterOf(sib))) return true;
+    }
+    return false;
+  }
+
+  function barrierIsBC(cId, bId) {
+    if (cId === bId) return false;
+    if (!isAncestor(cId, bId)) return false;       // C must dominate B
+    return !barrierLMarked(cId);
+  }
+
+  // VP AND vP ARE EXCLUDED, AND THE HANDOUT DOES NOT SAY SO. Read literally the
+  // definitions make VP a barrier: nothing theta-marks a VP, so it is a BC, and
+  // clause (b) makes any non-IP BC a barrier. But (64) settles by example that
+  // VP cannot be a barrier — every long movement crosses one — and the handout
+  // states that conclusion without amending the definitions to yield it.
+  // Chomsky's own way out is adjunction to VP, where a segment is not dominated
+  // by the whole category; this program does not model segments, so the
+  // exclusion is written here instead.
+  //
+  // vP is worse: Barriers (1986) predates the vP shell entirely, so there is no
+  // reading of the definitions that covers it. Treated like VP, since a tree
+  // drawn with a vP would otherwise have two stacked barriers around the verb
+  // and nothing could leave a clause at all.
+  //
+  // Both are engineering decisions taken so the account can run on trees this
+  // program draws. They are not derived from the handout and are not presented
+  // as if they were.
+  function barrierExemptLabel(node) {
+    var l = plainLabelOf(node);
+    return l === 'VP' || l === 'vP' || l === 'IP' || l === 'TP';
+  }
+
+  function barrierIsBarrierFor(aId, bId) {
+    var a = nodes[aId];
+    if (!a || aId === bId) return false;
+    // MAXIMAL PROJECTIONS ONLY. Both clauses of the definition speak of one, and
+    // a first version left the bar levels in: V-bar and I-bar are not
+    // theta-marked either, so every one of them came out a BC and then a
+    // barrier, and a single ordinary clause was crossing a dozen. barLevelOfLabel
+    // already distinguishes the three levels and is what the rest of the program
+    // asks; maxProjectionOf answers a different question and reads as if it
+    // answered this one.
+    if (barLevelOfLabel(a.label) !== 2) return false;
+    // The exemptions apply to BOTH clauses. Guarding only (b) let VP back in
+    // through (a), since a VP does dominate an IP or another BC often enough.
+    if (barrierExemptLabel(a)) return false;
+    // (b) A is a BC for B and A is not IP.
+    if (barrierIsBC(aId, bId)) return true;
+    // (a) A is a maximal projection immediately dominating a BC for B.
+    //
+    // IMMEDIATELY DOMINATING, THROUGH THE BAR LEVELS. The handout draws
+    // [CP2 t' that [IP2 ...]] flat, so CP2 is IP2's mother on the page. In a
+    // tree with bar levels a CP never has an IP for a daughter — C-bar is always
+    // between them — and reading the definition off the child list literally
+    // made clause (a) unreachable: no CP ever inherited, and the wh-island case,
+    // which turns entirely on inheritance, came out with no barrier.
+    //
+    // The bar levels of a projection are the projection. So the search descends
+    // through A's own bar levels and stops at the first maximal projections
+    // below, which are the constituents the handout would have drawn as
+    // daughters.
+    var frontier = [], queue = (a.children || []).slice();
+    while (queue.length) {
+      var kid = nodes[queue.shift()];
+      if (!kid) continue;
+      if (barLevelOfLabel(kid.label) === 2) { frontier.push(kid.id); continue; }
+      if (isSyntacticHead(kid)) continue;           // the head itself, not a domain
+      queue = queue.concat(kid.children || []);     // a bar level: keep descending
+    }
+    for (var i = 0; i < frontier.length; i++) {
+      if (barrierIsBC(frontier[i], bId)) return true;
+    }
+    return false;
+  }
+
+  // Barriers crossed by one step, counted the way bounding nodes are: walk up
+  // from the lower member until the higher one is reached. Each candidate is
+  // asked about relative to the LOWER member, which is the thing being moved or
+  // governed on this step.
+  function crossedBarriers(lowId, highId) {
+    var above = {}, h = highId;
+    while (h !== null && h !== undefined && nodes[h]) { above[h] = true; h = nodes[h].parentId; }
+    var out = [], c = nodes[lowId] ? nodes[lowId].parentId : null;
+    while (c !== null && c !== undefined && nodes[c]) {
+      if (above[c]) break;
+      if (barrierIsBarrierFor(c, lowId)) out.push(nodes[c]);
+      c = nodes[c].parentId;
+    }
+    return out;
+  }
+
   function checkSubjacency() {
     var out = [], seen = {}, keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
@@ -9558,7 +9895,31 @@ document.addEventListener('DOMContentLoaded', function() {
       // chain is deepest-first, so consecutive pairs are the steps.
       for (var k = 0; k < chain.length - 1; k++) {
         var low = chain[k].node, high = chain[k + 1].node;
-        var crossed = collapseExtendedProjections(crossedBoundingNodes(low.id, high.id));
+        // ONE COUNT OR THE OTHER. Under barriers the extended-projection
+        // collapsing does not apply: it exists because a nominal spelled as a
+        // DP shell would otherwise contribute two bounding nodes for one
+        // nominal, and barrierhood is decided by L-marking rather than by
+        // membership of a list, so the shell and its NP are judged separately
+        // ONE EXTENDED PROJECTION, ONE OBSTACLE — in both frameworks. Collapsing
+        // was written for bounding nodes, and the barrier path was given it too
+        // only after a reader pointed at three marked nodes where the handout
+        // counts two: a nominal drawn as a DP shell has an NP inside it, the NP
+        // is not L-marked so it is a Blocking Category and a barrier, and the DP
+        // above it is L-marked but immediately dominates that BC and inherits.
+        // One ordinary object thus supplied two barriers and exhausted the
+        // budget on its own.
+        //
+        // I had turned collapsing off here and written a reason: barrierhood is
+        // decided per maximal projection by L-marking, so a shell and its NP are
+        // judged separately and correctly on their own terms. That was written
+        // without being tried. What it produces is a verdict that depends on
+        // whether the reader drew the shell — the same sentence is an island
+        // with a DP over the NP and is not without it — and the handout, which
+        // writes a bare NP throughout, counts the nominal once.
+        var crossed = collapseExtendedProjections(
+          (localityFramework === 'barriers')
+            ? crossedBarriers(low.id, high.id)
+            : crossedBoundingNodes(low.id, high.id));
         if (crossed.length <= 1) continue;
         var labels = [];
         for (var m = 0; m < crossed.length; m++) labels.push(plainLabelOf(crossed[m]));
@@ -9810,19 +10171,41 @@ document.addEventListener('DOMContentLoaded', function() {
     if (crossedAny) {
       sections.push({
         title: t('legend.subjacency.title'),
-        rows: [{ color: '#C0392B', text: t('legend.subjacency.crossed') }],
-        note: t('legend.subjacency.note'),
+        rows: [{ color: '#C0392B', text: t(localityFramework === 'barriers'
+          ? 'legend.subjacency.crossed.barriers' : 'legend.subjacency.crossed') }],
+        // THE LEGEND EXPLAINS WHAT RAN, not what the other framework would have
+        // done. Under barriers the marked nodes are barriers and the rule counts
+        // barriers, and this went on saying bounding node — a caption describing
+        // a mechanism that is not the one in force.
+        note: t(localityFramework === 'barriers'
+          ? 'legend.subjacency.note.barriers' : 'legend.subjacency.note'),
         noteIsViolation: true
       });
     }
 
-    var blockerAny = false;
+    var blockerAny = false, barrierAny = false;
     for (var bk in ecpBlockerIds) { blockerAny = true; break; }
-    if (blockerAny) {
+    for (var bx in ecpBarrierIds) { barrierAny = true; break; }
+    if (blockerAny || barrierAny) {
+      // A ROW PER KIND ACTUALLY PRESENT. Relativized minimality still applies
+      // under barriers, so a tree may have an intervener, a barrier, or both,
+      // and one caption for the mode described whichever it was not.
+      var ecpRows = [];
+      if (blockerAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker') });
+      if (barrierAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker.barriers') });
+      // THE SAME SHAPE FOR BOTH KINDS: what is coloured, why antecedent
+      // government failed, and that theta-government does not save it either.
+      // The barrier note was added on its own, so a barrier got an explanation
+      // and an intervener got the coloured row and nothing — two cases of one
+      // principle reading as though the program understood one of them better.
+      var ecpNotes = [];
+      if (blockerAny) ecpNotes.push(t('legend.ecp.note.intervener'));
+      if (barrierAny) ecpNotes.push(t('legend.ecp.note.barrierCrossed'));
+      ecpNotes.push(t('legend.ecp.note'));
       sections.push({
         title: t('legend.ecp.title'),
-        rows: [{ color: '#8E44AD', text: t('legend.ecp.blocker') }],
-        note: t('legend.ecp.note'),
+        rows: ecpRows,
+        note: ecpNotes,
         noteIsViolation: true
       });
     }
@@ -9849,6 +10232,7 @@ document.addEventListener('DOMContentLoaded', function() {
              t('legend.crossover.strong.1'),
              t('legend.crossover.strong.2')]
           : [t('legend.crossover.weak'), t('legend.crossover.weak.1')],
+        notesNumbered: true,
         noteIsViolation: true
       });
     }
@@ -9876,7 +10260,9 @@ document.addEventListener('DOMContentLoaded', function() {
       if (notes.length) {
         html += '<div class="tree-legend-note' + (sec.noteIsViolation ? ' is-violation' : '') + '">';
         for (var ni = 0; ni < notes.length; ni++) {
-          html += (ni ? '<div class="tree-legend-note-line">' : '<div>') +
+          var cls = (ni ? 'tree-legend-note-line' : '') +
+                    (sec.notesNumbered ? ' tree-legend-note-numbered' : '');
+          html += (cls ? '<div class="' + cls.trim() + '">' : '<div>') +
                     escapeXml(notes[ni]) + '</div>';
         }
         html += '</div>';
@@ -19296,6 +19682,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var ecpViolations = [];
     var hmcViolations = [];
     ecpBlockerIds = {};
+    ecpBarrierIds = {};
     crossoverVariableIds = {};
     crossoverPronounIds = {};
     crossoverStrongSeen = false;
@@ -19339,7 +19726,10 @@ document.addEventListener('DOMContentLoaded', function() {
         var er = en2 ? getRoot(en2.id) : null;
         if (!er || er.id !== mainTreeId) continue;
         var bid = ecpViolations[evi].blockerId;
-        if (ecpCheckEnabled && bid !== null && bid !== undefined) ecpBlockerIds[bid] = true;
+        if (ecpCheckEnabled && bid !== null && bid !== undefined) {
+          if (ecpViolations[evi].blockedBy === 'barrier') ecpBarrierIds[bid] = true;
+          else ecpBlockerIds[bid] = true;
+        }
       }
     }
 
@@ -19911,7 +20301,7 @@ document.addEventListener('DOMContentLoaded', function() {
           diag = '#D90B91';           // GOVERNOR of alpha — vivid magenta
         } else if (gcSubjectId !== null && n.id === gcSubjectId) {
           diag = '#008000';  // SUBJECT (the specifier the definition requires) — vivid green
-        } else if (ecpBlockerIds[n.id]) {
+        } else if (ecpBlockerIds[n.id] || ecpBarrierIds[n.id]) {
           diag = '#8E44AD';  // blocks an antecedent-government — its own colour
         } else if (subjacencyCrossedIds[n.id]) {
           diag = '#C0392B';  // a bounding node the reported step crossed
@@ -23560,13 +23950,20 @@ document.addEventListener('DOMContentLoaded', function() {
         '</span>' +
       '</div>' +
       '<div class="menu-dropdown-divider"></div>' +
-      '<div class="menu-dropdown-section">' + t('menu.movement.section') + '</div>' +
-      '<div class="menu-dropdown-item" data-toggle="improper-check">' +
+      '<div class="menu-dropdown-section">' + t('menu.movement.framework') + '</div>' +
+      '<div class="menu-dropdown-item" data-framework="bounding">' +
         '<span class="label-with-check">' +
-          '<span class="check">' + (improperCheckEnabled ? '\u2713' : '') + '</span>' +
-          t('menu.movement.improperCheck') +
+          '<span class="check">' + (localityFramework === 'bounding' ? '\u2713' : '') + '</span>' +
+          t('menu.movement.framework.bounding') +
         '</span>' +
       '</div>' +
+      '<div class="menu-dropdown-item" data-framework="barriers">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (localityFramework === 'barriers' ? '\u2713' : '') + '</span>' +
+          t('menu.movement.framework.barriers') +
+        '</span>' +
+      '</div>' +
+      '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.locality.section') + '</div>' +
       '<div class="menu-dropdown-item" data-toggle="island-check">' +
         '<span class="label-with-check">' +
@@ -23578,12 +23975,6 @@ document.addEventListener('DOMContentLoaded', function() {
         '<span class="label-with-check">' +
           '<span class="check">' + (subjacencyCheckEnabled ? '\u2713' : '') + '</span>' +
           t('menu.movement.subjacencyCheck') +
-        '</span>' +
-      '</div>' +
-      '<div class="menu-dropdown-item menu-dropdown-sub' + (islandCheckEnabled ? '' : ' is-inactive') + '" data-toggle="ced-check">' +
-        '<span class="label-with-check">' +
-          '<span class="check">' + (cedCheckEnabled ? '✓' : '') + '</span>' +
-          t('menu.movement.cedCheck') +
         '</span>' +
       '</div>' +
       // THE SAME SWITCH AS THE ONE UNDER PRINCIPLES BELOW, shown twice on
@@ -23602,6 +23993,22 @@ document.addEventListener('DOMContentLoaded', function() {
           t('menu.movement.ecpCheck') +
         '</span>' +
       '</div>' +
+      // GREYED UNDER BARRIERS, WHERE IT DOES NOT RUN. The Blocking Category
+      // recaptures the CED, so checkCED returns nothing in that framework — and
+      // a switch still showing a tick would say the check is on when it cannot
+      // report. Greyed rather than hidden, and the label says why: the rule
+      // being enforced is the rule being taught, the same reason external merge
+      // past Spell-Out refuses out loud instead of vanishing.
+      '<div class="menu-dropdown-item menu-dropdown-sub' +
+        ((islandCheckEnabled && localityFramework !== 'barriers') ? '' : ' is-inactive') +
+        '" data-toggle="ced-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' +
+            ((cedCheckEnabled && localityFramework !== 'barriers') ? '\u2713' : '') + '</span>' +
+          t(localityFramework === 'barriers' ? 'menu.movement.cedCheck.subsumed'
+                                             : 'menu.movement.cedCheck') +
+        '</span>' +
+      '</div>' +
 
       // A SECTION OF ITS OWN, level with the island switch rather than under
       // it. Section 6 of the handout divides locality into impenetrable
@@ -23618,6 +24025,14 @@ document.addEventListener('DOMContentLoaded', function() {
       // build put it under a heading called Principles, which appears nowhere in
       // the handout and was invented to give it somewhere to sit — and it filed
       // the ECP away from the class the handout puts it in.
+      '<div class="menu-dropdown-divider"></div>' +
+      '<div class="menu-dropdown-section">' + t('menu.movement.section') + '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="improper-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (improperCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.improperCheck') +
+        '</span>' +
+      '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.intervention.section') + '</div>' +
       '<div class="menu-dropdown-item" data-toggle="ecp-check">' +
         '<span class="label-with-check">' +
@@ -23655,6 +24070,12 @@ document.addEventListener('DOMContentLoaded', function() {
       if (ev.target.closest('[data-action="enter-lf"]')) {
         closeActiveMenu();
         enterLFMode();
+        return;
+      }
+      var fw = ev.target.closest('[data-framework]');
+      if (fw) {
+        closeActiveMenu();
+        setLocalityFramework(fw.getAttribute('data-framework'));
         return;
       }
       if (ev.target.closest('[data-toggle="improper-check"]')) {

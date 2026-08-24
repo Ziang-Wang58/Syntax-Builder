@@ -92,8 +92,20 @@ t('节点上没有为被跨界限节点加任何 title',
   !/crossedTip/.test(S) && !/movement\.crossed\.tip/.test(S));
 t('命中矩形是自闭合的，没被塞进子元素',
   inFunction('renderSubtreeSVG', /class="node-hit"[\s\S]{0,400}stroke-width="1" style="cursor:pointer;"\/>/));
-t('图例里有 Subjacency 一节',
-  inFunction('updateTreeLegend', /legend\.subjacency\.title[\s\S]{0,300}legend\.subjacency\.note/));
+t('图例里有 Subjacency 一节，且措辞按需切换', (function () {
+  const body = functionBody('updateTreeLegend') || '';
+  if (!/legend\.subjacency\.title[\s\S]{0,600}legend\.subjacency\.note/.test(body)) return false;
+  // Subjacency counts different things in the two frameworks, so its caption
+  // reads the mode. The ECP caption does NOT: under barriers a violation may
+  // come from an intervener or from a barrier, and captioning by mode called
+  // every intervener a barrier. It reads the KIND instead, a row for each that
+  // is actually present.
+  return /legend\.subjacency\.crossed\.barriers/.test(body) &&
+         /legend\.subjacency\.note\.barriers/.test(body) &&
+         /if \(blockerAny\) ecpRows\.push/.test(body) &&
+         /if \(barrierAny\) ecpRows\.push/.test(body) &&
+         !/legend\.ecp\.blocker[\s\S]{0,80}localityFramework/.test(body);
+})());
 t('图例分节渲染，不写死某一类的名字',
   /tree-legend-section/.test(S) && !/gc-legend/.test(S) && !/updateGcLegend/.test(S));
 // What this guards is that Present marks a crossed bounding node in the same
@@ -136,8 +148,6 @@ t('理论设定注册了 boundingNodes 且默认四项',
   /key: 'boundingNodes'[\s\S]{0,400}defaults: \['TP', 'IP', 'NP', 'DP'\]/.test(S));
 t('A′ 长注释已移到 abarHeads 头上',
   /Anything NOT on this list projects an A-position[\s\S]{0,120}key: 'abarHeads'/.test(S));
-t('checkSubjacency 先折叠再计数',
-  /var crossed = collapseExtendedProjections\(crossedBoundingNodes\(low\.id, high\.id\)\);/.test(S));
 t('折叠规则含标志语例外', /children \|\| \[\]\)\[0\] === c\) \{ same = false; break; \}/.test(S));
 t('设定说明不再指名具体语言',
   !/(Italian|意大利语)/.test(S.split("lexicon.boundingNodes.desc")[1].slice(0,600)));
@@ -294,8 +304,16 @@ t('静默的不画星号', /violations = violations\.filter\(function\(v\) \{ re
 // that each kept their own state would be much worse than one awkward place —
 // the arrangement is the one the language control already uses, and what makes
 // it safe is that there is a single key and a single setter.
-t('孤岛下仍有三个子项', 
-  (S.match(/menu-dropdown-item menu-dropdown-sub' \+ \(islandCheckEnabled/g)||[]).length===3);
+// Three sub-items, each greyed with the master switch. This was written
+// against the exact expression and broke when the CED gained a second reason
+// to grey — under barriers the Blocking Category has taken its job. What is
+// pinned now is the count and that each consults islandCheckEnabled, however
+// it is spelled.
+t('孤岛下仍有三个子项，且都随主开关变灰', (function () {
+  const subs = S.match(/menu-dropdown-item menu-dropdown-sub'[\s\S]{0,300}?data-toggle="[a-z-]+"/g) || [];
+  if (subs.length !== 3) return false;
+  return subs.every(function (b) { return b.indexOf('islandCheckEnabled') >= 0; });
+})());
 t('ECP 在孤岛内外各有一个入口',
   (S.match(/data-toggle="ecp-check"/g)||[]).length===3 &&
   /'<div class="menu-dropdown-item" data-toggle="ecp-check">'/.test(S) &&
@@ -392,8 +410,13 @@ t('语迹按它所在的位置归类，不按标签',
   /if \(n\.isTrace\) \{[\s\S]{0,400}barLevelOfLabel\(plainLabelOf\(par\)\) === 1/.test(S));
 t('只有标志语能当干预者，且须在最大投射之下',
   /if \(barLevelOfLabel\(plainLabelOf\(par\)\) !== 2\) return false;/.test(S));
-t('先行词管辖＝c-统制且无同类干预',
-  /return typedInterveners\(antecedentId, traceId\)\.length === 0;/.test(S));
+// C-COMMAND AND NO CLOSER GOVERNOR, PLUS A BARRIER IN THE OTHER ACCOUNT.
+// Relativized minimality is not withdrawn under barriers — the handout's own
+// wh-island case turns on an intervener, not on a barrier — so both apply
+// there and only the first applies under bounding nodes.
+t('先行词管辖＝c-统制且无同类干预，屏障模式再加一道',
+  /if \(typedInterveners\(antecedentId, traceId\)\.length\) return false;/.test(S) &&
+  /localityFramework === 'barriers' &&\s*\n\s*crossedBarriers\(traceId, commandingPositionOf\(antecedentId\)\)\.length\) return false;/.test(S));
 // The ECP. Two routes, and the first one is why an object trace never violates
 // it — theta-government is complement-hood, which is on the page, so no lexicon
 // of theta grids was needed. The second route is Relativized Minimality, which
@@ -452,7 +475,10 @@ t('不再退回节点占位宽度或估算',
   !/lHalf = \(n\.nodeFootprint/.test(S) && !/lHalf = \(estimateRichWidth/.test(S));
 // The ECP gets its own legend section, so a tree violating both does not show
 // only the Subjacency one, and the blocker the message names is visible.
-t('拦路者被标色', /ecpBlockerIds\[n\.id\]\) \{\s*\n\s*diag = '#8E44AD'/.test(S));
+// Interveners and barriers are both what stood in the way, so they share the
+// colour; what differs is the sentence the legend puts beside it.
+t('拦路者与屏障都被标色',
+  /\(ecpBlockerIds\[n\.id\] \|\| ecpBarrierIds\[n\.id\]\) \{\s*\n\s*diag = '#8E44AD'/.test(S));
 t('拦路者集合每次渲染重算', /ecpBlockerIds = \{\};/.test(S));
 t('ECP 有自己的图例一节',
   /sections\.push\(\{\s*\n\s*title: t\('legend\.ecp\.title'\)/.test(S));
@@ -558,7 +584,12 @@ t('说同一件事的行合并，位置并列',
     // not doing it.
     if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
     if (/av\.condition ===/.test(line)) return;          // choosing what to list
-    if (/\u2713|check">/.test(line)) return;                  // the menu tick
+    // THE MENU TICK, WHICH MAY BE SPLIT OVER LINES. A tick expression wrapped
+    // onto its own line no longer carries `check">`, and was reported as a
+    // calculation gate — a false positive from reading one line at a time. The
+    // window is what a tick can span; nothing in the engine is written across
+    // a menu row, so widening it here cannot hide a real gate there.
+    if (/\\u2713|check">/.test((context[i - 1] || '') + line + (context[i + 1] || ''))) return;
     if (/^\s*(var |function |\s*\w+CheckEnabled = )/.test(line)) return;   // declarations
     if (/localStorage/.test(line)) return;
     if (/set\w*CheckEnabled\(/.test(line)) return;        // flipping the switch itself
@@ -577,7 +608,7 @@ t('说同一件事的行合并，位置并列',
     // Colouring is presentation, not computation: a principle that is not being
     // listed should not paint the tree, and the legend explaining those colours
     // then follows without a rule of its own.
-    if (/CrossedIds|BlockerIds/.test(line + (context[i + 1] || ''))) return;
+    if (/CrossedIds|BlockerIds|BarrierIds/.test(line + (context[i + 1] || ''))) return;
     gates.push('line ' + (i + 1) + ': ' + line.trim().slice(0, 60));
   });
   t('子开关不出现在任何「要不要算」的条件里' + (gates.length ? '（' + gates[0] + '）' : ''),
@@ -2209,6 +2240,180 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
       /fmtShortcut\('Mod\+Alt\+N'\)/.test(S) &&
       /\['Mod\+Alt\+N', 'help\.k\.new'\]/.test(S));
 
+    // VP and vP are excluded and the handout does not say so — read literally the
+    // definitions make VP a barrier, while (64) settles by example that it cannot
+    // be. The exclusion is an engineering decision and is written as one.
+    t('屏障排除 VP／vP／IP，且三者都排除',
+      inFunction('barrierExemptLabel', /l === 'VP' \|\| l === 'vP' \|\| l === 'IP' \|\| l === 'TP'/) &&
+      // the exemption must gate BOTH clauses: guarding only (b) let VP back in
+      // through (a), since a VP does dominate a BC often enough
+      inFunction('barrierIsBarrierFor', /if \(barrierExemptLabel\(a\)\) return false;/));
+
+    // The one thing the framework decides is WHAT gets counted. Everything after
+    // that — collapsing, the threshold, the message — is shared, so the two
+    // accounts cannot drift apart in ways that have nothing to do with the
+    // theory.
+    t('框架只决定数什么，其余共用',
+      /\(localityFramework === 'barriers'\)\s*\n\s*\? crossedBarriers\(low\.id, high\.id\)/.test(S) &&
+      (S.match(/crossedBarriers\(low\.id, high\.id\)/g) || []).length === 1 &&
+      (S.match(/crossedBoundingNodes\(low\.id, high\.id\)/g) || []).length === 1);
+
+    // BARRIERS AND MINIMALITY BOTH BELONG TO THIS FRAMEWORK. The build before
+    // last removed the intervener test from barrier mode, reasoning that
+    // relativized minimality is Rizzi 1990 while Barriers is 1986. Barriers has
+    // a minimality condition of its own and §5.2.5 turns on it: the intermediate
+    // trace cannot be antecedent-governed by when, because the noun head governs
+    // into CP2 and is a closer governor for it. A mechanism was thrown out for
+    // resembling a later theory while the handout was using it on the facing
+    // page — and the assertion written at the time recorded the mistake as a
+    // requirement, which is the worst thing an assertion can do.
+    //
+    // Barriers are consulted first, because §5.2.3 explains the wh-island that
+    // way even where an intervener is also available.
+    t('屏障与最简性并存，屏障优先',
+      inFunction('properGovernmentOf', /if \(localityFramework === 'barriers'\) \{[\s\S]{0,300}?blockedBy: 'barrier'/) &&
+      inFunction('properGovernmentOf', /\}\s*\n\s*var blockers = typedInterveners\(up\.id, traceId\);/) &&
+      inFunction('properGovernmentOf', /blockedBy: 'intervener'/) &&
+      // and the barrier branch must not swallow the case where it finds nothing
+      !inFunction('properGovernmentOf', /blockedBy: 'barrier' \};\s*\n\s*\}\s*\n\s*return \{ ok: false, via: null, blockerId: null \};\s*\n\s*\}/));
+
+    // THE TWO KINDS READ THE SAME SHAPE. A coloured row saying what was marked,
+    // a line saying why antecedent government failed, and a line saying that
+    // theta-government does not save it either. The barrier note was added on
+    // its own, so a barrier got an explanation and an intervener got the row and
+    // nothing — one principle presented as though the program understood one of
+    // its two cases better than the other. Each kind supplies its own line, and
+    // a tree with both gets both.
+    t('两类阻断在图例里同形',
+      /if \(blockerAny\) ecpNotes\.push\(t\('legend\.ecp\.note\.intervener'\)\);/.test(S) &&
+      /if \(barrierAny\) ecpNotes\.push\(t\('legend\.ecp\.note\.barrierCrossed'\)\);/.test(S) &&
+      /ecpNotes\.push\(t\('legend\.ecp\.note'\)\);/.test(S) &&
+      (S.match(/'legend\.ecp\.note\.intervener':/g) || []).length === 4 &&
+      (S.match(/'legend\.ecp\.note\.barrierCrossed':/g) || []).length === 4);
+
+    // THE BARRIER IS A BLOCKER, AND SO IS THE INTERVENER — two kinds, one field,
+    // and the violation says which. Under bounding nodes only a closer potential
+    // governor can stop antecedent government; barriers adds a second way that
+    // names a projection instead.
+    //
+    // Two attempts got this wrong before it was right. The first recorded that
+    // the TRACE had failed and left the barrier unmarked, so the legend said the
+    // government crossed a barrier without saying which, on a tree with nothing
+    // coloured. The second captioned by MODE, which called every intervener
+    // under barriers a barrier — and relativized minimality still applies there.
+    t('两类阻断各自记名并分开报出',
+      inFunction('properGovernmentOf', /blockedBy: 'intervener'/) &&
+      inFunction('properGovernmentOf', /blockedBy: 'barrier'/) &&
+      inFunction('properGovernmentOf', /crossedBarriers\(traceId, commandingPositionOf\(up\.id\)\)/) &&
+      /blockedBy: r\.blockedBy \|\| null/.test(S) &&
+      /blockedBy === 'barrier'\) ecpBarrierIds\[bid\] = true;/.test(S) &&
+      !/ecpBarrierTraceIds/.test(S));
+
+    // THE CAPTION STATES THE THRESHOLD THE CODE USES. The rule reports when the
+    // count exceeds one — crossed.length <= 1 is allowed through — so the text
+    // has to read `not more than one`. It read `may cross only one`, which can
+    // be taken for `must cross one`, and the Chinese and Japanese said the same.
+    // The handout is unambiguous: movement cannot cross more than one in a
+    // single step. A caption a reader could take for the opposite rule is worse
+    // than none, and this one had been written by hand beside a threshold it did
+    // not look at.
+    t('Subjacency 文案的阈值与代码一致', (function () {
+      if (!/if \(crossed\.length <= 1\) continue;/.test(S)) return false;
+      const notes = S.match(/'legend\.subjacency\.note(?:\.barriers)?': '([^']*)'/g) || [];
+      if (notes.length !== 8) return false;      // two texts, four languages
+      // Every one of them has to say `not more than`, in whatever language.
+      return notes.every(function (n) {
+        return /cannot cross more than|no puede cruzar más de|不能跨过一个以上|二つ以上/.test(n);
+      });
+    })());
+
+    // ONE EXTENDED PROJECTION, ONE OBSTACLE, IN BOTH FRAMEWORKS. A nominal drawn
+    // as a DP shell has an NP inside it; under barriers the NP is a Blocking
+    // Category and the DP inherits from it, so one ordinary object supplied two
+    // barriers where the handout counts one nominal. Worse, the verdict then
+    // depended on whether the reader drew the shell. Collapsing is applied to
+    // whichever list the framework produced, not to one of them.
+    t('两种框架都折叠扩展投射',
+      /var crossed = collapseExtendedProjections\(\s*\n\s*\(localityFramework === 'barriers'\)/.test(S) &&
+      /\? crossedBarriers\(low\.id, high\.id\)\s*\n\s*: crossedBoundingNodes\(low\.id, high\.id\)\);/.test(S));
+
+    // A TICK IS A PROMISE THAT THE CHECK RUNS. Under barriers the CED is
+    // subsumed by the Blocking Category and checkCED returns nothing, and the
+    // menu went on showing it ticked and live — a control saying it is on while
+    // it cannot report, which is the same fault as a shortcut the menu prints
+    // and the key handler ignores. Greyed and relabelled instead of hidden: the
+    // rule being enforced is the rule being taught.
+    t('屏障模式下 CED 变灰并说明理由，不再显示为启用',
+      /\(\(islandCheckEnabled && localityFramework !== 'barriers'\) \? '' : ' is-inactive'\)/.test(S) &&
+      /\(\(cedCheckEnabled && localityFramework !== 'barriers'\) \? '\\u2713' : ''\)/.test(S) &&
+      /'menu\.movement\.cedCheck\.subsumed'/.test(S) &&
+      // and the label exists in every language, or three readers see a key
+      (S.match(/'menu\.movement\.cedCheck\.subsumed':/g) || []).length === 4);
+
+    // A MODE, NOT TWO SWITCHES. Barriers restate Subjacency and government over
+    // the same sentences rather than adding to them, so only one account may be
+    // in force. Two checkboxes where turning one on turns the other off is a
+    // setting that changes because you touched a different one — the fault this
+    // program keeps having to fix. A mode says the exclusion on its face and
+    // gives the other back when you switch away. The precedent is
+    // bindingDomainMode, which offers two definitions of a governing category
+    // the same way.
+    t('局部性框架是二选一的模式，不是互相熄灭的开关',
+      /var localityFramework = \(function\(\)/.test(S) &&
+      /function setLocalityFramework\(m\)/.test(S) &&
+      (S.match(/data-framework="/g) || []).length === 2 &&
+      // nothing may switch another check off behind the reader
+      !/setSubjacencyCheckEnabled\(false\)|setCedCheckEnabled\(false\)/.test(S));
+    // GOVERNMENT AND SUBJACENCY COUNT THE SAME THING THE SAME WAY. A nominal
+    // drawn as a DP shell yields both the DP and the NP inside it — one nominal,
+    // one obstacle — and Subjacency collapsed them while government did not, so
+    // one stretch of tree came out zero barriers in one check and two in the
+    // other. Two answers about one stretch is a fault whichever is right.
+    t('先行语管辖与 Subjacency 用同一套屏障计数',
+      inFunction('antecedentGoverns', /collapseExtendedProjections\(\s*\n\s*crossedBarriers\(traceId, commandingPositionOf\(antecedentId\)\)\)\.length > 0/) &&
+      inFunction('properGovernmentOf', /collapseExtendedProjections\(\s*\n\s*crossedBarriers\(traceId, commandingPositionOf\(up\.id\)\)\)/));
+    // The BC recaptures the CED, so reporting both counts one fact twice.
+    t('屏障模式下 CED 并入，不再单独报',
+      inFunction('checkCED', /if \(localityFramework === 'barriers'\) return \[\];/));
+    // L-marking is theta-marking by a LEXICAL head. Complementhood alone made a
+    // TP (sister of C) and a VP (sister of I) L-marked, so nothing in a clause
+    // was a BC and the account found no barriers at all.
+    // AND IT HAS TO BE REACHED. Written as `does the lexical test appear in the
+    // function`, this passed with `return isComplementOfHead(id);` put above it:
+    // the test was still in the file and had become dead code. The only value a
+    // successful path may return is the one that has consulted it.
+    // AND IT HAS TO BE REACHED. Written as `does the lexical test appear in the
+    // function`, this passed with `return isComplementOfHead(id);` put above it:
+    // the test was still in the file and had become dead code that no path ran.
+    // What has to hold is that the only way out with a true is through the
+    // lexical test — so every truthy return is counted, and the one that
+    // consults the test must be the only one.
+    t('L-标记只认词汇中心语，且是唯一的成立出口', (function () {
+      const body = functionBody('barrierLMarked') || '';
+      const at = body.indexOf('isLexicalCategoryLetter(categoryLetterOf(sib))');
+      if (at < 0) return false;
+      // Anything that could hand back a truthy value: `return true` and any
+      // `return <expression>` that is not a plain false.
+      const outs = [];
+      const re = /return ([^;]+);/g;
+      let m;
+      while ((m = re.exec(body))) {
+        if (m[1].trim() === 'false') continue;
+        outs.push(m.index);
+      }
+      return outs.length === 1 && outs[0] > at;
+    })());
+    // Only maximal projections, and the exemptions apply to both clauses of the
+    // definition — guarding only (b) let VP back in through (a).
+    t('屏障只问最大投射，且豁免对两条都生效',
+      inFunction('barrierIsBarrierFor', /if \(barLevelOfLabel\(a\.label\) !== 2\) return false;/) &&
+      inFunction('barrierIsBarrierFor', /if \(barrierExemptLabel\(a\)\) return false;/));
+    // A CP never has an IP for a daughter — C-bar is between them — so reading
+    // `immediately dominates` off the child list made clause (a) unreachable.
+    t('「直接支配」穿过自身的 bar 层',
+      inFunction('barrierIsBarrierFor', /queue = queue\.concat\(kid\.children \|\| \[\]\);/) &&
+      inFunction('barrierIsBarrierFor', /barLevelOfLabel\(kid\.label\) === 2\) \{ frontier\.push/));
+
     // ONE LETTER, ONE INDEX. The two numbering systems share a letter pool, and
     // the note above collectUsedIndices already draws the consequence: within a
     // tree a letter belongs to at most one of them, so `i` is never ambiguous.
@@ -2262,10 +2467,20 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     // numbers being a column. Capped against the viewport too: the legend floats
     // over the canvas, and a note that grows without limit covers the tree it is
     // annotating.
-    t('图例说明够宽，且编号条目悬挂缩进',
-      /\.tree-legend-note \{[^}]*max-width: min\([0-9]+px, [0-9]+vw\)/.test(css) &&
-      /\.tree-legend-note-line \{[^}]*text-indent: -[0-9.]+em/.test(css) &&
-      /\.tree-legend-note-line \{[^}]*padding-left: [0-9.]+em/.test(css));
+    t('图例说明够宽，且不超出画布',
+      /\.tree-legend-note \{[^}]*max-width: min\([0-9]+px, [0-9]+vw\)/.test(css));
+
+    // HANGING INDENT ONLY WHERE THERE IS A NUMBER TO HANG. It was written for
+    // the crossover items, where a wrapped line should sit under the text rather
+    // than under the (1), and applied to every note line — so the second line of
+    // ordinary prose came out indented against nothing, which reads as a mistake
+    // because it is one. The section says whether its notes are numbered.
+    t('悬挂缩进只用于编号列表',
+      /\.tree-legend-note-line \{ margin-top: [0-9]+px; \}/.test(css) &&
+      /\.tree-legend-note-numbered \{[^}]*text-indent: -[0-9.]+em/.test(css) &&
+      /sec\.notesNumbered \? ' tree-legend-note-numbered' : ''/.test(S) &&
+      // exactly one section declares it: the numbered one
+      (S.match(/notesNumbered: true/g) || []).length === 1);
 
     // STRONG CROSSOVER IS TWO FAILURES, and running them together as a paragraph
     // flattens the one thing the reader is counting. A note may be several lines
