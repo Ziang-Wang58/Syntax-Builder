@@ -2111,6 +2111,25 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     inFunction('renderMovementArrows', /var higher = members\[targets\[li\]\];/) &&
     inFunction('buildPresentInnerSVG', /var targets = chainLinkTargets\(members\);/) &&
     inFunction('buildPresentInnerSVG', /higher = members\[targets\[li\]\];/));
+  // THE STAGE HOLDS EVERY PHRASE AT ITS BASE. Sizing for the base phantom used
+  // to happen only under Plan B (one single-hop phrasal chain); a two-chain
+  // tree cut its wh-phrase in half at the right edge. The extent is consulted
+  // outside any Plan B condition, and the height goes with the width.
+  t('演示画布为每条链的基位子树留出空间，不只 Plan B',
+    inFunction('enterPresent', /var baseExtent = phantomBaseExtent\(\);/) &&
+    inFunction('enterPresent', /width = Math\.max\(width, baseExtent\.maxX \+ pad\);\s*\n\s*height = Math\.max\(height, baseExtent\.maxY \+ pad\);/) &&
+    inFunction('phantomBaseExtent', /base\.x - mover\.x/));
+  // ONE SUBSCRIPT, THREE RENDERERS. The canvas word path and the canvas trace
+  // path compose chain index and referential index as `i,j`; the presentation
+  // drew the chain index alone over a bare rendering that still carried the
+  // referential one, and the reader saw `ji`. Both presentation sites — the
+  // resting position and the landing site — draw indexless content under the
+  // one layer that composes both, in the canvas's order.
+  t('演示里的下标与画布同序：链号、逗号、指称指标',
+    inFunction('chainSubscriptMarkup', /var idxParts = \[String\(groupKey\)\];\s*\n\s*if \(contentNode\.refIndex\) idxParts\.push\(String\(contentNode\.refIndex\)\);/) &&
+    inFunction('chainSubscriptMarkup', /escapeXml\(idxParts\.join\(','\)\)/) &&
+    (S.match(/contentWithoutIndices\((moverNode, n|n, n)\) \+\s*\n?\s*chainSubscriptMarkup\(/g) || []).length === 2 &&
+    inFunction('contentWithoutIndices', /contentNode\.refIndex = null;/));
   t('两个演示箭头调用点都用显示高度',
       (S.match(/presentDisplayedHeight\(members\[members\.length - 1\]\)/g) || []).length === 2);
     t('最后一跳也给净空',

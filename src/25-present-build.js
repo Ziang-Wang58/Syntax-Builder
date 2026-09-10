@@ -425,6 +425,38 @@
     };
   }
 
+  // The union, over every phrasal chain, of the mover's subtree as the phantom
+  // draws it at the chain's base position: the subtree's final bounds shifted
+  // by (base − landing). Read off the same nodes the phantom reads, after the
+  // final layout, so it is the extent of what will actually be drawn there.
+  // Null when no chain carries a phrase.
+  function phantomBaseExtent() {
+    var chains = {}, keys = Object.keys(nodes), ext = null;
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.movementGroup) continue;
+      if (!chains[n.movementGroup]) chains[n.movementGroup] = { traces: 0, mover: null };
+      if (n.isTrace) chains[n.movementGroup].traces++;
+      else if (n.isCopy) chains[n.movementGroup].mover = n;
+    }
+    for (var g in chains) {
+      var mover = chains[g].mover;
+      if (!mover || !chains[g].traces || !mover.children || !mover.children.length) continue;
+      var chain = chainLandingKinds(g);
+      var base = chain && chain.length ? chain[0].node : null;   // deepest member first
+      if (!base || !base.isTrace) continue;
+      var b = computeBounds(mover.id);
+      var dx = base.x - mover.x, dy = base.y - mover.y;
+      var shifted = { minX: b.minX + dx, maxX: b.maxX + dx, minY: b.minY + dy, maxY: b.maxY + dy };
+      if (!ext) ext = shifted;
+      else {
+        ext.minX = Math.min(ext.minX, shifted.minX); ext.maxX = Math.max(ext.maxX, shifted.maxX);
+        ext.minY = Math.min(ext.minY, shifted.minY); ext.maxY = Math.max(ext.maxY, shifted.maxY);
+      }
+    }
+    return ext;
+  }
+
   function enterPresent() {
     var rootId = findMainTreeId();
     if (rootId === null) {
@@ -456,6 +488,33 @@
     if (baseLayout && baseLayout.baseBounds) {
       width = Math.max(width, baseLayout.baseBounds.maxX + pad);
       height = Math.max(height, baseLayout.baseBounds.maxY + pad);
+    }
+
+    // EVERY PHRASE DRAWN AT ITS BASE, not only the one Plan B handles. Plan B
+    // applies to a single one-hop phrasal chain; a tree with two chains — a
+    // wh-phrase up to Spec-CP and the subject up from Spec-VP — got no base
+    // extent at all, and the picture-DP drawn at its base ran off the right
+    // edge of the stage with its `himself` cut in half. The phantom draws the
+    // mover's subtree shifted by (base − landing), so its extent is the
+    // subtree's final bounds shifted the same way, and the stage has to hold
+    // it whatever else is on the tree. A phrase whose base lies left of or
+    // above the origin pushes the whole tree over instead — only when Plan B
+    // is not in force, since Plan B has already fixed every coordinate.
+    var baseExtent = phantomBaseExtent();
+    if (baseExtent) {
+      if (!baseLayout) {
+        var pushX = Math.max(0, pad - baseExtent.minX);
+        var pushY = Math.max(0, pad - baseExtent.minY);
+        if (pushX || pushY) {
+          applyOffset(rootId, pushX, pushY);
+          baseExtent = phantomBaseExtent();
+          var pushed = computeBounds(rootId);
+          width = pushed.maxX + pad;
+          height = pushed.maxY + pad;
+        }
+      }
+      width = Math.max(width, baseExtent.maxX + pad);
+      height = Math.max(height, baseExtent.maxY + pad);
     }
 
     var steps = computePresentSteps(rootId);
@@ -665,6 +724,15 @@
     // estimates width as length x size x 0.55, which is close enough for
     // spacing a tree but not for butting one glyph against another: on `Who`
     // it put the index on top of the o.
+    // THE SAME SUBSCRIPT THE CANVAS DRAWS: chain index first, then the
+    // referential index, a comma between — `John` moved as chain i and
+    // coindexed j reads John i,j on the canvas and must read the same here.
+    // This layer used to carry the chain index alone, drawn at the end of the
+    // word, on top of a bare rendering that still carried the referential
+    // index in the same place: the two glyphs sat one over the other and came
+    // out as `ji`, reversed and unpunctuated. The bare rendering under this
+    // layer now carries no index at all (see contentWithoutIndices) and this
+    // layer says the whole thing, in the canvas's order.
     function chainSubscriptMarkup(contentNode, posNode, groupKey, cls, extraAttrs) {
       var useWord = hasMainWord(contentNode);
       var baseFs = useWord ? WORD_FONT_SIZE : LABEL_FONT_SIZE;
@@ -673,14 +741,36 @@
       var anchorY = useWord
         ? (posNode.y + getMainWordTopOffset(contentNode) + WORD_FONT_SIZE - 4)
         : (posNode.y + LABEL_FONT_SIZE - 2);
+      var idxParts = [String(groupKey)];
+      if (contentNode.refIndex) idxParts.push(String(contentNode.refIndex));
       return '<g class="' + cls + '" data-anim-group="' + escapeXml(String(groupKey)) + '"' +
                (extraAttrs || '') + ' style="opacity:0;transition:opacity 0.4s ease;">' +
                '<text x="' + (posNode.x + width / 2 + 1) + '" y="' + (anchorY + baseFs * 0.18) + '" ' +
                  'text-anchor="start" font-family="Georgia, Times New Roman, serif" ' +
                  'font-size="' + (baseFs * 0.7) + '" fill="' + screenInk + '">' +
-                 escapeXml(String(groupKey)) +
+                 escapeXml(idxParts.join(',')) +
                '</text>' +
              '</g>';
+    }
+
+    // The element with NO subscript at all, for the positions where the
+    // subscript is a separate animated layer: a resting position above the
+    // base, and the landing site. Both indices are taken off for the duration
+    // of the call and put back. (At the BASE the referential index stays on
+    // the element and only the chain index is withheld, because there is no
+    // chain yet — that path suppresses the chain index alone.)
+    function contentWithoutIndices(contentNode, posNode) {
+      var savedGroup = contentNode.movementGroup, savedRef = contentNode.refIndex;
+      contentNode.movementGroup = null;
+      contentNode.refIndex = null;
+      var out;
+      try {
+        out = renderNodeContent(contentNode, posNode, false, true);
+      } finally {
+        contentNode.movementGroup = savedGroup;
+        contentNode.refIndex = savedRef;
+      }
+      return out;
     }
 
     // A PHRASAL MOVER CARRIES ITS SUBTREE, and before it moves that subtree
@@ -1047,7 +1137,7 @@
           preLayer = phantomSubtreeMarkup(moverNode, n, n.movementGroup, stepIndex[n.id] || 0);
           if (!preLayer) preLayer = renderNodeContent(moverNode, n, false, true);
         } else {
-          preLayer = renderNodeContent(moverNode, n, false, true) +
+          preLayer = contentWithoutIndices(moverNode, n) +
                      chainSubscriptMarkup(moverNode, n, n.movementGroup,
                        'pre-subscript', ' data-anim-node="' + n.id + '"');
         }
@@ -1079,13 +1169,10 @@
           '<g class="trace-pre" data-anim-group="' + gEsc + '" data-anim-node="' + n.id + '" data-trace-role="' + traceRole + '" style="opacity:' + preOp + ';transition:opacity 0.4s ease;">' + preLayer + '</g>' +
           '<g class="trace-post" data-anim-group="' + gEsc + '" data-anim-node="' + n.id + '" style="opacity:0;transition:opacity 0.4s ease;">' + postLayer + '</g>';
       } else if (n.isCopy && n.movementGroup) {
-        // Mover copy: bare content + separate subscript layer.
-        var savedGroup = n.movementGroup;
-        n.movementGroup = null;
-        var bareContent = renderNodeContent(n, n, false);
-        n.movementGroup = savedGroup;
-        contentMarkup = bareContent +
-          chainSubscriptMarkup(n, n, savedGroup, 'copy-subscript', '');
+        // Mover copy: content with no index + the separate subscript layer,
+        // which carries both indices in the canvas's order.
+        contentMarkup = contentWithoutIndices(n, n) +
+          chainSubscriptMarkup(n, n, n.movementGroup, 'copy-subscript', '');
       } else {
         contentMarkup = renderNodeContent(n, n, false);
       }
