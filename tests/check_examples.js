@@ -17,7 +17,7 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryL
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
-'isComplementiserWord','movementKindOf','effectiveLabelOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
+'isComplementiserWord','movementKindOf', 'isNominalChain', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction','effectiveLabelOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
 'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
@@ -33,12 +33,12 @@ function load(file, bounding) {
   Object.keys(doc.data.nodes).forEach(k => { store[k] = doc.data.nodes[k]; });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','dfcCheckEnabled',
-    'opCheckEnabled','subjacencyCheckEnabled','localityFramework',
+    'opCheckEnabled','subjacencyCheckEnabled','reconstructionEnabled','localityFramework',
     BODY + '\nreturn {checkSubjacency, checkOtherIslands, checkECP, checkCED, checkBindingConditions, checkImproperMovement,' +
     ' checkDoublyFilledComp, checkNullOperators};')(
     store,
     Object.assign({}, DEFAULTS, bounding ? { boundingNodes: bounding } : {}),
-    ['V','N','A','Adj','P','Adv','D','T','C'], 'gc', true, true, true, true, true, true, 'bounding');
+    ['V','N','A','Adj','P','Adv','D','T','C'], 'gc', true, true, true, true, true, true, true, 'bounding');
   return { api, store, doc };
 }
 

@@ -99,7 +99,7 @@ this repository.
 
 ```bash
 cd tests
-node run-all.js         # thirteen gates: 373 regression + 253 corpus + 391 wiring
+node run-all.js         # thirteen gates: 392 regression + 260 corpus + 399 wiring
                         # + 73 example trees + 92 baseline trees
 ```
 

@@ -315,7 +315,7 @@
       // Movement arrows, in export coords (node positions are already shifted
       // to EXPORT_PADDING origin here). forExport=true suppresses the drag
       // handles. renderMovementArrows sets lastArrowBounds in these coords.
-      var arrowsInner = renderMovementArrows(true);
+      var arrowsInner = renderMovementArrows(true, rootId);
       var arrowExportBounds = arrowsInner ? lastArrowBounds : null;
       inner += arrowsInner;
 

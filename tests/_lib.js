@@ -14,9 +14,9 @@ fs.readdirSync(dir).filter(f=>f.endsWith(".json")).sort().forEach(function(f){
   try{
     const api=new Function("nodes","specialLexicon","LEXICAL_CATEGORIES","bindingDomainMode",
       "bindingCheckEnabled","proTheoremCheckEnabled","improperCheckEnabled","dfcCheckEnabled",
-      "opCheckEnabled","subjacencyCheckEnabled","crossoverCheckEnabled",
+      "opCheckEnabled","subjacencyCheckEnabled","crossoverCheckEnabled","reconstructionEnabled",
       src+"\nreturn {b:checkBindingConditions,e:checkECP,h:checkHMC,s:checkSubjacency,c:checkCED,o:checkOtherIslands};")
-      (nodes,LEX,["V","N","A","Adj","P","Adv"],"gc",true,true,true,true,true,true,false);
+      (nodes,LEX,["V","N","A","Adj","P","Adv"],"gc",true,true,true,true,true,true,false,true);
     const all=[].concat(api.b(),api.e(),api.h(),api.s(),api.c(),api.o());
     out[f]=all.map(v=>v.condition+"@"+v.nodeId).sort().join("|");
   }catch(e){ out[f]="ERR:"+e.message.slice(0,40); }

@@ -63,6 +63,7 @@
 
     var stashY = 12;  // top padding inside the scroll area
     var stashMarkup = '';
+    var anyStashArrow = false;  // marker defs are emitted once, at the end, if any card needs them
     // Pane width — derived from the actual rendered stash pane so the
     // user-resized width takes effect immediately. Subtract a small
     // right margin so cards don't kiss the scrollbar.
@@ -96,6 +97,20 @@
       var syOffset = (boxY + STASH_BOX_PAD_Y) - sb.minY;
       applyOffset(stashRootId, sxOffset, syOffset);
 
+      // A chain inside this piece is drawn here, in the pane, in the piece's
+      // own coordinates — not on the canvas, where those coordinates mean
+      // nothing. Inert: no handle and no pointer, since the arrow controls
+      // listen on the canvas SVG. The arc can bow below the tree, so the card
+      // grows to hold it instead of letting it spill onto the next card.
+      var stashArrows = renderMovementArrows(false, stashRootId, { inert: true, noDefs: true });
+      if (stashArrows) {
+        anyStashArrow = true;
+        if (_arrowExtent && _arrowExtent.maxY !== -Infinity) {
+          var needH = (_arrowExtent.maxY + STASH_BOX_PAD_Y) - boxY;
+          if (needH > boxH) boxH = needH;
+        }
+      }
+
       // Group everything for this stash item
       stashMarkup += '<g class="stash-card" data-stash-id="' + stashRootId + '">';
 
@@ -118,8 +133,9 @@
         'style="pointer-events:none;user-select:none;">' +
         (s + 1) + '</text>';
 
-      // The actual subtree
+      // The actual subtree, and its arrows on top of it
       stashMarkup += renderSubtreeSVG(stashRootId);
+      stashMarkup += stashArrows;
 
       // Delete button — small ✕ in a circle at the top-right
       var btnCx = boxX + boxW - 9;
@@ -139,7 +155,7 @@
     stashSvg.setAttribute('viewBox', '0 0 ' + paneW + ' ' + totalHeight);
     stashSvg.setAttribute('width', paneW);
     stashSvg.setAttribute('height', totalHeight);
-    stashSvg.innerHTML = stashMarkup;
+    stashSvg.innerHTML = (anyStashArrow ? movementArrowDefs(false) : '') + stashMarkup;
   }
 
   // Resize the canvas-content div (and the SVG inside it) so it's at
@@ -407,8 +423,9 @@
       // in render() below), so nothing extra is drawn here.
       svgContent += renderSubtreeSVG(mainTreeId);
 
-      // Movement arrows live on top of the tree
-      svgContent += renderMovementArrows();
+      // Movement arrows live on top of the tree — THIS tree's arrows. A chain
+      // inside a holding-area piece is drawn by renderStashPane, in the pane.
+      svgContent += renderMovementArrows(false, mainTreeId);
 
       // Binding Theory: check Conditions A/B/C and draw a red * next to each
       // violating node. A top notice explains the specifics. Only when the

@@ -54,6 +54,39 @@
     return landingKindOf(copy.id);
   }
 
+  // IS THIS THE TRACE OF A NOMINAL? An NP-trace is what Condition A reaches:
+  // the trace of an NP or DP that A-moved. A PP fronted to the clause, a VP
+  // fronted for emphasis, leave traces too, and where they land looks like an
+  // A-position to landingKindOf — so their traces were classified as NP-traces
+  // and starred for not being bound in a governing category, on trees the
+  // handout gives as well-formed. The category is read off the chain: a trace
+  // carries the chain's label (propagateLabelAcrossChain), and where it does
+  // not, the mover's label stands in.
+  //
+  // A chain with NO category — a bare word moved, no label anywhere — is
+  // treated as nominal, which is what the check assumed before this question
+  // was asked: an unlabeled moved constituent is almost always a nominal, and
+  // answering `not nominal` there would silence a real Condition A verdict on
+  // the commonest hand-drawn tree. Ask the tree, and where the tree is silent,
+  // keep the old answer rather than invent a new one.
+  function isNominalChain(traceId) {
+    var t = nodes[traceId];
+    if (!t) return false;
+    var cat = categoryLetterOf(t);
+    if (!cat && t.movementGroup) {
+      var keys = Object.keys(nodes);
+      for (var i = 0; i < keys.length; i++) {
+        var o = nodes[keys[i]];
+        if (o && o.id !== t.id && o.movementGroup === t.movementGroup) {
+          cat = categoryLetterOf(o);
+          if (cat) break;
+        }
+      }
+    }
+    if (!cat) return true;
+    return cat === 'D' || cat === 'N';
+  }
+
   // Is this position an A-position or an A-bar position?
   //
   // The handout defines A-positions as those where an argument can be

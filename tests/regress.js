@@ -21,7 +21,7 @@ const NAMES = [
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
+  'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
@@ -37,7 +37,7 @@ function load(text, mode, switches) {
   const { store, rootId } = parseTree(text);
   const f = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
-    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled','localityFramework',
+    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled','reconstructionEnabled','localityFramework',
     BODY + '\nreturn {' + NAMES.join(',') + '};');
   const api = f(store, LEXICON, LEXICAL_CATEGORIES, mode || 'gc',
     switches ? switches.abc !== false : true, switches ? switches.pro !== false : true,
@@ -45,6 +45,7 @@ function load(text, mode, switches) {
     switches ? switches.dfc !== false : true, switches ? switches.op !== false : true,
     switches ? switches.subj !== false : true,
     switches ? switches.cross === true : false,
+    switches ? switches.recon !== false : true,
     (switches && switches.framework) || 'bounding');
   return {
     api: api, store: store, rootId: rootId,
@@ -216,6 +217,96 @@ section('(30)/(31)/(60) traces');
     "VP[ V'[ V:like ; DP:{mg=i,trace} ] ] ] ] ] ]");
   eq('(60) wh-trace classified A-bar', d.api.movementKindOf(d.trace().id), 'A-bar');
   eq('(60) and left to the variable/R-expression pattern', d.violations().length, 0);
+}
+
+section('NP-语迹是名词性成分的语迹：PP／VP 前置的语迹不受条件 A');
+{
+  // Found while running the LF handout's reconstruction examples: a fronted PP
+  // and a fronted VP were both starred under Condition A — on their TRACES. The
+  // adjoined landing site reads as an A-position to landingKindOf (adjunction
+  // is not told apart from a specifier whose bar level is elided; that is an
+  // open question, recorded in ROADMAP), so the trace was classed an NP-trace.
+  // An NP-trace is the trace of a nominal. The category decides.
+  const pp = load("IP[ PP:with him{mg=k,copy} ; IP[ DP:John{i=j} ; I'[ I:0 ; VP[ V'[ V:talked ; PP:{mg=k,trace} ] ] ] ] ]");
+  eq('PP 语迹：落点分类未动，仍是 A', pp.api.movementKindOf(pp.trace().id), 'A');
+  eq('PP 语迹：不是名词性链', pp.api.isNominalChain(pp.trace().id), false);
+  eq('PP 语迹：不报条件 A', pp.violations().filter(v => v.condition === 'A').length, 0);
+
+  // A fronted VP with an anaphor inside. The VP-trace is no longer starred;
+  // the anaphor still is, read at its surface position, until reconstruction.
+  const vp = load("IP[ VP{mg=j,copy}[ V'[ V:criticize ; DP:himself{i=i,ana} ] ] ; IP[ DP:John{i=i} ; I'[ I:will ; VP:{mg=j,trace} ] ] ]");
+  const vpA = vp.violations().filter(v => v.condition === 'A');
+  eq('VP 语迹：不报条件 A', vpA.filter(v => vp.store[v.nodeId].isTrace).length, 0);
+  eq('VP 里的照应语经重建满足，不报（v278 起）', vpA.filter(v => !vp.store[v.nodeId].isTrace).length, 0);
+
+  // Controls: a passive DP-trace is still an NP-trace, and super-raising is
+  // still starred — the nominal question changes nothing for nominals.
+  const dp = load("IP[ DP:Mary{mg=j,copy} ; I'[ I:0 ; VP[ V'[ V:is ; " +
+    "VP[ V'[ V'[ V:believed ; DP:{mg=j,trace} ] ; PP[ P'[ P:by ; DP:everyone ] ] ] ] ] ] ] ]");
+  eq('DP 语迹：名词性链', dp.api.isNominalChain(dp.trace().id), true);
+  const sr = load("IP[ DP:Bill{mg=j,copy} ; I'[ I:0 ; VP[ V'[ V:seems ; CP[ C'[ C:that ; " +
+    "IP[ DP:it ; I'[ I:0 ; VP[ V'[ V:is ; VP[ V'[ V'[ V:believed ; DP:{mg=j,trace} ] ; " +
+    "PP[ P'[ P:by ; DP:everyone ] ] ] ] ] ] ] ] ] ] ] ] ] ]");
+  eq('超级提升仍报条件 A', sr.violations().filter(v => v.condition === 'A').length, 1);
+
+  // The label is a fact of the chain: a trace drawn without one takes the
+  // category of its mover. A chain with no category anywhere keeps the old
+  // answer, nominal — the commonest hand-drawn tree is a bare word moved.
+  const unlabeled = load("IP[ PP:with him{mg=k,copy} ; IP[ DP:John{i=j} ; I'[ I:0 ; VP[ V'[ V:talked ; :{mg=k,trace} ] ] ] ] ]");
+  eq('无标签语迹取移动者的范畴', unlabeled.api.isNominalChain(unlabeled.trace().id), false);
+  const bare = load("IP[ :Mary{mg=j,copy} ; I'[ I:0 ; VP[ V'[ V:is ; VP[ V'[ V:believed ; :{mg=j,trace} ] ] ] ] ] ]");
+  eq('整条链无范畴 → 仍按名词性处理', bare.api.isNominalChain(bare.trace().id), true);
+}
+
+section('重建：条件 A 在链的任一位置成立即可');
+{
+  // The LF handout, section 7. Every one of these came back starred before:
+  // the anaphor was read only where it sits at the surface, and there its
+  // binder commands nothing. The moved phrase is put back at each trace of
+  // its chain and asked again; one site that satisfies the condition is
+  // enough. Rescue only — B and C are not hunted down at reconstruction sites.
+  const pic = (matrix, subj) =>
+    "CP[ DP{mg=j,copy}[ D:which ; NP[ N:picture ; PP[ P:of ; DP:himself{i=i,ana} ] ] ] ; " +
+    "C'[ C:will ; IP[ DP:" + subj + " ; I'[ I:0 ; VP[ V'[ V:sell ; DP:{mg=j,trace} ] ] ] ] ] ]";
+  const a = load(pic('', 'John{i=i}'));
+  eq('(81a) 表层不受约束，在基位经重建满足 → 无违规', a.violations().filter(v => v.condition === 'A').length, 0);
+  const a2 = load(pic('', 'John{i=k}'));
+  eq('(81a) 指标不同：重建救不回，仍报条件 A', a2.violations().filter(v => v.condition === 'A').length, 1);
+  const a3 = load(pic('', 'John{i=i}'), null, { recon: false });
+  eq('(81a) 开关关掉：只看表层，条件 A 又报', a3.violations().filter(v => v.condition === 'A').length, 1);
+
+  // Two-clause cases: the binder is in the matrix (83a) or the embedded
+  // clause (85a), and the phrase has an intermediate trace in Spec-CP2.
+  const two = (upper, lower) =>
+    "CP[ DP{mg=j,copy}[ D:which ; NP[ N:picture ; PP[ P:of ; DP:himself{i=i,ana} ] ] ] ; " +
+    "C'[ C:does ; IP[ DP:" + upper + " ; I'[ I:0 ; VP[ V'[ V:think ; CP[ DP:{mg=j,trace} ; " +
+    "C'[ C:that ; IP[ DP:" + lower + " ; I'[ I:will ; VP[ V'[ V:sell ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ]";
+  eq('(83a) 约束者在主句：在中间语迹位经重建满足', load(two('John{i=i}', 'Jane')).violations().filter(v => v.condition === 'A').length, 0);
+  eq('(85a) 约束者在从句：在基位经重建满足', load(two('Jane', 'John{i=i}')).violations().filter(v => v.condition === 'A').length, 0);
+
+  // (88b) How likely to win is John — the NP-trace rides inside the fronted
+  // AP and is bound once the AP is back under I-bar.
+  const d = load("CP[ AP{mg=k,copy}[ Adv:how ; A'[ A:likely ; IP[ DP:{mg=j,trace} ; I'[ I:to ; VP[ V:win ] ] ] ] ] ; " +
+    "C'[ C:is ; IP[ DP:John{mg=j,copy} ; I'[ I:0 ; AP:{mg=k,trace} ] ] ] ]");
+  eq('(88b) 前置 AP 里的 NP-语迹随 AP 重建到基位', d.violations().filter(v => v.condition === 'A').length, 0);
+
+  // (99a) fronted VP, and an anaphor that is itself what moved.
+  const e = load("IP[ VP{mg=j,copy}[ V'[ V:criticize ; DP:himself{i=i,ana} ] ] ; IP[ DP:John{i=i} ; I'[ I:will ; VP:{mg=j,trace} ] ] ]");
+  eq('(99a) 前置 VP 里的照应语经重建满足', e.violations().filter(v => v.condition === 'A').length, 0);
+  // The element itself is what moved. Landed in Spec-CP, so that the trace
+  // is a variable: adjoined to IP it would read as an NP-trace (ROADMAP 10)
+  // and that question, not reconstruction, would decide the verdict.
+  const f = load("CP[ DP:himself{i=i,ana,mg=j,copy} ; C'[ C:0 ; IP[ DP:John{i=i} ; I'[ I:0 ; VP[ V'[ V:likes ; DP:{mg=j,trace} ] ] ] ] ] ]");
+  eq('照应语自身被前置：在自己的语迹位满足', f.violations().filter(v => v.condition === 'A').length, 0);
+
+  // Asking must leave the tree exactly as it was: the phrase is moved for the
+  // duration of the question and moved back, whatever the answer.
+  const shape = st => JSON.stringify(Object.keys(st).sort().map(k => [k, st[k].parentId, (st[k].children || []).slice()]));
+  const g = load(pic('', 'John{i=k}'));
+  const before = shape(g.store);
+  g.violations();
+  eq('评估之后树结构复原', shape(g.store), before);
+  eq('重建位清单：一个移动者、一个语迹', JSON.stringify(g.api.reconstructionSitesFor(g.word('himself').id).map(s => [g.name(s.moverId), g.store[s.traceId].isTrace])), '[["DP",true]]');
 }
 
 section('(43)-(51) PRO and the PRO Theorem');

@@ -77,23 +77,138 @@
     return byGroup;
   }
 
-  function renderMovementArrows(forExport) {
+  // ARROWS BELONG TO ONE TREE, AND THE CALLER SAYS WHICH. Every root is laid
+  // out in its own coordinate space — the canvas tree in the canvas SVG, each
+  // holding-area piece inside its own card in the pane SVG — so an arrow is
+  // only meaningful in the SVG of the tree its chain lives in. This used to
+  // gather every chain in the document and draw all of them on the canvas:
+  // an internal merge made INSIDE a holding-area piece then produced an arrow
+  // on the canvas, at coordinates that were only ever true inside the pane.
+  //
+  // rootId is required. Nothing is drawn for a null root rather than
+  // everything, because "everything" is exactly the fault.
+  //
+  // opts.inert — for the holding area: no drag handle, no pointer, and the
+  // canvas-sizing record (lastArrowBounds) is left alone. _arrowExtent is
+  // still filled, so the caller can size the card around the arc.
+  function renderMovementArrows(forExport, rootId, opts) {
     if (!arrowDefaults.arrowVisible) return '';
+    if (rootId === null || rootId === undefined) return '';
+    var inert = !!(opts && opts.inert);
 
-    // Group all nodes with movementGroup by their group key
+    // Group the chains OF THIS TREE by their group key.
     var groups = {};
     var keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
       var n = nodes[keys[i]];
       if (!n.movementGroup) continue;
+      var nr = getRoot(n.id);
+      if (!nr || nr.id !== rootId) continue;
       if (!groups[n.movementGroup]) groups[n.movementGroup] = { traces: [], mover: null };
       if (n.isTrace) groups[n.movementGroup].traces.push(n);
       else if (n.isCopy) groups[n.movementGroup].mover = n;
     }
 
     var inWordPoints = inWordTracePoints();
+    var defsMarkup = (opts && opts.noDefs) ? '' : movementArrowDefs(forExport);
 
-    var defsMarkup =
+    var arrowsMarkup = '';
+    var groupKeys = Object.keys(groups);
+    // For stepped arrows, assign each group an index in alphabetical order so
+    // their horizontal segments don't overlap. Curve and straight don't need
+    // this because they fan out naturally with distance.
+    var sortedKeys = groupKeys.slice().sort();
+    var steppedIndex = {};
+    for (var si = 0; si < sortedKeys.length; si++) {
+      steppedIndex[sortedKeys[si]] = si;
+    }
+
+    // To avoid arrows cutting through tree nodes, compute the deepest Y any
+    // node OF THIS TREE reaches. Long-haul arrows (those whose start and end
+    // span a wide horizontal distance) can route below this line.
+    var treeMaxY = 0;
+    var treeMinX = Infinity, treeMaxX = -Infinity;
+    for (var nk in nodes) {
+      var nn = nodes[nk];
+      if (!nn) continue;
+      var nnRoot = getRoot(nn.id);
+      if (!nnRoot || nnRoot.id !== rootId) continue;
+      if (hasCollapsedAncestor(nn)) continue;      // hidden inside a triangle
+      var b = nn.y + getLeafTotalHeight(nn);
+      if (b > treeMaxY) treeMaxY = b;
+      var nhw = Math.max((nn.nodeFootprint || 24) / 2, 12);
+      if (nn.x - nhw < treeMinX) treeMinX = nn.x - nhw;
+      if (nn.x + nhw > treeMaxX) treeMaxX = nn.x + nhw;
+    }
+    var treeCenterX = (treeMinX === Infinity) ? 0 : (treeMinX + treeMaxX) / 2;
+    var anyArrow = false;
+    _arrowExtent = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    for (var g = 0; g < groupKeys.length; g++) {
+      var gk = groupKeys[g];
+      var pair = groups[gk];
+      if (!pair.mover) continue;
+      if ((!pair.traces || pair.traces.length === 0) && !(inWordPoints[gk] || []).length) continue;
+      var meta = getMovementMeta(gk);
+      var isGhost = false;
+      if (!meta.arrowVisible) {
+        if (showHiddenArrows) {
+          // render this hidden arrow as a pale ghost so the user can find &
+          // restore it
+          isGhost = true;
+        } else {
+          continue;
+        }
+      }
+      // Build the movement CHAIN: all traces + the highest copy (mover),
+      // ordered from the deepest (base) up to the mover. We draw one arrow
+      // per consecutive link, so successive-cyclic movement reads as a series
+      // of hops (base → intermediate Spec → … → landing site). For a simple
+      // one-step movement this is just a single trace → mover arrow.
+      var members = pair.traces.slice();
+      members = members.concat(inWordPoints[gk] || []);
+      members.push(pair.mover);
+      members.sort(function(a, b) { return b.y - a.y; });  // deepest first
+      for (var li = 0; li < members.length - 1; li++) {
+        var lower = members[li];
+        var higher = members[li + 1];
+        var lowerHost = lower.inWord ? lower.host : lower;
+        var higherHost = higher.inWord ? higher.host : higher;
+        // Skip a link whose two ends collapse into the SAME triangle (that
+        // hop is internal to an abstracted constituent).
+        var lo = outermostCollapsedAncestor(lowerHost);
+        var ho = outermostCollapsedAncestor(higherHost);
+        if (lo && ho && lo.id === ho.id) continue;
+        var isTopLink = (li === members.length - 2);
+        // Each link carries its own curve handle; only the top link shows the
+        // (single per-group) label.
+        var arrow = buildArrowMarkup(lowerHost, higherHost, meta, gk, isGhost,
+                                     steppedIndex[gk] || 0, treeMaxY, isTopLink, treeCenterX, forExport,
+                                     undefined,
+                                     lower.inWord ? lower : null,
+                                     higher.inWord ? higher : null,
+                                     !!(lower.inWord || higher.inWord),
+                                     inert);
+        if (arrow) {
+          arrowsMarkup += arrow;
+          anyArrow = true;
+        }
+      }
+    }
+    if (!anyArrow) return '';
+    if (!inert) {
+      lastArrowBounds = (_arrowExtent.minX === Infinity)
+        ? null
+        : { minX: _arrowExtent.minX, maxX: _arrowExtent.maxX,
+            minY: _arrowExtent.minY, maxY: _arrowExtent.maxY };
+    }
+    return defsMarkup + arrowsMarkup;
+  }
+
+  // The marker definitions every arrow refers to. Emitted once per SVG: the
+  // canvas gets them with its arrows, the holding-area pane gets them once
+  // however many cards carry a chain.
+  function movementArrowDefs(forExport) {
+    return (
       '<defs>' +
         // Solid triangle (default, end)
         '<marker id="mv-arr-triangle-end" viewBox="0 0 10 10" refX="9" refY="5" ' +
@@ -148,106 +263,15 @@
           'markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
           '<circle cx="5" cy="5" r="3.5" fill="#B5471F"/>' +
         '</marker>' +
-      '</defs>';
-
-    var arrowsMarkup = '';
-    var groupKeys = Object.keys(groups);
-    // For stepped arrows, assign each group an index in alphabetical order so
-    // their horizontal segments don't overlap. Curve and straight don't need
-    // this because they fan out naturally with distance.
-    var sortedKeys = groupKeys.slice().sort();
-    var steppedIndex = {};
-    for (var si = 0; si < sortedKeys.length; si++) {
-      steppedIndex[sortedKeys[si]] = si;
-    }
-
-    // To avoid arrows cutting through tree nodes, compute the deepest Y any
-    // node reaches in the main tree. Long-haul arrows (those whose start and
-    // end span a wide horizontal distance) can route below this line.
-    var treeMaxY = 0;
-    var treeMinX = Infinity, treeMaxX = -Infinity;
-    for (var nk in nodes) {
-      var nn = nodes[nk];
-      if (!nn || nn.parentId === null) continue;  // skip stash roots — only consider main-tree nodes
-      if (hasCollapsedAncestor(nn)) continue;      // hidden inside a triangle
-      // Actually we want all nodes in any tree
-      var b = nn.y + getLeafTotalHeight(nn);
-      if (b > treeMaxY) treeMaxY = b;
-      var nhw = Math.max((nn.nodeFootprint || 24) / 2, 12);
-      if (nn.x - nhw < treeMinX) treeMinX = nn.x - nhw;
-      if (nn.x + nhw > treeMaxX) treeMaxX = nn.x + nhw;
-    }
-    // Include stash roots' descendants too (in case anything is rendered)
-    for (var nk2 in nodes) {
-      var nn2 = nodes[nk2];
-      if (!nn2) continue;
-      if (hasCollapsedAncestor(nn2)) continue;     // hidden inside a triangle
-      var b2 = nn2.y + getLeafTotalHeight(nn2);
-      if (b2 > treeMaxY) treeMaxY = b2;
-    }
-    var treeCenterX = (treeMinX === Infinity) ? 0 : (treeMinX + treeMaxX) / 2;
-    var anyArrow = false;
-    _arrowExtent = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
-    for (var g = 0; g < groupKeys.length; g++) {
-      var gk = groupKeys[g];
-      var pair = groups[gk];
-      if (!pair.mover) continue;
-      if ((!pair.traces || pair.traces.length === 0) && !(inWordPoints[gk] || []).length) continue;
-      var meta = getMovementMeta(gk);
-      var isGhost = false;
-      if (!meta.arrowVisible) {
-        if (showHiddenArrows) {
-          // render this hidden arrow as a pale ghost so the user can find &
-          // restore it
-          isGhost = true;
-        } else {
-          continue;
-        }
-      }
-      // Build the movement CHAIN: all traces + the highest copy (mover),
-      // ordered from the deepest (base) up to the mover. We draw one arrow
-      // per consecutive link, so successive-cyclic movement reads as a series
-      // of hops (base → intermediate Spec → … → landing site). For a simple
-      // one-step movement this is just a single trace → mover arrow.
-      var members = pair.traces.slice();
-      members = members.concat(inWordPoints[gk] || []);
-      members.push(pair.mover);
-      members.sort(function(a, b) { return b.y - a.y; });  // deepest first
-      for (var li = 0; li < members.length - 1; li++) {
-        var lower = members[li];
-        var higher = members[li + 1];
-        var lowerHost = lower.inWord ? lower.host : lower;
-        var higherHost = higher.inWord ? higher.host : higher;
-        // Skip a link whose two ends collapse into the SAME triangle (that
-        // hop is internal to an abstracted constituent).
-        var lo = outermostCollapsedAncestor(lowerHost);
-        var ho = outermostCollapsedAncestor(higherHost);
-        if (lo && ho && lo.id === ho.id) continue;
-        var isTopLink = (li === members.length - 2);
-        // Each link carries its own curve handle; only the top link shows the
-        // (single per-group) label.
-        var arrow = buildArrowMarkup(lowerHost, higherHost, meta, gk, isGhost,
-                                     steppedIndex[gk] || 0, treeMaxY, isTopLink, treeCenterX, forExport,
-                                     undefined,
-                                     lower.inWord ? lower : null,
-                                     higher.inWord ? higher : null,
-                                     !!(lower.inWord || higher.inWord));
-        if (arrow) {
-          arrowsMarkup += arrow;
-          anyArrow = true;
-        }
-      }
-    }
-    if (!anyArrow) return '';
-    lastArrowBounds = (_arrowExtent.minX === Infinity)
-      ? null
-      : { minX: _arrowExtent.minX, maxX: _arrowExtent.maxX,
-          minY: _arrowExtent.minY, maxY: _arrowExtent.maxY };
-    return defsMarkup + arrowsMarkup;
+      '</defs>');
   }
 
   // Build the SVG markup for a single arrow from trace → mover.
-  function buildArrowMarkup(traceNode, moverNode, meta, groupKey, isGhost, stackIdx, treeMaxY, isTopLink, treeCenterX, forExport, endHeightOverride, startPoint, endPoint, isUnanchored) {
+  // `inert` is the holding-area case: the link is drawn but takes no pointer
+  // and carries no handle, since the drag and double-click code listens on the
+  // canvas SVG and a control that looks live and is not would be worse than
+  // none. Its chain can be styled once the piece is merged into the tree.
+  function buildArrowMarkup(traceNode, moverNode, meta, groupKey, isGhost, stackIdx, treeMaxY, isTopLink, treeCenterX, forExport, endHeightOverride, startPoint, endPoint, isUnanchored, inert) {
     // RESOLVED PER HOP, ONCE, at the top. This function draws ONE link of a
     // chain, and everything below reads `meta` — the dash pattern, the width,
     // the head, the colour — so overriding it here is what makes a per-hop
@@ -383,7 +407,7 @@
     // the whole chain — while the drag handle, keyed this way from the start,
     // was already per hop. A successive-cyclic chain is several movements and
     // there is no reason its hops cannot be styled apart.
-    var groupAttrs = 'class="movement-arrow' + (isGhost ? ' movement-arrow-ghost' : '') + (isHighlighted ? ' movement-arrow-highlight' : '') + '" data-group="' + escapeXml(groupKey) + '" data-link="' + escapeXml(String(traceNode.id)) + '" style="cursor:pointer;"';
+    var groupAttrs = 'class="movement-arrow' + (isGhost ? ' movement-arrow-ghost' : '') + (isHighlighted ? ' movement-arrow-highlight' : '') + '" data-group="' + escapeXml(groupKey) + '" data-link="' + escapeXml(String(traceNode.id)) + '" style="' + (inert ? 'pointer-events:none;' : 'cursor:pointer;') + '"';
 
     // Ghost mode: pale grey, thinner, dashed regardless of lineStyle
     // THE ORDER MATTERS. Ghost and highlight are states of the drawing — a link
@@ -432,7 +456,7 @@
     // Drag in EITHER direction: vertically sinks or raises the hop, sideways
     // slides its apex along the span. data-link carries the link's
     // lower-endpoint id so the drag writes per-link offsets.
-    if (!isGhost && !forExport && meta.arrowStyle === 'curve') {
+    if (!isGhost && !forExport && !inert && meta.arrowStyle === 'curve') {
       pathMarkup +=
         '<circle class="arrow-curve-handle" data-group="' + escapeXml(groupKey) + '" ' +
           'data-link="' + escapeXml(String(traceNode.id)) + '" ' +

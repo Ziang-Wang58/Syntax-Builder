@@ -41,6 +41,26 @@
     if (typeof render === 'function') render();
   }
 
+  // RECONSTRUCTION is a switch, not a fact of Condition A. With it on, an
+  // anaphor or NP-trace inside a moved phrase is read at every position of
+  // the chain and one satisfying site is enough; with it off, only the
+  // surface position counts and `Which picture of himself will John sell`
+  // is starred. Both readings are worth having: the star is what the binding
+  // lecture predicts before reconstruction is introduced, and the difference
+  // between the two settings on the same tree is the lesson the LF lecture
+  // draws from these sentences. Off by default like every judgement switch.
+  var RECONSTRUCTION_CHECK_KEY = 'merge.syntaxtree.reconstructionCheck.v1';
+  var reconstructionEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(RECONSTRUCTION_CHECK_KEY); } catch (e) {}
+    return v === '1' ? true : false;   // default OFF
+  })();
+  function setReconstructionEnabled(v) {
+    reconstructionEnabled = !!v;
+    try { localStorage.setItem(RECONSTRUCTION_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
   // Improper movement is switched separately again. It constrains the SHAPE OF
   // A CHAIN rather than where a nominal may be bound, and a course reaches it
   // with A-bar movement rather than with the binding conditions.

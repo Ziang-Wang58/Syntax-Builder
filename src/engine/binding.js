@@ -1,3 +1,85 @@
+  // RECONSTRUCTION. A phrase that has moved is read, for Condition A, at ANY
+  // position of its chain: `Which picture of himself will John sell` is well
+  // formed although John commands nothing in Spec-CP, because at the trace the
+  // picture-DP is the object and John binds himself from the subject. The
+  // handout puts the moved phrase back at a trace at LF and checks there;
+  // the intermediate trace counts as a site too (`Which picture of himself does
+  // John think that Jane will sell` is bound from the middle), and so does the
+  // NP-trace inside a fronted AP (`How likely to win is John`). Reconstruction
+  // RESCUES here and only rescues: it does not go looking for a site at which
+  // Condition B or C would fail, because the handout grades those by how many
+  // sites offend and by how deep the R-expression sits, and grading is not a
+  // thing this program does.
+  //
+  // Sites: every trace of every moved constituent the element sits inside,
+  // innermost first, and the element itself if it is what moved. Each site is
+  // tried on its own; a phrase is not put back at two places at once.
+  function reconstructionSitesFor(nodeId) {
+    var sites = [];
+    var cur = nodes[nodeId];
+    while (cur) {
+      if (cur.isCopy && cur.movementGroup !== undefined && cur.movementGroup !== null) {
+        var keys = Object.keys(nodes);
+        for (var i = 0; i < keys.length; i++) {
+          var o = nodes[keys[i]];
+          if (o && o.isTrace && o.id !== cur.id && o.movementGroup === cur.movementGroup) {
+            sites.push({ moverId: cur.id, traceId: o.id });
+          }
+        }
+      }
+      cur = (cur.parentId === null || cur.parentId === undefined) ? null : nodes[cur.parentId];
+    }
+    return sites;
+  }
+
+  // Put the mover where its trace is, ask the question, put everything back.
+  // The domain and binding helpers all read `nodes`, so the honest way to ask
+  // "would this hold with the phrase down there" is to have it down there for
+  // the duration of the question; the restore runs whatever the answer does.
+  function withReconstruction(site, ask) {
+    var m = nodes[site.moverId], t = nodes[site.traceId];
+    if (!m || !t) return false;
+    var mp = m.parentId, tp = t.parentId;
+    if (mp === null || mp === undefined || tp === null || tp === undefined) return false;
+    var mParent = nodes[mp], tParent = nodes[tp];
+    if (!mParent || !tParent || !mParent.children || !tParent.children) return false;
+    var mIdx = mParent.children.indexOf(m.id), tIdx = tParent.children.indexOf(t.id);
+    if (mIdx < 0 || tIdx < 0) return false;
+    mParent.children.splice(mIdx, 1);
+    tParent.children[tIdx] = m.id;
+    m.parentId = tp;
+    t.parentId = null;
+    var result = false;
+    try {
+      result = !!ask();
+    } finally {
+      tParent.children[tIdx] = t.id;
+      mParent.children.splice(mIdx, 0, m.id);
+      m.parentId = mp;
+      t.parentId = tp;
+    }
+    return result;
+  }
+
+  // Condition A for this element — an anaphor, or an NP-trace — at some
+  // reconstruction site. An ungoverned site has no governing category and
+  // satisfies the condition vacuously, as at the surface.
+  function conditionAHoldsUnderReconstruction(nodeId, isTraceNode) {
+    // Off: the surface position is the only position, and the star stands.
+    if (!reconstructionEnabled) return false;
+    var sites = reconstructionSitesFor(nodeId);
+    for (var i = 0; i < sites.length; i++) {
+      var ok = withReconstruction(sites[i], function () {
+        var gc = bindingDomainId(nodeId);
+        if (gc === null) return true;
+        return isTraceNode ? !!findChainAntecedent(nodeId, gc)
+                           : !!findCoindexedCCommander(nodeId, gc);
+      });
+      if (ok) return true;
+    }
+    return false;
+  }
+
   // Run all binding-condition checks over the current tree. Returns a list of
   // violations: { nodeId, condition: 'A'|'B'|'C', reason: <i18n key>, binderId? }
   function checkBindingConditions() {
@@ -17,9 +99,13 @@
         // raising satisfy this, (31b) super-raising does not, because the
         // trace's governing category is the embedded clause, whose subject is
         // the expletive. A'-traces are variables and are left alone here.
+        // So is the trace of anything that is not a nominal: an NP-trace is
+        // the trace of an NP, and a fronted PP or VP leaves something else.
         if (movementKindOf(n.id) !== 'A') continue;
+        if (!isNominalChain(n.id)) continue;
         var gcT = bindingDomainId(n.id);
-        if (gcT !== null && !findChainAntecedent(n.id, gcT)) {
+        if (gcT !== null && !findChainAntecedent(n.id, gcT) &&
+            !conditionAHoldsUnderReconstruction(n.id, true)) {
           violations.push({ nodeId: n.id, condition: 'A', reason: 'binding.violation.trace' });
         }
         continue;
@@ -66,7 +152,7 @@
         var gcA = bindingDomainId(n.id);
         if (gcA !== null) {
           var binderA = findCoindexedCCommander(n.id, gcA);
-          if (!binderA) {
+          if (!binderA && !conditionAHoldsUnderReconstruction(n.id, false)) {
             violations.push({ nodeId: n.id, condition: 'A', reason: 'binding.violation.A' });
           }
         }

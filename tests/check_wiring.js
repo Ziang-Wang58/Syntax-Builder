@@ -1424,19 +1424,32 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     ['IMPROPER_CHECK_KEY', '不当移位'], ['DFC_CHECK_KEY', '双重填充 COMP'],
     ['OP_CHECK_KEY', '空算子'], ['SUBJACENCY_CHECK_KEY', 'Subjacency'],
     ['ISLAND_CHECK_KEY', '孤岛'], ['CED_CHECK_KEY', 'CED'], ['ECP_CHECK_KEY', 'ECP'],
-    ['HMC_CHECK_KEY', '中心语移位限制'], ['CROSSOVER_CHECK_KEY', '跨越效应']
+    ['HMC_CHECK_KEY', '中心语移位限制'], ['CROSSOVER_CHECK_KEY', '跨越效应'],
+    ['RECONSTRUCTION_CHECK_KEY', '重建']
   ];
   let stillOn = null;
   OFF.forEach(function (pair) {
     const re = new RegExp('getItem\\(' + pair[0] + '\\)[\\s\\S]{0,80}v === \'1\' \\? true : false');
     if (!re.test(S)) stillOn = pair[1];
   });
-  t('十一个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
+  t('十二个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
 
   // No switch may be left out of that list without being noticed.
   const declared = (S.match(/getItem\([A-Z_]*CHECK_KEY\)/g) || []).length;
   t('没有判定开关落在清单之外' + (declared !== OFF.length ? '（源码里 ' + declared + ' 个）' : ''),
     declared === OFF.length);
+
+  // RECONSTRUCTION IS A SWITCH. The menu reads it, the click sets it, the
+  // engine answers `no site` the moment it is off — and the regression gate
+  // runs the same tree both ways. What is pinned here is the wiring between
+  // the three; whether the switch changes the verdict is checked by running.
+  t('重建开关：菜单渲染读的是 reconstructionEnabled',
+    /data-toggle="reconstruction-check"[\s\S]{0,200}reconstructionEnabled \? /.test(S));
+  t('重建开关：点击接上 setReconstructionEnabled',
+    /closest\('\[data-toggle="reconstruction-check"\]'\)[\s\S]{0,200}setReconstructionEnabled\(!reconstructionEnabled\)/.test(S));
+  t('重建开关关掉时引擎不去找重建位',
+    inFunction('conditionAHoldsUnderReconstruction', /if \(!reconstructionEnabled\) return false;/));
+  t('重建菜单项文案两语各一份', S.split("'menu.binding.reconstruction': ").length - 1 >= 2);
 
   t('局部域默认是约束域，不是管辖范畴',
     /if \(v === 'simple' \|\| v === 'gc'\) return v;[\s\S]{0,60}return 'simple';/.test(S));
@@ -1721,6 +1734,25 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('演示模式的箭头头同样继承',
     inFunction('buildPresentArrowDefs', /context-stroke/) &&
     !inFunction('buildPresentArrowDefs', /#1B1A17/));
+
+  // AN ARROW IS DRAWN IN THE SVG OF THE TREE ITS CHAIN LIVES IN. The renderer
+  // once gathered every chain in the document, and the canvas was the only
+  // caller, so a chain built inside a holding-area piece was drawn on the
+  // canvas at coordinates that were only true in the pane. Three call sites,
+  // each naming the root it draws for; the pane's call is inert and adds no
+  // marker defs of its own (the pane emits them once). The executing gate
+  // checks the scoping itself; this pins that nobody calls it unscoped.
+  t('画布的箭头只为主树画',
+    inFunction('render', /renderMovementArrows\(false, mainTreeId\)/));
+  t('暂存卡为自己的根画箭头，且不可交互',
+    inFunction('renderStashPane', /renderMovementArrows\(false, stashRootId, \{ inert: true, noDefs: true \}\)/) &&
+    inFunction('renderStashPane', /movementArrowDefs\(false\)/));
+  t('导出只画所导出那棵树的箭头',
+    /renderMovementArrows\(true, rootId\)/.test(S));
+  // Against the comment-free view: a remark naming the old shape is history,
+  // not a call.
+  t('没有不带根的箭头调用',
+    !/renderMovementArrows\(\s*(true|false)?\s*\)/.test(require('./srcprep').stripNonCode(S)));
 
   // The same six swatches as the labels and the annotations, from the one
   // builder, so the three cannot drift apart on what colours exist.
@@ -2277,19 +2309,21 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
       // and the barrier branch must not swallow the case where it finds nothing
       !inFunction('properGovernmentOf', /blockedBy: 'barrier' \};\s*\n\s*\}\s*\n\s*return \{ ok: false, via: null, blockerId: null \};\s*\n\s*\}/));
 
-    // THE TWO KINDS READ THE SAME SHAPE. A coloured row saying what was marked,
-    // a line saying why antecedent government failed, and a line saying that
-    // theta-government does not save it either. The barrier note was added on
-    // its own, so a barrier got an explanation and an intervener got the row and
-    // nothing — one principle presented as though the program understood one of
-    // its two cases better than the other. Each kind supplies its own line, and
-    // a tree with both gets both.
+    // THE TWO KINDS READ THE SAME SHAPE: a coloured row per kind present, and
+    // ONE note, which is the rule, the same shape as the Subjacency section.
+    // The note used to narrate why each half of the disjunction failed — a
+    // sentence per kind of blocker plus one for theta government — which the
+    // notice already does at length; the author called it too much text and it
+    // was. The earlier form of this assertion pinned that narration line by
+    // line, i.e. my own fix rather than a fact. What is pinned now: each kind
+    // gets its row, the note is the shared rule, and no per-kind note is left
+    // to make one kind read as better understood than the other.
     t('两类阻断在图例里同形',
-      /if \(blockerAny\) ecpNotes\.push\(t\('legend\.ecp\.note\.intervener'\)\);/.test(S) &&
-      /if \(barrierAny\) ecpNotes\.push\(t\('legend\.ecp\.note\.barrierCrossed'\)\);/.test(S) &&
-      /ecpNotes\.push\(t\('legend\.ecp\.note'\)\);/.test(S) &&
-      (S.match(/'legend\.ecp\.note\.intervener':/g) || []).length === 4 &&
-      (S.match(/'legend\.ecp\.note\.barrierCrossed':/g) || []).length === 4);
+      inFunction('updateTreeLegend', /if \(blockerAny\) ecpRows\.push\(/) &&
+      inFunction('updateTreeLegend', /if \(barrierAny\) ecpRows\.push\(/) &&
+      inFunction('updateTreeLegend', /note: t\('legend\.ecp\.note'\),/) &&
+      !/legend\.ecp\.note\.(intervener|barrierCrossed)/.test(S) &&
+      /'legend\.ecp\.note': '[^']*(theta-governed|题元管辖|rección temática|θ 統率)[^']*'/.test(S));
 
     // THE BARRIER IS A BLOCKER, AND SO IS THE INTERVENER — two kinds, one field,
     // and the violation says which. Under bounding nodes only a closer potential

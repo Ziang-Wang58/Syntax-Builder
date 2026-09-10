@@ -938,6 +938,12 @@
           t('menu.binding.crossover') +
         '</span>' +
       '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="reconstruction-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (reconstructionEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.binding.reconstruction') +
+        '</span>' +
+      '</div>' +
       '<div class="menu-dropdown-item" data-toggle="pro-check">' +
         '<span class="label-with-check">' +
           '<span class="check">' + (proTheoremCheckEnabled ? '\u2713' : '') + '</span>' +
@@ -975,6 +981,12 @@
       if (crossToggle) {
         closeActiveMenu();
         setCrossoverCheckEnabled(!crossoverCheckEnabled);
+        return;
+      }
+      var reconToggle = ev.target.closest('[data-toggle="reconstruction-check"]');
+      if (reconToggle) {
+        closeActiveMenu();
+        setReconstructionEnabled(!reconstructionEnabled);
         return;
       }
       var proToggle = ev.target.closest('[data-toggle="pro-check"]');

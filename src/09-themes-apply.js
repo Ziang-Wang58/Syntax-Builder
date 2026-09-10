@@ -166,6 +166,7 @@
     { key: 'merge.syntaxtree.gcDomainShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.noticePos.v1',           kind: 'display',  reset: 'appearance' },
     { key: 'merge.syntaxtree.noticeSize.v1',          kind: 'display',  reset: 'appearance' },
-    { key: 'merge.syntaxtree.crossoverCheck.v1',      kind: 'theory',   reset: 'menu' }
+    { key: 'merge.syntaxtree.crossoverCheck.v1',      kind: 'theory',   reset: 'menu' },
+    { key: 'merge.syntaxtree.reconstructionCheck.v1', kind: 'theory',   reset: 'menu' }
   ];
 

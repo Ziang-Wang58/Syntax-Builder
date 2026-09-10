@@ -34,7 +34,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
-'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf','checkBindingConditions','effectiveLabelOf','isBoundingNode',
+'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf', 'isNominalChain', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction','checkBindingConditions','effectiveLabelOf','isBoundingNode',
 'interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
@@ -68,10 +68,10 @@ function judge(brackets, types, mode, bounding) {
     n.nominalType = types[w];
   });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','localityFramework',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','reconstructionEnabled','localityFramework',
     ENGINE + '\nreturn {checkBindingConditions,checkSubjacency};')(store,
       Object.assign({}, DEFAULTS, bounding ? { boundingNodes: bounding } : {}),
-      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true, 'bounding');
+      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true, true, 'bounding');
   return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store };
 }
 
@@ -88,10 +88,10 @@ function judgeRM(brackets) {
   const store = {};
   Object.keys(p.nodes).forEach(k => { store[k] = p.nodes[k]; });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','localityFramework',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','reconstructionEnabled','localityFramework',
     ENGINE + '\nreturn {chainLandingKinds, antecedentGoverns, typedInterveners, interventionTypeOf, checkECP, properGovernmentOf, isComplementOfHead};')(store,
       Object.assign({}, DEFAULTS),
-      ['V','N','A','Adj','P','Adv'], 'gc', true, true, true, true, 'bounding');
+      ['V','N','A','Adj','P','Adv'], 'gc', true, true, true, true, true, 'bounding');
   return { api: api, nodes: store };
 }
 
@@ -844,6 +844,30 @@ console.log('\n=== ECP：恰当管辖 ===\n');
     }
   });
 }
+
+// ---- reconstruction: Condition A at any position of the chain ------------
+// The LF handout's section 7, through the importer. Each of these was starred
+// on the anaphor or the NP-trace before v278; the handout gives them all as
+// well formed, and the phrase is now read at its trace as well.
+console.log('\n=== reconstruction ===');
+corpus('(81a)   Which picture of himself_i will John_i sell t',
+  "[CP [DP [D which] [NP [N picture] [PP [P of] [DP himself_i]]]]_j [C' [C will] [IP [DP John_i] [I' [I ∅] [VP [V sell] [DP t_j]]]]]]",
+  { 'himself': 'anaphor' }, { n: 0 });
+corpus('(81a′) * Which picture of himself_i will John_k sell t   (control)',
+  "[CP [DP [D which] [NP [N picture] [PP [P of] [DP himself_i]]]]_j [C' [C will] [IP [DP John_k] [I' [I ∅] [VP [V sell] [DP t_j]]]]]]",
+  { 'himself': 'anaphor' }, { n: 1, cond: 'A' });
+corpus('(83a)   Which picture of himself_i does John_i think that Jane will sell t',
+  "[CP [DP [D which] [NP [N picture] [PP [P of] [DP himself_i]]]]_j [C' [C does] [IP [DP John_i] [I' [I ∅] [VP [V think] [CP [DP t_j] [C' [C that] [IP [DP Jane] [I' [I will] [VP [V sell] [DP t_j]]]]]]]]]]]",
+  { 'himself': 'anaphor' }, { n: 0 });
+corpus('(85a)   Which picture of himself_i does Jane think that John_i will sell t',
+  "[CP [DP [D which] [NP [N picture] [PP [P of] [DP himself_i]]]]_j [C' [C does] [IP [DP Jane] [I' [I ∅] [VP [V think] [CP [DP t_j] [C' [C that] [IP [DP John_i] [I' [I will] [VP [V sell] [DP t_j]]]]]]]]]]]",
+  { 'himself': 'anaphor' }, { n: 0 });
+corpus('(88b)   How likely t_j to win is John_j',
+  "[CP [AP [Adv how] [A' [A likely] [IP [DP t_j] [I' [I to] [VP [V win]]]]]]_k [C' [C is] [IP [DP John_j] [I' [I ∅] [AP t_k]]]]]",
+  null, { n: 0 });
+corpus('(99a)   [Criticize himself_i] John_i never will t',
+  "[IP [VP [V criticize] [DP himself_i]]_j [IP [DP John_i] [I' [I will] [VP t_j]]]]",
+  { 'himself': 'anaphor' }, { n: 0 });
 
 console.log('\n' + '='.repeat(62));
 if (bad.length) bad.forEach(b => console.log(b));

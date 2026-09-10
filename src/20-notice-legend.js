@@ -147,19 +147,17 @@
       var ecpRows = [];
       if (blockerAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker') });
       if (barrierAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker.barriers') });
-      // THE SAME SHAPE FOR BOTH KINDS: what is coloured, why antecedent
-      // government failed, and that theta-government does not save it either.
-      // The barrier note was added on its own, so a barrier got an explanation
-      // and an intervener got the coloured row and nothing — two cases of one
-      // principle reading as though the program understood one of them better.
-      var ecpNotes = [];
-      if (blockerAny) ecpNotes.push(t('legend.ecp.note.intervener'));
-      if (barrierAny) ecpNotes.push(t('legend.ecp.note.barrierCrossed'));
-      ecpNotes.push(t('legend.ecp.note'));
+      // THE NOTE IS THE RULE, one line, the same shape as the Subjacency
+      // section beside it. It used to narrate why each half of the disjunction
+      // failed — one sentence per kind of blocker and one more for theta
+      // government — which the notice at the top already does at length; a
+      // legend that repeats it is twice the text for no more information. Both
+      // kinds of blocker still get their own coloured row, so a barrier and an
+      // intervener read the same way: what is coloured, and what rule it broke.
       sections.push({
         title: t('legend.ecp.title'),
         rows: ecpRows,
-        note: ecpNotes,
+        note: t('legend.ecp.note'),
         noteIsViolation: true
       });
     }

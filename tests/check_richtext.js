@@ -297,6 +297,50 @@ t('压制的是颜色，不是文字',
   }
 }
 
+// --- an arrow is drawn in the tree its chain belongs to --------------------
+// An internal merge made INSIDE a holding-area piece put its arrow on the
+// canvas: the arrow renderer gathered every chain in the document and the
+// canvas was the only place it was called from, so a chain laid out in the
+// pane's coordinates was drawn in the canvas's. The renderer is lifted here
+// with stubs around it and asked for one root at a time; what is counted is
+// which chains reach the arrow builder, which is the fact the fix is about.
+{
+  const body = grab('getRoot') + grab('renderMovementArrows');
+  const SENTINEL = { keep: true };
+  const run = (ns, rootId, opts) => {
+    const calls = [];
+    const f = new Function('nodes', 'arrowDefaults', 'inWordTracePoints', 'movementArrowDefs',
+      'getMovementMeta', 'showHiddenArrows', 'hasCollapsedAncestor', 'getLeafTotalHeight',
+      'outermostCollapsedAncestor', 'buildArrowMarkup', '_arrowExtent', 'lastArrowBounds',
+      body + '\nreturn {run: function (r, o) { return renderMovementArrows(false, r, o); },' +
+             ' bounds: function () { return lastArrowBounds; }};')(
+      ns, { arrowVisible: true }, () => ({}), () => '<defs/>',
+      () => ({ arrowVisible: true }), false, () => false, () => 10, () => null,
+      function (lo, hi, meta, gk) { calls.push(gk); return '<g data-group="' + gk + '"/>'; },
+      null, SENTINEL);
+    const out = f.run(rootId, opts);
+    return { calls: calls, out: out, bounds: f.bounds() };
+  };
+  // A canvas tree with chain i, and a holding-area piece with chain j.
+  const scene = () => ({
+    1:  { id: 1,  label: 'TP', parentId: null, children: [2, 3], isLeaf: false, x: 100, y: 0 },
+    2:  { id: 2,  label: 'DP', parentId: 1, children: [], isLeaf: true, isCopy: true, movementGroup: 'i', x: 60, y: 40 },
+    3:  { id: 3,  label: 'VP', parentId: 1, children: [4], isLeaf: false, x: 140, y: 40 },
+    4:  { id: 4,  label: 'DP', parentId: 3, children: [], isLeaf: true, isTrace: true, movementGroup: 'i', x: 140, y: 80 },
+    10: { id: 10, label: 'CP', parentId: null, children: [11, 12], isLeaf: false, isStashRoot: true, x: 50, y: 0 },
+    11: { id: 11, label: 'AdvP', parentId: 10, children: [], isLeaf: true, isCopy: true, movementGroup: 'j', x: 20, y: 40 },
+    12: { id: 12, label: 'AdvP', parentId: 10, children: [], isLeaf: true, isTrace: true, movementGroup: 'j', x: 80, y: 80 }
+  });
+  const onCanvas = run(scene(), 1);
+  t('画布只画主树的链', onCanvas.calls.join(',') === 'i');
+  const inPane = run(scene(), 10, { inert: true });
+  t('暂存件只画自己的链', inPane.calls.join(',') === 'j');
+  t('不给根就什么都不画', run(scene(), null).calls.length === 0 && run(scene(), null).out === '');
+  // The pane must not write the record the canvas is sized from.
+  t('暂存区的箭头不动画布的尺寸记录', inPane.bounds === SENTINEL);
+  t('画布的箭头会写尺寸记录', onCanvas.bounds !== SENTINEL);
+}
+
 // --- which tree is the main one, across a merge ----------------------------
 // A merge deleted the holding-area flag from both of its inputs and set nothing
 // on its output, so anything assembled INSIDE the holding area came out
