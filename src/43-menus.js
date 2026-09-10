@@ -827,6 +827,12 @@
           t('menu.movement.hmcCheck') +
         '</span>' +
       '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="beck-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (beckCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.movement.beckCheck') +
+        '</span>' +
+      '</div>' +
       '<div class="menu-dropdown-section">' + t('menu.movement.comp.section') + '</div>' +
       '<div class="menu-dropdown-item" data-toggle="dfc-check">' +
         '<span class="label-with-check">' +
@@ -892,6 +898,11 @@
       if (ev.target.closest('[data-toggle="hmc-check"]')) {
         closeActiveMenu();
         setHmcCheckEnabled(!hmcCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="beck-check"]')) {
+        closeActiveMenu();
+        setBeckCheckEnabled(!beckCheckEnabled);
         return;
       }
       if (ev.target.closest('[data-toggle="ced-check"]')) {

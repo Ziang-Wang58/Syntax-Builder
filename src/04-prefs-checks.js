@@ -161,6 +161,22 @@
     if (typeof render === 'function') render();
   }
 
+  // BECK EFFECTS sit with the HMC: an intervener, not a domain. Off by default
+  // like every judgement switch. The check itself runs whatever this says;
+  // the switch decides whether the verdict is listed and the intervener
+  // coloured, the same division the HMC keeps.
+  var BECK_CHECK_KEY = 'merge.syntaxtree.beckCheck.v1';
+  var beckCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(BECK_CHECK_KEY); } catch (e) {}
+    return v === '1' ? true : false;   // default OFF
+  })();
+  function setBeckCheckEnabled(v) {
+    beckCheckEnabled = !!v;
+    try { localStorage.setItem(BECK_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
   var ECP_CHECK_KEY = 'merge.syntaxtree.ecpCheck.v1';
   var ecpCheckEnabled = (function() {
     var v = null;
@@ -251,6 +267,8 @@
   // Projections the government could not cross, kept apart from interveners:
   // the same colour, a different sentence.
   var ecpBarrierIds = {};
+  // The scope-bearing operator a covert hop crossed — the Beck intervener.
+  var beckBlockerIds = {};
 
   // THE TWO POSITIONS A CROSSOVER VERDICT IS ABOUT. Weak crossover is hard to
   // read off a tree because what fails is a REACH — an object trace does not

@@ -42,6 +42,17 @@
           '</span>' +
         '</div>';
     }
+    // A SCOPE-BEARING OPERATOR — a quantifier, a negation, a focus particle —
+    // is a fact about the word, not about the shape, so it is marked the way a
+    // nominal is typed: by the reader. The Beck-effect check reads the mark.
+    var isOp = !!(nodes[id] && nodes[id].scopeBearing);
+    menuHtml +=
+      '<div class="menu-dropdown-item" data-action="toggle-operator">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (isOp ? '\u2713' : '') + '</span>' +
+          t(isOp ? 'nodemenu.operator.unmark' : 'nodemenu.operator.mark') +
+        '</span>' +
+      '</div>';
     // Colour applies to the whole selection when this node is part of it, so a
     // teacher can mark a constituent in one action rather than node by node.
     var colorTargets = (selectedIds.indexOf(id) >= 0 && selectedIds.length > 1)
@@ -94,6 +105,17 @@
         var value = chip.getAttribute('data-color') || null;
         setNodeColor(colorTargets, field, value);
         closeActiveMenu();
+        return;
+      }
+      var actOp = ev.target.closest('[data-action="toggle-operator"]');
+      if (actOp) {
+        closeActiveMenu();
+        if (nodes[id]) {
+          if (nodes[id].scopeBearing) delete nodes[id].scopeBearing;
+          else nodes[id].scopeBearing = true;
+          snapshot();
+          render();
+        }
         return;
       }
       var actGc = ev.target.closest('[data-action="toggle-gcdomain"]');

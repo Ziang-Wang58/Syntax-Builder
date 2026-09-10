@@ -292,7 +292,7 @@ t('孤岛是总开关且默认关', /getItem\(ISLAND_CHECK_KEY\)[\s\S]{0,80}v ==
 t('孤岛列表收的是只属于孤岛的那几项',
   /var allIsland = subjViolations\s*\n\s*\.concat\(checkCED\(\)\)\s*\n\s*\.concat\(checkOtherIslands\(\)\);/.test(S));
 t('ECP 与 HMC 不受孤岛总开关支配',
-  /reportable = reportable\.concat\(ecpViolations\)\.concat\(hmcViolations\);/.test(S) &&
+  /reportable = reportable\.concat\(ecpViolations\)\.concat\(hmcViolations\)\.concat\(beckViolations\);/.test(S) &&
   /if \(typeof mainTreeId !== 'undefined' && mainTreeId !== null &&\s*\n\s*placeholderCount\(mainTreeId\) === 0\) \{\s*\n\s*ecpViolations = checkECP\(\);/.test(S));
 t('子开关只决定列不列', /av\.silent = !wanted;/.test(S));
 t('构型性约束无独立开关',
@@ -1425,14 +1425,14 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     ['OP_CHECK_KEY', '空算子'], ['SUBJACENCY_CHECK_KEY', 'Subjacency'],
     ['ISLAND_CHECK_KEY', '孤岛'], ['CED_CHECK_KEY', 'CED'], ['ECP_CHECK_KEY', 'ECP'],
     ['HMC_CHECK_KEY', '中心语移位限制'], ['CROSSOVER_CHECK_KEY', '跨越效应'],
-    ['RECONSTRUCTION_CHECK_KEY', '重建']
+    ['RECONSTRUCTION_CHECK_KEY', '重建'], ['BECK_CHECK_KEY', 'Beck 效应']
   ];
   let stillOn = null;
   OFF.forEach(function (pair) {
     const re = new RegExp('getItem\\(' + pair[0] + '\\)[\\s\\S]{0,80}v === \'1\' \\? true : false');
     if (!re.test(S)) stillOn = pair[1];
   });
-  t('十二个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
+  t('十三个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
 
   // No switch may be left out of that list without being noticed.
   const declared = (S.match(/getItem\([A-Z_]*CHECK_KEY\)/g) || []).length;
@@ -1450,6 +1450,31 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('重建开关关掉时引擎不去找重建位',
     inFunction('conditionAHoldsUnderReconstruction', /if \(!reconstructionEnabled\) return false;/));
   t('重建菜单项文案两语各一份', S.split("'menu.binding.reconstruction': ").length - 1 >= 2);
+
+  // BECK EFFECTS: the second intervention effect, wired like the HMC — its own
+  // switch beside it, listed or silenced by that switch alone, the intervener
+  // coloured and explained in the legend, and the operator marked by the
+  // reader from the node menu rather than guessed from a word list.
+  t('Beck 效应：菜单渲染读的是 beckCheckEnabled',
+    /data-toggle="beck-check"[\s\S]{0,200}beckCheckEnabled \? /.test(S));
+  t('Beck 效应：点击接上 setBeckCheckEnabled',
+    /closest\('\[data-toggle="beck-check"\]'\)\) \{\s*\n\s*closeActiveMenu\(\);\s*\n\s*setBeckCheckEnabled\(!beckCheckEnabled\);/.test(S));
+  t('Beck 效应：开关只决定列不列', /\(av\.condition === 'beck' && beckCheckEnabled\)/.test(S));
+  t('Beck 效应：干预效应一节里挨着 HMC',
+    /data-toggle="hmc-check"[\s\S]{0,400}data-toggle="beck-check"/.test(S));
+  t('Beck 效应：有自己的标签文案，不掉回字段名',
+    /if \(v\.condition === 'beck'\) return t\('movement\.tag\.beck'\);/.test(S) &&
+    S.split("'movement.tag.beck': ").length - 1 >= 2);
+  t('Beck 效应：干预者被标色并在图例里说明',
+    /beckBlockerIds\[n\.id\]/.test(S) && inFunction('updateTreeLegend', /legend\.beck\.title/) &&
+    S.split("'legend.beck.blocker': ").length - 1 >= 2);
+  t('Beck 效应：只在隐性一跳上找干预者，隐性由 LF 上新造的节点判定',
+    inFunction('checkBeckEffects', /if \(!isCovertHop\(lower, higher\)\) continue;/) &&
+    inFunction('isCovertHop', /lfBorn/));
+  t('辖域算子由读者从节点菜单标注，且进撤销历史',
+    /data-action="toggle-operator"[\s\S]{0,900}scopeBearing[\s\S]{0,200}snapshot\(\);/.test(S) &&
+    S.split("'nodemenu.operator.mark': ").length - 1 >= 2);
+  t('引擎不猜哪些词有量化力', !/(nobody|niemand|nicht|daremo)/.test(fs.readFileSync(path.join(path.dirname(path.resolve(target)), 'src', 'engine', 'beck.js'), 'utf8').replace(/\/\/[^\n]*/g, '')));
 
   t('局部域默认是约束域，不是管辖范畴',
     /if \(v === 'simple' \|\| v === 'gc'\) return v;[\s\S]{0,60}return 'simple';/.test(S));
@@ -2075,7 +2100,18 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     t('箭头终点按此刻实际显示的高度算',
       /function presentDisplayedHeight\(root\)/.test(S) &&
       /function presentRestingHeightAt\(n\)/.test(S));
-    t('两个演示箭头调用点都用显示高度',
+    // A chain is drawn in two places, so the rule that says where each link
+  // points must be read in both — the canvas and present mode — or an
+  // across-the-board chain would relay through the other conjunct in one of
+  // them. Counted by site, as §5.22 says.
+  // By site, not by count: the engine reads the same rule for Beck effects,
+  // which is a consumer and not a drawing site, and a count went red on it.
+  t('两处箭头绘制点都从同一条规则取连线目标',
+    inFunction('renderMovementArrows', /var targets = chainLinkTargets\(members\);/) &&
+    inFunction('renderMovementArrows', /var higher = members\[targets\[li\]\];/) &&
+    inFunction('buildPresentInnerSVG', /var targets = chainLinkTargets\(members\);/) &&
+    inFunction('buildPresentInnerSVG', /higher = members\[targets\[li\]\];/));
+  t('两个演示箭头调用点都用显示高度',
       (S.match(/presentDisplayedHeight\(members\[members\.length - 1\]\)/g) || []).length === 2);
     t('最后一跳也给净空',
       !/endOv = isLast \? undefined/.test(S) && !/mode === 'over'\) \? getLeafTotalHeight/.test(S));

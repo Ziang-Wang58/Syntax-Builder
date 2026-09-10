@@ -322,8 +322,10 @@
     subjacencyCrossedIds = {};
     var ecpViolations = [];
     var hmcViolations = [];
+    var beckViolations = [];
     ecpBlockerIds = {};
     ecpBarrierIds = {};
+    beckBlockerIds = {};
     crossoverVariableIds = {};
     crossoverPronounIds = {};
     crossoverStrongSeen = false;
@@ -371,6 +373,21 @@
           if (ecpViolations[evi].blockedBy === 'barrier') ecpBarrierIds[bid] = true;
           else ecpBlockerIds[bid] = true;
         }
+      }
+    }
+
+    // BECK EFFECTS: an operator the reader marked, crossed by a covert hop.
+    // Computed here so the intervener is coloured before the tree is drawn,
+    // and listed or silenced below by its own switch, as the HMC is.
+    if (typeof mainTreeId !== 'undefined' && mainTreeId !== null &&
+        placeholderCount(mainTreeId) === 0) {
+      beckViolations = checkBeckEffects();
+      for (var bki = 0; bki < beckViolations.length; bki++) {
+        var bkn = nodes[beckViolations[bki].nodeId];
+        var bkr = bkn ? getRoot(bkn.id) : null;
+        if (!bkr || bkr.id !== mainTreeId) continue;
+        var bkid = beckViolations[bki].blockerId;
+        if (beckCheckEnabled && bkid !== null && bkid !== undefined) beckBlockerIds[bkid] = true;
       }
     }
 
@@ -493,7 +510,7 @@
         // The ECP and the HMC are principles rather than island effects, so both
         // join the report whatever the island switch says. Each is then listed
         // or silenced by its own switch, below.
-        reportable = reportable.concat(ecpViolations).concat(hmcViolations);
+        reportable = reportable.concat(ecpViolations).concat(hmcViolations).concat(beckViolations);
         for (var ai = 0; ai < reportable.length; ai++) {
           var av = reportable[ai];
           var wanted =
@@ -503,6 +520,8 @@
             // Its own switch. It derives from the ECP, but the ECP entry sits
             // under the island master switch and this does not belong there.
             (av.condition === 'hmc' && hmcCheckEnabled) ||
+            // The other intervention effect, with its own switch beside the HMC.
+            (av.condition === 'beck' && beckCheckEnabled) ||
             av.condition === 'otherIsland';       // stated as a configuration
           av.silent = !wanted;                    // still names the island
           bindViolations.push(av);

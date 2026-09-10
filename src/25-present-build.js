@@ -1205,11 +1205,17 @@
       var members = pr.traces.slice();
       members.push(pr.mover);
       members.sort(function(a, b) { return b.y - a.y; });
+      // The same rule as the canvas: a link points at the nearest member above
+      // that c-commands it, so an across-the-board chain is two links to the
+      // mover and not a relay through the other conjunct.
+      var targets = chainLinkTargets(members);
+      var labelDone = false;
       for (var li = 0; li < members.length - 1; li++) {
-        var lower = members[li], higher = members[li + 1];
+        var lower = members[li], higher = members[targets[li]];
         var lo = outermostCollapsedAncestor(lower), ho = outermostCollapsedAncestor(higher);
         if (lo && ho && lo.id === ho.id) continue;
-        var isTopLink = (li === members.length - 2);
+        var isTopLink = (targets[li] === members.length - 1) && !labelDone;
+        if (isTopLink) labelDone = true;
         // Initial build is "short" (step 0: nothing resting). syncChainVisuals
         // promotes the arrow to "over" geometry while the element rests at an
         // intermediate landing (so it clears the tall resting content).

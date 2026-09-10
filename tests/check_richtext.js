@@ -305,21 +305,27 @@ t('压制的是颜色，不是文字',
 // with stubs around it and asked for one root at a time; what is counted is
 // which chains reach the arrow builder, which is the fact the fix is about.
 {
-  const body = grab('getRoot') + grab('renderMovementArrows');
+  const body = grab('getRoot') + grab('renderMovementArrows') + grab('chainLinkTargets');
   const SENTINEL = { keep: true };
+  // c-command over the scene, for the link targets: a commands b when the
+  // parent of a dominates b and a does not.
+  const dominates = (ns, a, b) => { let c = ns[b]; while (c && c.parentId !== null) { if (c.parentId === a) return true; c = ns[c.parentId]; } return false; };
   const run = (ns, rootId, opts) => {
-    const calls = [];
+    const calls = [], links = [];
     const f = new Function('nodes', 'arrowDefaults', 'inWordTracePoints', 'movementArrowDefs',
       'getMovementMeta', 'showHiddenArrows', 'hasCollapsedAncestor', 'getLeafTotalHeight',
       'outermostCollapsedAncestor', 'buildArrowMarkup', '_arrowExtent', 'lastArrowBounds',
+      'cCommands', 'commandingPositionOf',
       body + '\nreturn {run: function (r, o) { return renderMovementArrows(false, r, o); },' +
              ' bounds: function () { return lastArrowBounds; }};')(
       ns, { arrowVisible: true }, () => ({}), () => '<defs/>',
       () => ({ arrowVisible: true }), false, () => false, () => 10, () => null,
-      function (lo, hi, meta, gk) { calls.push(gk); return '<g data-group="' + gk + '"/>'; },
-      null, SENTINEL);
+      function (lo, hi, meta, gk) { calls.push(gk); links.push(lo.id + '>' + hi.id); return '<g data-group="' + gk + '"/>'; },
+      null, SENTINEL,
+      (a, b) => ns[a] && ns[a].parentId !== null && dominates(ns, ns[a].parentId, b) && !dominates(ns, a, b),
+      id => id);
     const out = f.run(rootId, opts);
-    return { calls: calls, out: out, bounds: f.bounds() };
+    return { calls: calls, links: links, out: out, bounds: f.bounds() };
   };
   // A canvas tree with chain i, and a holding-area piece with chain j.
   const scene = () => ({
@@ -339,6 +345,31 @@ t('压制的是颜色，不是文字',
   // The pane must not write the record the canvas is sized from.
   t('暂存区的箭头不动画布的尺寸记录', inPane.bounds === SENTINEL);
   t('画布的箭头会写尺寸记录', onCanvas.bounds !== SENTINEL);
+
+  // WHERE EACH LINK POINTS. A successive-cyclic chain is a relay: base to
+  // intermediate to mover. An across-the-board chain is not — its two base
+  // traces sit in different conjuncts and neither commands the other — and it
+  // used to be drawn as a relay all the same, trace to trace to mover.
+  const linear = () => ({
+    1: { id: 1, label: 'CP', parentId: null, children: [2, 3], isLeaf: false, x: 100, y: 0 },
+    2: { id: 2, label: 'DP', parentId: 1, children: [], isLeaf: true, isCopy: true, movementGroup: 'i', x: 40, y: 40 },
+    3: { id: 3, label: "C'", parentId: 1, children: [4, 5], isLeaf: false, x: 160, y: 40 },
+    4: { id: 4, label: 'DP', parentId: 3, children: [], isLeaf: true, isTrace: true, movementGroup: 'i', x: 120, y: 80 },
+    5: { id: 5, label: 'TP', parentId: 3, children: [6], isLeaf: false, x: 200, y: 80 },
+    6: { id: 6, label: 'DP', parentId: 5, children: [], isLeaf: true, isTrace: true, movementGroup: 'i', x: 200, y: 120 }
+  });
+  t('接力链：基位 → 中间语迹 → 移动者', run(linear(), 1).links.join(',') === '6>4,4>2');
+  const atb = () => ({
+    1: { id: 1, label: 'CP', parentId: null, children: [2, 3], isLeaf: false, x: 100, y: 0 },
+    2: { id: 2, label: 'DP', parentId: 1, children: [], isLeaf: true, isCopy: true, movementGroup: 'i', x: 40, y: 40 },
+    3: { id: 3, label: '&P', parentId: 1, children: [4, 5], isLeaf: false, x: 160, y: 40 },
+    4: { id: 4, label: 'TP', parentId: 3, children: [6], isLeaf: false, x: 120, y: 80 },
+    5: { id: 5, label: 'TP', parentId: 3, children: [7], isLeaf: false, x: 200, y: 80 },
+    6: { id: 6, label: 'DP', parentId: 4, children: [], isLeaf: true, isTrace: true, movementGroup: 'i', x: 120, y: 120 },
+    7: { id: 7, label: 'DP', parentId: 5, children: [], isLeaf: true, isTrace: true, movementGroup: 'i', x: 200, y: 120 }
+  });
+  const atbLinks = run(atb(), 1).links.slice().sort().join(',');
+  t('ATB 链：两个基位语迹各自指向移动者，不接力', atbLinks === '6>2,7>2');
 }
 
 // --- which tree is the main one, across a merge ----------------------------

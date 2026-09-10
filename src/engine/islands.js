@@ -72,6 +72,70 @@
     return null;
   }
 
+  // THE CONJUNCTS of a coordinate structure: what hangs off the coordination
+  // projection that is not the projection itself. Under the head analysis the
+  // first conjunct is the specifier of &P and the second the complement of
+  // &-bar, so the walk goes down through every skeleton node — &P, &-bar, and
+  // the & head, which has no daughters and so contributes nothing — and keeps
+  // whatever else it meets. The skeleton is read off the labels the reader
+  // registered, as effectiveLabelOf reads it, so a coordination written with
+  // ConjP or CoP is walked the same way.
+  //
+  // A leaf drawn with a word and no label is taken for the coordinator, not
+  // for a conjunct: `and` on the canvas is often written just so, and a conjunct
+  // that could host a trace has structure. An unlabelled INTERNAL node is a
+  // conjunct — the reader elided the label, not the clause.
+  function conjunctsOf(coordNode) {
+    var out = [];
+    var stems = [];
+    var list = (specialLexicon && specialLexicon.coordinationLabels) || [];
+    for (var si = 0; si < list.length; si++) {
+      var stem = String(list[si]).replace(/P$/, '');
+      if (stem) stems.push(stem);
+    }
+    function isSkeleton(lab) {
+      for (var j = 0; j < stems.length; j++) {
+        if (lab === stems[j] || lab.indexOf(stems[j]) === 0) return true;
+      }
+      return false;
+    }
+    (function walk(n) {
+      var kids = n.children || [];
+      for (var i = 0; i < kids.length; i++) {
+        var k = nodes[kids[i]];
+        if (!k) continue;
+        var lab = plainLabelOf(k);
+        if (lab && isSkeleton(lab)) { walk(k); continue; }
+        if (!lab && k.isLeaf && !k.isTrace) continue;   // an unlabelled word: the coordinator
+        out.push(k);
+      }
+    })(coordNode);
+    return out;
+  }
+
+  // ACROSS THE BOARD. The Coordinate Structure Constraint forbids extraction
+  // from ONE conjunct; a movement that leaves a trace of the same chain in
+  // EVERY conjunct — `What does John like t but Mary hate t` — is not subject
+  // to it. The handout uses the exemption to argue for one analysis of
+  // pseudogapping; what the program takes from it is only the exemption
+  // itself, which is a fact of the tree: one mover, and a trace in each
+  // conjunct. Two conjuncts at least, or there is no board to move across.
+  function acrossTheBoard(coordNode, group) {
+    var conj = conjunctsOf(coordNode);
+    if (conj.length < 2) return false;
+    var keys = Object.keys(nodes);
+    for (var c = 0; c < conj.length; c++) {
+      var found = false;
+      for (var i = 0; i < keys.length && !found; i++) {
+        var o = nodes[keys[i]];
+        if (o && o.isTrace && o.movementGroup === group &&
+            (o.id === conj[c].id || isAncestor(conj[c].id, o.id))) found = true;
+      }
+      if (!found) return false;
+    }
+    return true;
+  }
+
   // A MOVED CONSTITUENT the node sits inside: a member of some OTHER chain that
   // is not itself a trace, i.e. the moved element in its derived position.
   function frozenHostOf(nodeId, group) {

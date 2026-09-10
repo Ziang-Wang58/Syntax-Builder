@@ -162,6 +162,18 @@
       });
     }
 
+    // BECK EFFECTS. One row for the operator that was crossed, and the rule.
+    var beckAny = false;
+    for (var bk2 in beckBlockerIds) { beckAny = true; break; }
+    if (beckAny) {
+      sections.push({
+        title: t('legend.beck.title'),
+        rows: [{ color: '#B8860B', text: t('legend.beck.blocker') }],
+        note: t('legend.beck.note'),
+        noteIsViolation: true
+      });
+    }
+
     // CROSSOVER. Two rows, because the verdict is about a pair of positions and
     // the whole difficulty is which of them reaches the other. Strong or weak is
     // said in the note: strong fails both requirements, weak only the second, and
@@ -269,6 +281,7 @@
     // printed `hmc` in lower case. A constraint is named by its initials, and
     // the field name is an internal identifier, not a label.
     if (v.condition === 'hmc') return t('movement.tag.hmc');
+    if (v.condition === 'beck') return t('movement.tag.beck');
     if (v.condition === 'ced') {
       // The name is appended only where Subjacency has not already given one.
       // The two constraints are about one island, and a reader seeing it twice

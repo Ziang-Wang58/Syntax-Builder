@@ -158,6 +158,35 @@
     return out;
   }
 
+  // WHICH MEMBER EACH LINK OF A DRAWN CHAIN POINTS AT. The arrows take the
+  // members deepest-first and used to join each one to the next, which reads
+  // successive-cyclic movement correctly and reads an across-the-board chain
+  // wrongly: two base traces, one in each conjunct, came out as a relay,
+  // trace to trace to mover, as though the phrase had moved from one conjunct
+  // into the other. A link goes from a member to the nearest member ABOVE it
+  // that c-commands it; a trace that does not c-command the one below is not
+  // on its path, and the search moves on. For a linear chain that is the next
+  // member, as before; for ATB both traces point at the mover. Points inside a
+  // word have no node of their own and keep the next-member rule.
+  //
+  // Returns, for each member but the last, the index of its target.
+  function chainLinkTargets(members) {
+    var targets = [];
+    for (var li = 0; li < members.length - 1; li++) {
+      var lower = members[li];
+      var lowerId = lower.inWord ? (lower.host ? lower.host.id : null) : lower.id;
+      var target = li + 1;
+      for (var hi = li + 1; hi < members.length - 1; hi++) {
+        var h = members[hi];
+        if (lowerId === null || lowerId === undefined || h.inWord || !h.isTrace) break;
+        if (cCommands(commandingPositionOf(h.id), lowerId)) break;
+        target = hi + 1;
+      }
+      targets.push(target);
+    }
+    return targets;
+  }
+
   // Structural depth, used to order chain members. Ordering by pixel y is not
   // safe: two members at the same drawn height would sort arbitrarily, and the
   // order of a chain is a structural fact, not a visual one.

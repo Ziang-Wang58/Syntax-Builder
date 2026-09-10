@@ -83,6 +83,8 @@
           diag = '#D90B91';           // GOVERNOR of alpha — vivid magenta
         } else if (gcSubjectId !== null && n.id === gcSubjectId) {
           diag = '#008000';  // SUBJECT (the specifier the definition requires) — vivid green
+        } else if (beckBlockerIds[n.id]) {
+          diag = '#B8860B';  // the operator a covert hop crossed — dark gold, its own colour
         } else if (ecpBlockerIds[n.id] || ecpBarrierIds[n.id]) {
           diag = '#8E44AD';  // blocks an antecedent-government — its own colour
         } else if (subjacencyCrossedIds[n.id]) {

@@ -33,6 +33,8 @@ function parseTree(text) {
       else if (a === 'PRO') node.nominalType = 'PRO';
       else if (a === 'copy') node.isCopy = true;
       else if (a === 'head') node.isHead = true;   // complex X-zero built by adjunction
+      else if (a === 'op') node.scopeBearing = true;   // a scope-bearing operator, as the reader marks it
+      else if (a === 'lf') node.lfBorn = true;         // a node built past Spell-Out: the hop into it is covert
       else if (a === 'trace') { node.isTrace = true; node.isLeaf = true; }
       else if (a.startsWith('i=')) node.refIndex = a.slice(2);
       else if (a.startsWith('mg=')) node.movementGroup = a.slice(3);

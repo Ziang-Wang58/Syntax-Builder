@@ -168,9 +168,15 @@
       members = members.concat(inWordPoints[gk] || []);
       members.push(pair.mover);
       members.sort(function(a, b) { return b.y - a.y; });  // deepest first
+      // Each link points at the nearest member above that c-commands it — the
+      // next one for a linear chain, the mover for every base trace of an
+      // across-the-board chain. One label per chain, on the first link that
+      // reaches the mover.
+      var targets = chainLinkTargets(members);
+      var labelDone = false;
       for (var li = 0; li < members.length - 1; li++) {
         var lower = members[li];
-        var higher = members[li + 1];
+        var higher = members[targets[li]];
         var lowerHost = lower.inWord ? lower.host : lower;
         var higherHost = higher.inWord ? higher.host : higher;
         // Skip a link whose two ends collapse into the SAME triangle (that
@@ -178,7 +184,8 @@
         var lo = outermostCollapsedAncestor(lowerHost);
         var ho = outermostCollapsedAncestor(higherHost);
         if (lo && ho && lo.id === ho.id) continue;
-        var isTopLink = (li === members.length - 2);
+        var isTopLink = (targets[li] === members.length - 1) && !labelDone;
+        if (isTopLink) labelDone = true;
         // Each link carries its own curve handle; only the top link shows the
         // (single per-group) label.
         var arrow = buildArrowMarkup(lowerHost, higherHost, meta, gk, isGhost,

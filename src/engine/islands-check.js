@@ -19,9 +19,13 @@
         continue;
       }
 
-      // (ii) Coordinate Structure Constraint
+      // (ii) Coordinate Structure Constraint — unless the movement is across
+      // the board, with a trace of this very chain in every conjunct. That
+      // used to be starred exactly like extraction from one conjunct, and the
+      // handout gives it as well formed.
       var cs = conjunctContaining(low.id);
-      if (cs && cs.coord && !isAncestor(cs.coord.id, mover.id)) {
+      if (cs && cs.coord && !isAncestor(cs.coord.id, mover.id) &&
+          !acrossTheBoard(cs.coord, n.movementGroup)) {
         out.push({ nodeId: low.id, condition: 'otherIsland', group: n.movementGroup,
                    island: 'coordinate', reason: 'movement.violation.coordinate' });
         continue;

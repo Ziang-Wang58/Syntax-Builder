@@ -21,7 +21,7 @@ const NAMES = [
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
+  'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
@@ -56,6 +56,7 @@ function load(text, mode, switches) {
     // Mirrors render(): the two families of check are concatenated, so a test
     // asking for "the violations" gets what the user would see.
     hmc: () => api.checkHMC(),
+    beck: () => api.checkBeckEffects(),
     crossover: () => api.checkCrossover(),
     ecp: () => api.checkECP(),
     violations: () => api.checkBindingConditions().concat(
@@ -307,6 +308,68 @@ section('重建：条件 A 在链的任一位置成立即可');
   g.violations();
   eq('评估之后树结构复原', shape(g.store), before);
   eq('重建位清单：一个移动者、一个语迹', JSON.stringify(g.api.reconstructionSitesFor(g.word('himself').id).map(s => [g.name(s.moverId), g.store[s.traceId].isTrace])), '[["DP",true]]');
+}
+
+section('并列结构约束：跨越各并列项的移位（ATB）不算违反');
+{
+  // (130) What does John like t but Mary hate t — one mover, a trace in each
+  // conjunct. It was starred exactly like extraction from one conjunct.
+  const conj = (a, b) => "CP[ DP:what{mg=i,copy} ; C'[ C:does ; &P[ TP[ DP:John ; T'[ T:0 ; VP[ V'[ V:like ; " + a + " ] ] ] ] ; " +
+    "&'[ &:but ; TP[ DP:Mary ; T'[ T:0 ; VP[ V'[ V:hate ; " + b + " ] ] ] ] ] ] ] ]";
+  const coord = r => r.api.checkOtherIslands().filter(v => v.island === 'coordinate').length;
+  const atb = load(conj('DP:{mg=i,trace}', 'DP:{mg=i,trace}'));
+  eq('(130) ATB：不报并列结构约束', coord(atb), 0);
+  const andP = atb.store[atb.store[atb.word('but').parentId].parentId];   // but → &-bar → &P
+  eq('(130) ATB：两个并列项都找到了', atb.api.conjunctsOf(andP).map(n => n.label).join(','), 'TP,TP');
+  eq('(129b) 只从第一个并列项抽取：仍报', coord(load(conj('DP:{mg=i,trace}', 'DP:noodles'))), 1);
+  eq('(129c) 只从第二个并列项抽取：仍报', coord(load(conj('DP:bread', 'DP:{mg=i,trace}'))), 1);
+
+  // Three conjuncts: every one must carry the trace.
+  const three = (a, b, c) => "CP[ DP:what{mg=i,copy} ; C'[ C:does ; &P[ TP[ DP:John ; T'[ T:0 ; VP[ V'[ V:like ; " + a + " ] ] ] ] ; " +
+    "&'[ &:and ; &P[ TP[ DP:Bill ; T'[ T:0 ; VP[ V'[ V:buy ; " + b + " ] ] ] ] ; &'[ &:but ; TP[ DP:Mary ; T'[ T:0 ; VP[ V'[ V:hate ; " + c + " ] ] ] ] ] ] ] ] ] ]";
+  eq('三个并列项都有语迹：不报', coord(load(three('DP:{mg=i,trace}', 'DP:{mg=i,trace}', 'DP:{mg=i,trace}'))), 0);
+  eq('三个并列项少一个语迹：报', coord(load(three('DP:{mg=i,trace}', 'DP:bread', 'DP:{mg=i,trace}'))), 1);
+
+  // The coordinator drawn as a bare word, no label, is not a conjunct.
+  const bare = load("CP[ DP:what{mg=i,copy} ; C'[ C:does ; &P[ TP[ DP:John ; T'[ T:0 ; VP[ V'[ V:like ; DP:{mg=i,trace} ] ] ] ] ; " +
+    "&'[ :but ; TP[ DP:Mary ; T'[ T:0 ; VP[ V'[ V:hate ; DP:{mg=i,trace} ] ] ] ] ] ] ] ]");
+  eq('无标签的连词不算并列项，ATB 仍成立', coord(bare), 0);
+
+  // Where the drawn links point: a relay for a linear chain, two links to the
+  // mover for ATB.
+  const members = atb.api.chainLandingKinds('i').map(m => m.node);
+  eq('ATB 的两个语迹各自指向移动者', JSON.stringify(atb.api.chainLinkTargets(members)), '[2,2]');
+  const lin = load("CP[ DP:what{mg=j,copy} ; C'[ C:does ; IP[ DP:John ; I'[ I:0 ; VP[ V'[ V:think ; CP[ DP:{mg=j,trace} ; C'[ C:that ; IP[ DP:Mary ; I'[ I:0 ; VP[ V'[ V:like ; DP:{mg=j,trace} ] ] ] ] ] ] ] ] ] ] ] ]");
+  const lm = lin.api.chainLandingKinds('j').map(m => m.node);
+  eq('接力链的连线仍是逐级', JSON.stringify(lin.api.chainLinkTargets(lm)), '[1,2]');
+}
+
+section('Beck 效应：LF 移位不得跨过辖域算子，显性移位可以');
+{
+  // (139) *Wer glaubt Hans nicht [t-bar [t da war]]: the hop from the embedded
+  // Spec-CP to the matrix one is covert (the matrix CP was built past
+  // Spell-Out, `lf`), and `nicht`, marked `op`, sits between its two ends.
+  const german = (topAttrs, opAttrs) =>
+    "CP" + topAttrs + "[ DP:wer{mg=j,copy} ; C'[ C:glaubt ; TP[ DP:Hans ; T'[ T:0 ; VP[ AdvP:nicht" + opAttrs + " ; " +
+    "V'[ V:0 ; CP[ DP:{mg=j,trace} ; C'[ C:0 ; TP[ DP:{mg=j,trace} ; T'[ T:war ; VP[ V:0 ] ] ] ] ] ] ] ] ] ] ]";
+  const a = load(german('{lf}', '{op}'));
+  const va = a.beck();
+  eq('(139) 隐性一跳跨过 nicht：报一条', va.length, 1);
+  eq('(139) 拦路者指名 nicht', va.length && a.name(va[0].blockerId), 'nicht');
+  eq('(139) 星号落在被跨过那一跳的下端（中间语迹）', va.length && a.store[va[0].nodeId].isTrace, true);
+  eq('(139) 报的是中间语迹（其母节点是从句 CP），基位那一跳是显性的', va.length && a.store[a.store[va[0].nodeId].parentId].label, 'CP');
+  eq('(137a) 同一棵树整条显性：不报', load(german('', '{op}')).beck().length, 0);
+  eq('没有标注算子就没有干预者', load(german('{lf}', '')).beck().length, 0);
+
+  // (141)/(142): Korean. The object wh-phrase under `only`; LF movement to
+  // Spec-CP crosses it — unless it was scrambled over it overtly first.
+  const noScr = load("CP{lf}[ DP:nuku{mg=j,copy} ; TP[ DP:Minsu-man{op} ; T'[ T:0 ; VP[ V'[ DP:{mg=j,trace} ; V:po-ass ] ] ] ] ]");
+  const vn = noScr.beck();
+  eq('(141) 不 scrambling：隐性移位跨过 only，报', vn.length, 1);
+  eq('(141) 拦路者是 Minsu-man', vn.length && noScr.name(vn[0].blockerId), 'Minsu-man');
+  const scr = load("CP{lf}[ DP:nuku{mg=j,copy} ; TP[ DP:{mg=j,trace} ; TP[ DP:Minsu-man{op} ; T'[ T:0 ; VP[ V'[ DP:{mg=j,trace} ; V:po-ass ] ] ] ] ] ]");
+  eq('(142) 先显性 scrambling 过 only，再隐性上去：不报', scr.beck().length, 0);
+  eq('(142) 判定不动其它检查', scr.violations().filter(v => v.condition === 'beck').length, 0);
 }
 
 section('(43)-(51) PRO and the PRO Theorem');
