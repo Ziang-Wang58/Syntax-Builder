@@ -451,8 +451,19 @@
       // unsettles Conditions A/B/C; the suspension covers whichever is on.
       // The island check counts as one switch here, not four: its sub-switches
       // choose what is listed, never whether anything is looked for.
+      // EVERY SWITCH THAT CAN PRODUCE A VIOLATION, or the checks behind the
+      // missing ones never run. The HMC sat outside this list while its call
+      // sat inside the block the list guards, so a reader who turned on the
+      // HMC alone had a ticked menu item and no judgement -- the menu promised
+      // and the pipeline did not deliver, and nothing on screen said which.
+      // Beck effects and crossover are computed above, before the tree is
+      // drawn, but are LISTED in here, and were missing for the same reason.
+      // The island master switch stands for its three principles, which decide
+      // only what is listed; reconstruction is not here because it rescues
+      // and never reports.
       var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
-                            dfcCheckEnabled || opCheckEnabled || islandCheckEnabled;
+                            dfcCheckEnabled || opCheckEnabled || islandCheckEnabled ||
+                            hmcCheckEnabled || beckCheckEnabled || crossoverCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.
@@ -538,7 +549,12 @@
         svgContent += renderBindingMarkers(mainViolations);
         updateBindingNotice(mainViolations);
       } else {
-        updateBindingNotice([]);
+        // NOTHING IS SWITCHED ON, and the panel says so. Left silent, this
+        // state and "checked, no faults" look identical, and a reader who has
+        // not found the menus takes the silence for a pass. Every switch
+        // defaults to off, so on a fresh install this is what the first tree
+        // meets.
+        updateBindingNotice([], 0, true);
       }
       updateTreeLegend();
 

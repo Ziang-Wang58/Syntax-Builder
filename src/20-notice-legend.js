@@ -539,7 +539,8 @@
   }
 
   // Show / update / clear the top notice summarizing binding violations.
-  function updateBindingNotice(violations, pending) {
+  // `idle` is the third state: no violations because nothing was looked for.
+  function updateBindingNotice(violations, pending, idle) {
     var existing = document.querySelector('.binding-notice');
     if (pending) {
       var pmsg = t('binding.notice.pending', { n: pending });
@@ -551,6 +552,39 @@
       }
       renderNoticeBody(pnotice, pmsg, [], false);
       makeNoticeDraggable(pnotice);
+      return;
+    }
+    if (idle) {
+      if (idleNoticeDismissed) { if (existing) existing.remove(); return; }
+      // Sends the reader to the menus by the names they carry on screen,
+      // which are not the English ones in three of the four languages.
+      var imsg = t('binding.notice.none', { binding: t('menu.binding'), movement: t('menu.movement') });
+      var inotice = existing;
+      if (!inotice) {
+        inotice = document.createElement('div');
+        inotice.className = 'binding-notice';
+        mountOverlay(inotice, 'top-center');
+      }
+      renderNoticeBody(inotice, imsg, [], false);
+      // NOT A FAULT, so not in the error colours. renderNoticeBody resets the
+      // class list, so the quiet variant is added after it and is dropped by
+      // the next real report without anyone having to remember to.
+      inotice.classList.add('notice-quiet');
+      // A way out for a reader who wants no checks -- a tree drawn for a
+      // handout, say. The panel is a drag handle, so the button keeps its
+      // mousedown to itself or every close would start a drag.
+      var dismiss = document.createElement('span');
+      dismiss.className = 'binding-notice-dismiss';
+      dismiss.textContent = '\u00d7';
+      dismiss.title = t('binding.notice.dismiss');
+      dismiss.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+      dismiss.addEventListener('click', function (e) {
+        e.stopPropagation();
+        idleNoticeDismissed = true;
+        updateBindingNotice([], 0, true);
+      });
+      inotice.querySelector('.binding-notice-head').appendChild(dismiss);
+      makeNoticeDraggable(inotice);
       return;
     }
     if (!violations || !violations.length) {

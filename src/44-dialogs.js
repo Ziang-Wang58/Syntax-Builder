@@ -53,6 +53,9 @@
   var HELP_SECTIONS = [
     { key: 'start',  title: 'help.start.title',  body: 'help.start.body', accordion: true },
     { key: 'keys',   title: 'help.keys.title',   shortcuts: true          },
+    // What the program does not judge, and where it says something it should
+    // not. A reader meets these in class; better from here than from the tree.
+    { key: 'limits', title: 'help.limits.title', body: 'help.limits.body', accordion: true },
     { key: 'about',  title: 'help.about.title',  body: 'help.about.body'  }
   ];
   // Only shortcuts that are actually bound. Grouped: [group i18n key, rows]
@@ -166,9 +169,12 @@
   // at once is what the reader complained about, and a list of nine headings
   // is the thing that fixes it.
     var openHelpStep = {};
-    function startAccordion() {
+    // Shared by every section that declares itself an accordion; the drawer
+    // state is keyed by section so the third drawer of one does not open the
+    // third drawer of another.
+    function startAccordion(bodyKey, sectionKey) {
       var wrap = document.createElement('div');
-      wrap.innerHTML = t('help.start.body');
+      wrap.innerHTML = t(bodyKey);
       var ps = wrap.querySelectorAll('p');
       var html = '';
       for (var i = 0; i < ps.length; i++) {
@@ -182,10 +188,11 @@
         // as the opening words of a sentence.
         var title = lead.textContent.replace(/[\u3002.]\s*$/, '');
         lead.parentNode.removeChild(lead);
-        var open = !!openHelpStep[i];
+        var stepKey = sectionKey + ':' + i;
+        var open = !!openHelpStep[stepKey];
         html +=
           '<div style="border-bottom:1px solid var(--line,#e6e1d8);">' +
-            '<button type="button" data-helpstep="' + i + '" ' +
+            '<button type="button" data-helpstep="' + stepKey + '" ' +
               'style="display:flex;align-items:center;gap:7px;width:100%;text-align:left;' +
               'border:none;background:transparent;cursor:pointer;font-family:inherit;' +
               'font-size:13px;font-weight:700;color:var(--ink,#2c2a26);padding:9px 2px;">' +
@@ -207,7 +214,7 @@
       if (!sec) { detailBox.innerHTML = ''; return; }
       var html = '<div style="font-weight:600;font-size:15px;margin-bottom:10px;">' + esc(t(sec.title)) + '</div>';
       html += sec.shortcuts ? shortcutTable()
-            : sec.accordion ? startAccordion()
+            : sec.accordion ? startAccordion(sec.body, sec.key)
             : t(sec.body);
       detailBox.innerHTML = html;
       detailBox.scrollTop = 0;

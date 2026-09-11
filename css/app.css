@@ -1471,6 +1471,18 @@
     align-self: center;
   }
   .binding-notice-text { font-weight: 500; }
+  /* THE IDLE STATE IS NOT A FAULT. When nothing is switched on the panel says
+     so in the legend's ink on the legend's ground rather than in the error
+     pair: red would assert a problem where the program has looked for none. */
+  .binding-notice.notice-quiet { color: var(--ink); background: var(--glass-strong); }
+  .binding-notice-dismiss {
+    margin-left: var(--sp-3);
+    cursor: pointer;
+    opacity: 0.6;
+    font-size: 1.15em;
+    line-height: 1;
+  }
+  .binding-notice-dismiss:hover { opacity: 1; }
   /* Monospaced because that is what the canvas uses for a node, so the eye can
      carry the name from here to the tree without re-reading it. */
   /* THE NODE IS THE THING TO LOOK FOR, so it is set apart from the text beside

@@ -37,8 +37,37 @@ t('点击处理调用 setSubjacencyCheckEnabled',
   /closest\('\[data-toggle="subjacency-check"\]'\)[\s\S]{0,120}setSubjacencyCheckEnabled\(!subjacencyCheckEnabled\)/.test(S));
 t('op-check 分支已补 return（否则会连带触发下一分支）',
   /setOpCheckEnabled\(!opCheckEnabled\);\s*\n\s*return;/.test(S));
-t('管线在 anyBindingCheck 里只问总开关',
-  /dfcCheckEnabled \|\| opCheckEnabled \|\| islandCheckEnabled;/.test(S));
+// THE PREDICATE THAT GUARDS THE REPORTING BLOCK. Two facts about it, each of
+// which has been broken. It consults the island MASTER switch and none of the
+// three principles under it (the sub-switches decide what is listed, never
+// whether anything is looked for). And it names EVERY switch that can produce
+// a violation: the HMC was left out while its call sat inside the block, so
+// the HMC alone had a ticked menu item and no judgement -- a menu promising
+// what the pipeline did not do, found by the author, not by a gate. Stated as
+// a rule over the declared switches, so the next one added cannot be left out
+// quietly either. Reconstruction has no Check in its name and is rightly
+// absent: it rescues and never reports.
+{
+  const predM = /var anyBindingCheck = ([\s\S]*?);/.exec(S);
+  const pred = predM ? predM[1] : '';
+  const declared = [];
+  const reDecl = /var (\w+CheckEnabled) = \(function/g;
+  let dm;
+  while ((dm = reDecl.exec(S)) !== null) declared.push(dm[1]);
+  // The three island principles are LISTING sub-switches of islandCheckEnabled
+  // and belong outside the predicate -- the assertion just above requires their
+  // absence. Named here so the two assertions describe one set between them:
+  // a fourth principle under the island switch goes on both lists.
+  const ISLAND_SUBSWITCHES = ['subjacencyCheckEnabled', 'cedCheckEnabled', 'ecpCheckEnabled'];
+  const required = declared.filter(function (name) { return ISLAND_SUBSWITCHES.indexOf(name) < 0; });
+  const missing = required.filter(function (name) { return pred.indexOf(name) < 0; });
+  t('管线在 anyBindingCheck 里只问孤岛总开关，不问其下三条',
+    pred.indexOf('islandCheckEnabled') >= 0 &&
+    !/subjacencyCheckEnabled|cedCheckEnabled|ecpCheckEnabled/.test(pred));
+  t('每一个会报违反的开关都在 anyBindingCheck 里（应在 ' + required.length + ' 个' +
+    (missing.length ? '，缺 ' + missing.join('、') : '') + '）',
+    required.length >= 9 && missing.length === 0);
+}
 t('Subjacency 在画树前先算（标签要用）',
   /if \(islandCheckEnabled &&\s*\n\s*typeof mainTreeId/.test(S));
 // Subjacency and the ECP are computed before the tree is drawn, because the
@@ -995,12 +1024,36 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
   t('Help 里显示构建号', inFunction('showHelpDialog', /'Syntax Builder ' \+ BUILD_VERSION/));
 
+// --- NOTHING SWITCHED ON IS SAID, NOT LEFT SILENT --------------------------
+// Every check defaults to off. Silent, that state and "checked, no faults"
+// are the same screen, and a fresh install reads its first tree as passing.
+t('没有任何检查开启时，管线会告诉提示条',
+  inFunction('render', /updateBindingNotice\(\[\], 0, true\);/));
+t('空闲提示按菜单在屏幕上的名字指路',
+  inFunction('updateBindingNotice',
+    /t\('binding\.notice\.none', \{ binding: t\('menu\.binding'\), movement: t\('menu\.movement'\) \}\)/));
+// The panel is a drag handle; a close button that let mousedown through would
+// start a drag on every close. Window-bounded because the two lines are
+// adjacent by design; if this reddens on an unrelated edit, look here first.
+t('空闲提示的关闭钮不会触发拖动',
+  inFunction('updateBindingNotice', /binding-notice-dismiss[\s\S]{0,300}mousedown[\s\S]{0,60}stopPropagation/));
+t('空闲提示不用报错的配色',
+  /\.binding-notice\.notice-quiet \{[^}]*color: var\(--ink\)[^}]*background: var\(--glass-strong\)/.test(S) &&
+  inFunction('updateBindingNotice', /classList\.add\('notice-quiet'\)/));
+
   // --- THE GETTING STARTED DRAWERS ---------------------------------------
   // A drawer that opens nothing has the look of a finished control, which is
   // the failure this file exists for. Pinned: the header is on the path that
   // draws, and clicking one flips its own state and redraws.
-  t('快速上手的抽屉出现在真正被画的那条路径上',
-    inFunction('showHelpDialog', /sec\.accordion \? startAccordion\(\)/));
+  t('抽屉出现在真正被画的那条路径上，且读的是该节自己的正文',
+    inFunction('showHelpDialog', /sec\.accordion \? startAccordion\(sec\.body, sec\.key\)/) &&
+    inFunction('startAccordion', /wrap\.innerHTML = t\(bodyKey\);/));
+  t('已知边界一节已注册，并且也是抽屉',
+    /key: 'limits', title: 'help\.limits\.title', body: 'help\.limits\.body', accordion: true/.test(S));
+  // Two accordions share one open-state map; keyed by section, or the third
+  // drawer of one opens the third drawer of the other.
+  t('抽屉状态按节区分',
+    inFunction('startAccordion', /sectionKey \+ ':' \+ i/));
   t('点抽屉标题会翻转它自己的状态并重画',
     inFunction('showHelpDialog', /closest\('\[data-helpstep\]'\)/) &&
     inFunction('showHelpDialog', /openHelpStep\[sk\] = !openHelpStep\[sk\];[\s\S]{0,120}renderDetail\(\);/));
