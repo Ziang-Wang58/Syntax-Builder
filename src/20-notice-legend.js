@@ -556,9 +556,9 @@
     }
     if (idle) {
       if (idleNoticeDismissed) { if (existing) existing.remove(); return; }
-      // Sends the reader to the menus by the names they carry on screen,
-      // which are not the English ones in three of the four languages.
-      var imsg = t('binding.notice.none', { binding: t('menu.binding'), movement: t('menu.movement') });
+      // One line. It named the two menus at first, by their on-screen names;
+      // the author cut that as too much to read for a status.
+      var imsg = t('binding.notice.none');
       var inotice = existing;
       if (!inotice) {
         inotice = document.createElement('div');

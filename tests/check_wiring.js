@@ -54,16 +54,35 @@ t('op-check 分支已补 return（否则会连带触发下一分支）',
   const reDecl = /var (\w+CheckEnabled) = \(function/g;
   let dm;
   while ((dm = reDecl.exec(S)) !== null) declared.push(dm[1]);
-  // The three island principles are LISTING sub-switches of islandCheckEnabled
-  // and belong outside the predicate -- the assertion just above requires their
-  // absence. Named here so the two assertions describe one set between them:
-  // a fourth principle under the island switch goes on both lists.
-  const ISLAND_SUBSWITCHES = ['subjacencyCheckEnabled', 'cedCheckEnabled', 'ecpCheckEnabled'];
+  // Subjacency and the CED are LISTING sub-switches of islandCheckEnabled and
+  // belong outside the predicate -- the assertion just above requires their
+  // absence. The ECP is not one of them, though it sits in the same menu
+  // group: it has a second entry of its own under Intervention and can be on
+  // alone, so it must be IN the predicate. v282 excluded it and the ECP alone
+  // coloured the tree, filled the legend, and reported that no checks were
+  // on. The exclusion is therefore pinned to the menu fact it rests on, just
+  // below, rather than asserted from memory.
+  const ISLAND_SUBSWITCHES = ['subjacencyCheckEnabled', 'cedCheckEnabled'];
   const required = declared.filter(function (name) { return ISLAND_SUBSWITCHES.indexOf(name) < 0; });
   const missing = required.filter(function (name) { return pred.indexOf(name) < 0; });
-  t('管线在 anyBindingCheck 里只问孤岛总开关，不问其下三条',
+  t('管线在 anyBindingCheck 里只问孤岛总开关，不问只能随它开的两条',
     pred.indexOf('islandCheckEnabled') >= 0 &&
-    !/subjacencyCheckEnabled|cedCheckEnabled|ecpCheckEnabled/.test(pred));
+    !/subjacencyCheckEnabled|cedCheckEnabled/.test(pred));
+  // The menu fact: a switch excluded above has no entry outside the greyed
+  // island group; a switch required above has one. Read from the menu markup
+  // so the list cannot drift from what a reader can actually click.
+  {
+    const liveEntries = function (id) {
+      const re = new RegExp('menu-dropdown-item([^"]*)" data-toggle="' + id + '"', 'g');
+      let mm, live = 0, sub = 0;
+      while ((mm = re.exec(S)) !== null) { if (/menu-dropdown-sub/.test(mm[1])) sub++; else live++; }
+      return { live: live, sub: sub };
+    };
+    const subj = liveEntries('subjacency-check'), ced = liveEntries('ced-check'), ecp = liveEntries('ecp-check');
+    t('被排除的两条只有随总开关变灰的入口，ECP 另有独立入口（subj ' + subj.live + '/' + subj.sub +
+      '，ced ' + ced.live + '/' + ced.sub + '，ecp ' + ecp.live + '/' + ecp.sub + '）',
+      subj.live === 0 && subj.sub >= 1 && ced.live === 0 && ced.sub >= 1 && ecp.live >= 1);
+  }
   t('每一个会报违反的开关都在 anyBindingCheck 里（应在 ' + required.length + ' 个' +
     (missing.length ? '，缺 ' + missing.join('、') : '') + '）',
     required.length >= 9 && missing.length === 0);
@@ -603,6 +622,9 @@ t('说同一件事的行合并，位置并列',
 // master switch on. The only place they may appear is the `wanted` test and
 // the tick in the menu.
 {
+  // The lines of the report-block predicate, for the exemption below.
+  const predicateLines = ((/var anyBindingCheck = ([\s\S]*?);/.exec(S) || [, ''])[1])
+    .split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
   const gates = [];
   const context = S.split('\n');
   context.forEach(function (line, i) {
@@ -634,6 +656,14 @@ t('说同一件事的行合并，位置并列',
     // what they asked. Exempted by function name rather than by pattern, so
     // that a second place reading them still fails.
     if (/^\s*if \(subjacencyCheckEnabled \|\| cedCheckEnabled \|\| ecpCheckEnabled\) return;$/.test(line)) return;
+    // A SECOND EXEMPTION, FOR THE PREDICATE THAT OPENS THE REPORT BLOCK. It
+    // decides whether the block that LISTS runs, and every calculation inside
+    // that block sits under its own switch or under the island master; the
+    // ECP itself is computed above the block, unconditionally. So the ECP
+    // there is a listing decision, which is what a sub-switch may make. That
+    // the two real sub-switches stay out of it is held by its own assertion.
+    // The capture stops before the closing semicolon; the last line carries it.
+    if (predicateLines.indexOf(line.trim().replace(/;\s*$/, '')) >= 0) return;
     // Colouring is presentation, not computation: a principle that is not being
     // listed should not paint the tree, and the legend explaining those colours
     // then follows without a rule of its own.
@@ -1029,9 +1059,6 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 // are the same screen, and a fresh install reads its first tree as passing.
 t('没有任何检查开启时，管线会告诉提示条',
   inFunction('render', /updateBindingNotice\(\[\], 0, true\);/));
-t('空闲提示按菜单在屏幕上的名字指路',
-  inFunction('updateBindingNotice',
-    /t\('binding\.notice\.none', \{ binding: t\('menu\.binding'\), movement: t\('menu\.movement'\) \}\)/));
 // The panel is a drag handle; a close button that let mousedown through would
 // start a drag on every close. Window-bounded because the two lines are
 // adjacent by design; if this reddens on an unrelated edit, look here first.
@@ -1048,8 +1075,6 @@ t('空闲提示不用报错的配色',
   t('抽屉出现在真正被画的那条路径上，且读的是该节自己的正文',
     inFunction('showHelpDialog', /sec\.accordion \? startAccordion\(sec\.body, sec\.key\)/) &&
     inFunction('startAccordion', /wrap\.innerHTML = t\(bodyKey\);/));
-  t('已知边界一节已注册，并且也是抽屉',
-    /key: 'limits', title: 'help\.limits\.title', body: 'help\.limits\.body', accordion: true/.test(S));
   // Two accordions share one open-state map; keyed by section, or the third
   // drawer of one opens the third drawer of the other.
   t('抽屉状态按节区分',

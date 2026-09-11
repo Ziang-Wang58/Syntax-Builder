@@ -53,9 +53,6 @@
   var HELP_SECTIONS = [
     { key: 'start',  title: 'help.start.title',  body: 'help.start.body', accordion: true },
     { key: 'keys',   title: 'help.keys.title',   shortcuts: true          },
-    // What the program does not judge, and where it says something it should
-    // not. A reader meets these in class; better from here than from the tree.
-    { key: 'limits', title: 'help.limits.title', body: 'help.limits.body', accordion: true },
     { key: 'about',  title: 'help.about.title',  body: 'help.about.body'  }
   ];
   // Only shortcuts that are actually bound. Grouped: [group i18n key, rows]

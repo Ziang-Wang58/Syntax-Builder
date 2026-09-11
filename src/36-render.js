@@ -458,12 +458,18 @@
       // and the pipeline did not deliver, and nothing on screen said which.
       // Beck effects and crossover are computed above, before the tree is
       // drawn, but are LISTED in here, and were missing for the same reason.
-      // The island master switch stands for its three principles, which decide
-      // only what is listed; reconstruction is not here because it rescues
-      // and never reports.
+      // The island master switch stands for Subjacency and the CED, whose only
+      // menu entries grey out with it, so neither can be on alone. THE ECP CAN:
+      // it has a second entry of its own under Intervention, and a reader who
+      // ticks that one alone has asked for a verdict. Left out of this list,
+      // that reader got the tree coloured and the legend filled -- the ECP is
+      // computed above, before the tree is drawn -- and the notice saying no
+      // checks were on. Reconstruction is absent because it rescues and never
+      // reports.
       var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
                             dfcCheckEnabled || opCheckEnabled || islandCheckEnabled ||
-                            hmcCheckEnabled || beckCheckEnabled || crossoverCheckEnabled;
+                            hmcCheckEnabled || beckCheckEnabled || crossoverCheckEnabled ||
+                            ecpCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.

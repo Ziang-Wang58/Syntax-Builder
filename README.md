@@ -31,6 +31,52 @@ convenient. What it currently decides:
 The engine is verified example by example against the course materials it was
 built for.
 
+## What it does not decide
+
+Known limits, kept here for instructors rather than in the program: a student
+who meets one of these in class is better served by a teacher who has read
+this list than by a panel in the help. Each is a decision or an open question,
+not a bug to be patched.
+
+- **CP drawn without a C′ level.** Written `[CP that [TP …]]`, with the bar
+  level left out, the complementizer is read as filling the specifier. A
+  movement into that CP is then reported as having no landing site, when what
+  is missing is an intermediate trace. The verdict is right; the wording is
+  not. Draw the C′.
+- **An empty T counts as finite.** A T with no word is treated as finite
+  unless its word is in the non-finite T list in the theory settings. To show
+  a non-finite clause, give T a word from that list, such as *to*.
+- **Relative clause or noun complement.** Inside a complex NP the two are
+  drawn alike; the difference is a fact about meaning, not shape. Unless a
+  relative pronoun or a null operator stands in the specifier, the program
+  reports a complex NP and does not say which kind.
+- **Subjacency over-reports two extractions.** Extraction of an ECM subject
+  crosses two TPs with no CP to stop in, and extraction from an object NP
+  crosses NP and TP. The bounding-node count flags both, though both are
+  grammatical in English. To judge such sentences by domains rather than by
+  count, turn Subjacency off and keep the CED on.
+- **Topicalization drawn as adjunction to IP.** A phrase adjoined to IP, as
+  `[IP DP [IP …]]`, is read as an A-position: its trace is judged as an
+  NP-trace and the A-bar checks pass it by. Which notation the program should
+  read this as is not settled.
+- **Reconstruction only rescues.** With reconstruction on, an anaphor or
+  NP-trace satisfies Condition A at any position of its chain. The program
+  does not go looking for Condition B or C violations at reconstruction
+  sites, and it does not model the theta criterion, so a sentence ruled out
+  on those grounds may pass.
+- **Representations, not derivations.** The checks judge the tree as drawn.
+  An argument of the form "if X moves first, Y has nowhere to go" is about
+  the order of operations, and the program cannot make it.
+- **What is violated, not how bad.** The program reports which constraints a
+  tree breaks and where. It does not grade acceptability, because that
+  judgement is not on the tree.
+- **M-command of a maximal projection is not shown.** Heads and bar levels
+  can be probed. For XP the definition is stated differently in different
+  places, so the program declines rather than picks one.
+- **Bracket export is lossy.** Triangles, collapsed constituents and head
+  marks have no place in bracket notation and do not survive a round trip
+  through it. Save as JSON to keep them.
+
 ## Interface
 
 - **Four languages** — English, 中文, Español, 日本語. The linguistic terms follow
