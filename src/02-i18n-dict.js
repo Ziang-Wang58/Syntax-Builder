@@ -313,11 +313,16 @@
       'menu.help': 'Help',
       'help.title': 'Help',
       'help.start.title': 'Getting started',
-      'help.start.body': '<p><b>Construction proceeds bottom-up.</b> <b>+ Node</b> creates a terminal node, taking a label and a word. Selecting two nodes and pressing <b>Merge</b> combines them; the node selected first is placed on the left, the node selected second on the right. <b>Project</b> creates a phrase projected from the selected node.</p>' +
-        '<p><b>Holding area.</b> The left-hand pane stores subtrees that are not currently in use. Subtrees may be dragged into it and back onto the canvas.</p>' +
-        '<p><b>Movement.</b> Merging a node that already belongs to the tree constitutes Internal Merge: a trace is left in the original position and an arrow is drawn between the two. Head movement is required to be upward; the landing head must c-command the moving head.</p>' +
-        '<p><b>Editing.</b> Double-clicking a node opens its editing panel. Nodes bearing a nominal label additionally provide fields for a referential index and a nominal type.</p>' +
-        '<p><b>Present mode</b> replays the derivation step by step.</p>',
+      'help.start.body': '<p><b>Merge.</b> <b>+ Node</b> makes a node, where you write the label and the word. Select two nodes and press <b>Merge</b>: the one selected first goes on the left, the second on the right. <b>Project</b> raises a bar level and a phrase above the selected node. The <b>Keys</b> section is worth reading for building trees quickly.</p>' +
+        '<p><b>Movement.</b> Merging a node that is already in the tree is <b>Internal Merge</b>: a trace stays in the original position and an arrow is drawn between the two. A head must move upward, and the head it lands on must c-command the head that moved.</p>' +
+        '<p><b>Holding area.</b> The panel on the left is where nodes and subtrees are worked on, and the first subtree made moves to the canvas by itself. To send a tree back, double-click the top node of the tree on the canvas and choose <b>↩ to holding area</b>.</p>' +
+        '<p><b>Editing a node.</b> Double-click a node to open its editing menu. A node with a nominal label also carries a referential index and a nominal type, which the binding checks read.</p>' +
+        '<p><b>Checks.</b> Binding Theory is in the <b>Binding</b> menu; the locality of movement and the islands are in the <b>Movement</b> menu, each switched on and off on its own. A violation appears in the red notice at the top of the canvas, and the colors on the tree are explained by the legend at the lower left.</p>' +
+        '<p><b>Structural relations.</b> Right-click a node to show its c-command domain, its m-command domain, or the local domain an anaphor or a pronoun sits in. The <b>Analysis</b> menu switches these to show on hover instead.</p>' +
+        '<p><b>Theory settings.</b> Theory settings, in the <b>File</b> menu, hold what the checks are taken from: which words count as non-finite T, which heads count as A-bar positions, and so on. Editing an entry changes what the check reading it decides.</p>' +
+        '<p><b>Present mode.</b> <b>Present</b> replays the derivation step by step. It can play on its own, or be stepped forward and back by hand.</p>' +
+        '<p><b>Importing from brackets.</b> The <b>File</b> menu takes a pasted labeled bracketing, as in [DP John]. Each constituent goes in its own bracket with its category given; text left outside one becomes a ? placeholder, and the checks pause while the tree still holds a ?.</p>' +
+        '<p><b>Export.</b> A tree saves as a JSON file, and can also be exported as an image or as labeled brackets, for keeping and for sharing.</p>',
       'help.keys.title': 'Keys',
       'help.keys.build': 'Building',
       'help.k.node': 'New node', 'help.k.merge': 'Merge selected two', 'help.k.project': 'Project selected',
@@ -844,15 +849,16 @@
       'menu.help': '帮助',
       'help.title': '帮助',
       'help.start.title': '快速上手',
-      'help.start.body': '<p><b>自下而上建树。</b><b>+ Node</b> 新建终端节点，填写标签与词形。选中两个节点后按 <b>Merge</b> 合并，先选中的在左，后选中的在右。<b>Project</b> 由选中节点向上投射出短语。</p>' +
-        '<p><b>从括号导入。</b>File 菜单里可以粘贴带标签的括号串，例如 [DP John]。每个成分要写进自己的括号并标出范畴；留在括号外的文字会变成 ? 占位符，树里还有 ? 时判定暂停。</p>' +
-        '<p><b>暂存区。</b>左侧面板存放当前用不到的子树，可以拖进去，也可以拖回画布。</p>' +
-        '<p><b>移位。</b>把树里已有的节点再次合并，即 Internal Merge：原位置留下语迹，两者之间画出箭头。中心语须向上移位，落点中心语须 c-统制被移动的中心语。</p>' +
-        '<p><b>编辑节点。</b>双击节点打开编辑菜单。带名词性标签的节点另有指称索引与名词类型两个字段，约束判定会读它们。</p>' +
-        '<p><b>判定。</b>约束理论在 Binding 菜单，移位的局部性与各类孤岛在 Movement 菜单，每一项都能单独开关。违反写在画布顶部的提示条上，树上的颜色由左下角的图例解释。</p>' +
-        '<p><b>看结构关系。</b>右键点节点可以显示它的 c-统制域、m-统制域，或照应语与代词所在的局部域。Analysis 菜单把这些改成鼠标停上去即显示。</p>' +
-        '<p><b>理论设定。</b>File 菜单里的「理论设定」存着判定所依据的名单，比如哪些节点算界限节点、哪些中心语算 A′ 位置。每一项都写明它会影响哪些检查。</p>' +
-        '<p><b>演示与导出。</b>Present 逐步回放推导过程，可以手动走，也可以自动播放。树存为 JSON 文件，也可以导出图片、PDF 或带标签的括号串。</p>',
+      'help.start.body': '<p><b>合并。</b><b>Node</b> 新建节点，填写标签与词汇。选中两个节点后按 <b>Merge</b> 合并，先选中的在左，后选中的在右。<b>Project</b> 由选中节点向上投射出中间层和短语层。建议查看<b>快捷键</b>一栏学习快速构建句法树。</p>' +
+	    '<p><b>移位。</b>把树里已有的节点再次合并，即<b>内部合并</b>（Internal Merge）：原位置留下语迹，两者之间会自动画出箭头。此外，中心语(Head)须向上移位，落点中心语须 c-统制被移动的中心语。</p>' +
+        '<p><b>暂存区。</b>左侧节点和子树的工作区，首个被创建的子树会自动移动到画布。双击画布中句法树的顶部节点打开菜单，点击“送回暂存区”可将画布中的树转移回暂存区。</p>' +
+        '<p><b>编辑节点。</b>双击节点打开编辑菜单。带名词性标签的节点另有指称索引与名词类型两个字段，用于约束判定。</p>' +
+        '<p><b>判定。</b>约束理论在约束(Binding)菜单，移位的局部性与各类孤岛在移位(Movement)菜单，每一项都能单独开关。规则违反会显示在画布顶部的红色提示条上，并由左下角的图例进行解释说明。</p>' +
+        '<p><b>结构关系。</b>右键点节点可以显示它的 c-统制域、m-统制域，或照应语与代词所在的局部域。分析(Analysis)菜单可改为鼠标悬停在相应节点上即可显示。</p>' +
+        '<p><b>理论设定。</b>文件(File)菜单里的「理论设定」保存判定所依据的信息，例如哪些词汇算作非限定性T、哪些中心语算作A′位置等等。用户可以自由修改理论设定条目以更改其对应的判定标准。</p>' +
+        '<p><b>演示模式。</b>演示模式(Present)逐步回放句法树的推导过程(Derivation)，可以自动播放，也可以手动前进与后退。</p>' +
+		'<p><b>从括号导入。</b>文件(File)菜单里可以粘贴带标签的括号串，例如 [DP John]。每个成分要写进自己的括号并给出范畴；留在括号外的文字会变成问号 ? 占位符，树里还有 ? 时规则判定暂停。</p>' +
+		'<p><b>导出。</b>句法树可以导出为JSON文件，也可以导出图片或带标签的括号串，便于保存与分享使用。</p>',
       'help.keys.title': '快捷键',
       'help.keys.build': '建树',
       'help.k.node': '新建节点', 'help.k.merge': '合并选中的两个', 'help.k.project': '投射选中节点',
@@ -916,7 +922,7 @@
         '<div><b>1.</b> 按 <kbd>N</kbd> 或点击 <b>+ 节点</b> 新建节点</div>' +
         '<div><b>2.</b> 选中两个节点，按 <kbd>M</kbd> 或点击 <b>⊕ 合并</b>，先选中的节点合并后位于左侧，后选中的位于右侧</div>' +
         '<div><b>3.</b> 双击任意节点打开编辑菜单</div>',
-      'stash.label': '待部署区',
+      'stash.label': '暂存区',
       'popup.newLeaf': '新建节点',
       'popup.renameLeaf': '重命名节点',
       'popup.newMerge': '合并 — 给母节点命名',
@@ -959,8 +965,8 @@
       'popup.unmerge.title': '拆开此节点 — 子节点变为独立 (Delete)',
       'popup.deleteSubtree': '🗑 删除子树',
       'popup.deleteSubtree.title': '删除此节点及全部后代 (Shift+Delete)',
-      'popup.toStash': '↩ 送回待部署区',
-      'popup.toStash.title': '把整棵树送回待部署区，清空工作区',
+      'popup.toStash': '↩ 送回暂存区',
+      'popup.toStash.title': '把整棵树送回暂存区，清空工作区',
       'notice.nonStandardMovement': '请注意:这不是常规的 internal merge(mover 不在 target 的子树里)。',
       'popup.triangle.on': '◢ 已开',
       'popup.triangle.off': '◢ 关闭',
@@ -1586,7 +1592,16 @@
       'lexicon.nonfiniteT.affects': 'la rección y, a través de ella, los Principios A/B/C, la categoría rectora y el Teorema de PRO',
       'canvas.hint': '<span class="ch-title">Construir un árbol</span><div><b>1.</b> Pulse <kbd>N</kbd> o haga clic en <b>+ Nodo</b> para crear un nodo</div><div><b>2.</b> Seleccione dos nodos y pulse <kbd>M</kbd> o haga clic en <b>Ensamblar</b>. El nodo seleccionado primero se coloca a la izquierda y el segundo a la derecha</div><div><b>3.</b> Haga doble clic en cualquier nodo para abrir su panel de edición</div>',
       'help.about.body': '<p><b>Syntax Builder</b> es una herramienta para construir y analizar estructura sintáctica, destinada a la enseñanza y la investigación en lingüística. Abarca las dos principales tradiciones teóricas de la sintaxis generativa: la <b>teoría de la rección y el ligamiento (Government and Binding Theory)</b> y el <b>Programa Minimalista</b>. En la versión actual las comprobaciones se basan principalmente en la primera.</p><p style="margin-top:14px;">Desarrollado por Ziang Wang.<br>Contacto: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
-      'help.start.body': '<p><b>La construcción procede de abajo arriba.</b> <b>+ Nodo</b> crea un nodo terminal con una etiqueta y una palabra. Al seleccionar dos nodos y pulsar <b>Ensamblar</b> se combinan; el nodo seleccionado primero se coloca a la izquierda y el segundo a la derecha. <b>Proyectar</b> crea un sintagma proyectado desde el nodo seleccionado.</p><p><b>Zona de espera.</b> El panel izquierdo guarda los subárboles que no están en uso. Pueden arrastrarse hacia él y devolverse al lienzo.</p><p><b>Movimiento.</b> Ensamblar un nodo que ya pertenece al árbol constituye un ensamble interno: queda una huella en la posición original y se dibuja una flecha entre ambas. El movimiento de núcleo debe ser ascendente; el núcleo de llegada tiene que mandar-c al que se mueve.</p><p><b>Edición.</b> Al hacer doble clic en un nodo se abre su panel de edición. Los nodos con etiqueta nominal ofrecen además campos para el índice referencial y el tipo nominal.</p><p><b>El modo presentación</b> reproduce la derivación paso a paso.</p>',
+      'help.start.body': '<p><b>Ensamblar.</b> <b>+ Nodo</b> crea un nodo, donde se escriben la etiqueta y la palabra. Seleccione dos nodos y pulse <b>Ensamblar</b> (Merge): el primero seleccionado queda a la izquierda y el segundo a la derecha. <b>Proyectar</b> levanta un nivel intermedio y un sintagma sobre el nodo seleccionado. Conviene leer la sección <b>Teclas</b> para construir árboles con rapidez.</p>' +
+        '<p><b>Movimiento.</b> Volver a ensamblar un nodo que ya está en el árbol es el <b>ensamble interno</b> (Internal Merge): en la posición original queda una huella y entre ambas se traza una flecha. Además, un núcleo (Head) debe moverse hacia arriba, y el núcleo de llegada debe mandar-c al núcleo movido.</p>' +
+        '<p><b>Zona de espera.</b> El panel de la izquierda es donde se trabajan los nodos y los subárboles, y el primer subárbol creado pasa solo al lienzo. Para devolver un árbol, haga doble clic en el nodo superior del árbol en el lienzo y elija <b>a la zona de espera</b>.</p>' +
+        '<p><b>Editar un nodo.</b> Haga doble clic en un nodo para abrir su menú de edición. Un nodo con etiqueta nominal lleva además un índice referencial y un tipo nominal, que las comprobaciones de ligamiento leen.</p>' +
+        '<p><b>Comprobaciones.</b> La teoría del ligamiento está en el menú <b>Ligamiento</b> (Binding); la localidad del movimiento y las islas están en el menú <b>Movimiento</b> (Movement), y cada una se activa por separado. Una violación aparece en el aviso rojo de la parte superior del lienzo, y los colores del árbol los explica la leyenda de abajo a la izquierda.</p>' +
+        '<p><b>Relaciones estructurales.</b> Haga clic derecho en un nodo para mostrar su dominio de mando-c, su dominio de mando-m, o el dominio local en que se encuentra una anáfora o un pronombre. El menú <b>Análisis</b> (Analysis) hace que se muestren al pasar el ratón por encima.</p>' +
+        '<p><b>Ajustes teóricos.</b> Los ajustes teóricos, en el menú <b>Archivo</b> (File), guardan aquello de lo que parten las comprobaciones: qué palabras cuentan como T no finito, qué núcleos cuentan como posiciones A-barra, y así sucesivamente. Editar una entrada cambia lo que decide la comprobación que la lee.</p>' +
+        '<p><b>Modo presentación.</b> <b>Presentar</b> (Present) reproduce la derivación paso a paso. Puede reproducirse sola, o avanzar y retroceder a mano.</p>' +
+        '<p><b>Importar desde corchetes.</b> El menú <b>Archivo</b> (File) admite un corchetado etiquetado pegado, como [DP John]. Cada constituyente va en su propio corchete con su categoría; el texto que quede fuera se convierte en un marcador ?, y las comprobaciones se detienen mientras el árbol conserve algún ?.</p>' +
+        '<p><b>Exportar.</b> El árbol se guarda como archivo JSON, y también puede exportarse como imagen o como corchetado etiquetado, para conservarlo y compartirlo.</p>',
     },
     ja: {
       // 術語は日本の生成文法の慣用に従う（c統御・統率・束縛・痕跡・下接の条件・
@@ -2114,7 +2129,16 @@
       'lexicon.nonfiniteT.affects': '統率、およびそれを介して束縛原理A/B/C、統率範疇、PRO 定理',
       'canvas.hint': '<span class="ch-title">樹形図を作る</span><div><b>1.</b> <kbd>N</kbd> を押すか <b>+ 節点</b> をクリックして節点を作ります</div><div><b>2.</b> 節点を2つ選び、<kbd>M</kbd> を押すか <b>併合</b> をクリックします。先に選んだ節点が左、後に選んだ節点が右に置かれます</div><div><b>3.</b> 節点をダブルクリックすると編集パネルが開きます</div>',
       'help.about.body': '<p><b>Syntax Builder</b> は統語構造を作り分析するためのツールで、言語学の教育と研究に使えます。生成統語論の二つの主要な理論的伝統、<b>統率束縛理論（Government and Binding Theory）</b>と<b>ミニマリスト・プログラム</b>を扱います。現在のバージョンでは、各種の判定は主に GB に基づいています。</p><p style="margin-top:14px;">開発：Ziang Wang<br>連絡先：<a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
-      'help.start.body': '<p><b>構築は下から上へ進みます。</b> <b>+ 節点</b> はラベルと語を持つ終端節点を作ります。節点を2つ選んで <b>併合</b> を押すと結合され、先に選んだ節点が左、後に選んだ節点が右に置かれます。<b>投射</b> は選んだ節点から投射した句を作ります。</p><p><b>待機領域。</b> 左の欄には、今は使っていない部分木を置いておけます。部分木はここへドラッグしたり、画面へ戻したりできます。</p><p><b>移動。</b> すでに樹形図にある節点を併合すると内的併合になります。元の位置に痕跡が残り、両者の間に矢印が引かれます。主要部移動は上向きでなければならず、着地する主要部が移動する主要部を c 統御する必要があります。</p><p><b>編集。</b> 節点をダブルクリックすると編集パネルが開きます。名詞句のラベルを持つ節点では、指標と名詞句の種類の欄も現れます。</p><p><b>提示モード</b>では派生を一段階ずつ再生します。</p>',
+      'help.start.body': '<p><b>併合。</b><b>+ 節点</b>で節点を作り、ラベルと語を書き入れます。節点を二つ選んで <b>併合</b>（Merge）を押すと、先に選んだ方が左、後に選んだ方が右になります。<b>投射</b>（Project）は選んだ節点の上に中間投射と句を立てます。木を手早く組むには<b>キー操作</b>の項が役に立ちます。</p>' +
+        '<p><b>移動。</b>木の中にすでにある節点をもう一度併合するのが<b>内的併合</b>（Internal Merge）です。もとの位置には痕跡が残り、両者のあいだに矢印が引かれます。なお、主要部（Head）は上へ移動しなければならず、着地点の主要部は移動した主要部を c 統御していなければなりません。</p>' +
+        '<p><b>待機領域。</b>左の面は節点と部分木を扱う場所で、最初に作られた部分木は自動的に画面へ移ります。木を戻すには、画面上の木の最上位節点をダブルクリックし、<b>待機領域へ</b>を選びます。</p>' +
+        '<p><b>節点の編集。</b>節点をダブルクリックすると編集メニューが開きます。名詞性のラベルを持つ節点には指示指標と名詞タイプの欄があり、束縛の判定がこれを読みます。</p>' +
+        '<p><b>判定。</b>束縛理論は<b>束縛</b>（Binding）メニューに、移動の局所性と各種の島は<b>移動</b>（Movement）メニューにあり、どれも個別に切り替えられます。違反は画面上部の赤い通知に出て、樹形図の色は左下の凡例が説明します。</p>' +
+        '<p><b>構造関係。</b>節点を右クリックすると、その c 統御領域、m 統御領域、あるいは照応詞や代名詞が属する局所領域を表示できます。<b>分析</b>（Analysis）メニューで、節点にマウスを載せると表示される方式に変えられます。</p>' +
+        '<p><b>理論設定。</b><b>ファイル</b>（File）メニューの「理論設定」には、判定が依拠する内容が入っています。どの語を非定形 T とみなすか、どの主要部を A′ 位置とみなすか、といったものです。項目を書き換えれば、それを読む判定の基準が変わります。</p>' +
+        '<p><b>提示モード。</b><b>提示</b>（Present）は派生を一歩ずつ再生します。自動で進めることも、手で前後させることもできます。</p>' +
+        '<p><b>括弧表記からの読み込み。</b><b>ファイル</b>（File）メニューでラベル付き括弧列を貼り付けられます。例えば [DP John] のように、各構成素は自分の括弧に入れて範疇を示します。括弧の外に残った文字は ? のプレースホルダーになり、木に ? が残っているあいだ判定は止まります。</p>' +
+        '<p><b>書き出し。</b>樹形図は JSON ファイルとして保存でき、画像やラベル付き括弧列として書き出すこともできます。保存や共有に使えます。</p>',
     },
   };
 
