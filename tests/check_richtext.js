@@ -314,14 +314,14 @@ t('压制的是颜色，不是文字',
     const calls = [], links = [];
     const f = new Function('nodes', 'arrowDefaults', 'inWordTracePoints', 'movementArrowDefs',
       'getMovementMeta', 'showHiddenArrows', 'hasCollapsedAncestor', 'getLeafTotalHeight',
-      'outermostCollapsedAncestor', 'buildArrowMarkup', '_arrowExtent', 'lastArrowBounds',
+      'outermostCollapsedAncestor', 'buildArrowMarkup', '_arrowExtent', '_steppedRuns', 'lastArrowBounds',
       'cCommands', 'commandingPositionOf',
       body + '\nreturn {run: function (r, o) { return renderMovementArrows(false, r, o); },' +
              ' bounds: function () { return lastArrowBounds; }};')(
       ns, { arrowVisible: true }, () => ({}), () => '<defs/>',
       () => ({ arrowVisible: true }), false, () => false, () => 10, () => null,
       function (lo, hi, meta, gk) { calls.push(gk); links.push(lo.id + '>' + hi.id); return '<g data-group="' + gk + '"/>'; },
-      null, SENTINEL,
+      null, [], SENTINEL,
       (a, b) => ns[a] && ns[a].parentId !== null && dominates(ns, ns[a].parentId, b) && !dominates(ns, a, b),
       id => id);
     const out = f.run(rootId, opts);

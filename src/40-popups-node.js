@@ -44,9 +44,9 @@
             '<span class="binding-toggle-caret">▸</span>' +
             '<span>' + t('popup.binding.section') + '</span>' +
           '</button>' +
-          '<button type="button" class="binding-toggle" data-role="scope-toggle">' +
+          '<button type="button" class="binding-toggle" data-role="other-toggle">' +
             '<span class="binding-toggle-caret">▸</span>' +
-            '<span>' + t('popup.scope.section') + '</span>' +
+            '<span>' + t('popup.other.section') + '</span>' +
           '</button>' +
           '<div class="popup-action-row">' +
             triangleBtnHtml +
@@ -78,9 +78,12 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      // The scope drawer, its own tier under the binding one. Same shell, a
+      // The OTHER drawer, its own tier under the binding one. Same shell, a
       // different question: what this expression IS, for the checks that ask.
-      '<div class="popup-binding-drawer" data-role="scope-fields" style="display:none;">' +
+      // Named for the container rather than for what is in it today — the
+      // scope-bearing mark is the first such mark, not the only one there
+      // could be, and a heading that names one goes stale when a second lands.
+      '<div class="popup-binding-drawer" data-role="other-fields" style="display:none;">' +
         '<div class="field">' +
           '<div class="field-label">' + t('popup.field.scopeBearing') + '</div>' +
           '<div class="nominal-type-row" data-role="scope-row" style="display:flex;gap:4px;flex-wrap:wrap;">' +
@@ -195,19 +198,19 @@
     // under a heading that says Binding — a shared heading naming one category
     // goes stale the moment it carries a second.
     var currentScopeBearing = !!opts.initialScopeBearing;
-    var scopeToggleEl = popup.querySelector('[data-role="scope-toggle"]');
-    var scopeFieldsEl = popup.querySelector('[data-role="scope-fields"]');
-    var scopeExpanded = currentScopeBearing;
-    function syncScopeAccordion() {
-      if (scopeFieldsEl) scopeFieldsEl.style.display = scopeExpanded ? 'flex' : 'none';
-      var sCaret = scopeToggleEl ? scopeToggleEl.querySelector('.binding-toggle-caret') : null;
-      if (sCaret) sCaret.style.transform = scopeExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+    var otherToggleEl = popup.querySelector('[data-role="other-toggle"]');
+    var otherFieldsEl = popup.querySelector('[data-role="other-fields"]');
+    var otherExpanded = currentScopeBearing;
+    function syncOtherAccordion() {
+      if (otherFieldsEl) otherFieldsEl.style.display = otherExpanded ? 'flex' : 'none';
+      var sCaret = otherToggleEl ? otherToggleEl.querySelector('.binding-toggle-caret') : null;
+      if (sCaret) sCaret.style.transform = otherExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
     }
-    if (scopeToggleEl) {
-      scopeToggleEl.addEventListener('click', function(e) {
+    if (otherToggleEl) {
+      otherToggleEl.addEventListener('click', function(e) {
         e.preventDefault(); e.stopPropagation();
-        scopeExpanded = !scopeExpanded;
-        syncScopeAccordion();
+        otherExpanded = !otherExpanded;
+        syncOtherAccordion();
         // Height changed — re-anchor so the drawer cannot spill past the
         // viewport bottom, the same courtesy the binding drawer gets.
         if (typeof positionPopup === 'function') {
@@ -215,7 +218,7 @@
         }
       });
     }
-    syncScopeAccordion();
+    syncOtherAccordion();
     var scopeBtns = popup.querySelectorAll('.scope-btn');
     function syncScopeButtons() {
       for (var si = 0; si < scopeBtns.length; si++) {
@@ -653,17 +656,17 @@
           '</div>' +
         '</div>'
       : '';
-    // The scope drawer is offered only when RENAMING, for the reason the
+    // The other drawer is offered only when RENAMING, for the reason the
     // binding drawer is: the merge and project popups reuse this shell in
     // new-node mode and their commit paths carry the label alone, so anything
     // set here would be silently discarded.
-    var scopeToggleHtml =
-      '<button type="button" class="binding-toggle" data-role="scope-toggle">' +
+    var otherToggleHtml =
+      '<button type="button" class="binding-toggle" data-role="other-toggle">' +
         '<span class="binding-toggle-caret">\u25b8</span>' +
-        '<span>' + t('popup.scope.section') + '</span>' +
+        '<span>' + t('popup.other.section') + '</span>' +
       '</button>';
-    var scopeDrawerHtml =
-      '<div class="popup-binding-drawer" data-role="scope-fields" style="display:none;">' +
+    var otherDrawerHtml =
+      '<div class="popup-binding-drawer" data-role="other-fields" style="display:none;">' +
         '<div class="field">' +
           '<div class="field-label">' + t('popup.field.scopeBearing') + '</div>' +
           '<div class="nominal-type-row" data-role="scope-row" style="display:flex;gap:4px;flex-wrap:wrap;">' +
@@ -687,8 +690,8 @@
       commitBtnHtml +
       bindingToggleHtml +
       bindingDrawerHtml +
-      scopeToggleHtml +
-      scopeDrawerHtml;
+      otherToggleHtml +
+      otherDrawerHtml;
     canvasWrap.appendChild(popup);
     activePopup = popup;
     popup._onClose = opts.onClose;
@@ -801,19 +804,19 @@
     // under a heading that says Binding — a shared heading naming one category
     // goes stale the moment it carries a second.
     var currentScopeBearing = !!opts.initialScopeBearing;
-    var scopeToggleEl = popup.querySelector('[data-role="scope-toggle"]');
-    var scopeFieldsEl = popup.querySelector('[data-role="scope-fields"]');
-    var scopeExpanded = currentScopeBearing;
-    function syncScopeAccordion() {
-      if (scopeFieldsEl) scopeFieldsEl.style.display = scopeExpanded ? 'flex' : 'none';
-      var sCaret = scopeToggleEl ? scopeToggleEl.querySelector('.binding-toggle-caret') : null;
-      if (sCaret) sCaret.style.transform = scopeExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+    var otherToggleEl = popup.querySelector('[data-role="other-toggle"]');
+    var otherFieldsEl = popup.querySelector('[data-role="other-fields"]');
+    var otherExpanded = currentScopeBearing;
+    function syncOtherAccordion() {
+      if (otherFieldsEl) otherFieldsEl.style.display = otherExpanded ? 'flex' : 'none';
+      var sCaret = otherToggleEl ? otherToggleEl.querySelector('.binding-toggle-caret') : null;
+      if (sCaret) sCaret.style.transform = otherExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
     }
-    if (scopeToggleEl) {
-      scopeToggleEl.addEventListener('click', function(e) {
+    if (otherToggleEl) {
+      otherToggleEl.addEventListener('click', function(e) {
         e.preventDefault(); e.stopPropagation();
-        scopeExpanded = !scopeExpanded;
-        syncScopeAccordion();
+        otherExpanded = !otherExpanded;
+        syncOtherAccordion();
         // Height changed — re-anchor so the drawer cannot spill past the
         // viewport bottom, the same courtesy the binding drawer gets.
         if (typeof positionPopup === 'function') {
@@ -821,7 +824,7 @@
         }
       });
     }
-    syncScopeAccordion();
+    syncOtherAccordion();
     var scopeBtns = popup.querySelectorAll('.scope-btn');
     function syncScopeButtons() {
       for (var si = 0; si < scopeBtns.length; si++) {
@@ -848,11 +851,11 @@
     syncScopeButtons();
 
     // Offered only when renaming; see where the markup is built above.
-    function syncScopeAvailability() {
-      if (scopeToggleEl) scopeToggleEl.style.display = isEdit ? '' : 'none';
-      if (!isEdit && scopeFieldsEl) scopeFieldsEl.style.display = 'none';
+    function syncOtherAvailability() {
+      if (otherToggleEl) otherToggleEl.style.display = isEdit ? '' : 'none';
+      if (!isEdit && otherFieldsEl) otherFieldsEl.style.display = 'none';
     }
-    syncScopeAvailability();
+    syncOtherAvailability();
 
     // Same rule as the leaf popup: the binding section is offered only for
     // labels allowed to carry an annotation, re-checked as the label is typed

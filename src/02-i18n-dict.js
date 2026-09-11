@@ -342,7 +342,7 @@
       'help.k.next': 'Next step', 'help.k.prev': 'Previous step',
       'help.k.restart': 'Restart', 'help.k.autoplay': 'Play / pause', 'help.k.replay': 'Replay last movement',
       'help.about.title': 'About',
-      'help.about.body': '<p><b>Syntax Builder</b> — a tool for building and analyzing syntactic structure.</p><p>Single self-contained HTML file: no installation, no network, nothing leaves the browser. Trees are saved as files you control; settings live in this browser\'s local storage.</p><p style="margin-top:14px;">Developed by Ziang Wang.<br>Contact: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
+      'help.about.body': '<p><b>Syntax Builder</b> is a tool for building and analyzing syntactic structure, for teaching and research in linguistics. It covers the two main theoretical traditions of generative syntax: <b>Government and Binding Theory</b> and the <b>Minimalist Program</b>. In the current version the checks are built mainly on GB.</p><p style="margin-top:14px;">Developed by Ziang Wang.<br>Contact: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
 
       'doc.untitled': 'Untitled tree',
       // toolbar buttons
@@ -401,7 +401,7 @@
       'popup.binding.section': 'Binding',
       'popup.refIndex.next': 'next free',
       'popup.refIndex.next.title': 'Assign the next unused index (shared with movement)',
-      'popup.scope.section': 'Scope',
+      'popup.other.section': 'Other',
       'popup.field.scopeBearing': 'scope-bearing operator (for intervention effects)',
       'popup.scopeBearing.no': 'no',
       'popup.scopeBearing.no.title': 'An ordinary expression. Movement at LF passes over it.',
@@ -844,11 +844,15 @@
       'menu.help': '帮助',
       'help.title': '帮助',
       'help.start.title': '快速上手',
-      'help.start.body': '<p><b>建树自下而上进行。</b><b>+ Node</b> 新建终端节点，可填写标签与词形。选中两个节点后按 <b>Merge</b> 合并，先选中的节点位于左侧，后选中的位于右侧。<b>Project</b> 由选中节点向上投射出短语。</p>' +
-        '<p><b>暂存区。</b>左侧面板用于存放当前不使用的子树，子树可拖入其中，亦可拖回画布。</p>' +
-        '<p><b>移位。</b>将树中已有的节点再次合并即构成 Internal Merge：原位置保留语迹，并在两者之间绘制箭头。中心语移位须向上进行，落点中心语须 c-统制被移动的中心语。</p>' +
-        '<p><b>编辑。</b>双击节点打开编辑菜单。带名词性标签的节点另提供指称索引与名词类型字段。</p>' +
-        '<p><b>演示模式</b>逐步回放推导过程。</p>',
+      'help.start.body': '<p><b>自下而上建树。</b><b>+ Node</b> 新建终端节点，填写标签与词形。选中两个节点后按 <b>Merge</b> 合并，先选中的在左，后选中的在右。<b>Project</b> 由选中节点向上投射出短语。</p>' +
+        '<p><b>从括号导入。</b>File 菜单里可以粘贴带标签的括号串，例如 [DP John]。每个成分要写进自己的括号并标出范畴；留在括号外的文字会变成 ? 占位符，树里还有 ? 时判定暂停。</p>' +
+        '<p><b>暂存区。</b>左侧面板存放当前用不到的子树，可以拖进去，也可以拖回画布。</p>' +
+        '<p><b>移位。</b>把树里已有的节点再次合并，即 Internal Merge：原位置留下语迹，两者之间画出箭头。中心语须向上移位，落点中心语须 c-统制被移动的中心语。</p>' +
+        '<p><b>编辑节点。</b>双击节点打开编辑菜单。带名词性标签的节点另有指称索引与名词类型两个字段，约束判定会读它们。</p>' +
+        '<p><b>判定。</b>约束理论在 Binding 菜单，移位的局部性与各类孤岛在 Movement 菜单，每一项都能单独开关。违反写在画布顶部的提示条上，树上的颜色由左下角的图例解释。</p>' +
+        '<p><b>看结构关系。</b>右键点节点可以显示它的 c-统制域、m-统制域，或照应语与代词所在的局部域。Analysis 菜单把这些改成鼠标停上去即显示。</p>' +
+        '<p><b>理论设定。</b>File 菜单里的「理论设定」存着判定所依据的名单，比如哪些节点算界限节点、哪些中心语算 A′ 位置。每一项都写明它会影响哪些检查。</p>' +
+        '<p><b>演示与导出。</b>Present 逐步回放推导过程，可以手动走，也可以自动播放。树存为 JSON 文件，也可以导出图片、PDF 或带标签的括号串。</p>',
       'help.keys.title': '快捷键',
       'help.keys.build': '建树',
       'help.k.node': '新建节点', 'help.k.merge': '合并选中的两个', 'help.k.project': '投射选中节点',
@@ -873,7 +877,8 @@
       'help.k.next': '下一步', 'help.k.prev': '上一步',
       'help.k.restart': '重新开始', 'help.k.autoplay': '播放／暂停', 'help.k.replay': '重放上一次移位',
       'help.about.title': '关于',
-      'help.about.body': '<p><b>Syntax Builder</b> — 句法树构建与分析工具。</p><p>单个自包含 HTML 文件：无需安装、无需联网，数据不离开浏览器。树保存为你自己掌握的文件；设置存在本浏览器的本地存储里。</p><p style="margin-top:14px;">开发者：Ziang Wang<br>联系方式：<a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
+      'help.about.body': '<p><b>Syntax Builder</b> 是一个句法树构建与分析工具，可用于语言学教学与研究，涵盖生成句法的两个主要理论传统：<b>管辖与约束理论（Government and Binding Theory）</b>与<b>最简方案（Minimalist Program）</b>。当前版本各项判定主要按 GB 理论实现。</p>' +
+        '<p style="margin-top:14px;">开发者：Ziang Wang<br>联系方式：<a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
 
       'doc.untitled': '未命名',
       'btn.leaf': '+ 节点',
@@ -925,7 +930,7 @@
       'popup.binding.section': '约束标注',
       'popup.refIndex.next': '下一个',
       'popup.refIndex.next.title': '分配下一个未使用的索引（与移位共享）',
-      'popup.scope.section': '辖域标注',
+      'popup.other.section': '其他',
       'popup.field.scopeBearing': '辖域算子（用于干预效应判定）',
       'popup.scopeBearing.no': '否',
       'popup.scopeBearing.no.title': '普通成分，LF 移位可以越过它。',
@@ -1154,7 +1159,7 @@
       'popup.deleteSubtree.title': 'Borrar este nodo y todos sus descendientes (Shift+Supr)',
       'popup.expand': '▽ expandir',
       'popup.field.label': 'etiqueta',
-      'popup.scope.section': 'Alcance',
+      'popup.other.section': 'Otros',
       'popup.field.scopeBearing': 'operador con alcance (para los efectos de intervención)',
       'popup.scopeBearing.no': 'no',
       'popup.scopeBearing.no.title': 'Una expresión corriente: el movimiento en FL pasa por encima.',
@@ -1580,7 +1585,7 @@
       'lexicon.coordinationLabels.desc': 'Qué etiquetas nombran una estructura coordinada. La notación varía y ninguna es más correcta que otra, así que edite la lista según cómo dibuje usted. Se compara la etiqueta entera.',
       'lexicon.nonfiniteT.affects': 'la rección y, a través de ella, los Principios A/B/C, la categoría rectora y el Teorema de PRO',
       'canvas.hint': '<span class="ch-title">Construir un árbol</span><div><b>1.</b> Pulse <kbd>N</kbd> o haga clic en <b>+ Nodo</b> para crear un nodo</div><div><b>2.</b> Seleccione dos nodos y pulse <kbd>M</kbd> o haga clic en <b>Ensamblar</b>. El nodo seleccionado primero se coloca a la izquierda y el segundo a la derecha</div><div><b>3.</b> Haga doble clic en cualquier nodo para abrir su panel de edición</div>',
-      'help.about.body': '<p><b>Syntax Builder</b> — una herramienta para construir y analizar estructura sintáctica.</p><p>Un único archivo HTML autónomo: sin instalación, sin red, nada sale del navegador. Los árboles se guardan como archivos que usted controla; los ajustes viven en el almacenamiento local de este navegador.</p><p style="margin-top:14px;">Desarrollado por Ziang Wang.<br>Contacto: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
+      'help.about.body': '<p><b>Syntax Builder</b> es una herramienta para construir y analizar estructura sintáctica, destinada a la enseñanza y la investigación en lingüística. Abarca las dos principales tradiciones teóricas de la sintaxis generativa: la <b>teoría de la rección y el ligamiento (Government and Binding Theory)</b> y el <b>Programa Minimalista</b>. En la versión actual las comprobaciones se basan principalmente en la primera.</p><p style="margin-top:14px;">Desarrollado por Ziang Wang.<br>Contacto: <a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
       'help.start.body': '<p><b>La construcción procede de abajo arriba.</b> <b>+ Nodo</b> crea un nodo terminal con una etiqueta y una palabra. Al seleccionar dos nodos y pulsar <b>Ensamblar</b> se combinan; el nodo seleccionado primero se coloca a la izquierda y el segundo a la derecha. <b>Proyectar</b> crea un sintagma proyectado desde el nodo seleccionado.</p><p><b>Zona de espera.</b> El panel izquierdo guarda los subárboles que no están en uso. Pueden arrastrarse hacia él y devolverse al lienzo.</p><p><b>Movimiento.</b> Ensamblar un nodo que ya pertenece al árbol constituye un ensamble interno: queda una huella en la posición original y se dibuja una flecha entre ambas. El movimiento de núcleo debe ser ascendente; el núcleo de llegada tiene que mandar-c al que se mueve.</p><p><b>Edición.</b> Al hacer doble clic en un nodo se abre su panel de edición. Los nodos con etiqueta nominal ofrecen además campos para el índice referencial y el tipo nominal.</p><p><b>El modo presentación</b> reproduce la derivación paso a paso.</p>',
     },
     ja: {
@@ -1682,7 +1687,7 @@
       'popup.deleteSubtree.title': 'この節点とすべての下位節点を削除（Shift+Delete）',
       'popup.expand': '▽ 展開',
       'popup.field.label': 'ラベル',
-      'popup.scope.section': '作用域',
+      'popup.other.section': 'その他',
       'popup.field.scopeBearing': '作用域演算子（介在効果の検査用）',
       'popup.scopeBearing.no': 'いいえ',
       'popup.scopeBearing.no.title': '通常の要素です。LF 移動は越えられます。',
@@ -2108,7 +2113,7 @@
       'lexicon.coordinationLabels.desc': '等位構造を表すラベル。表記は様々でどれが正しいということはないので、ご自身の描き方に合わせて編集してください。ラベル全体で照合します。',
       'lexicon.nonfiniteT.affects': '統率、およびそれを介して束縛原理A/B/C、統率範疇、PRO 定理',
       'canvas.hint': '<span class="ch-title">樹形図を作る</span><div><b>1.</b> <kbd>N</kbd> を押すか <b>+ 節点</b> をクリックして節点を作ります</div><div><b>2.</b> 節点を2つ選び、<kbd>M</kbd> を押すか <b>併合</b> をクリックします。先に選んだ節点が左、後に選んだ節点が右に置かれます</div><div><b>3.</b> 節点をダブルクリックすると編集パネルが開きます</div>',
-      'help.about.body': '<p><b>Syntax Builder</b> — 統語構造を作り分析するためのツールです。</p><p>単一の自己完結した HTML ファイルです：インストール不要、ネットワーク不要、データはブラウザーの外に出ません。樹形図はご自身が管理するファイルとして保存され、設定はこのブラウザーのローカルストレージに置かれます。</p><p style="margin-top:14px;">開発：Ziang Wang<br>連絡先：<a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
+      'help.about.body': '<p><b>Syntax Builder</b> は統語構造を作り分析するためのツールで、言語学の教育と研究に使えます。生成統語論の二つの主要な理論的伝統、<b>統率束縛理論（Government and Binding Theory）</b>と<b>ミニマリスト・プログラム</b>を扱います。現在のバージョンでは、各種の判定は主に GB に基づいています。</p><p style="margin-top:14px;">開発：Ziang Wang<br>連絡先：<a href="mailto:wangziang586@gmail.com">wangziang586@gmail.com</a></p>',
       'help.start.body': '<p><b>構築は下から上へ進みます。</b> <b>+ 節点</b> はラベルと語を持つ終端節点を作ります。節点を2つ選んで <b>併合</b> を押すと結合され、先に選んだ節点が左、後に選んだ節点が右に置かれます。<b>投射</b> は選んだ節点から投射した句を作ります。</p><p><b>待機領域。</b> 左の欄には、今は使っていない部分木を置いておけます。部分木はここへドラッグしたり、画面へ戻したりできます。</p><p><b>移動。</b> すでに樹形図にある節点を併合すると内的併合になります。元の位置に痕跡が残り、両者の間に矢印が引かれます。主要部移動は上向きでなければならず、着地する主要部が移動する主要部を c 統御する必要があります。</p><p><b>編集。</b> 節点をダブルクリックすると編集パネルが開きます。名詞句のラベルを持つ節点では、指標と名詞句の種類の欄も現れます。</p><p><b>提示モード</b>では派生を一段階ずつ再生します。</p>',
     },
   };

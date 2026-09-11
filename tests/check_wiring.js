@@ -995,6 +995,23 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
 
   t('Help 里显示构建号', inFunction('showHelpDialog', /'Syntax Builder ' \+ BUILD_VERSION/));
 
+  // --- THE GETTING STARTED DRAWERS ---------------------------------------
+  // A drawer that opens nothing has the look of a finished control, which is
+  // the failure this file exists for. Pinned: the header is on the path that
+  // draws, and clicking one flips its own state and redraws.
+  t('快速上手的抽屉出现在真正被画的那条路径上',
+    inFunction('showHelpDialog', /sec\.accordion \? startAccordion\(\)/));
+  t('点抽屉标题会翻转它自己的状态并重画',
+    inFunction('showHelpDialog', /closest\('\[data-helpstep\]'\)/) &&
+    inFunction('showHelpDialog', /openHelpStep\[sk\] = !openHelpStep\[sk\];[\s\S]{0,120}renderDetail\(\);/));
+  // The sections are read out of the body markup rather than out of a second
+  // set of i18n keys, so a translation that stops opening its paragraphs with
+  // a bold topic must lose the DRAWER and keep the TEXT. Without this branch
+  // such a paragraph would vanish from the panel and no gate would notice,
+  // because the string it came from is still defined and still symmetric.
+  t('段落没有粗体开头时照样把正文画出来',
+    inFunction('startAccordion', /tagName !== 'B'[\s\S]{0,200}para\.innerHTML/));
+
   // Read from the repository, not from the file under test, so that checking a
   // scratch copy still compares against the real citation file.
   let cff = null;
@@ -1490,11 +1507,11 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     return j < 0 ? '' : body.slice(i, j);
   }
   t('辖域算子在节点弹窗里标注，两种弹窗都有',
-    /data-role="scope-fields"/.test(innerHtmlOf('showLeafPopup')) &&
-    /data-role="scope-toggle"/.test(innerHtmlOf('showLeafPopup')) &&
-    /scopeDrawerHtml/.test(innerHtmlOf('showInternalPopup')) &&
-    /scopeToggleHtml/.test(innerHtmlOf('showInternalPopup')) &&
-    inFunction('showInternalPopup', /var scopeDrawerHtml =[\s\S]{0,400}data-role="scope-fields"/) &&
+    /data-role="other-fields"/.test(innerHtmlOf('showLeafPopup')) &&
+    /data-role="other-toggle"/.test(innerHtmlOf('showLeafPopup')) &&
+    /otherDrawerHtml/.test(innerHtmlOf('showInternalPopup')) &&
+    /otherToggleHtml/.test(innerHtmlOf('showInternalPopup')) &&
+    inFunction('showInternalPopup', /var otherDrawerHtml =[\s\S]{0,400}data-role="other-fields"/) &&
     S.split("'popup.field.scopeBearing': ").length - 1 >= 2);
   t('弹窗把辖域标注写回节点，并让撤销看得见它',
     inFunction('liveUpdateLeaf', /if \(scopeBearing\) nodes\[id\]\.scopeBearing = true; else delete nodes\[id\]\.scopeBearing;/) &&
@@ -1864,6 +1881,64 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     /colorSwatchRow\('arrowcolor', meta\.color, 'arrow\.color'\)/.test(S) &&
     /setMovementMeta\(group, 'color', cv\);/.test(S));
   t('颜色文案两语各一份', S.split("'arrow.color': ").length - 1 >= 2);
+
+  // --- WHERE A STEPPED ARROW ROUTES -------------------------------------
+  // It used to route below the WHOLE TREE as soon as the hop was wider than
+  // 250px, so a phrase leaving an embedded clause took a detour many times the
+  // length of the hop, past material nowhere near the ground it covers. What
+  // is pinned is that the depth is bounded by the run's own span: the scan
+  // must reject nodes on both sides of it. Restore the whole-tree reading and
+  // the guard goes with it.
+  t('直角箭头的绕行深度由这一段自己的跨度决定',
+    // A node's OWN x against both ends of the span. It has to be said that way:
+    // the separation loop further down also compares against lo and hi -- it
+    // asks whether two RUNS overlap -- and a guard written loosely enough to
+    // match THAT one passed while the clearance scan had no span test at all.
+    inFunction('steppedRunY', /\.x\b[^\n]*\blo\b[^\n]*\.x\b[^\n]*\bhi\b[^\n]*continue/));
+
+  // And that the router is on the path that draws, not beside it: a depth
+  // computed into a variable the branch does not use would read as done.
+  // Stated as "every depth the path is drawn from comes from the router"
+  // rather than as "the router call is the first line of the branch", which
+  // is how it was written first and which went red when a line was put in
+  // front of it with nothing wrong.
+  {
+    const body = functionBody('buildArrowMarkup') || '';
+    const assigned = (body.match(/\bstepY\s*=/g) || []).length;
+    const fromRouter = (body.match(/\bstepY\s*=\s*steppedRunY\(/g) || []).length;
+    t('直角分支的深度全部来自路由函数（赋值 ' + assigned + '，来自路由 ' + fromRouter + '）',
+      fromRouter >= 1 && assigned === fromRouter);
+  }
+
+  // --- AN INTERMEDIATE LANDING IS BOTH ARRIVED AT AND LEFT ----------------
+  // Two arrows meet on it and both used the node x, so one vertical was drawn
+  // along the other. The arriving one steps aside; the departing one does not,
+  // since an arrow should be seen to start where its source is. Pinned: the
+  // endpoint the path is drawn to passes through that, and it moves only what
+  // can be landed on and left again.
+  // Both consequences reach the endpoint the path is actually drawn to. They
+  // are one call and one assignment on purpose: computed into a variable the
+  // path does not read, this would have the look of being done.
+  t('到达中间落点的箭头，让开与齐平都落到被画的端点上',
+    inFunction('buildArrowMarkup', /var arrival = steppedArrival\(startX, endX, endY, endSubtreeBottom,/) &&
+    inFunction('buildArrowMarkup', /endX = arrival\.x; endY = arrival\.y;/));
+  // And only what can be landed on and left again is moved, with the Present
+  // override taking precedence over the alignment.
+  t('只有语迹被让开，链顶、词内落点与 Present 的下压都不动',
+    inFunction('steppedArrival', /!endNode\.isTrace[\s\S]{0,80}return \{ x: endX, y: endY \};/) &&
+    inFunction('steppedArrival', /endHeightOverride === 'number'/) &&
+    inFunction('steppedArrival', /startX > endX/));
+
+  // A RULE, NOT A PLACE. Two render paths reset the arrow accumulator today;
+  // the record of already-drawn runs has to be reset wherever that one is, or
+  // a later render separates its arrows against runs that are no longer on
+  // screen. A third render path that resets only one of them turns this red.
+  {
+    const extentResets = (S.match(/\n\s*_arrowExtent = \{/g) || []).length;
+    const runResets = (S.match(/\n\s*_steppedRuns = \[\];/g) || []).length;
+    t('重置箭头范围的每一处都重置已画线段（范围 ' + extentResets + '，线段 ' + runResets + '）',
+      extentResets >= 2 && runResets === extentResets);
+  }
 }
 
 

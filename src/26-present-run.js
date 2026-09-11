@@ -160,13 +160,11 @@
     var lower = members[hopIndex], higher = members[hopIndex + 1];
     var meta = getMovementMeta(group);
     var isTopLink = (hopIndex === members.length - 2);
-    var treeMaxY = 0;
-    for (var nk in nodes) { var nn = nodes[nk]; if (!nn) continue; var bb = nn.y + getLeafTotalHeight(nn); if (bb > treeMaxY) treeMaxY = bb; }
     // Every hop, not only the resting ones: the LAST hop lands the phrase at a
     // position whose own subtree may still be displaying an element that has
     // not moved yet, so it needs the same clearance.
     var endOverride = presentDisplayedHeight(members[members.length - 1]);
-    var markup = buildArrowMarkup(lower, higher, meta, group, false, 0, treeMaxY, isTopLink, undefined, true, endOverride);
+    var markup = buildArrowMarkup(lower, higher, meta, group, false, isTopLink, undefined, true, endOverride);
     var dm = markup.match(/d="([^"]+)"/);
     var newD = dm ? dm[1] : null;
     if (!newD) return g;
@@ -569,10 +567,8 @@
       // <g> (that was unreliable and produced d-less paths / crashes).
       var metaA = getMovementMeta(group);
       var isTopA = (hop === members.length - 2);
-      var tMaxY = 0;
-      for (var nkA in nodes) { var nnA = nodes[nkA]; if (!nnA) continue; var bbA = nnA.y + getLeafTotalHeight(nnA); if (bbA > tMaxY) tMaxY = bbA; }
       var endOv = presentDisplayedHeight(members[members.length - 1]);
-      var targetMarkup = buildArrowMarkup(src, dst, metaA, group, false, 0, tMaxY, isTopA, undefined, true, endOv);
+      var targetMarkup = buildArrowMarkup(src, dst, metaA, group, false, isTopA, undefined, true, endOv);
       var tdm = targetMarkup.match(/d="([^"]+)"/);
       var targetD = tdm ? tdm[1] : vp.getAttribute('d');
       // Keep the static-sync state consistent so finish()/syncChainVisuals

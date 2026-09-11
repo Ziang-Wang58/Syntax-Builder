@@ -114,19 +114,7 @@
 
     var arrowsMarkup = '';
     var groupKeys = Object.keys(groups);
-    // For stepped arrows, assign each group an index in alphabetical order so
-    // their horizontal segments don't overlap. Curve and straight don't need
-    // this because they fan out naturally with distance.
-    var sortedKeys = groupKeys.slice().sort();
-    var steppedIndex = {};
-    for (var si = 0; si < sortedKeys.length; si++) {
-      steppedIndex[sortedKeys[si]] = si;
-    }
-
-    // To avoid arrows cutting through tree nodes, compute the deepest Y any
-    // node OF THIS TREE reaches. Long-haul arrows (those whose start and end
-    // span a wide horizontal distance) can route below this line.
-    var treeMaxY = 0;
+    // The horizontal span of this tree, for centring the chain labels.
     var treeMinX = Infinity, treeMaxX = -Infinity;
     for (var nk in nodes) {
       var nn = nodes[nk];
@@ -134,8 +122,6 @@
       var nnRoot = getRoot(nn.id);
       if (!nnRoot || nnRoot.id !== rootId) continue;
       if (hasCollapsedAncestor(nn)) continue;      // hidden inside a triangle
-      var b = nn.y + getLeafTotalHeight(nn);
-      if (b > treeMaxY) treeMaxY = b;
       var nhw = Math.max((nn.nodeFootprint || 24) / 2, 12);
       if (nn.x - nhw < treeMinX) treeMinX = nn.x - nhw;
       if (nn.x + nhw > treeMaxX) treeMaxX = nn.x + nhw;
@@ -143,6 +129,7 @@
     var treeCenterX = (treeMinX === Infinity) ? 0 : (treeMinX + treeMaxX) / 2;
     var anyArrow = false;
     _arrowExtent = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    _steppedRuns = [];
     for (var g = 0; g < groupKeys.length; g++) {
       var gk = groupKeys[g];
       var pair = groups[gk];
@@ -189,7 +176,7 @@
         // Each link carries its own curve handle; only the top link shows the
         // (single per-group) label.
         var arrow = buildArrowMarkup(lowerHost, higherHost, meta, gk, isGhost,
-                                     steppedIndex[gk] || 0, treeMaxY, isTopLink, treeCenterX, forExport,
+                                     isTopLink, treeCenterX, forExport,
                                      undefined,
                                      lower.inWord ? lower : null,
                                      higher.inWord ? higher : null,
@@ -273,12 +260,135 @@
       '</defs>');
   }
 
+  // WHERE A STEPPED ARROW PUTS ITS HORIZONTAL RUN.
+  //
+  // Depth used to be all or nothing: a hop wider than 250px was routed below
+  // the ENTIRE tree. A phrase leaving a deeply embedded clause therefore dived
+  // past everything — including material it had already cleared, and including
+  // subtrees nowhere near the ground it covers — and climbed back, a detour
+  // several times the length of the hop itself. What a run has to clear is only
+  // what lies under IT: the nodes whose own x falls inside its span. Same
+  // guarantee that no line is drawn through a node, at a fraction of the length.
+  //
+  // And the offset that kept runs off each other was per CHAIN, so every hop of
+  // one successive-cyclic movement was given the SAME offset and they drew their
+  // horizontal segments on top of one another — precisely the case the offset
+  // existed to separate. Runs are recorded as they are drawn and a new one steps
+  // down until it is clear of those it overlaps, which separates the hops of one
+  // chain and the hops of different chains by one rule instead of two.
+  function steppedRunY(runId, startX, startY, endX, endY, ownerNode) {
+    var lo = Math.min(startX, endX), hi = Math.max(startX, endX);
+    var PAD = 10;
+    // The vertical bands the run is not allowed to pass through: the nodes of
+    // the arrow's OWN tree that stand over the ground it covers. Scoped to the
+    // tree because the canvas and the holding-area pane have separate
+    // coordinate systems and a run must not be pushed down by a node it will
+    // never come near; no owner (an in-word endpoint carries no node) means
+    // nothing to scope by, so nothing is collected.
+    var bands = [];
+    var owner = ownerNode ? getRoot(ownerNode.id) : null;
+    if (owner) {
+      for (var k in nodes) {
+        var n = nodes[k];
+        if (!n) continue;
+        var nr = getRoot(n.id);
+        if (!nr || nr.id !== owner.id) continue;
+        if (hasCollapsedAncestor(n)) continue;      // hidden inside a triangle
+        var half = Math.max((n.nodeFootprint || 24) / 2, 12);
+        if (n.x + half < lo || n.x - half > hi) continue;  // not over this run
+        bands.push([n.y, n.y + getLeafTotalHeight(n)]);
+      }
+    }
+    // Start just below both endpoints and descend only when something is
+    // actually in the way. Going below the deepest node in the span would also
+    // be safe, and is what the first version of this did, but it buys the same
+    // guarantee at a much greater length: a subtree that hangs low but whose
+    // TOP is already beneath the run is not an obstruction, and treating it as
+    // one sent short hops hundreds of pixels further down than they needed.
+    var y = Math.max(startY, endY) + 30;
+    if (!_steppedRuns) _steppedRuns = [];
+    // Both kinds of obstruction, in one loop, because clearing one can put the
+    // run into the other. y only ever increases here, so this settles; the
+    // guard is not expected to bind and is there because a loop that decides
+    // its own exit should not be able to spin.
+    for (var guard = 0; guard < 60; guard++) {
+      var moved = false;
+      for (var bi = 0; bi < bands.length; bi++) {
+        if (y > bands[bi][0] - PAD && y < bands[bi][1] + PAD) {
+          y = bands[bi][1] + PAD; moved = true; break;
+        }
+      }
+      if (moved) continue;
+      for (var i = 0; i < _steppedRuns.length; i++) {
+        var other = _steppedRuns[i];
+        if (other.id === runId) continue;           // this same hop, redrawn
+        if (other.hi < lo || other.lo > hi) continue;
+        if (Math.abs(other.y - y) < 14) { y = other.y + 20; moved = true; break; }
+      }
+      if (!moved) break;
+    }
+    for (var d = _steppedRuns.length - 1; d >= 0; d--) {
+      if (_steppedRuns[d].id === runId) _steppedRuns.splice(d, 1);
+    }
+    _steppedRuns.push({ id: runId, lo: lo, hi: hi, y: y });
+    return y;
+  }
+
+  // AN INTERMEDIATE LANDING CARRIES TWO ARROWS: the one arriving from the
+  // position below, and the one leaving for the position above. Both took the
+  // node x, so their vertical segments were drawn along the same line and the
+  // arrowhead of the first landed on top of the second — one hop of a
+  // successive-cyclic derivation hidden inside another.
+  //
+  // The DEPARTING line keeps the node x, because an arrow should be seen to
+  // start where its source is; the ARRIVING one steps aside, toward the side
+  // it comes from, so it reaches its landing beside the departure rather than
+  // along it and the two read as two. Stepping toward its own side is what
+  // keeps them from crossing: the arriving run turns up just before the node,
+  // the departing one turns away just after it.
+  //
+  // Only a TRACE can be landed on and left again — the top of a chain is the
+  // mover copy, which nothing departs from — and an in-word endpoint is a
+  // glyph with no node to stand beside. Asking the endpoint what it is keeps
+  // this local, so every place that draws a chain gets it without being told:
+  // the canvas, the holding-area pane, Present, and the rebuilds Present does
+  // mid-animation.
+  // WHERE THE ARRIVING ARROW STOPS. Two things follow from one question, so
+  // they are asked and answered together rather than left to agree by hand.
+  //
+  // ASIDE, by 8px, toward the side it comes from. The distance is not free:
+  // the arrowhead is a marker scaled by the line width, and at the default
+  // width its base reaches about 4.2px to each side of the line it caps,
+  // against 0.6px for the departing line it has to keep off. Below about 5
+  // the two touch again and the separation undoes itself.
+  //
+  // AND LEVEL with the height the departing line starts at. The two offsets
+  // were written apart and never compared: a line leaves a node 4px below it,
+  // while an arrowhead stopped 14px below, so the pair met the same node at
+  // two different heights and the arrow read as falling short of it. The end
+  // offset is the larger one because an arrow usually lands on a whole moved
+  // constituent and wants clearance beneath it; a trace being passed through
+  // is the case where the other line is right there to be matched.
+  //
+  // Only a TRACE is treated this way -- the top of a chain is the mover copy,
+  // which nothing departs from -- and an endpoint inside a word is a glyph
+  // with no node to stand beside. Present, while the element RESTS at a
+  // landing, displays the tall mover content there and passes an override to
+  // push the arrowhead below it; that override is about not landing INSIDE
+  // the content, so it outranks the alignment and is checked first.
+  function steppedArrival(startX, endX, endY, endSubtreeBottom, endNode, endPoint, endHeightOverride) {
+    if (endPoint || typeof endHeightOverride === 'number' || !endNode || !endNode.isTrace) {
+      return { x: endX, y: endY };
+    }
+    return { x: endX + (startX > endX ? 1 : -1) * 8, y: endSubtreeBottom + 4 };
+  }
+
   // Build the SVG markup for a single arrow from trace → mover.
   // `inert` is the holding-area case: the link is drawn but takes no pointer
   // and carries no handle, since the drag and double-click code listens on the
   // canvas SVG and a control that looks live and is not would be worse than
   // none. Its chain can be styled once the piece is merged into the tree.
-  function buildArrowMarkup(traceNode, moverNode, meta, groupKey, isGhost, stackIdx, treeMaxY, isTopLink, treeCenterX, forExport, endHeightOverride, startPoint, endPoint, isUnanchored, inert) {
+  function buildArrowMarkup(traceNode, moverNode, meta, groupKey, isGhost, isTopLink, treeCenterX, forExport, endHeightOverride, startPoint, endPoint, isUnanchored, inert) {
     // RESOLVED PER HOP, ONCE, at the top. This function draws ONE link of a
     // chain, and everything below reads `meta` — the dash pattern, the width,
     // the head, the colour — so overriding it here is what makes a per-hop
@@ -318,12 +428,6 @@
     // so nothing about the node's box applies to it.
     if (startPoint) { startX = startPoint.x; startY = startPoint.y + 5; }
     if (endPoint) { endX = endPoint.x; endY = endPoint.y + 7; }
-    // Stepped arrows can collide when multiple movements share the same
-    // vertical region. Stagger their horizontal segments by group order so
-    // they read as separate paths. 20px gap is enough to be visually
-    // distinct without making the stepped shape look chaotic.
-    var stepStagger = (typeof stackIdx === 'number' ? stackIdx : 0) * 20;
-
     var pathD;
     // We also compute a "natural" midpoint and a unit normal for label placement
     var midX_default, midY_default, normalX, normalY;
@@ -339,18 +443,11 @@
       // ensure normal points up (negative Y in SVG)
       if (normalY > 0) { normalX = -normalX; normalY = -normalY; }
     } else if (meta.arrowStyle === 'stepped') {
-      // Base step depth — enough to clear the local node area
-      var baseStep = Math.max(startY, endY) + 30 + stepStagger;
-      // For long-haul arrows that span a wide horizontal distance, route
-      // BELOW the entire tree to avoid cutting through nodes. Threshold:
-      // if the chord is wider than ~250px, treat it as long-haul.
-      var chord = Math.abs(endX - startX);
-      var stepY;
-      if (chord > 250 && treeMaxY > 0) {
-        stepY = treeMaxY + 30 + stepStagger;
-      } else {
-        stepY = baseStep;
-      }
+      var arrival = steppedArrival(startX, endX, endY, endSubtreeBottom,
+                                   effectiveEnd, endPoint, endHeightOverride);
+      endX = arrival.x; endY = arrival.y;
+      var stepY = steppedRunY(String(groupKey) + '#' + (traceNode ? traceNode.id : '?'),
+                              startX, startY, endX, endY, traceNode);
       pathD = 'M ' + startX + ',' + startY +
               ' L ' + startX + ',' + stepY +
               ' L ' + endX + ',' + stepY +

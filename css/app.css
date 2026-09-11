@@ -1611,12 +1611,22 @@
     padding: var(--sp-4) var(--sp-5) var(--sp-4);
   }
   /* Right-hand action column: BINDING toggle on top, action buttons below. */
+  /* THE THREE CONTROLS HERE ANSWER TO THE THREE ROWS OF THE WORD FIELD beside
+     them: BINDING to + LINE ABOVE, SCOPE to the word input, the action row to
+     + LINE BELOW. The gaps are deliberately unequal because the rows they line
+     up with are: the word input is 34px where a button is 30, so the four it is
+     taller by are carried by the gap BELOW scope. Measured in a browser rather
+     than reasoned about — the tops come out at 256 / 294 / 338 either way, and
+     one equal gap cannot put them there. A hidden BINDING toggle (a label that
+     cannot carry a binding annotation) costs nothing: the column is anchored at
+     the bottom, so what remains keeps its place. */
   .popup-action-col {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 8px;
   }
+  .popup-action-col .popup-action-row { margin-top: 6px; }
   .popup-action-row {
     display: flex;
     gap: 8px;
@@ -1636,19 +1646,21 @@
     padding: var(--sp-1) var(--sp-1);
     align-self: flex-start;
   }
-  .binding-toggle:hover { color: var(--ink); }
-  .binding-toggle-caret { display: inline-block; transition: transform var(--ease-control); }
-  /* TWO TOGGLES NOW STAND IN THIS COLUMN, above the action row, and
-     shrink-to-fit gave each one its own width and neither the width of the row
-     beneath: three left edges and three right edges where the column should
-     show one of each. They stretch to the column instead.
-     Scoped to the leaf popup column on purpose. In the phrasal-node popup the
-     same toggles sit in a HORIZONTAL row, where align-self governs height and
-     stretching would mean something else entirely. */
-  .popup-action-col .binding-toggle {
-    align-self: stretch;
-    justify-content: flex-start;
+  /* HOVER USED TO ERASE THE LABEL. The rule here was written for the quiet
+     text toggle .binding-toggle asks to be — soft ink going to full ink on
+     hover — but .popup button paints the control solid ink with an inverse
+     label instead, and .popup button:hover swaps the fill to --surface-strong,
+     which in most skins IS the ink. So the label took the colour of the ground
+     it sits on. Measured over all twelve skins: 1.00 to 1.91, and 1.00 is the
+     same colour twice.
+     The label stays inverse now and the FILL lightens, which is the ordinary
+     affordance for a solid button. Same measurement, same twelve skins: 6.69
+     to 12.63. Specific enough to beat .popup button:hover, which sets the fill. */
+  .popup button.binding-toggle:hover {
+    background: var(--ink-soft);
+    color: var(--ink-inverse);
   }
+  .binding-toggle-caret { display: inline-block; transition: transform var(--ease-control); }
   /* The connected second tier. A top divider makes it read as an extension of
      the same popup rather than a separate panel. */
   .popup-binding-drawer {

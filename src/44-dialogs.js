@@ -51,7 +51,7 @@
   }
 
   var HELP_SECTIONS = [
-    { key: 'start',  title: 'help.start.title',  body: 'help.start.body'  },
+    { key: 'start',  title: 'help.start.title',  body: 'help.start.body', accordion: true },
     { key: 'keys',   title: 'help.keys.title',   shortcuts: true          },
     { key: 'about',  title: 'help.about.title',  body: 'help.about.body'  }
   ];
@@ -148,16 +148,80 @@
           }).join('');
       }).join('');
     }
+  // GETTING STARTED IS A LIST OF TOPICS, and a reader who wants one of them
+  // should not have to read the other eight. It grew from five paragraphs to
+  // nine when the checks, the importer and the theory settings were finally
+  // written up, and at nine it reads as a wall.
+  //
+  // The sections are taken from the body itself: every paragraph already opens
+  // with its topic in bold, in all four languages, so that bold run is the
+  // drawer title and the rest is what the drawer holds. The alternative was a
+  // second set of i18n keys, a title and a body per section, which at four
+  // languages would have meant rewriting three more Getting started texts to
+  // add a piece of UI. A paragraph that does NOT open with a bold run is
+  // rendered plainly and uncollapsed, so a translation that stops following
+  // the convention loses the drawer rather than the text.
+  //
+  // Every drawer starts shut. The reason for having them is that nine topics
+  // at once is what the reader complained about, and a list of nine headings
+  // is the thing that fixes it.
+    var openHelpStep = {};
+    function startAccordion() {
+      var wrap = document.createElement('div');
+      wrap.innerHTML = t('help.start.body');
+      var ps = wrap.querySelectorAll('p');
+      var html = '';
+      for (var i = 0; i < ps.length; i++) {
+        var para = ps[i];
+        var lead = para.firstElementChild;
+        if (!lead || lead.tagName !== 'B' || para.firstChild !== lead) {
+          html += '<div style="margin:6px 0;">' + para.innerHTML + '</div>';
+          continue;
+        }
+        // The title reads as a heading, so it sheds the full stop it carried
+        // as the opening words of a sentence.
+        var title = lead.textContent.replace(/[\u3002.]\s*$/, '');
+        lead.parentNode.removeChild(lead);
+        var open = !!openHelpStep[i];
+        html +=
+          '<div style="border-bottom:1px solid var(--line,#e6e1d8);">' +
+            '<button type="button" data-helpstep="' + i + '" ' +
+              'style="display:flex;align-items:center;gap:7px;width:100%;text-align:left;' +
+              'border:none;background:transparent;cursor:pointer;font-family:inherit;' +
+              'font-size:13px;font-weight:700;color:var(--ink,#2c2a26);padding:9px 2px;">' +
+              '<span style="display:inline-block;font-size:9px;color:var(--ink-faint,#a9a294);' +
+              'transition:transform var(--ease-control,0.12s ease);' +
+              'transform:rotate(' + (open ? 90 : 0) + 'deg);">\u25b8</span>' +
+              esc(title) +
+            '</button>' +
+            '<div style="padding:0 2px 11px 20px;' + (open ? '' : 'display:none;') + '">' +
+              para.innerHTML +
+            '</div>' +
+          '</div>';
+      }
+      return html;
+    }
     function renderDetail() {
       var sec = null;
       for (var i = 0; i < HELP_SECTIONS.length; i++) if (HELP_SECTIONS[i].key === selectedKey) sec = HELP_SECTIONS[i];
       if (!sec) { detailBox.innerHTML = ''; return; }
       var html = '<div style="font-weight:600;font-size:15px;margin-bottom:10px;">' + esc(t(sec.title)) + '</div>';
-      html += sec.shortcuts ? shortcutTable() : t(sec.body);
+      html += sec.shortcuts ? shortcutTable()
+            : sec.accordion ? startAccordion()
+            : t(sec.body);
       detailBox.innerHTML = html;
       detailBox.scrollTop = 0;
     }
     overlay.addEventListener('click', function(ev) {
+      var step = ev.target.closest('[data-helpstep]');
+      if (step) {
+        var sk = step.getAttribute('data-helpstep');
+        var keep = detailBox.scrollTop;   // opening a drawer is not navigation
+        openHelpStep[sk] = !openHelpStep[sk];
+        renderDetail();
+        detailBox.scrollTop = keep;
+        return;
+      }
       var nav = ev.target.closest('[data-navkey]');
       if (nav) { selectedKey = nav.getAttribute('data-navkey'); renderNav(); renderDetail(); }
     });

@@ -483,5 +483,56 @@ t('域色取自皮肤变量，不写死',
     want.size > 0 && missing.length === 0);
 }
 
+// A HOVER STATE HAS TO STAY READABLE, and none of the thirteen gates could see
+// that one did not. The drawer toggles in the node popup are painted by
+// `.popup button` — solid ink, inverse label — and a leftover rule turned the
+// label to `--ink` on hover while `.popup button:hover` turned the fill to
+// `--surface-strong`, which in most skins IS the ink. Every skin: between 1.00
+// and 1.91, and 1.00 is the same colour twice. The label vanished under the
+// pointer, in all twelve, and the author found it by using the program.
+//
+// What is pinned is the PAIR the control actually shows when hovered, read out
+// of the stylesheet rather than restated here, so changing either half of it
+// re-runs the arithmetic instead of quietly passing.
+{
+  const themesSrcH = S.slice(S.indexOf('var THEMES = ['), S.indexOf('\n  ];', S.indexOf('var THEMES = [')));
+  const keysH = [];
+  const reH = /key: '([a-z0-9]+)'/g;
+  let mH;
+  while ((mH = reH.exec(themesSrcH)) !== null) keysH.push([mH[1], mH.index]);
+
+  // The winning declarations for `.popup button.binding-toggle:hover`, taken
+  // from the CSS. A rule that stops setting one of them shows up as null and
+  // fails below rather than being silently skipped.
+  const hoverRule = (S.match(/\.popup button\.binding-toggle:hover \{([\s\S]*?)\}/) || [])[1] || '';
+  const tokenOf = function (prop) {
+    const m = new RegExp(prop + ':\\s*var\\((--[a-z-]+)\\)').exec(hoverRule);
+    return m ? m[1] : null;
+  };
+  const fillTok = tokenOf('background');
+  const inkTok = tokenOf('color');
+
+  let worstH = null, missing = [];
+  keysH.forEach(function (kv, n) {
+    const end = (n + 1 < keysH.length) ? keysH[n + 1][1] : themesSrcH.length;
+    const seg = themesSrcH.slice(keysH[n][1], end);
+    const vars = {};
+    const re = /'(--[a-z-]+)':\s*'(#[0-9A-Fa-f]{6})'/g;
+    let m;
+    while ((m = re.exec(seg)) !== null) vars[m[1]] = m[2];
+    if (!fillTok || !inkTok) return;
+    if (!vars[fillTok] || !vars[inkTok]) { missing.push(kv[0]); return; }
+    const r = ratio(vars[inkTok], vars[fillTok]);
+    if (worstH === null || r < worstH[0]) worstH = [r, kv[0]];
+  });
+
+  t('抽屉开关悬停时文字仍读得出' +
+    (fillTok && inkTok
+      ? '（最差 ' + (worstH ? worstH[0].toFixed(2) + '，' + worstH[1] : '?') + '）'
+      : '（悬停规则没有同时设底色与文字色）') +
+    (missing.length ? '；这些皮肤缺 token：' + missing.join('、') : ''),
+    !!fillTok && !!inkTok && missing.length === 0 && worstH !== null && worstH[0] >= 4.5);
+}
+
 console.log('\n域底纹检查：通过 ' + ok + '，失败 ' + bad);
 process.exit(bad === 0 ? 0 : 1);

@@ -1261,23 +1261,12 @@
     var arrowMarkup = '';
     var defsMarkup = buildPresentArrowDefs();
     var groupKeys = Object.keys(groupNodes);
-    var sortedKeys = groupKeys.slice().sort();
-    var steppedIndex = {};
-    for (var sii = 0; sii < sortedKeys.length; sii++) steppedIndex[sortedKeys[sii]] = sii;
 
     // Arrows are measured as they are built so the caller can size the canvas
     // around them: computeBounds covers nodes only, and a long hop bows well
     // below the tree.
     _arrowExtent = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
-
-    // Compute treeMaxY for routing long-haul arrows below the tree
-    var treeMaxY = 0;
-    for (var nk2 in nodes) {
-      var nn2 = nodes[nk2];
-      if (!nn2) continue;
-      var b2 = nn2.y + getLeafTotalHeight(nn2);
-      if (b2 > treeMaxY) treeMaxY = b2;
-    }
+    _steppedRuns = [];
 
     for (var gk = 0; gk < groupKeys.length; gk++) {
       var gkey = groupKeys[gk];
@@ -1307,13 +1296,13 @@
         // promotes the arrow to "over" geometry while the element rests at an
         // intermediate landing (so it clears the tall resting content).
         var arrow = buildArrowMarkup(lower, higher, meta, gkey, false,
-                                     steppedIndex[gkey] || 0, treeMaxY, isTopLink, undefined, true);
+                                     isTopLink, undefined, true);
         // Built again with the TALLER geometry syncChainVisuals promotes to
         // while the element rests at an intermediate landing. The markup is
         // thrown away; only its extent is wanted, so that promoting mid-play
         // can never push an arrow outside the canvas already sized for it.
         buildArrowMarkup(lower, higher, meta, gkey, false,
-                         steppedIndex[gkey] || 0, treeMaxY, isTopLink, undefined, true,
+                         isTopLink, undefined, true,
                          getLeafTotalHeight(members[members.length - 1]));
         arrowMarkup +=
           '<g class="present-arrow" data-anim-group="' + escapeXml(gkey) + '" data-hop="' + li + '" data-arrow-mode="short" style="opacity:0;transition:opacity 0.4s ease;">' +
