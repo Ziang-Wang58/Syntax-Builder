@@ -42,17 +42,12 @@
           '</span>' +
         '</div>';
     }
-    // A SCOPE-BEARING OPERATOR — a quantifier, a negation, a focus particle —
-    // is a fact about the word, not about the shape, so it is marked the way a
-    // nominal is typed: by the reader. The Beck-effect check reads the mark.
-    var isOp = !!(nodes[id] && nodes[id].scopeBearing);
-    menuHtml +=
-      '<div class="menu-dropdown-item" data-action="toggle-operator">' +
-        '<span class="label-with-check">' +
-          '<span class="check">' + (isOp ? '\u2713' : '') + '</span>' +
-          t(isOp ? 'nodemenu.operator.unmark' : 'nodemenu.operator.mark') +
-        '</span>' +
-      '</div>';
+    // WHAT THIS MENU IS FOR. Every entry here SHOWS a relation the tree already
+    // determines — what this node c-commands, what its governing category is —
+    // or changes how it looks. Nothing here says what a node IS: a mark the
+    // checks read is an annotation, and annotations are made in the node popup,
+    // where the nominal type and the referential index are. The scope-bearing
+    // mark sat here for one version and read as the odd one out, which it was.
     // Colour applies to the whole selection when this node is part of it, so a
     // teacher can mark a constituent in one action rather than node by node.
     var colorTargets = (selectedIds.indexOf(id) >= 0 && selectedIds.length > 1)
@@ -105,17 +100,6 @@
         var value = chip.getAttribute('data-color') || null;
         setNodeColor(colorTargets, field, value);
         closeActiveMenu();
-        return;
-      }
-      var actOp = ev.target.closest('[data-action="toggle-operator"]');
-      if (actOp) {
-        closeActiveMenu();
-        if (nodes[id]) {
-          if (nodes[id].scopeBearing) delete nodes[id].scopeBearing;
-          else nodes[id].scopeBearing = true;
-          snapshot();
-          render();
-        }
         return;
       }
       var actGc = ev.target.closest('[data-action="toggle-gcdomain"]');

@@ -16,7 +16,7 @@
     return true;
   }
 
-  function addLeafNode(label, word, above, below, refIndex, nominalType, triangle) {
+  function addLeafNode(label, word, above, below, refIndex, nominalType, triangle, scopeBearing) {
     var id = nextId++;
     nodes[id] = {
       id: id,
@@ -36,6 +36,7 @@
     propagateRefIndexAcrossChain(id);
     var nt = (nominalType || '').trim();
     if (nt) nodes[id].nominalType = nt;
+    if (scopeBearing) nodes[id].scopeBearing = true;
     setWordContent(nodes[id], word || '', above || [], below || []);
     snapshot();
     render();
@@ -133,7 +134,7 @@
 
   // Live updates during editing — no snapshot, just re-render so the user
   // sees the tree update in real time. Snapshot is taken once when the popup closes.
-  function liveUpdateLeaf(id, label, word, above, below, refIndex, nominalType) {
+  function liveUpdateLeaf(id, label, word, above, below, refIndex, nominalType, scopeBearing) {
     if (!nodes[id]) return;
     nodes[id].label = label || '';
     propagateLabelAcrossChain(id);
@@ -142,10 +143,11 @@
     propagateRefIndexAcrossChain(id);
     var nt = (nominalType || '').trim();
     if (nt) nodes[id].nominalType = nt; else delete nodes[id].nominalType;
+    if (scopeBearing) nodes[id].scopeBearing = true; else delete nodes[id].scopeBearing;
     setWordContent(nodes[id], word || '', above || [], below || []);
     render();
   }
-  function liveUpdateInternal(id, label, refIndex, nominalType) {
+  function liveUpdateInternal(id, label, refIndex, nominalType, scopeBearing) {
     if (!nodes[id]) return;
     nodes[id].label = label || '';
     propagateLabelAcrossChain(id);
@@ -157,12 +159,13 @@
       propagateRefIndexAcrossChain(id);
       var nt = (nominalType || '').trim();
       if (nt) nodes[id].nominalType = nt; else delete nodes[id].nominalType;
+      if (scopeBearing) nodes[id].scopeBearing = true; else delete nodes[id].scopeBearing;
     }
     render();
   }
   // Called when an edit popup closes — if the value differs from the original,
   // record one snapshot so undo can revert the entire edit session as one step.
-  function commitEditSnapshot(id, origLabel, origWord, origAbove, origBelow, origRefIndex, origNominalType) {
+  function commitEditSnapshot(id, origLabel, origWord, origAbove, origBelow, origRefIndex, origNominalType, origScopeBearing) {
     if (!nodes[id]) return;
     var n = nodes[id];
     var curAbove = n.aboveWords || [];
@@ -173,6 +176,7 @@
                 || (n.word || '') !== (origWord || '')
                 || (n.refIndex || '') !== (origRefIndex || '')
                 || (n.nominalType || '') !== (origNominalType || '')
+                || !!n.scopeBearing !== !!origScopeBearing
                 || curAbove.length !== oa.length
                 || curBelow.length !== ob.length;
     if (!changed) {

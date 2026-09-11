@@ -1471,9 +1471,42 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
   t('Beck 效应：只在隐性一跳上找干预者，隐性由 LF 上新造的节点判定',
     inFunction('checkBeckEffects', /if \(!isCovertHop\(lower, higher\)\) continue;/) &&
     inFunction('isCovertHop', /lfBorn/));
-  t('辖域算子由读者从节点菜单标注，且进撤销历史',
-    /data-action="toggle-operator"[\s\S]{0,900}scopeBearing[\s\S]{0,200}snapshot\(\);/.test(S) &&
-    S.split("'nodemenu.operator.mark': ").length - 1 >= 2);
+  // WHERE A MARK IS MADE. The scope-bearing mark is the same kind of thing as
+  // the nominal type — a property of the expression the tree cannot show, which
+  // the reader declares and a check reads — so it is declared where the nominal
+  // type is: a drawer in the node popup, both popups. It was a right-click
+  // entry for one version and did not belong there.
+  // THE MARKUP MUST REACH THE POPUP, not merely exist in the function. Two
+  // earlier forms of this were hollow: a count of the marker (four, not two,
+  // since each popup writes the markup and queries it back), and then its mere
+  // presence — which stayed green when the drawer was built into a variable
+  // that nothing appended. What is read here is the innerHTML expression
+  // itself, so a drawer assembled and dropped goes red.
+  function innerHtmlOf(fn) {
+    const body = functionBody(fn) || '';
+    const i = body.indexOf('popup.innerHTML =');
+    if (i < 0) return '';
+    const j = body.indexOf(';\n', i);      // string literals hold ; but never ;\n
+    return j < 0 ? '' : body.slice(i, j);
+  }
+  t('辖域算子在节点弹窗里标注，两种弹窗都有',
+    /data-role="scope-fields"/.test(innerHtmlOf('showLeafPopup')) &&
+    /data-role="scope-toggle"/.test(innerHtmlOf('showLeafPopup')) &&
+    /scopeDrawerHtml/.test(innerHtmlOf('showInternalPopup')) &&
+    /scopeToggleHtml/.test(innerHtmlOf('showInternalPopup')) &&
+    inFunction('showInternalPopup', /var scopeDrawerHtml =[\s\S]{0,400}data-role="scope-fields"/) &&
+    S.split("'popup.field.scopeBearing': ").length - 1 >= 2);
+  t('弹窗把辖域标注写回节点，并让撤销看得见它',
+    inFunction('liveUpdateLeaf', /if \(scopeBearing\) nodes\[id\]\.scopeBearing = true; else delete nodes\[id\]\.scopeBearing;/) &&
+    inFunction('liveUpdateInternal', /if \(scopeBearing\) nodes\[id\]\.scopeBearing = true; else delete nodes\[id\]\.scopeBearing;/) &&
+    inFunction('commitEditSnapshot', /!!n\.scopeBearing !== !!origScopeBearing/));
+  // AND THE RULE THE MOVE CAME FROM, pinned as a rule rather than as this one
+  // field: the context menu shows relations and appearance, and writes nothing
+  // the decision engine reads. The next annotation put there would be caught.
+  t('右键菜单不碰引擎读的字段',
+    ['scopeBearing', 'nominalType', 'refIndex', 'movementGroup'].every(function (f) {
+      return !inFunction('showNodeContextMenu', new RegExp('\\.' + f + '\\b'));
+    }));
   t('引擎不猜哪些词有量化力', !/(nobody|niemand|nicht|daremo)/.test(fs.readFileSync(path.join(path.dirname(path.resolve(target)), 'src', 'engine', 'beck.js'), 'utf8').replace(/\/\/[^\n]*/g, '')));
 
   t('局部域默认是约束域，不是管辖范畴',

@@ -44,6 +44,10 @@
             '<span class="binding-toggle-caret">▸</span>' +
             '<span>' + t('popup.binding.section') + '</span>' +
           '</button>' +
+          '<button type="button" class="binding-toggle" data-role="scope-toggle">' +
+            '<span class="binding-toggle-caret">▸</span>' +
+            '<span>' + t('popup.scope.section') + '</span>' +
+          '</button>' +
           '<div class="popup-action-row">' +
             triangleBtnHtml +
             deleteBtnHtml +
@@ -71,6 +75,17 @@
             '<button type="button" class="btn-secondary ntype-btn" data-ntype="anaphor" title="' + t('popup.nominalType.anaphor.title') + '">' + t('popup.nominalType.anaphor') + '</button>' +
             '<button type="button" class="btn-secondary ntype-btn" data-ntype="pronoun" title="' + t('popup.nominalType.pronoun.title') + '">' + t('popup.nominalType.pronoun') + '</button>' +
             '<button type="button" class="btn-secondary ntype-btn" data-ntype="r-expression" title="' + t('popup.nominalType.rexpr.title') + '">' + t('popup.nominalType.rexpr') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      // The scope drawer, its own tier under the binding one. Same shell, a
+      // different question: what this expression IS, for the checks that ask.
+      '<div class="popup-binding-drawer" data-role="scope-fields" style="display:none;">' +
+        '<div class="field">' +
+          '<div class="field-label">' + t('popup.field.scopeBearing') + '</div>' +
+          '<div class="nominal-type-row" data-role="scope-row" style="display:flex;gap:4px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn-secondary scope-btn" data-scope="" title="' + t('popup.scopeBearing.no.title') + '">' + t('popup.scopeBearing.no') + '</button>' +
+            '<button type="button" class="btn-secondary scope-btn" data-scope="1" title="' + t('popup.scopeBearing.yes.title') + '">' + t('popup.scopeBearing.yes') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -173,6 +188,59 @@
     }
     syncNtypeButtons();
 
+    // A SCOPE-BEARING OPERATOR is the same KIND of thing as the nominal type:
+    // a property of the expression that the tree cannot show, which the reader
+    // declares and a check reads. So it is declared where the nominal type is.
+    // It is NOT binding, though, so it gets its own drawer rather than a line
+    // under a heading that says Binding — a shared heading naming one category
+    // goes stale the moment it carries a second.
+    var currentScopeBearing = !!opts.initialScopeBearing;
+    var scopeToggleEl = popup.querySelector('[data-role="scope-toggle"]');
+    var scopeFieldsEl = popup.querySelector('[data-role="scope-fields"]');
+    var scopeExpanded = currentScopeBearing;
+    function syncScopeAccordion() {
+      if (scopeFieldsEl) scopeFieldsEl.style.display = scopeExpanded ? 'flex' : 'none';
+      var sCaret = scopeToggleEl ? scopeToggleEl.querySelector('.binding-toggle-caret') : null;
+      if (sCaret) sCaret.style.transform = scopeExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+    }
+    if (scopeToggleEl) {
+      scopeToggleEl.addEventListener('click', function(e) {
+        e.preventDefault(); e.stopPropagation();
+        scopeExpanded = !scopeExpanded;
+        syncScopeAccordion();
+        // Height changed — re-anchor so the drawer cannot spill past the
+        // viewport bottom, the same courtesy the binding drawer gets.
+        if (typeof positionPopup === 'function') {
+          positionPopup(popup, opts.clientX, opts.clientY, leafW);
+        }
+      });
+    }
+    syncScopeAccordion();
+    var scopeBtns = popup.querySelectorAll('.scope-btn');
+    function syncScopeButtons() {
+      for (var si = 0; si < scopeBtns.length; si++) {
+        var sb2 = scopeBtns[si];
+        var sOn = !!sb2.getAttribute('data-scope') === currentScopeBearing;
+        sb2.classList.toggle('active', sOn);
+        // Through the tokens, as the nominal-type buttons are: a skin decides
+        // what ON looks like.
+        sb2.style.background = sOn ? 'var(--active-bg)' : '';
+        sb2.style.color = sOn ? 'var(--active-ink)' : '';
+        sb2.style.boxShadow = sOn ? 'var(--active-shadow)' : '';
+      }
+    }
+    for (var sbi = 0; sbi < scopeBtns.length; sbi++) {
+      scopeBtns[sbi].addEventListener('click', (function(btn) {
+        return function(e) {
+          e.preventDefault(); e.stopPropagation();
+          currentScopeBearing = !!btn.getAttribute('data-scope');
+          syncScopeButtons();
+          liveSync();
+        };
+      })(scopeBtns[sbi]));
+    }
+    syncScopeButtons();
+
     // Initial values
     var initAbove = Array.isArray(opts.initialAbove) ? opts.initialAbove.slice() : [];
     var initMain = (opts.initialWord !== undefined && opts.initialWord !== null) ? opts.initialWord : '';
@@ -214,6 +282,7 @@
         below: getRowsHtml(belowLinesContainer),
         refIndex: refIndexInput ? refIndexInput.value.trim() : '',
         nominalType: currentNominalType || '',
+        scopeBearing: currentScopeBearing,
         triangle: triangleState
       };
     }
@@ -312,7 +381,7 @@
         return;
       }
       closeActivePopup();
-      if (opts.onCommit) opts.onCommit(v.label, v.word, v.above, v.below, v.refIndex, v.nominalType, v.triangle);
+      if (opts.onCommit) opts.onCommit(v.label, v.word, v.above, v.below, v.refIndex, v.nominalType, v.triangle, v.scopeBearing);
     }
 
     function liveSync() {
@@ -326,7 +395,7 @@
                         (v.above && v.above.length > 0) ||
                         (v.below && v.below.length > 0);
       if (labelEmptyL && !hasAnyWordL) return;
-      opts.onLiveChange(v.label, v.word, v.above, v.below, v.refIndex, v.nominalType);
+      opts.onLiveChange(v.label, v.word, v.above, v.below, v.refIndex, v.nominalType, v.scopeBearing);
     }
 
     // Binding annotation is offered only for labels allowed to carry one
@@ -584,6 +653,25 @@
           '</div>' +
         '</div>'
       : '';
+    // The scope drawer is offered only when RENAMING, for the reason the
+    // binding drawer is: the merge and project popups reuse this shell in
+    // new-node mode and their commit paths carry the label alone, so anything
+    // set here would be silently discarded.
+    var scopeToggleHtml =
+      '<button type="button" class="binding-toggle" data-role="scope-toggle">' +
+        '<span class="binding-toggle-caret">\u25b8</span>' +
+        '<span>' + t('popup.scope.section') + '</span>' +
+      '</button>';
+    var scopeDrawerHtml =
+      '<div class="popup-binding-drawer" data-role="scope-fields" style="display:none;">' +
+        '<div class="field">' +
+          '<div class="field-label">' + t('popup.field.scopeBearing') + '</div>' +
+          '<div class="nominal-type-row" data-role="scope-row" style="display:flex;gap:4px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn-secondary scope-btn" data-scope="" title="' + t('popup.scopeBearing.no.title') + '">' + t('popup.scopeBearing.no') + '</button>' +
+            '<button type="button" class="btn-secondary scope-btn" data-scope="1" title="' + t('popup.scopeBearing.yes.title') + '">' + t('popup.scopeBearing.yes') + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
     popup.innerHTML =
       '<div class="popup-banner">' + opts.banner + '</div>' +
       '<div class="field">' +
@@ -598,7 +686,9 @@
       deleteBtn +
       commitBtnHtml +
       bindingToggleHtml +
-      bindingDrawerHtml;
+      bindingDrawerHtml +
+      scopeToggleHtml +
+      scopeDrawerHtml;
     canvasWrap.appendChild(popup);
     activePopup = popup;
     popup._onClose = opts.onClose;
@@ -640,7 +730,7 @@
       if (!isEdit || !opts.onLiveChange) return;
       var label = sanitizeRichHtml(labelDiv.innerHTML);
       if (richIsEmpty(label)) return;
-      opts.onLiveChange(label, refIndexInput ? refIndexInput.value : '', currentNominalType);
+      opts.onLiveChange(label, refIndexInput ? refIndexInput.value : '', currentNominalType, currentScopeBearing);
     }
 
     // Accordion: start open when the node already carries an annotation.
@@ -703,6 +793,66 @@
       })(ntypeBtns[qb]));
     }
     syncNtypeButtons();
+
+    // A SCOPE-BEARING OPERATOR is the same KIND of thing as the nominal type:
+    // a property of the expression that the tree cannot show, which the reader
+    // declares and a check reads. So it is declared where the nominal type is.
+    // It is NOT binding, though, so it gets its own drawer rather than a line
+    // under a heading that says Binding — a shared heading naming one category
+    // goes stale the moment it carries a second.
+    var currentScopeBearing = !!opts.initialScopeBearing;
+    var scopeToggleEl = popup.querySelector('[data-role="scope-toggle"]');
+    var scopeFieldsEl = popup.querySelector('[data-role="scope-fields"]');
+    var scopeExpanded = currentScopeBearing;
+    function syncScopeAccordion() {
+      if (scopeFieldsEl) scopeFieldsEl.style.display = scopeExpanded ? 'flex' : 'none';
+      var sCaret = scopeToggleEl ? scopeToggleEl.querySelector('.binding-toggle-caret') : null;
+      if (sCaret) sCaret.style.transform = scopeExpanded ? 'rotate(90deg)' : 'rotate(0deg)';
+    }
+    if (scopeToggleEl) {
+      scopeToggleEl.addEventListener('click', function(e) {
+        e.preventDefault(); e.stopPropagation();
+        scopeExpanded = !scopeExpanded;
+        syncScopeAccordion();
+        // Height changed — re-anchor so the drawer cannot spill past the
+        // viewport bottom, the same courtesy the binding drawer gets.
+        if (typeof positionPopup === 'function') {
+          positionPopup(popup, opts.clientX, opts.clientY, w);
+        }
+      });
+    }
+    syncScopeAccordion();
+    var scopeBtns = popup.querySelectorAll('.scope-btn');
+    function syncScopeButtons() {
+      for (var si = 0; si < scopeBtns.length; si++) {
+        var sb2 = scopeBtns[si];
+        var sOn = !!sb2.getAttribute('data-scope') === currentScopeBearing;
+        sb2.classList.toggle('active', sOn);
+        // Through the tokens, as the nominal-type buttons are: a skin decides
+        // what ON looks like.
+        sb2.style.background = sOn ? 'var(--active-bg)' : '';
+        sb2.style.color = sOn ? 'var(--active-ink)' : '';
+        sb2.style.boxShadow = sOn ? 'var(--active-shadow)' : '';
+      }
+    }
+    for (var sbi = 0; sbi < scopeBtns.length; sbi++) {
+      scopeBtns[sbi].addEventListener('click', (function(btn) {
+        return function(e) {
+          e.preventDefault(); e.stopPropagation();
+          currentScopeBearing = !!btn.getAttribute('data-scope');
+          syncScopeButtons();
+          liveSync();
+        };
+      })(scopeBtns[sbi]));
+    }
+    syncScopeButtons();
+
+    // Offered only when renaming; see where the markup is built above.
+    function syncScopeAvailability() {
+      if (scopeToggleEl) scopeToggleEl.style.display = isEdit ? '' : 'none';
+      if (!isEdit && scopeFieldsEl) scopeFieldsEl.style.display = 'none';
+    }
+    syncScopeAvailability();
 
     // Same rule as the leaf popup: the binding section is offered only for
     // labels allowed to carry an annotation, re-checked as the label is typed

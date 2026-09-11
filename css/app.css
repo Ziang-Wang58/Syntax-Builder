@@ -1638,6 +1638,17 @@
   }
   .binding-toggle:hover { color: var(--ink); }
   .binding-toggle-caret { display: inline-block; transition: transform var(--ease-control); }
+  /* TWO TOGGLES NOW STAND IN THIS COLUMN, above the action row, and
+     shrink-to-fit gave each one its own width and neither the width of the row
+     beneath: three left edges and three right edges where the column should
+     show one of each. They stretch to the column instead.
+     Scoped to the leaf popup column on purpose. In the phrasal-node popup the
+     same toggles sit in a HORIZONTAL row, where align-self governs height and
+     stretching would mean something else entirely. */
+  .popup-action-col .binding-toggle {
+    align-self: stretch;
+    justify-content: flex-start;
+  }
   /* The connected second tier. A top divider makes it read as an extension of
      the same popup rather than a separate panel. */
   .popup-binding-drawer {

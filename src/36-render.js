@@ -672,6 +672,7 @@
             var origBelow = (node.belowWords || []).slice();
             var origRefIndex = node.refIndex || '';
             var origNominalType = node.nominalType || '';
+            var origScopeBearing = !!node.scopeBearing;
             // Only main-tree leaves get a delete button (stash leaves are
             // already deletable via the hover ✕)
             var leafShowDelete = isInMainTree(id);
@@ -685,21 +686,25 @@
               initialBelow: origBelow,
               initialRefIndex: origRefIndex,
               initialNominalType: origNominalType,
+              initialScopeBearing: origScopeBearing,
               banner: t('popup.renameLeaf'),
               showTriangle: hasWordContent(node),
               isTriangle: !!node.triangle,
               showDelete: leafShowDelete,
               onToggleTriangle: function() { toggleTriangle(id); },
               onDeleteSubtree: function() { deleteSubtreeFromTree(id); },
-              onLiveChange: function(label, word, above, below, refIndex, nominalType) {
-                liveUpdateLeaf(id, label, word, above, below, refIndex, nominalType);
+              onLiveChange: function(label, word, above, below, refIndex, nominalType, scopeBearing) {
+                liveUpdateLeaf(id, label, word, above, below, refIndex, nominalType, scopeBearing);
               },
               onClose: function() {
-                commitEditSnapshot(id, origLabel, origWord, origAbove, origBelow, origRefIndex, origNominalType);
+                commitEditSnapshot(id, origLabel, origWord, origAbove, origBelow, origRefIndex, origNominalType, origScopeBearing);
               }
             });
           } else {
             var origLabel2 = node.label;
+            var origRefIndex2 = node.refIndex || '';
+            var origNominalType2 = node.nominalType || '';
+            var origScopeBearing2 = !!node.scopeBearing;
             // Only main-tree internal nodes get unmerge / delete buttons
             var inMain = isInMainTree(id);
             // Only the ROOT of the main tree can be sent to the holding
@@ -726,12 +731,13 @@
               showBinding: canCarryBinding(node),
               initialRefIndex: node.refIndex || '',
               initialNominalType: node.nominalType || '',
-              onLiveChange: function(label, refIndex, nominalType) {
-                if (arguments.length > 1) liveUpdateInternal(id, label, refIndex, nominalType);
+              initialScopeBearing: origScopeBearing2,
+              onLiveChange: function(label, refIndex, nominalType, scopeBearing) {
+                if (arguments.length > 1) liveUpdateInternal(id, label, refIndex, nominalType, scopeBearing);
                 else liveUpdateInternal(id, label);
               },
               onClose: function() {
-                commitEditSnapshot(id, origLabel2, '');
+                commitEditSnapshot(id, origLabel2, '', [], [], origRefIndex2, origNominalType2, origScopeBearing2);
               }
             });
           }

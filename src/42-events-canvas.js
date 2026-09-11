@@ -17,9 +17,9 @@
       clientY: rect.bottom + 8,
       banner: t('popup.newLeaf'),
       buttonText: t('popup.add'),
-      onCommit: function(label, word, above, below, refIndex, nominalType, triangle) {
+      onCommit: function(label, word, above, below, refIndex, nominalType, triangle, scopeBearing) {
         if (refusedPastSpellOut()) return;
-        addLeafNode(label, word, above, below, refIndex, nominalType, triangle);
+        addLeafNode(label, word, above, below, refIndex, nominalType, triangle, scopeBearing);
       }
     });
   });
