@@ -393,6 +393,13 @@ t('孤岛构型逐步按形状识别，不问框架',
   !inFunction('islandConfigurations', /localityFramework|crossedBarriers|crossedBoundingNodes/));
 t('构型行只报树上判定得了的孤岛',
   inFunction('islandConfigurations', /if \(!kind\) continue;/));
+// A NON-CLAUSAL ADJUNCT OR SUBJECT IS AN ISLAND TOO, under any framework. The
+// domain shape the CED reads is asked where the clause classifier had no
+// answer, and only there, so one island keeps one name; it reads no framework.
+t('构型识别在从句分类器无答案时按域的形状补问，且只在那时',
+  inFunction('islandConfigurations', /var kind = islandKindOf\(low\.id, high\.id, n\.movementGroup\);[\s\S]{0,300}if \(!kind\) kind = domainIslandKindOf\(low\.id, high\.id\);\s*if \(!kind\) continue;/) &&
+  inFunction('domainIslandKindOf', /if \(isComplementOfHead\(domains\[d\]\.id\)\) continue;\s*return cedIslandKindOf\(domains\[d\]\.id\);/) &&
+  !inFunction('domainIslandKindOf', /localityFramework|crossedBarriers|crossedBoundingNodes/));
 t('构型行不受任何子开关支配', /av\.condition === 'island' \|\|/.test(S));
 // EVERY VIOLATION CARRIES A REASON, because the marker on the tree shows it
 // and t(undefined) took the whole render down. Found in a browser, not by a
@@ -1935,14 +1942,23 @@ t('只有一行时默认展开',
 t('说明用 textContent 写入，不走 innerHTML',
   inFunction('renderNoticeBody', /line\.textContent = texts\[d\];/) &&
   !inFunction('renderNoticeBody', /innerHTML/));
+// EVERY ROW SELECTS ITS NODE, opening only where there is something to open:
+// the wiring is outside the branch that builds the explanation, the toggle
+// is inside the click under the expandable flag, and a row with nothing to
+// open keeps a blank caret so the chips stay in one column.
+t('每一行点击都选中节点，只有带说明的行才翻转展开',
+  inFunction('renderNoticeBody', /\n      \}\n      wireRow\(row, key, open, rows\[i\]\.nodeIds \|\| \[\], texts\.length > 0\);\n      list\.appendChild\(item\);/) &&
+  inFunction('renderNoticeBody', /if \(expandable\) noticeOpenRows\[key\] = !open;/) &&
+  inFunction('renderNoticeBody', /caret\.setAttribute\('class', 'binding-notice-caret is-blank'\);/) &&
+  /\.binding-notice-caret\.is-blank \{[^}]*visibility: hidden/.test(S));
 t('行上的双击不触发面板复位',
   inFunction('renderNoticeBody', /row\.addEventListener\('dblclick', function \(e\) \{ e\.stopPropagation\(\); \}\);/));
 t('可展开的行有指针光标与折叠符，说明会换行',
-  /\.binding-notice-row\.is-expandable \{[^}]*cursor: pointer/.test(S) &&
+  /\.binding-notice-row \{[^}]*cursor: pointer/.test(S) &&
   /\.binding-notice-row\.is-open \.binding-notice-caret \{[^}]*rotate\(90deg\)/.test(S) &&
   /\.binding-notice-detail \{[^}]*white-space: normal/.test(S) &&
   inFunction('caretMark', /setAttribute\('class', 'binding-notice-caret'\)/) &&
-  inFunction('renderNoticeBody', /row\.appendChild\(caretMark\(\)\);/) &&
+  inFunction('renderNoticeBody', /var caret = caretMark\(\);[\s\S]{0,400}row\.appendChild\(caret\);/) &&
   /\.binding-notice-caret \{[^}]*align-self: center/.test(S));
   t('说不出东西的违规不占行、也不计数',
     inFunction('updateBindingNotice', /if \(!pk\.island && !tagk\) continue;/) &&
@@ -3189,6 +3205,38 @@ t('格过滤器按链判：任一位置得格即可，语迹位不量邻接，�
 // the trace preference and the fallback, so it can be neither.
 t('约束只认 A 位置的约束者：A′ 位上的算子在语迹优先与回落之前就被跳过',
   inFunction('findCoindexedCCommander', /if \(landingKindOf\(other\.id\) === 'A-bar'\) continue;\s*if \(other\.isTrace\) return other\.id;/));
+// --- THE EDIT MENU ------------------------------------------------------
+// Every action the menu draws is caught in the same menu; whole-tree edits
+// are one undo step each; the rewrites touch label text only and keep the
+// forms the engine reads; the cleanup clears only what was ticked; the
+// items that cannot act are drawn disabled from the same facts the handler
+// uses.
+t('编辑菜单画出的每个动作都有处理分支', (function () {
+  const body = (S.match(/getElementById\('menuEdit'\)[\s\S]*?stopPropagation\(\); \}\);\n  \}\);/) || [''])[0];
+  const drawn = (body.match(/item\('([a-z-]+)'/g) || []).map(function (m) { return m.replace(/^item\('/, '').replace(/'$/, ''); });
+  return drawn.length >= 17 && drawn.every(function (a) { return body.indexOf("act === '" + a + "'") >= 0; });
+})());
+t('整棵树的改写各取一次快照，且只在真有改动时',
+  ['renameCategoryAcrossTree', 'setBarMarkStyleAcrossTree', 'setZeroMarkStyleAcrossTree', 'clearAnnotationsAcrossTree', 'renumberIndicesAcrossTree']
+    .every(function (f) { const b = functionBody(f) || ''; return (b.match(/snapshot\(\)/g) || []).length === 1 && /if \(changed\) \{ snapshot\(\); render\(\); \}/.test(b); }));
+t('范畴改名只改范畴字母：后面须是杠层、P、零级标记、标签或结尾',
+  inFunction('renameCategoryInLabel', /\(\^\|>\)' \+ from \+ "\(\?=\[/));
+t('零级标记的三种写法都能剥掉，且只加在中心语上，占位符与语迹除外',
+  inFunction('stripZeroMarkFromLabel', /<sup>\\s\*0\\s\*<\\\/sup>/) &&
+  inFunction('stripZeroMarkFromLabel', /\[\\u00B0\\u2070\]/) &&
+  inFunction('setZeroMarkStyleAcrossTree', /if \(!isSyntacticHead\(n\)\) continue;/) &&
+  inFunction('setZeroMarkStyleAcrossTree', /plainLabelOf\(n\) === '\?'\) continue;/) &&
+  inFunction('setZeroMarkStyleAcrossTree', /n\.isTrace\) continue;/));
+t('清除标注只清勾选的项，且不提供移位链',
+  inFunction('showClearAnnotationsDialog', /if \(boxes\[i\]\.checked\) chosen\[boxes\[i\]\.getAttribute\('data-kind'\)\] = true;/) &&
+  !inFunction('showClearAnnotationsDialog', /movementGroup|isTrace/) &&
+  !inFunction('clearAnnotationsAcrossTree', /movementGroup|isTrace/));
+t('重排指标用一张映射表同时改指称指标与链指标，并改链样式的键',
+  inFunction('renumberIndicesAcrossTree', /assign\(order\[o\]\.refIndex\); assign\(order\[o\]\.movementGroup\);/) &&
+  inFunction('renumberIndicesAcrossTree', /mm\[map\[g\] !== undefined \? map\[g\] : g\] = movementMeta\[g\];/));
+t('撤销／重做菜单项按历史位置变灰',
+  /var canUndo = historyIndex > 0;/.test(S) && /var canRedo = historyIndex < editHistory\.length - 1;/.test(S) &&
+  /item\('undo', t\('edit\.undo'\), canUndo/.test(S) && /item\('redo', t\('edit\.redo'\), canRedo/.test(S));
 t('只有一个名词短语的树是片段，不判',
   inFunction('isCaseBearer', /if \(node\.parentId === null \|\| node\.parentId === undefined\) return false;/));
 // A complex head carries the words of the heads inside it: the government

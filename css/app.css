@@ -1529,7 +1529,8 @@
      star's tooltip shows, wrapped, in the panel's own ink a shade lighter so
      the row above it stays the thing to read first. */
   .binding-notice-item { display: flex; flex-direction: column; gap: var(--sp-1); }
-  .binding-notice-row.is-expandable { cursor: pointer; }
+  .binding-notice-row { cursor: pointer; }
+  .binding-notice-caret.is-blank { visibility: hidden; }
   .binding-notice-caret {
     width: 0.85em;
     height: 0.85em;

@@ -796,10 +796,13 @@
       c.appendChild(tri);
       return c;
     }
-    function wireRow(row, detail, key, open, ids) {
+    // EVERY ROW SENDS THE EYE TO THE NODE. A row with an explanation also
+    // opens; a row without one -- a configuration alone, or a silenced
+    // principle -- has nothing to open and still names a node to look at.
+    function wireRow(row, key, open, ids, expandable) {
       row.addEventListener('click', function (e) {
         e.stopPropagation();
-        noticeOpenRows[key] = !open;
+        if (expandable) noticeOpenRows[key] = !open;
         selectedIds = ids.filter(function (id) { return !!nodes[id]; }).slice(0, 2);
         render();
       });
@@ -815,12 +818,18 @@
       var texts = rows[i].texts || [];
       var key = rowKey(rows[i]);
       var open = (key in noticeOpenRows) ? noticeOpenRows[key] : (rows.length === 1);
+      // The caret keeps its column on every row so the chips line up; on a
+      // row with nothing to open it is blank, not absent.
+      var caret = caretMark();
       if (texts.length) {
         row.classList.add('is-expandable');
         if (open) row.classList.add('is-open');
         row.title = t('binding.notice.rowHint');
-        row.appendChild(caretMark());
+      } else {
+        caret.setAttribute('class', 'binding-notice-caret is-blank');
+        row.title = t('binding.notice.rowHint.select');
       }
+      row.appendChild(caret);
       // Every position the problem was reported at, then what it is.
       for (var q = 0; q < rows[i].nodes.length; q++) {
         row.appendChild(chip('binding-notice-node', rows[i].nodes[q]));
@@ -840,8 +849,8 @@
         }
         detail.hidden = !open;
         item.appendChild(detail);
-        wireRow(row, detail, key, open, rows[i].nodeIds || []);
       }
+      wireRow(row, key, open, rows[i].nodeIds || [], texts.length > 0);
       list.appendChild(item);
     }
     notice.appendChild(list);

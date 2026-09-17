@@ -411,27 +411,58 @@
     var dropdown = document.createElement('div');
     dropdown.className = 'menu-dropdown';
     dropdown.style.left = rect.left + 'px';
-    dropdown.style.minWidth = '220px';
+    dropdown.style.minWidth = '260px';
 
+    // WHAT CAN BE DONE RIGHT NOW is decided here, once, and drawn greyed
+    // otherwise: an item that does nothing when clicked is worse than one
+    // that says why it cannot.
+    var sel = (selectedIds.length === 1) ? nodes[selectedIds[0]] : null;
+    var canUndo = historyIndex > 0;
+    var canRedo = historyIndex < editHistory.length - 1;
     var canCopy = (selectedAnnotationIds.length > 0) || (selectedIds.length === 1);
     var canPaste = (annotationClipboard !== null) || (subtreeClipboard !== null);
+    var canDelete = !!sel;
+    var selParent = sel && sel.parentId !== null && sel.parentId !== undefined ? nodes[sel.parentId] : null;
+    var canSwap = !!sel && ((sel.children && sel.children.length === 2) || (selParent && selParent.children.length === 2));
+    var canCollapse = !!sel && !!sel.children && sel.children.length > 0;
     var copyLabel = canCopy ? t('edit.copy') : t('edit.copy.disabled');
     var pasteLabel = canPaste ? t('edit.paste') : t('edit.paste.disabled');
-    var modKey = (navigator.platform.indexOf('Mac') >= 0) ? '⌘' : 'Ctrl';
+    var modKey = (navigator.platform.indexOf('Mac') >= 0) ? '\u2318' : 'Ctrl';
 
-    dropdown.innerHTML =
-      '<div class="menu-dropdown-item' + (canCopy ? '' : ' disabled') + '" data-edit-action="copy">' +
+    function item(action, label, enabled, shortcut) {
+      return '<div class="menu-dropdown-item' + (enabled ? '' : ' disabled') + '" data-edit-action="' + action + '">' +
         '<span style="display:flex;justify-content:space-between;width:100%;">' +
-          '<span>' + copyLabel + '</span>' +
-          '<span style="opacity:0.5;margin-left:18px;">' + modKey + '+C</span>' +
-        '</span>' +
-      '</div>' +
-      '<div class="menu-dropdown-item' + (canPaste ? '' : ' disabled') + '" data-edit-action="paste">' +
-        '<span style="display:flex;justify-content:space-between;width:100%;">' +
-          '<span>' + pasteLabel + '</span>' +
-          '<span style="opacity:0.5;margin-left:18px;">' + modKey + '+V</span>' +
+          '<span>' + label + '</span>' +
+          (shortcut ? '<span style="opacity:0.5;margin-left:18px;">' + shortcut + '</span>' : '') +
         '</span>' +
       '</div>';
+    }
+    function section(key) { return '<div class="menu-dropdown-section">' + t(key) + '</div>'; }
+
+    dropdown.innerHTML =
+      item('undo', t('edit.undo'), canUndo, modKey + '+Z') +
+      item('redo', t('edit.redo'), canRedo, modKey + '+Y') +
+      '<div class="menu-dropdown-divider"></div>' +
+      item('copy', copyLabel, canCopy, modKey + '+C') +
+      item('paste', pasteLabel, canPaste, modKey + '+V') +
+      item('delete', t('edit.deleteSubtree'), canDelete, 'Del') +
+      item('swap', t('edit.swap'), canSwap) +
+      item('collapse', t('edit.collapse'), canCollapse) +
+      // WHOLE-TREE REWRITES. Notation first: the same course reads I in one
+      // handout and T in the next, and a student pastes whichever the
+      // handout had. Then the cleanup a teacher does to make an exercise.
+      section('edit.section.notation') +
+      item('cat-i-to-t', t('edit.cat.iToT'), true) +
+      item('cat-t-to-i', t('edit.cat.tToI'), true) +
+      item('bar-prime', t('edit.bar.prime'), true) +
+      item('bar-ascii', t('edit.bar.ascii'), true) +
+      item('zero-none', t('edit.zero.none'), true) +
+      item('zero-sup', t('edit.zero.sup'), true) +
+      item('zero-degree', t('edit.zero.degree'), true) +
+      item('zero-digit', t('edit.zero.digit'), true) +
+      section('edit.section.cleanup') +
+      item('clear', t('edit.clear'), true) +
+      item('renumber', t('edit.renumber'), true);
 
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -442,20 +473,38 @@
 
     dropdown.addEventListener('click', function(ev) {
       var actTarget = ev.target.closest('[data-edit-action]');
-      if (actTarget && !actTarget.classList.contains('disabled')) {
-        var act = actTarget.getAttribute('data-edit-action');
-        closeActiveMenu();
-        if (act === 'copy') {
-          if (selectedAnnotationIds.length > 0) copySelectedAnnotationsToClipboard();
-          else if (selectedIds.length === 1) copySubtreeToClipboard(selectedIds[0]);
-        } else if (act === 'paste') {
-          if (lastClipboardKind === 'annotation' && annotationClipboard) {
-            pasteAnnotationFromClipboard();
-          } else if (lastClipboardKind === 'subtree' && subtreeClipboard) {
-            pasteSubtreeFromClipboard();
-          }
-        }
-      }
+      if (!actTarget || actTarget.classList.contains('disabled')) return;
+      var act = actTarget.getAttribute('data-edit-action');
+      closeActiveMenu();
+      var changed = null;
+      if (act === 'undo') undo();
+      else if (act === 'redo') redo();
+      else if (act === 'copy') {
+        if (selectedAnnotationIds.length > 0) copySelectedAnnotationsToClipboard();
+        else if (selectedIds.length === 1) copySubtreeToClipboard(selectedIds[0]);
+      } else if (act === 'paste') {
+        if (lastClipboardKind === 'annotation' && annotationClipboard) pasteAnnotationFromClipboard();
+        else if (lastClipboardKind === 'subtree' && subtreeClipboard) pasteSubtreeFromClipboard();
+      } else if (act === 'delete') {
+        if (sel) { if (sel.isStashRoot) deleteStashSubtree(sel.id); else deleteSubtreeFromTree(sel.id); }
+      } else if (act === 'swap') {
+        // The selected node with its sister; or, when it is the parent of
+        // two, its own two daughters.
+        if (sel && sel.children && sel.children.length === 2) swapChildren(sel.id);
+        else if (selParent) swapChildren(selParent.id);
+      } else if (act === 'collapse') {
+        if (sel) toggleCollapse(sel.id);
+      } else if (act === 'cat-i-to-t') changed = renameCategoryAcrossTree('I', 'T');
+      else if (act === 'cat-t-to-i') changed = renameCategoryAcrossTree('T', 'I');
+      else if (act === 'bar-prime') changed = setBarMarkStyleAcrossTree('prime');
+      else if (act === 'bar-ascii') changed = setBarMarkStyleAcrossTree('ascii');
+      else if (act === 'zero-none') changed = setZeroMarkStyleAcrossTree('none');
+      else if (act === 'zero-sup') changed = setZeroMarkStyleAcrossTree('sup');
+      else if (act === 'zero-degree') changed = setZeroMarkStyleAcrossTree('degree');
+      else if (act === 'zero-digit') changed = setZeroMarkStyleAcrossTree('digit');
+      else if (act === 'clear') showClearAnnotationsDialog();
+      else if (act === 'renumber') changed = renumberIndicesAcrossTree();
+      if (changed !== null) showNotice(t('edit.batch.done', { n: changed }));
     });
     dropdown.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });
   });

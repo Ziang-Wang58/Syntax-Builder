@@ -26,7 +26,7 @@ const NAMES = [
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','islandConfigurations','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','islandConfigurations','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','domainIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 // Read from the program, never restated here. A harness carrying its own copy
@@ -1567,6 +1567,16 @@ function bcBar(L, node, target) {
   eq('关系从句夹具两套框架识别一致',
     kinds(load(relAdj2, null, { framework: 'barriers' })), kinds(load(relAdj2, null, { framework: 'bounding' })));
   eq('构型行不挂原则', load(T, null, { framework: 'barriers' }).api.islandConfigurations().every(v => v.condition === 'island'), true);
+  // A PP adjunct and a DP subject are not clauses, and the clause classifier
+  // has no name for them; under barriers the CED is folded in and Subjacency
+  // counts one barrier, so nothing named them. The domain shape does.
+  const ppAdj = "CP[ DP:what{mg=1,copy} ; C'[ C:did ; IP[ DP:Bill ; I'[ I: ; VP[ V'[ V:go ; PP:station ] ; PP[ P:after ; VP[ V:receiving ; DP:{mg=1,trace} ] ] ] ] ] ] ]";
+  const kindsOf = (b, fw) => load(b, null, { framework: fw }).api.islandConfigurations().map(v => v.island).join(',');
+  eq('屏障下：从 PP 附加语提取仍点名附加语孤岛', kindsOf(ppAdj, 'barriers'), 'adjunctIsland');
+  eq('界限节点下：同一棵树同一个名字', kindsOf(ppAdj, 'bounding'), 'adjunctIsland');
+  const dpSubj = "CP[ DP:who{mg=1,copy} ; C'[ C:did ; IP[ DP[ D:a ; NP[ N:picture ; PP[ P:of ; DP:{mg=1,trace} ] ] ] ; I'[ I: ; VP[ V:please ; DP:you ] ] ] ] ]";
+  eq('屏障下：从 DP 主语提取点名主语孤岛', kindsOf(dpSubj, 'barriers'), 'subjectIsland');
+  eq('从补语提取不是孤岛构型', kindsOf("CP[ DP:who{mg=1,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I: ; VP[ V:see ; DP:{mg=1,trace} ] ] ] ] ]", 'barriers'), '');
 }
 
 // =====================================================================

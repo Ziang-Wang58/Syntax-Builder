@@ -102,6 +102,10 @@ not a bug to be patched.
 
 ## Interface
 
+- **Whole-tree rewrites** in the Edit menu, for a handout or an exercise: rename
+  I to T (or back) across the tree, switch bar marks and zero marks between
+  the notations, clear the annotations you tick, renumber indices in reading
+  order. Each is one undo step and changes no verdict.
 - **Four languages** — English, 中文, Español, 日本語. The linguistic terms follow
   each tradition rather than being translated from the English by sense:
   mando-c and c統御, subyacencia and 下接の条件, Principio de la Categoría Vacía

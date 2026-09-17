@@ -605,3 +605,127 @@
     document.addEventListener('mouseup', onUp);
   }
 
+  // ================================================================
+  // WHOLE-TREE EDITS, from the Edit menu. Each takes one snapshot, so a sweep
+  // over every label is one undo step. They rewrite label TEXT only: the
+  // engine reads I and T as one category and strips zero marks, so none of
+  // them changes a verdict. They work on the raw label, tags and all, so a
+  // bold I-bar stays bold and comes out a bold T-bar.
+  // ================================================================
+
+  // Rename a category: the letters before a bar mark, a P, a zero mark, a tag
+  // or the end, and nothing else -- Infl is not I, Top is not T.
+  function renameCategoryInLabel(label, from, to) {
+    var re = new RegExp('(^|>)' + from + "(?=['\u2032\u2033P\u00B0\u2070<]|$)");
+    return String(label || '').replace(re, '$1' + to);
+  }
+  function renameCategoryAcrossTree(from, to) {
+    var keys = Object.keys(nodes), changed = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.label) continue;
+      var nl = renameCategoryInLabel(n.label, from, to);
+      if (nl !== n.label) { n.label = nl; changed++; }
+    }
+    if (changed) { snapshot(); render(); }
+    return changed;
+  }
+
+  // Bar marks: the typewriter apostrophe or the typographic prime, one or
+  // two of them. The engine reads both; this is for the page.
+  function setBarMarkStyleAcrossTree(style) {
+    var keys = Object.keys(nodes), changed = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.label) continue;
+      var nl = (style === 'prime')
+        ? n.label.replace(/''/g, '\u2033').replace(/'/g, '\u2032')
+        : n.label.replace(/\u2033/g, "''").replace(/\u2032/g, "'");
+      if (nl !== n.label) { n.label = nl; changed++; }
+    }
+    if (changed) { snapshot(); render(); }
+    return changed;
+  }
+
+  // Zero marks on heads: none, a superscript zero, a degree sign, or the
+  // digit as superscript markup. Every form the engine reads is stripped
+  // first, so the styles convert into one another. Heads only: a phrase
+  // label over a triangle is not a head, and neither is the placeholder.
+  function stripZeroMarkFromLabel(label) {
+    var s = String(label || '');
+    s = s.replace(/<sup>\s*0\s*<\/sup>/g, '').replace(/<sub>\s*0\s*<\/sub>/g, '').replace(/[\u00B0\u2070]/g, '');
+    s = s.replace(/([A-Za-z])0(?=(<\/[a-z]+>)*$)/, '$1');
+    return s;
+  }
+  function setZeroMarkStyleAcrossTree(style) {
+    var mark = style === 'sup' ? '<sup>0</sup>' : style === 'degree' ? '\u00B0' : style === 'digit' ? '\u2070' : '';
+    var keys = Object.keys(nodes), changed = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.label || n.isTrace) continue;
+      if (plainLabelOf(n) === '?') continue;
+      if (!isSyntacticHead(n)) continue;
+      var nl = stripZeroMarkFromLabel(n.label) + mark;
+      if (nl !== n.label) { n.label = nl; changed++; }
+    }
+    if (changed) { snapshot(); render(); }
+    return changed;
+  }
+
+  // Clear annotations of the chosen kinds everywhere: a finished tree becomes
+  // a bare one for a handout or an exercise. Movement chains are not among
+  // the kinds -- a chain without its traces is not a tree with less on it,
+  // it is a different tree.
+  function clearAnnotationsAcrossTree(kinds) {
+    var keys = Object.keys(nodes), changed = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n) continue;
+      if (kinds.refIndex && n.refIndex) { delete n.refIndex; changed++; }
+      if (kinds.nominalType && n.nominalType) { delete n.nominalType; changed++; }
+      if (kinds.scopeBearing && n.scopeBearing) { delete n.scopeBearing; changed++; }
+      if (kinds.colors && (n.labelColor || n.wordColor)) { delete n.labelColor; delete n.wordColor; changed++; }
+      if (kinds.notes && ((n.aboveWords && n.aboveWords.length) || (n.belowWords && n.belowWords.length))) {
+        n.aboveWords = []; n.belowWords = []; changed++;
+      }
+    }
+    if (kinds.colors && (docLabelColor || docWordColor)) { docLabelColor = null; docWordColor = null; changed++; }
+    if (changed) { snapshot(); render(); }
+    return changed;
+  }
+
+  // Renumber indices in order of first appearance, reading the tree the way
+  // the page is read: main tree first, left to right, top to bottom. The
+  // referential index and the chain index share one letter pool and are
+  // renumbered by one map, so a letter that happened to serve both keeps
+  // serving both and every coindexation survives. Chain styling is keyed by
+  // the letter and is rekeyed with it.
+  function renumberIndicesAcrossTree() {
+    var order = [];
+    function walk(id) { var n = nodes[id]; if (!n) return; order.push(n); for (var i = 0; i < (n.children || []).length; i++) walk(n.children[i]); }
+    var mainId = findMainTreeId();
+    if (mainId !== null && mainId !== undefined && nodes[mainId]) walk(mainId);
+    var keys = Object.keys(nodes);
+    for (var k = 0; k < keys.length; k++) {
+      var r = nodes[keys[k]];
+      if (r && (r.parentId === null || r.parentId === undefined) && r.id !== mainId) walk(r.id);
+    }
+    var map = {}, next = 0;
+    function assign(v) {
+      if (v === undefined || v === null || v === '') return;
+      if (!(String(v) in map)) { map[String(v)] = MOVEMENT_LETTERS[next] || ('i' + next); next++; }
+    }
+    for (var o = 0; o < order.length; o++) { assign(order[o].refIndex); assign(order[o].movementGroup); }
+    var changed = 0;
+    for (var j = 0; j < keys.length; j++) {
+      var n = nodes[keys[j]];
+      if (!n) continue;
+      if (n.refIndex && map[String(n.refIndex)] !== n.refIndex) { n.refIndex = map[String(n.refIndex)]; changed++; }
+      if (n.movementGroup && map[String(n.movementGroup)] !== n.movementGroup) { n.movementGroup = map[String(n.movementGroup)]; changed++; }
+    }
+    var mm = {};
+    for (var g in movementMeta) if (movementMeta.hasOwnProperty(g)) mm[map[g] !== undefined ? map[g] : g] = movementMeta[g];
+    movementMeta = mm;
+    if (changed) { snapshot(); render(); }
+    return changed;
+  }

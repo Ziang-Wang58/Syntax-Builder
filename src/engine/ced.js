@@ -75,6 +75,22 @@
     return 'adjunctIsland';
   }
 
+  // THE SAME SHAPE, NAMED WITHOUT THE CED. A maximal projection on the path
+  // that is not the complement of a head is a subject or an adjunct, and an
+  // extraction out of it is an island configuration whatever the framework:
+  // a PP adjunct or a DP subject is one as much as a clause is. This is
+  // what the CED judges, read here as a fact about the tree and consulted by
+  // islandConfigurations only where the clause classifier had no answer, so
+  // that one island keeps one name. The innermost such domain is the one.
+  function domainIslandKindOf(traceId, antecedentId) {
+    var domains = extractionDomainsOn(traceId, antecedentId);
+    for (var d = 0; d < domains.length; d++) {
+      if (isComplementOfHead(domains[d].id)) continue;
+      return cedIslandKindOf(domains[d].id);
+    }
+    return null;
+  }
+
   function checkCED() {
     // SUBSUMED BY BARRIERS. The handout notes that the Blocking Category
     // recaptures the CED: a subject and an adjunct are islands because neither

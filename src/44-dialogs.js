@@ -295,6 +295,48 @@
     }
   }
 
+  // WHICH ANNOTATIONS TO CLEAR. A checklist rather than one sweep: a teacher
+  // making an exercise wants the indices gone and the colors kept, or the
+  // other way round. Movement chains are not offered, see
+  // clearAnnotationsAcrossTree.
+  function showClearAnnotationsDialog() {
+    var kinds = ['refIndex', 'nominalType', 'scopeBearing', 'colors', 'notes'];
+    var overlay = document.createElement('div');
+    overlay.className = 'dialog-overlay';
+    overlay.innerHTML =
+      '<div class="dialog-box" style="max-width:420px;width:min(420px,94vw);">' +
+        '<div class="dialog-head">' +
+          '<span class="dialog-title">' + t('edit.clear.title') + '</span>' +
+          '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
+        '</div>' +
+        '<div class="dialog-body" style="padding:var(--sp-4) var(--sp-6);display:flex;flex-direction:column;gap:var(--sp-3);">' +
+          kinds.map(function (k) {
+            return '<label style="display:flex;align-items:center;gap:var(--sp-3);cursor:pointer;">' +
+              '<input type="checkbox" data-kind="' + k + '" checked>' +
+              '<span>' + t('edit.clear.' + k) + '</span></label>';
+          }).join('') +
+          '<div class="menu-dropdown-hint" style="padding:0;">' + t('edit.clear.hint') + '</div>' +
+        '</div>' +
+        '<div class="dialog-foot">' +
+          '<button type="button" class="dialog-btn" data-role="cancel">' + t('edit.clear.cancel') + '</button>' +
+          '<button type="button" class="dialog-btn primary" data-role="apply">' + t('edit.clear.apply') + '</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    function closeDlg() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+    overlay.querySelector('[data-role="close"]').addEventListener('click', closeDlg);
+    overlay.querySelector('[data-role="cancel"]').addEventListener('click', closeDlg);
+    overlay.addEventListener('mousedown', function (e) { if (e.target === overlay) closeDlg(); });
+    overlay.querySelector('[data-role="apply"]').addEventListener('click', function () {
+      var chosen = {};
+      var boxes = overlay.querySelectorAll('input[data-kind]');
+      for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) chosen[boxes[i].getAttribute('data-kind')] = true;
+      closeDlg();
+      var n = clearAnnotationsAcrossTree(chosen);
+      showNotice(t('edit.clear.done', { n: n }));
+    });
+  }
+
   function showPreferencesDialog() {
     function esc(x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     var resetArmed = null;   // which group is armed, if any

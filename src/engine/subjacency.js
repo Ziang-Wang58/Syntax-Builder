@@ -339,6 +339,9 @@
       for (var k = 0; k < chain.length - 1; k++) {
         var low = chain[k].node, high = chain[k + 1].node;
         var kind = islandKindOf(low.id, high.id, n.movementGroup);
+        // A non-clausal adjunct or subject is not a clause the classifier
+        // knows, and is an island all the same: the domain shape decides.
+        if (!kind) kind = domainIslandKindOf(low.id, high.id);
         if (!kind) continue;                       // the tree did not settle it
         // The reason is what the marker on the tree shows for this row; the
         // island's own name is the whole of what a configuration row says.
