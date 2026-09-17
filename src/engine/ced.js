@@ -55,16 +55,32 @@
   // domain in Spec-TP, an adjunct island is an adjoined one, a relative clause
   // is a clause adjoined inside a nominal.
   //
-  // Clausal and non-clausal are not distinguished. The handout lists a
-  // sentential subject in section 1 and a non-sentential subject island in
-  // section 5, but they are one configuration and a reader looking at a tree is
-  // being shown one thing; two names for it would suggest two mechanisms.
+  // A SUBJECT WITH A CLAUSE IN IT IS THE SENTENTIAL SUBJECT, the island of
+  // the handout's first list; a plain nominal subject is the subject island
+  // of its fifth. The clause classifier already tells the two apart, and
+  // for a while this did not: one extraction was then listed as two islands,
+  // a sentential subject by one route and a subject island by the other.
+  // One island, one name, whichever route names it.
+  function specifierHoldsClause(d) {
+    if (categoryLetterOf(d) === 'C') return true;
+    var found = false;
+    (function walk(id) {
+      var n = nodes[id];
+      if (!n || found) return;
+      if (n.id !== d.id && categoryLetterOf(n) === 'C' && barLevelOfLabel(plainLabelOf(n)) === 2) { found = true; return; }
+      for (var i = 0; i < (n.children || []).length; i++) walk(n.children[i]);
+    })(d.id);
+    return found;
+  }
   function cedIslandKindOf(domainId) {
     var d = nodes[domainId];
     if (!d) return null;
     var par = nodes[d.parentId];
     var isSpec = par && (par.children || [])[0] === d.id;
-    if (isSpec) return 'subjectIsland';
+    if (isSpec) {
+      if (specifierHoldsClause(d)) return 'sententialSubject';
+      return 'subjectIsland';
+    }
     // Adjoined. A clause adjoined inside a nominal is a relative clause; a
     // clause or phrase adjoined elsewhere is an adjunct island.
     var host = par;

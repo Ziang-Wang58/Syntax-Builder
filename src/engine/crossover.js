@@ -31,6 +31,17 @@
   // would let it bind anything at all in the sentence and weak crossover would
   // never arise. The requirement pins what may be bound to what the ORIGINAL
   // position c-commands.
+  // A LANDING SITE THAT BINDS A VARIABLE, read off the shape and not off the
+  // head list alone: the specifier of an A-bar head, or adjunction to a
+  // phrase, which is where a raised quantifier sits. The specifier of T, v
+  // or V has a bar level for a sister and is an A-position.
+  function isOperatorLanding(id) {
+    if (landingKindOf(id) === 'A-bar') return true;
+    var n = nodes[id], par = n ? nodes[n.parentId] : null;
+    if (!par || (par.children || []).length !== 2) return false;
+    var sib = nodes[par.children[0] === id ? par.children[1] : par.children[0]];
+    return !!sib && barLevelOfLabel(plainLabelOf(sib)) === 2;
+  }
   function checkCrossover() {
     var out = [];
     if (!crossoverCheckEnabled) return out;
@@ -48,6 +59,18 @@
       for (var k = 0; k < keys.length; k++) {
         var o = nodes[keys[k]];
         if (!o || !o.isCopy || bindingIndexOf(o) !== bindingIndexOf(pron)) continue;
+        // THE PRONOUN IS NOT ITS OWN OPERATOR. A pronoun that moved -- a
+        // subject raised from Spec-VP to Spec-TP -- is coindexed with its own
+        // trace, c-commands it from an A-position, and is not c-commanded by
+        // it: every mark of strong crossover, on a chain with no operator in
+        // it. The author found it on an ordinary embedded subject.
+        if (o.id === pron.id) continue;
+        // AND THE OPERATOR MUST HAVE LANDED WHERE OPERATORS LAND. A phrase in
+        // an A-position -- the subject of a raising or passive clause -- is an
+        // argument, and its trace is an NP-trace, not a variable: A-movement
+        // over a coindexed pronoun is not weak crossover, and that contrast
+        // is in the textbooks.
+        if (!isOperatorLanding(o.id)) continue;
         // NOT `it must have landed in an A-bar position`. That test read the
         // landing site against the A-bar head list, and a raised quantifier
         // adjoins to TP: its mother is a TP, so the position came back A and

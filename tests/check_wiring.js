@@ -396,6 +396,11 @@ t('构型行只报树上判定得了的孤岛',
 // A NON-CLAUSAL ADJUNCT OR SUBJECT IS AN ISLAND TOO, under any framework. The
 // domain shape the CED reads is asked where the clause classifier had no
 // answer, and only there, so one island keeps one name; it reads no framework.
+// ONE NAME FOR THE SENTENTIAL SUBJECT on both routes: the CED asks whether
+// the specifier holds a clause before it names the island.
+t('CED 给含小句的主语起的名字与从句分类器一致',
+  inFunction('cedIslandKindOf', /if \(isSpec\) \{\s*if \(specifierHoldsClause\(d\)\) return 'sententialSubject';\s*return 'subjectIsland';/) &&
+  inFunction('specifierHoldsClause', /categoryLetterOf\(n\) === 'C' && barLevelOfLabel\(plainLabelOf\(n\)\) === 2/));
 t('构型识别在从句分类器无答案时按域的形状补问，且只在那时',
   inFunction('islandConfigurations', /var kind = islandKindOf\(low\.id, high\.id, n\.movementGroup\);[\s\S]{0,300}if \(!kind\) kind = domainIslandKindOf\(low\.id, high\.id\);\s*if \(!kind\) continue;/) &&
   inFunction('domainIslandKindOf', /if \(isComplementOfHead\(domains\[d\]\.id\)\) continue;\s*return cedIslandKindOf\(domains\[d\]\.id\);/) &&
@@ -665,7 +670,7 @@ t('违规带上域类型', /island: cedIslandKindOf\(domains\[d\]\.id\),/.test(S
 t('Subjacency 已点名时不重复',
   /!namedBySubjacency && v\.island/.test(S));
 t('主语位→主语孤岛，附加→附加语孤岛',
-  /if \(isSpec\) return 'subjectIsland';/.test(S) && /return 'adjunctIsland';/.test(S));
+  /if \(isSpec\) \{\s*if \(specifierHoldsClause\(d\)\) return 'sententialSubject';\s*return 'subjectIsland';\s*\}/.test(S) && /return 'adjunctIsland';/.test(S));
 t('名词内的附加从句仍叫关系从句',
   /sameCategory\(categoryLetterOf\(host\), 'N'\) && categoryLetterOf\(d\) === 'C'/.test(S));
 t('两条新名称中英各一份',
@@ -3225,7 +3230,7 @@ t('格过滤器只判显性名词：语迹、PRO、pro、Op 免检',
   inFunction('isCaseBearer', /isProNode\(node\) \|\| isNullOperatorNode\(node\)/) &&
   inFunction('isCaseBearer', /=== 'pro'/));
 t('名词短语里的名词短语不判（同一扩展投射，或 Spec-DP 的领有者）',
-  inFunction('isCaseBearer', /isNominalLetter\(categoryLetterOf\(par\)\)\) return false;/));
+  inFunction('unjudgedPosition', /if \(par && isNominalLetter\(categoryLetterOf\(par\)\)\) return true;/));
 // NOMINATIVE IS SPEC-HEAD AGREEMENT. It is asked of the position, before and
 // apart from government, and it is the only way to it: a finite T that
 // merely governs some other nominal gives nothing, and a T raised to C
@@ -3267,6 +3272,20 @@ t('目录切换：只列 .json、自然排序、记住目录、无选择器时�
   inFunction('stepFileInFolder', /rememberSaveLocation\(TREE_FOLDER_KIND, dir\)/) &&
   inFunction('stepFileInFolder', /if \(typeof window\.showDirectoryPicker !== 'function'\) \{ showNotice\(t\('file\.step\.unsupported'\)\); return; \}/) &&
   inFunction('stepFileInFolder', /openFromFile\(file\);/));
+// CROSSOVER NEEDS AN OPERATOR: not the pronoun itself, and not a phrase that
+// landed in an A-position, whose trace is no variable.
+t('跨越只认算子：代词不是自己的算子，A 位落点不绑变项',
+  inFunction('checkCrossover', /if \(o\.id === pron\.id\) continue;/) &&
+  inFunction('checkCrossover', /if \(!isOperatorLanding\(o\.id\)\) continue;/) &&
+  inFunction('isOperatorLanding', /if \(landingKindOf\(id\) === 'A-bar'\) return true;/) &&
+  inFunction('isOperatorLanding', /barLevelOfLabel\(plainLabelOf\(sib\)\) === 2/));
+// ONE STYLE FOR EVERY PRINTED SHORTCUT: the class, and the class is the
+// item's own face, not the monospace it was; no menu styles one inline.
+t('菜单里的快捷键只有一种样式：都走 shortcut 类，类不用等宽',
+  (S.match(/class="shortcut"/g) || []).length >= 11 &&
+  !/menu-dropdown-item[\s\S]{0,400}?opacity:0\.5;margin-left:18px/.test(S.slice(S.indexOf("getElementById('menuFile')"))) &&
+  /\.menu-dropdown-item \.shortcut \{[^}]*font-family: inherit/.test(S) &&
+  !/\.menu-dropdown-item \.shortcut \{[^}]*var\(--mono\)/.test(S));
 // --- THE EDIT MENU ------------------------------------------------------
 // Every action the menu draws is caught in the same menu; whole-tree edits
 // are one undo step each; the rewrites touch label text only and keep the
@@ -3318,6 +3337,18 @@ t('重排指标用一张映射表同时改指称指标与链指标，并改链�
 t('撤销／重做菜单项按历史位置变灰',
   /var canUndo = historyIndex > 0;/.test(S) && /var canRedo = historyIndex < editHistory\.length - 1;/.test(S) &&
   /item\('undo', t\('edit\.undo'\), canUndo/.test(S) && /item\('redo', t\('edit\.redo'\), canRedo/.test(S));
+// WHAT THE FILTER DOES NOT JUDGE, from the audit: a nominal under no clause,
+// a conjunct, a possessor -- and a chain with such a position in it. The
+// governor found inside a complex head is read from the outermost head, and
+// adjacency from the assigner's leaf nearest the nominal.
+t('格过滤器不判：无小句之上的名词短语、并列项、名词短语内部，链上有这种位置也不判',
+  inFunction('isCaseBearer', /if \(!underClause\(node\)\) return false;/) &&
+  inFunction('isCaseBearer', /if \(unjudgedPosition\(node\)\) return false;/) &&
+  inFunction('unjudgedPosition', /return insideCoordination\(node\);/) &&
+  inFunction('insideCoordination', /isCoordinationNode\(par\)/) &&
+  inFunction('checkCaseFilter', /if \(unjudgedPosition\(nodes\[traces\[j\]\]\)\) \{ got = true; break; \}/) &&
+  inFunction('assigningHeadOf', /while \(gov && nodes\[gov\.parentId\] && isSyntacticHead\(nodes\[gov\.parentId\]\)/) &&
+  inFunction('adjacencyBlockerOf', /if \(gLast < lo\) \{ from = gLast \+ 1; to = lo - 1; \}\s*else if \(gFirst > hi\) \{ from = hi \+ 1; to = gFirst - 1; \}/));
 t('只有一个名词短语的树是片段，不判',
   inFunction('isCaseBearer', /if \(node\.parentId === null \|\| node\.parentId === undefined\) return false;/));
 // A complex head carries the words of the heads inside it: the government

@@ -19,14 +19,14 @@ const NAMES = [
   'isAncestor', 'getRoot', 'plainLabelOf', 'stripZeroMarks', 'categoryLetterOf', 'sameCategory', 'plainWordOf',
   'maxProjectionOf', 'mCommands', 'isSyntacticHead', 'isContentfulGovernor', 'cpBlocksGovernment',
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
-  'isNominalLetter','isCaseBearer','chainMoverOf','headOfProjection','isFiniteTHead','isSpecOfFiniteTP','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','chainTracePositions','caseStatusAt','checkCaseFilter','argumentPositionOf','contentWordsOf',
+  'isNominalLetter','insideCoordination','unjudgedPosition','underClause','isCaseBearer','chainMoverOf','headOfProjection','isFiniteTHead','isSpecOfFiniteTP','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','chainTracePositions','caseStatusAt','checkCaseFilter','argumentPositionOf','contentWordsOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
-  'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
+  'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover','isOperatorLanding', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','islandConfigurations','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','domainIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','islandConfigurations','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','specifierHoldsClause','cedIslandKindOf','domainIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 // Read from the program, never restated here. A harness carrying its own copy
@@ -1254,6 +1254,16 @@ section('中心语移位限制：它由 ECP 推出，但单独报');
   eq('弱跨越：只有一条违反', wco.crossover().length, 1);
   eq('弱跨越：违反的是变项约束', (wco.crossover()[0] || {}).reason, 'crossover.violation.notBound');
   eq('弱跨越：标为 weak', (wco.crossover()[0] || {}).kind, 'weak');
+  // A pronoun that moved is not its own operator: the embedded subject he,
+  // raised from Spec-VP, coindexed with himself, reported strong crossover
+  // on its own trace.
+  const raised = load("TP[ DP:John{i=j} ; T'[ T: ; VP[ V:thinks ; CP[ C:that ; TP[ DP:he{pron,mg=2,copy,i=k} ; T'[ T: ; VP[ DP:{mg=2,trace,i=k} ; V'[ V:likes ; DP:himself{ana,i=k} ] ] ] ] ] ] ] ]", null, { cross: true });
+  eq('从 Spec-VP 提升的代词主语：自己的语迹不是变项，不报跨越', raised.crossover().length, 0);
+  // A-movement over a coindexed pronoun is not crossover: the landing is an
+  // argument position and the trace is an NP-trace.
+  const amove = load("TP[ DP:John{mg=1,copy,i=j} ; T'[ T: ; VP[ V'[ V:seems ; PP[ P:to ; DP[ D:his{pron,i=j} ; NP[ N:mother ] ] ] ] ; TP[ DP:{mg=1,trace,i=j} ; T'[ T:to ; VP[ V:be ; AP:smart ] ] ] ] ] ]", null, { cross: true });
+  eq('A 移位跨过同标代词：落点是 A 位，不是弱跨越', amove.crossover().length, 0);
+  eq('量化词附接到 TP 仍算算子落点', sco.api.isOperatorLanding(sco.word('every_man').id), true);
 
   // The trace lands in subject position and c-commands the pronoun below, so
   // the bound reading is available and nothing is reported.
@@ -1576,6 +1586,13 @@ function bcBar(L, node, target) {
   eq('界限节点下：同一棵树同一个名字', kindsOf(ppAdj, 'bounding'), 'adjunctIsland');
   const dpSubj = "CP[ DP:who{mg=1,copy} ; C'[ C:did ; IP[ DP[ D:a ; NP[ N:picture ; PP[ P:of ; DP:{mg=1,trace} ] ] ] ; I'[ I: ; VP[ V:please ; DP:you ] ] ] ] ]";
   eq('屏障下：从 DP 主语提取点名主语孤岛', kindsOf(dpSubj, 'barriers'), 'subjectIsland');
+  // The author's tree: a clause inside the subject nominal. The clause
+  // classifier says sentential subject; the CED said subject island, and
+  // the islands block listed one extraction as two islands.
+  const sentSubj = "CP[ AdvP:When{mg=1,copy} ; C'[ C: ; IP[ NP[ N: ; CP[ AdvP:{mg=1,trace} ; C'[ C:that ; IP[ DP:Mary ; I'[ I: ; VP[ V'[ V:finished ; DP:book ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ; I'[ I: ; VP[ V:surprise ; DP:John ] ] ] ] ]";
+  const ss = load(sentSubj, null, { framework: 'bounding' });
+  eq('含小句的主语：两条路都叫句子性主语', ss.api.checkCED().map(v => v.island).join(',') + '|' + kindsOf(sentSubj, 'bounding'), 'sententialSubject|sententialSubject');
+  eq('构型行按类型去重后只剩一种', [...new Set(ss.api.islandConfigurations().map(v => v.island))].length, 1);
   eq('从补语提取不是孤岛构型', kindsOf("CP[ DP:who{mg=1,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I: ; VP[ V:see ; DP:{mg=1,trace} ] ] ] ] ]", 'barriers'), '');
   // Two quantifiers raised at LF, one adjoined to CP and one to C-bar. The
   // C-bar has the category C and two daughters, and its first daughter is
@@ -1642,6 +1659,19 @@ section('Case Theory: the Case Filter on the government engine');
   eq('报的是基位的理由', reasons(nc), 'ungoverned');
   eq('被动：基位无格，落点得主格', load("IP[ DP:Mary{mg=1,copy} ; I'[ I:was ; VP[ V:seen ; DP:{mg=1,trace} ] ] ]", null, C).api.checkCaseFilter().length, 0);
   eq('只有一个 DP 的树是片段，不判', load("DP[ D:the ; NP[ N:apple ] ]", null, C).api.checkCaseFilter().length, 0);
+  // FROM THE AUDIT OVER THE AUTHOR'S TREES. A VP drawn on its own for a
+  // phrase-structure exercise, its subject in Spec-VP and an adverb between
+  // it and the verb; a French verb raised to T with its affix beside it; a
+  // possessor extracted from Spec-DP; a conjunct extracted from a coordination.
+  eq('没有小句的 VP 片段：不判', load("VP[ NP:John ; V'[ AdvP:often ; V'[ V:meet ; NP:Mary ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  const french = "IP[ NP:Jean ; I'[ I{head}[ V:manger{mg=1,copy} ; I:-a ] ; VP[ V'[ V:{mg=1,trace} ; NP:pomme ] ] ] ]";
+  eq('V 提升到 T、词缀在旁：宾语由 V 指派，词缀不算隔断', load(french, null, C).api.checkCaseFilter().length, 0);
+  const poss = "CP[ DP:Hugo{mg=1,copy} ; C'[ C:did ; IP[ DP:John ; I'[ I: ; VP[ V:buy ; DP[ DP:{mg=1,trace} ; D'[ D:s ; NP[ N:book ] ] ] ] ] ] ] ]";
+  eq('从 Spec-DP 提出的领有者：基位不判，整条链不判', load(poss, null, C).api.checkCaseFilter().length, 0);
+  const conj = "CP[ DP:what{mg=1,copy} ; C'[ C:did ; IP[ DP:Mary ; I'[ I: ; VP[ V:order ; CoordP[ DP:tiramisu ; Coord'[ Coord:and ; DP:{mg=1,trace} ] ] ] ] ] ] ]";
+  const cj = load(conj, null, C);
+  eq('并列项：格随整个并列结构，不单独判', cj.api.checkCaseFilter().length, 0);
+  eq('并列项的位置被认作不判的位置', cj.api.unjudgedPosition(cj.word('tiramisu')), true);
   eq('(32) John really did go there：主格不受邻接约束', load("IP[ DP:John ; I'[ AdvP:really ; I'[ I:did ; VP[ V'[ V:go ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
   eq('Spec-DP 的领有者不判', load("IP[ DP[ DP:Mary ; D'[ D:s ; NP[ N'[ N:house ] ] ] ] ; I'[ I:is ; AP[ A'[ A:big ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
   eq('(2b) 提升：语迹免检，落点得主格', load("IP[ DP:John{mg=1,copy} ; I'[ I: ; VP[ V'[ V:seems ; IP[ DP:{mg=1,trace} ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);

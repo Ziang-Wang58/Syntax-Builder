@@ -49,7 +49,7 @@ const NAMES = (function () {
   const m = rg.match(/NAMES = (\[[\s\S]*?\n\];)/);
   if (!m) throw new Error('cannot read NAMES from regress.js');
   return eval('(' + m[1].replace(/;$/, '') + ')');
-})().concat(['chainOrderCompare', 'checkCrossover']);
+})().concat(['chainOrderCompare', 'checkCrossover','isOperatorLanding']);
 
 const BODY = NAMES.map(grab).join('\n');
 const DIR = path.join(__dirname, '..', 'corpus-trees');

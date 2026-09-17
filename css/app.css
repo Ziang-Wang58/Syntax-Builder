@@ -412,10 +412,15 @@
     background: linear-gradient(135deg,
       transparent 44%, var(--ink-faint) 44%, var(--ink-faint) 56%, transparent 56%);
   }
+  /* ONE LOOK FOR A PRINTED SHORTCUT, in every menu: the item's own face,
+     faded, set off to the right. It was monospaced and small in most menus
+     and plain in the Edit menu, and the author chose the plain one. */
   .menu-dropdown-item .shortcut {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--ink-faint);
+    font-family: inherit;
+    font-size: inherit;
+    opacity: 0.5;
+    margin-left: 18px;
+    float: right;
   }
   .menu-dropdown-section:first-child {
     border-top: 0;

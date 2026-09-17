@@ -53,20 +53,55 @@
 
   function isNominalLetter(cat) { return cat === 'D' || cat === 'N'; }
 
-  // An overt nominal maximal projection, not sitting inside another nominal.
+  // A POSITION THE FILTER DOES NOT JUDGE. A nominal inside a nominal is the
+  // same extended projection as its DP, or a possessor in Spec-DP, whose
+  // genitive the course gives two analyses of. A conjunct takes its Case
+  // with the coordination as a whole -- the coordination is what the verb
+  // governs, and a conjunction assigns nothing. Asked of a nominal itself and
+  // of every position in its chain: a possessor or a conjunct that moved to
+  // Spec-CP is not judged either, since where it began is not.
+  function insideCoordination(node) {
+    var par = node ? nodes[node.parentId] : null;
+    if (!par) return false;
+    if (isCoordinationNode(par)) return true;
+    var list = specialLexicon.coordinationLabels || [], pc = categoryLetterOf(par);
+    for (var i = 0; i < list.length; i++) if (pc && sameCategory(pc, categoryLetterOf({ label: String(list[i]) }))) return true;
+    return false;
+  }
+  function unjudgedPosition(node) {
+    if (!node) return true;
+    var par = nodes[node.parentId];
+    if (par && isNominalLetter(categoryLetterOf(par))) return true;   // inside a nominal
+    return insideCoordination(node);
+  }
+  // Is there a clause above this node at all? The Case Filter is a
+  // condition on sentences; a VP or a DP drawn on its own for an exercise
+  // in phrase structure has no T to give a subject Nominative and no verb
+  // above to govern an object, and judging it reports the exercise.
+  function underClause(node) {
+    var cur = node ? nodes[node.parentId] : null;
+    while (cur) {
+      var c = categoryLetterOf(cur);
+      if (sameCategory(c, 'T') || c === 'C') return true;
+      cur = nodes[cur.parentId];
+    }
+    return false;
+  }
+
+  // An overt nominal maximal projection under a clause, in a judged position.
   function isCaseBearer(node) {
     if (!node) return false;
     if (!isNominalLetter(categoryLetterOf(node))) return false;
     // A nominal that is a whole tree is a fragment drawn on its own: there is
     // no clause above it to assign anything, and nothing to judge.
     if (node.parentId === null || node.parentId === undefined) return false;
+    if (!underClause(node)) return false;
     if (isSyntacticHead(node)) return false;                          // N, D
     if (/['\u2032\u2033]\s*$/.test(plainLabelOf(node))) return false;   // N-bar, D-bar
     if (isProNode(node) || isNullOperatorNode(node)) return false;
     if (bareSymbolOf(node.label) === 'pro' || bareSymbolOf(node.word) === 'pro') return false;
     if (!hasOvertContent(node)) return false;                          // a trace, a null sign
-    var par = nodes[node.parentId];
-    if (par && isNominalLetter(categoryLetterOf(par))) return false;   // inside a nominal
+    if (unjudgedPosition(node)) return false;
     return true;
   }
 
@@ -138,6 +173,12 @@
   // this looks inside it. A simple head is its own assigner.
   function assigningHeadOf(govId) {
     var gov = nodes[govId];
+    // The governor found may be one piece of a complex head -- the finite
+    // affix beside the raised verb, whose projection reaches the object as
+    // well -- so the head is read from the outermost complex head it sits in.
+    while (gov && nodes[gov.parentId] && isSyntacticHead(nodes[gov.parentId]) && (nodes[gov.parentId].children || []).length) {
+      gov = nodes[gov.parentId]; govId = gov.id;
+    }
     if (!gov || !gov.children || !gov.children.length) return govId;
     var found = null;
     (function walk(id) {
@@ -196,10 +237,13 @@
     for (var i = 0; i < order.length; i++) idx[order[i]] = i;
     var govLeaves = overtLeavesInOrder(govId), npLeaves = overtLeavesInOrder(npId);
     if (!govLeaves.length || !npLeaves.length) return null;
-    var g = idx[govLeaves[0]], lo = idx[npLeaves[0]], hi = idx[npLeaves[npLeaves.length - 1]];
+    // Measured from the assigner's leaf NEAREST the nominal: a raised verb
+    // and its affix are one head, and the affix between them is no blocker.
+    var gFirst = idx[govLeaves[0]], gLast = idx[govLeaves[govLeaves.length - 1]];
+    var lo = idx[npLeaves[0]], hi = idx[npLeaves[npLeaves.length - 1]];
     var from, to;
-    if (g < lo) { from = g + 1; to = lo - 1; }
-    else if (g > hi) { from = hi + 1; to = g - 1; }
+    if (gLast < lo) { from = gLast + 1; to = lo - 1; }
+    else if (gFirst > hi) { from = hi + 1; to = gFirst - 1; }
     else return null;
     return (from <= to) ? order[from] : null;
   }
@@ -255,6 +299,7 @@
       if (own.kind) continue;
       var traces = chainTracePositions(n), got = false, base = own;
       for (var j = 0; j < traces.length; j++) {
+        if (unjudgedPosition(nodes[traces[j]])) { got = true; break; }   // a possessor, a conjunct: not judged
         var st = caseStatusAt(traces[j], false);
         if (st.kind) { got = true; break; }
         base = st;

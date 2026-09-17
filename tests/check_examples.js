@@ -18,7 +18,7 @@ const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryL
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
 'isComplementiserWord','movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction','effectiveLabelOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',
-'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','domainIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
+'freeIntermediateSpec','blockingSpecId','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','isComplementOfHead','properGovernmentOf','extractionDomainsOn','specifierHoldsClause','cedIslandKindOf','domainIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency','checkBindingConditions','checkImproperMovement',
 'checkDoublyFilledComp','checkNullOperators','barLevelOfLabel','propagateLabelAcrossChain','gcEligible'];
 const BODY = NAMES.map(grab).join('\n');
 
@@ -228,11 +228,12 @@ EXPECT.forEach(([base, n, kind]) => {
 // five in section 5 — a nominal in Spec-TP and a phrase adjoined to V-bar are
 // caught by nothing else, and one of them crosses too few bounding nodes for
 // Subjacency to say anything at all. The names are positions, which is what the
-// handout's names for these islands are. Clausal and non-clausal share a name:
-// they are one configuration, and two names would suggest two mechanisms.
+// handout's names for these islands are. A subject with a clause in it is the
+// sentential subject, as the clause classifier also calls it; one island keeps
+// one name whichever route names it.
 [['island_subject_nonclausal',      'subjectIsland'],
  ['island_adjunct_nonclausal',      'adjunctIsland'],
- ['subjacency_sentential_subject',  'subjectIsland'],
+ ['subjacency_sentential_subject',  'sententialSubject'],
  ['subjacency_adjunct_after',       'adjunctIsland'],
  ['subjacency_relative_clause',     'complexNPRelative']].forEach(function (row) {
   const f = path.join(__dirname, '..', 'examples', row[0] + '.json');

@@ -14,11 +14,13 @@
       '<div class="menu-dropdown-item" data-action="new">' + t('file.new') + ' <span class="shortcut">' + fmtShortcut('Mod+Alt+N') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-item" data-action="open">' + t('file.open') + ' <span class="shortcut">' + fmtShortcut('Mod+O') + '</span></div>' +
+      '<div class="menu-dropdown-item" data-action="save">' + t('file.save') + ' <span class="shortcut">' + fmtShortcut('Mod+S') + '</span></div>' +
+      '<div class="menu-dropdown-divider"></div>' +
+      // Stepping through the folder, a section of its own under Open and Save.
       // The arrows are spelled as glyphs, which the shortcut renderer does not
       // know; the keys are caught in the keyboard handler under the same names.
       '<div class="menu-dropdown-item" data-action="prev-file">' + t('file.prevFile') + ' <span class="shortcut">' + (isMacPlatform() ? '\u2318\u2190' : 'Ctrl+\u2190') + '</span></div>' +
       '<div class="menu-dropdown-item" data-action="next-file">' + t('file.nextFile') + ' <span class="shortcut">' + (isMacPlatform() ? '\u2318\u2192' : 'Ctrl+\u2192') + '</span></div>' +
-      '<div class="menu-dropdown-item" data-action="save">' + t('file.save') + ' <span class="shortcut">' + fmtShortcut('Mod+S') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
       // AN EXPORT OF AN EMPTY CANVAS CANNOT WORK, and until now each of these
       // found that out after being clicked and then apologised in a notice.
@@ -440,7 +442,7 @@
       return '<div class="menu-dropdown-item' + (enabled ? '' : ' disabled') + '" data-edit-action="' + action + '">' +
         '<span style="display:flex;justify-content:space-between;width:100%;">' +
           '<span>' + label + '</span>' +
-          (shortcut ? '<span style="opacity:0.5;margin-left:18px;">' + shortcut + '</span>' : '') +
+          (shortcut ? '<span class="shortcut">' + shortcut + '</span>' : '') +
         '</span>' +
       '</div>';
     }
@@ -649,7 +651,7 @@
              '" data-ann-action="' + action + '">' +
                '<span style="display:flex;justify-content:space-between;width:100%;">' +
                  '<span>' + label + '</span>' +
-                 (shortcut ? '<span style="opacity:0.5;margin-left:18px;">' + shortcut + '</span>' : '') +
+                 (shortcut ? '<span class="shortcut">' + shortcut + '</span>' : '') +
                '</span>' +
              '</div>';
     }

@@ -43,10 +43,7 @@
  "6-19 (PRO Theorem violations).json": [
   "PRO@4"
  ],
- "6-2 (Binding Test).json": [
-  "crossover@4",
-  "crossover@8"
- ],
+ "6-2 (Binding Test).json": [],
  "6-20 (PRO Theorem violations).json": [
   "PRO@6"
  ],
