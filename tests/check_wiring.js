@@ -235,8 +235,16 @@ t('A′ 长注释已移到 abarHeads 头上',
 t('折叠规则含标志语例外', /children \|\| \[\]\)\[0\] === c\) \{ same = false; break; \}/.test(S));
 t('设定说明不再指名具体语言',
   !/(Italian|意大利语)/.test(S.split("lexicon.boundingNodes.desc")[1].slice(0,600)));
-t('七项理论设定全部挂上 affects',
-  (S.match(/affects: 'lexicon\.[a-zA-Z]+\.affects'/g)||[]).length===7);
+// Every setting says what it affects. Written as a count of seven until the
+// eighth setting arrived and turned it red with nothing wrong; the fact is the
+// correspondence, not the number.
+t('每一项理论设定都挂上 affects',
+  (function () {
+    const blk = S.slice(S.indexOf('var LEXICON_CATEGORIES = ['), S.indexOf('\n  ];', S.indexOf('var LEXICON_CATEGORIES = [')));
+    const keys = (blk.match(/key: '[a-zA-Z]+', group:/g) || []).length;
+    const aff = (blk.match(/affects: 'lexicon\.[a-zA-Z]+\.affects'/g) || []).length;
+    return keys >= 7 && aff === keys;
+  })());
 t('对话框渲染 affects 一行', /cfg\.affects[\s\S]{0,200}t\(cfg\.affects\)/.test(S));
 t('设定搜索覆盖 affects', /cfg\.affects && t\(cfg\.affects\)\.toLowerCase\(\)/.test(S));
 t('标签用平实说法，不用「读取者」', !/'theory\.affects': '(Read by|读取者)/.test(S));
@@ -430,8 +438,15 @@ t('静默的不画星号', /violations = violations\.filter\(function\(v\) \{ re
 // it is spelled.
 t('孤岛下仍有三个子项，且都随主开关变灰', (function () {
   const subs = S.match(/menu-dropdown-item menu-dropdown-sub'[\s\S]{0,300}?data-toggle="[a-z-]+"/g) || [];
-  if (subs.length !== 3) return false;
-  return subs.every(function (b) { return b.indexOf('islandCheckEnabled') >= 0; });
+  const island = subs.filter(function (b) { return b.indexOf('islandCheckEnabled') >= 0; });
+  return island.length === 3;
+})());
+// A RULE FOR EVERY SUB-ITEM: it greys with SOME master switch. The Case
+// Filter has a parameter under it now, and the next group to grow one is
+// held to the same shape without this being rewritten.
+t('每个子项都随某个总开关变灰', (function () {
+  const subs = S.match(/menu-dropdown-item menu-dropdown-sub'[\s\S]{0,300}?data-toggle="[a-z-]+"/g) || [];
+  return subs.length >= 4 && subs.every(function (b) { return /\w+CheckEnabled[^;]{0,60}\? '' : ' is-inactive'/.test(b); });
 })());
 t('ECP 在孤岛内外各有一个入口',
   (S.match(/data-toggle="ecp-check"/g)||[]).length===3 &&
@@ -1594,14 +1609,15 @@ t('空闲提示不用报错的配色',
     ['OP_CHECK_KEY', '空算子'], ['SUBJACENCY_CHECK_KEY', 'Subjacency'],
     ['ISLAND_CHECK_KEY', '孤岛'], ['CED_CHECK_KEY', 'CED'], ['ECP_CHECK_KEY', 'ECP'],
     ['HMC_CHECK_KEY', '中心语移位限制'], ['CROSSOVER_CHECK_KEY', '跨越效应'],
-    ['RECONSTRUCTION_CHECK_KEY', '重建'], ['BECK_CHECK_KEY', 'Beck 效应']
+    ['RECONSTRUCTION_CHECK_KEY', '重建'], ['BECK_CHECK_KEY', 'Beck 效应'],
+    ['CASE_CHECK_KEY', '格过滤器']
   ];
   let stillOn = null;
   OFF.forEach(function (pair) {
     const re = new RegExp('getItem\\(' + pair[0] + '\\)[\\s\\S]{0,80}v === \'1\' \\? true : false');
     if (!re.test(S)) stillOn = pair[1];
   });
-  t('十三个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
+  t('十四个判定开关默认全关' + (stillOn ? '（' + stillOn + ' 不是）' : ''), stillOn === null);
 
   // No switch may be left out of that list without being noticed.
   const declared = (S.match(/getItem\([A-Z_]*CHECK_KEY\)/g) || []).length;
@@ -1901,6 +1917,31 @@ t('空闲提示不用报错的配色',
   // a row is a node beside two empty columns — the unexplained line that made
   // an earlier shape unreadable. It contributes nothing, and so is not counted:
   // the number and the list stay in step because the number IS the list.
+// THE EXPLANATION IS REACHABLE WITHOUT KNOWING ABOUT THE TOOLTIP. Each row
+// carries the sentence the star shows, opens on a click, selects the node,
+// and a lone row starts open. What is pinned: the text comes from the one
+// function the tooltip uses, so the two can never say different things; the
+// row click both toggles and selects and then re-renders; the lone-row
+// default; the sentence is set as text, not markup; a double click on a row
+// does not reach the panel's reset; the styles that announce the affordance.
+t('面板行带着红星同一句说明，且只在原则未静默时',
+  inFunction('updateBindingNotice', /text: tagk \? bindingViolationText\(vk\) : ''/) &&
+  inFunction('mergeRow', /rows\[i\]\.texts\.indexOf\(r\.text\) < 0\) rows\[i\]\.texts\.push\(r\.text\);/));
+t('点一行：翻转展开状态、选中节点、重绘',
+  inFunction('renderNoticeBody', /row\.addEventListener\('click', function \(e\) \{[\s\S]{0,200}noticeOpenRows\[key\] = !open;[\s\S]{0,200}selectedIds = ids\.filter[\s\S]{0,120}render\(\);/));
+t('只有一行时默认展开',
+  inFunction('renderNoticeBody', /: \(rows\.length === 1\);/) &&
+  inFunction('renderNoticeBody', /detail\.hidden = !open;/));
+t('说明用 textContent 写入，不走 innerHTML',
+  inFunction('renderNoticeBody', /line\.textContent = texts\[d\];/) &&
+  !inFunction('renderNoticeBody', /innerHTML/));
+t('行上的双击不触发面板复位',
+  inFunction('renderNoticeBody', /row\.addEventListener\('dblclick', function \(e\) \{ e\.stopPropagation\(\); \}\);/));
+t('可展开的行有指针光标与折叠符，说明会换行',
+  /\.binding-notice-row\.is-expandable \{[^}]*cursor: pointer/.test(S) &&
+  /\.binding-notice-row\.is-open \.binding-notice-caret \{[^}]*rotate\(90deg\)/.test(S) &&
+  /\.binding-notice-detail \{[^}]*white-space: normal/.test(S) &&
+  inFunction('renderNoticeBody', /chip\('binding-notice-caret'/));
   t('说不出东西的违规不占行、也不计数',
     inFunction('updateBindingNotice', /if \(!pk\.island && !tagk\) continue;/) &&
     /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
@@ -3107,5 +3148,63 @@ t('空闲提示不用报错的配色',
     stray.length === 0);
 }
 
+
+// --- CASE THEORY --------------------------------------------------------
+// The Case Filter is a consumer of the government engine and a filter on
+// its answer. What is pinned: it is on the report path; it judges overt
+// nominals only; Nominative goes to the specifier and nowhere else; the
+// adjacency parameter never touches Nominative; the Case-assigning
+// complementizers come from the theory settings and are consumed there;
+// a nominal inside a nominal is left alone; and both menu switches reach
+// their setters.
+t('格过滤器在报告路径上',
+  inFunction('render', /if \(caseCheckEnabled\) bindViolations = bindViolations\.concat\(checkCaseFilter\(\)\);/));
+t('格过滤器只判显性名词：语迹、PRO、pro、Op 免检',
+  inFunction('isCaseBearer', /hasOvertContent\(node\)/) &&
+  inFunction('isCaseBearer', /isProNode\(node\) \|\| isNullOperatorNode\(node\)/) &&
+  inFunction('isCaseBearer', /=== 'pro'/));
+t('名词短语里的名词短语不判（同一扩展投射，或 Spec-DP 的领有者）',
+  inFunction('isCaseBearer', /isNominalLetter\(categoryLetterOf\(par\)\)\) return false;/));
+t('主格只给限定 T 自己的标志语，且这是唯一给出主格的出口',
+  inFunction('caseAssignerKind', /if \(sameCategory\(cat, 'T'\) && isSpecifierOfProjection\(npId, govId\)\) return 'T';/) &&
+  (functionBody('caseAssignerKind').match(/return 'T'/g) || []).length === 1);
+// A verb raised to T is still the verb: the complex head is read as the V
+// or P inside it, its trace is not, and adjacency is measured from that head.
+t('提升后的复合中心语按里面的 V／P 读，语迹不算，邻接从它量起',
+  inFunction('caseAssignerKind', /assigningHeadOf\(govId\)/) &&
+  inFunction('assigningHeadOf', /if \(n\.isTrace\) return;/) &&
+  inFunction('checkCaseFilter', /var assigner = assigningHeadOf\(govId\);\s*var blocker = adjacencyBlockerOf\(assigner, n\.id\);/));
+t('指派格的标句词读自理论设定，且被消费',
+  /key: 'caseComplementisers', group: 'general', itemKind: 'word'/.test(S) &&
+  inFunction('caseAssignerKind', /specialLexicon\.caseComplementisers\.indexOf\(w\)/));
+t('格指派者只有 V、P、限定 T、名单里的 C，其余一律不指派',
+  inFunction('caseAssignerKind', /\n    return null;\n  \}/) &&
+  !inFunction('caseAssignerKind', /(cat|hc) === '(N|A|D|Adj)'/));
+// Case theory is a module coordinate with binding theory, and its switches
+// live in a menu of their own; nothing under the Binding menu names it.
+t('格理论有自己的菜单，与约束并列，不在约束菜单里',
+  /id="menuCase" data-i18n="menu\.case"/.test(S) && /getElementById\('menuCase'\)/.test(S) &&
+  !/menu\.binding\.case/.test(S) && !inFunction('showNodeContextMenu', /case-check/) &&
+  (function () {
+    const at = S.indexOf("getElementById('menuBinding')"), to = S.indexOf("getElementById('menuCase')");
+    return at > 0 && to > at && S.slice(at, to).indexOf('case-check') < 0;
+  })());
+t('邻接只约束经管辖指派的格，主格豁免',
+  inFunction('checkCaseFilter', /caseAdjacencyEnabled && kind !== 'T'/));
+t('邻接是参数，不是判定：它的开关不叫 CheckEnabled，不进报告谓词',
+  /var caseAdjacencyEnabled = \(function/.test(S) && !/caseAdjacencyCheckEnabled/.test(S));
+t('格过滤器与邻接两个开关都接到了 setter',
+  /closest\('\[data-toggle="case-check"\]'\)[\s\S]{0,120}setCaseCheckEnabled\(!caseCheckEnabled\)/.test(S) &&
+  /closest\('\[data-toggle="case-adjacency"\]'\)[\s\S]{0,120}setCaseAdjacencyEnabled\(!caseAdjacencyEnabled\)/.test(S));
+// The structural half of theta theory is SHOWN on the node menu and read by
+// nothing: a hint row, and no check consults argumentPositionOf.
+t('右键显示论元位置，用的是提示行不是开关',
+  inFunction('showNodeContextMenu', /argumentPositionOf\(id\)[\s\S]{0,200}menu-dropdown-hint[\s\S]{0,120}nodemenu\.argpos\./));
+t('没有任何检查读论元位置（引擎目录里只有它自己的文件提到它）',
+  (function () {
+    const dir = path.join(__dirname, '..', 'src', 'engine');
+    return fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f) && f !== 'argument-structure.js'; })
+      .every(function (f) { return fs.readFileSync(path.join(dir, f), 'utf8').indexOf('argumentPositionOf') < 0; });
+  })());
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
 process.exit(bad?1:0);

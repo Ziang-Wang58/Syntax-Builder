@@ -1,5 +1,5 @@
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v283a (2026-09-16) — ONE ISLAND, ONE NAME: THE ADJUNCT ISLAND IS adjunctIsland EVERYWHERE. It had two names. Subjacency classified it as adjunct and printed adjunct clause; the CED classified the same configuration as adjunctIsland and printed adjunct island. Neither key was dead and neither producer was wrong, which is why nothing could see it: the two met only on screen, and only in the one state that puts both on the same footing. With the principles silenced the notice listed the configuration twice, under two headings, for one extraction out of one clause. It now reads as one row naming both positions, which is what the row merge has always done for an island found by two routes. The classifier returns the CED name, since island is what the thing is and clause is what it is attached as -- and the line in question holds both senses of the word, the attachment kind being what clauseAttachment answers. The now-unused text is gone from all four dictionaries. AND A RULE THAT WOULD HAVE CAUGHT IT. Every island kind the engine can return has a text, and every island text has a producer. A second name for an existing island now has no producer and fails; a new kind with no text fails too, where before it would have rendered its own key on screen. Read from the engine directory so a new engine file is held to it unregistered, and sliced by function so a helper answering adjunct as an ATTACHMENT is not mistaken for an island name. Ten kinds, ten texts. Three fault injections, three reds: the split restored, a second name with no producer, a new kind with no text. Checked in a real browser on the adjunct-island tree in four configurations. Verdicts do not change and the baseline is unchanged: the same violations are found, and what changed is what they are called.');
+  console.log('[Syntax Builder] build v284a (2026-09-17) — THE EXPLANATION, WITHOUT THE TOOLTIP. The sentence that says why a node has no Case, or what a trace crossed, was on the hover tooltip of the star alone, and the author observed that a student does not know the tooltip exists. Each row of the violation panel now carries that same sentence -- from the same function, so the two cannot drift apart -- opens on a click, and selects the node on the tree so the eye is sent to it; a lone row starts open, one problem and one sentence with nothing to choose between. A silenced principle keeps its island and gives no explanation, since the reasoning belongs to what the reader switched off. What the reader opened outlives the render, which the click itself causes. Six wiring assertions, six fault injections, six reds. Interaction only; no verdict changes.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
@@ -137,6 +137,11 @@
   // session: the next launch says it again, which is the right frequency for
   // a reminder about a default.
   var idleNoticeDismissed = false;
+  // Which rows of the violation panel the reader has opened or closed, by
+  // what the row says. Kept across renders, since every render rebuilds the
+  // panel, and across trees, since a key names its island, principle and
+  // nodes and so cannot collide with a different report.
+  var noticeOpenRows = {};
   var _arrowExtent = null;            // accumulator used during a render pass
 
   // ============================================================

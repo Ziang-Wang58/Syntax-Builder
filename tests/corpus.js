@@ -35,7 +35,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction','checkBindingConditions','effectiveLabelOf','isBoundingNode',
-'interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
+'interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','isNominalLetter','isCaseBearer','isSpecifierOfProjection','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','checkCaseFilter','argumentPositionOf','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -68,11 +68,30 @@ function judge(brackets, types, mode, bounding) {
     n.nominalType = types[w];
   });
   const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
-    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','reconstructionEnabled','localityFramework',
-    ENGINE + '\nreturn {checkBindingConditions,checkSubjacency};')(store,
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','reconstructionEnabled','localityFramework','caseCheckEnabled','caseAdjacencyEnabled',
+    ENGINE + '\nreturn {checkBindingConditions,checkSubjacency,checkCaseFilter};')(store,
       Object.assign({}, DEFAULTS, bounding ? { boundingNodes: bounding } : {}),
-      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true, true, 'bounding');
-  return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store };
+      ['V','N','A','Adj','P','Adv'], mode || 'gc', true, true, true, true, true, 'bounding', false, true);
+  return { violations: api.checkBindingConditions().concat(api.checkSubjacency()), nodes: store, api: api };
+}
+
+// The Case Filter judged on its own, with the adjacency parameter as given:
+// the Lecture 6 entries above keep it off so their counts do not move.
+function judgeCase(brackets, adjacency) {
+  const p = parser(brackets);
+  if (p.errors.length) return { parseError: p.errors.map(e => e.key).join(', ') };
+  const store = {};
+  Object.keys(p.nodes).forEach(k => { store[k] = p.nodes[k]; });
+  const api = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
+    'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled','subjacencyCheckEnabled','reconstructionEnabled','localityFramework','caseCheckEnabled','caseAdjacencyEnabled',
+    ENGINE + '\nreturn {checkCaseFilter};')(store, Object.assign({}, DEFAULTS),
+      ['V','N','A','Adj','P','Adv'], 'gc', true, true, true, true, true, 'bounding', true, adjacency !== false);
+  return { violations: api.checkCaseFilter(), nodes: store };
+}
+function corpusCase(name, brackets, n, adjacency) {
+  const r = judgeCase(brackets, adjacency);
+  if (r.parseError) { fail++; bad.push('  FAIL  ' + name + '\n           parse error: ' + r.parseError); return; }
+  eq(name, r.violations.length, n);
 }
 
 // Relativized Minimality has no verdict of its own yet — it is the machinery the
@@ -102,6 +121,62 @@ function corpus(name, brackets, types, expected) {
   eq(name, r.violations.length, expected.n);
   if (expected.cond && r.violations.length) eq(name + ' [条件]', r.violations[0].condition, expected.cond);
 }
+
+console.log('=== Lecture 4, Case Theory, examples as labelled brackets ===\n');
+
+// The subject of an infinitival, in the four positions the lecture opens with.
+corpusCase('(1a) [that John should leave] is foolish',
+  "[TP [CP [C' [C that] [TP [DP John] [T' [T should] [VP [V leave]]]]]] [T' [T is] [AP [A foolish]]]]", 0);
+corpusCase('(1b) [for John to leave] is foolish',
+  "[TP [CP [C' [C for] [TP [DP John] [T' [T to] [VP [V leave]]]]]] [T' [T is] [AP [A foolish]]]]", 0);
+corpusCase('(1c) * [John to leave] is foolish',
+  "[TP [TP [DP John] [T' [T to] [VP [V leave]]]] [T' [T is] [AP [A foolish]]]]", 1);
+corpusCase('(1d) [PRO to leave] is foolish',
+  "[TP [TP [DP PRO] [T' [T to] [VP [V leave]]]] [T' [T is] [AP [A foolish]]]]", 0);
+corpusCase('(2a) It seems that John has arrived',
+  "[TP [DP It] [T' [T \u2205] [VP [V' [V seems] [CP [C' [C that] [TP [DP John] [T' [T has] [VP [V arrived]]]]]]]]]]", 0);
+// Pronouns in the two structural positions, and the complement of P.
+corpusCase('(4a) I met her', "[TP [DP I] [T' [T \u2205] [VP [V' [V met] [DP her]]]]]", 0);
+corpusCase('(5) John is looking for Mary', "[TP [DP John] [T' [T is] [VP [V' [V looking] [PP [P' [P for] [DP Mary]]]]]]]", 0);
+// Exceptional Case Marking: a bare TP, no CP between the verb and the subject.
+corpusCase('(15a) I expect John to come', "[TP [DP I] [T' [T \u2205] [VP [V' [V expect] [TP [DP John] [T' [T to] [VP [V come]]]]]]]]", 0);
+corpusCase('(15c) I consider Mary to be an excellent lawyer',
+  "[TP [DP I] [T' [T \u2205] [VP [V' [V consider] [TP [DP Mary] [T' [T to] [VP [V' [V be] [DP an excellent lawyer]]]]]]]]]", 0);
+corpusCase('(18a) * Bill believes that John to be intelligent',
+  "[TP [DP Bill] [T' [T \u2205] [VP [V' [V believes] [CP [C' [C that] [TP [DP John] [T' [T to] [VP [V' [V be] [AP [A intelligent]]]]]]]]]]]]", 1);
+// (20a) Bill considers [AP John intelligent] is NOT here. By the lecture's own
+// Minimality ([XP ... X ... [YP ... Y ... ZP ...]]: X does not govern ZP) the
+// adjective governs the small-clause subject and the verb does not, so the
+// program finds John without Case; the lecture judges it fine, which needs
+// a Minimality that lets V reach into a small clause. Recorded as a question
+// for the author, not as a corpus entry that would pin one answer.
+// Adjacency, on: a governing assigner must stand next to its assignee. The
+// starred strings the lecture gives, V adverb NP, have no binary tree and the
+// lecture draws none, so they are not here; what is here is the argument the
+// lecture builds on them, that a verb raised to T would no longer be beside
+// its object, and an ECM subject with an adverb adjoined to its TP.
+corpusCase('(21a) as V-to-T: * John makes_i frequently t_i mistakes',
+  "[TP [DP John] [T' [T [V makes_i] [T \u2205]] [VP [AdvP frequently] [V' [V t_i] [DP mistakes]]]]]", 1);
+corpusCase('(23b) as adjunction to the embedded TP: * John believes sincerely English to be important',
+  "[TP [DP John] [T' [T \u2205] [VP [V' [V believes] [TP [AdvP sincerely] [TP [DP English] [T' [T to] [VP [V' [V be] [AP important]]]]]]]]]]", 1);
+corpusCase('(21b) John frequently makes mistakes', "[TP [DP John] [T' [T \u2205] [VP [AdvP frequently] [V' [V makes] [DP mistakes]]]]]", 0);
+corpusCase('(22b) Mary speaks English fluently', "[TP [DP Mary] [T' [T \u2205] [VP [V' [V' [V speaks] [DP English]] [AdvP fluently]]]]]", 0);
+corpusCase('(23a) John sincerely believes English to be important',
+  "[TP [DP John] [T' [T \u2205] [VP [AdvP sincerely] [V' [V believes] [TP [DP English] [T' [T to] [VP [V' [V be] [AP [A important]]]]]]]]]]", 0);
+corpusCase('(26) Mary gave the book to John', "[TP [DP Mary] [T' [T \u2205] [VP [V' [V' [V gave] [DP the book]] [PP [P' [P to] [DP John]]]]]]]", 0);
+corpusCase('(31a) German, adjacency off: dass Hans gestern diesen Roman gekauft hat',
+  "[CP [C' [C dass] [TP [DP Hans] [T' [VP [AdvP gestern] [V' [DP diesen Roman] [V gekauft]]] [T hat]]]]]", 0, false);
+corpusCase('(32) John really did go there', "[TP [DP John] [T' [AdvP really] [T' [T did] [VP [V' [V go] [AdvP there]]]]]]", 0);
+// Visibility: the Case Filter, not the theta criterion, is what separates these.
+corpusCase('(35a) I believe John to be the best candidate',
+  "[TP [DP I] [T' [T \u2205] [VP [V' [V believe] [TP [DP John] [T' [T to] [VP [V' [V be] [DP the best candidate]]]]]]]]]", 0);
+corpusCase('(35b) * I hope John to be the best candidate',
+  "[TP [DP I] [T' [T \u2205] [VP [V' [V hope] [CP [C' [C \u2205] [TP [DP John] [T' [T to] [VP [V' [V be] [DP the best candidate]]]]]]]]]]]", 1);
+corpusCase('(36b) I hope PRO to be here', "[TP [DP I] [T' [T \u2205] [VP [V' [V hope] [CP [C' [C \u2205] [TP [DP PRO] [T' [T to] [VP [V' [V be] [AdvP here]]]]]]]]]]]", 0);
+corpusCase('(37a) I expect there to be six reports on my desk',
+  "[TP [DP I] [T' [T \u2205] [VP [V' [V expect] [TP [DP there] [T' [T to] [VP [V' [V be] [DP six reports]]]]]]]]]", 0);
+corpusCase('(37b) * I hope there to be six reports on my desk',
+  "[TP [DP I] [T' [T \u2205] [VP [V' [V hope] [CP [C' [C \u2205] [TP [DP there] [T' [T to] [VP [V' [V be] [DP six reports]]]]]]]]]]]", 1);
 
 console.log('=== Lecture 6, examples as labelled brackets ===\n');
 

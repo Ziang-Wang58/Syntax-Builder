@@ -469,7 +469,7 @@
       var anyBindingCheck = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled ||
                             dfcCheckEnabled || opCheckEnabled || islandCheckEnabled ||
                             hmcCheckEnabled || beckCheckEnabled || crossoverCheckEnabled ||
-                            ecpCheckEnabled;
+                            ecpCheckEnabled || caseCheckEnabled;
       var pendingPlaceholders = anyBindingCheck ? placeholderCount(mainTreeId) : 0;
       if (anyBindingCheck && pendingPlaceholders > 0) {
         // Say what is missing rather than judge a half-stated tree.
@@ -477,6 +477,7 @@
       } else if (anyBindingCheck) {
         var bindViolations = checkBindingConditions();
         if (improperCheckEnabled) bindViolations = bindViolations.concat(checkImproperMovement());
+        if (caseCheckEnabled) bindViolations = bindViolations.concat(checkCaseFilter());
         if (dfcCheckEnabled) bindViolations = bindViolations.concat(checkDoublyFilledComp());
         if (opCheckEnabled) bindViolations = bindViolations.concat(checkNullOperators());
         bindViolations = bindViolations.concat(crossoverViolations);

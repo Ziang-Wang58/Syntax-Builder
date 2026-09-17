@@ -1010,3 +1010,55 @@
     dropdown.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });
   });
 
+  // CASE THEORY has a menu of its own, coordinate with Binding as the two
+  // modules are in the theory: the Case Filter is a consumer of the
+  // government engine, not a part of binding theory, and a student reading
+  // it under Binding would take it for one.
+  document.getElementById('menuCase').addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (activeMenu) { closeActiveMenu(); return; }
+    var menuItem = e.currentTarget;
+    var rect = menuItem.getBoundingClientRect();
+    var dropdown = document.createElement('div');
+    dropdown.className = 'menu-dropdown';
+    dropdown.style.left = rect.left + 'px';
+    dropdown.style.minWidth = '240px';
+
+    dropdown.innerHTML =
+      '<div class="menu-dropdown-section">' + t('menu.case.section') + '</div>' +
+      '<div class="menu-dropdown-item" data-toggle="case-check">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (caseCheckEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.case.check') +
+        '</span>' +
+      '</div>' +
+      // A parameter under the check, greyed with it as the island principles
+      // are greyed under theirs; it decides HOW the Case Filter judges, never
+      // whether it runs.
+      '<div class="menu-dropdown-item menu-dropdown-sub' + (caseCheckEnabled ? '' : ' is-inactive') + '" data-toggle="case-adjacency">' +
+        '<span class="label-with-check">' +
+          '<span class="check">' + (caseAdjacencyEnabled ? '\u2713' : '') + '</span>' +
+          t('menu.case.adjacency') +
+        '</span>' +
+      '</div>';
+
+    document.body.appendChild(dropdown);
+    activeMenu = dropdown;
+    var topC = rect.bottom + 4;
+    var maxBottomC = window.innerHeight - 24;
+    if (topC + dropdown.offsetHeight > maxBottomC) topC = Math.max(8, maxBottomC - dropdown.offsetHeight);
+    dropdown.style.top = topC + 'px';
+
+    dropdown.addEventListener('click', function(ev) {
+      if (ev.target.closest('[data-toggle="case-check"]')) {
+        closeActiveMenu();
+        setCaseCheckEnabled(!caseCheckEnabled);
+        return;
+      }
+      if (ev.target.closest('[data-toggle="case-adjacency"]')) {
+        closeActiveMenu();
+        setCaseAdjacencyEnabled(!caseAdjacencyEnabled);
+      }
+    });
+  });
+

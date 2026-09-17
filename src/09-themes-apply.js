@@ -145,6 +145,8 @@
     { key: 'merge.syntaxtree.cedCheck.v1',            kind: 'verdict',  reset: 'menu' },
     { key: 'merge.syntaxtree.ecpCheck.v1',            kind: 'verdict',  reset: 'menu' },
     { key: 'merge.syntaxtree.hmcCheck.v1',            kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.caseCheck.v1',           kind: 'verdict',  reset: 'menu' },
+    { key: 'merge.syntaxtree.caseAdjacency.v1',       kind: 'verdict',  reset: 'menu' },
     // Appearance: what Preferences itself sets.
     { key: 'merge.syntaxtree.theme.v1',               kind: 'display',  reset: 'appearance' },
     { key: 'merge.syntaxtree.lang.v1',                kind: 'display',  reset: 'appearance' },

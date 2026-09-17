@@ -306,6 +306,14 @@
       defaults: ['to']
     },
     {
+      // THE COMPLEMENTIZERS THAT ASSIGN CASE. `for` gives Case to the subject
+      // of the infinitival it takes; `that` gives nothing. These, with V, P
+      // and finite T, are the Case assigners the Case Filter looks for.
+      key: 'caseComplementisers', group: 'general', itemKind: 'word',
+      name: 'lexicon.caseComplementisers.name', desc: 'lexicon.caseComplementisers.desc', affects: 'lexicon.caseComplementisers.affects', ph: 'lexicon.caseComplementisers.ph',
+      defaults: ['for']
+    },
+    {
       key: 'complementisers', group: 'movement', itemKind: 'word',
       name: 'lexicon.complementisers.name', desc: 'lexicon.complementisers.desc', affects: 'lexicon.complementisers.affects',
       ph: 'lexicon.complementisers.ph',

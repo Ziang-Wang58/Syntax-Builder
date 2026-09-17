@@ -19,6 +19,7 @@ const NAMES = [
   'isAncestor', 'getRoot', 'plainLabelOf', 'stripZeroMarks', 'categoryLetterOf', 'sameCategory', 'plainWordOf',
   'maxProjectionOf', 'mCommands', 'isSyntacticHead', 'isContentfulGovernor', 'cpBlocksGovernment',
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
+  'isNominalLetter','isCaseBearer','isSpecifierOfProjection','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','checkCaseFilter','argumentPositionOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
   'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
@@ -37,7 +38,7 @@ function load(text, mode, switches) {
   const { store, rootId } = parseTree(text);
   const f = new Function('nodes','specialLexicon','LEXICAL_CATEGORIES','bindingDomainMode',
     'bindingCheckEnabled','proTheoremCheckEnabled','improperCheckEnabled',
-    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled','reconstructionEnabled','localityFramework',
+    'dfcCheckEnabled','opCheckEnabled','subjacencyCheckEnabled','crossoverCheckEnabled','reconstructionEnabled','localityFramework','caseCheckEnabled','caseAdjacencyEnabled',
     BODY + '\nreturn {' + NAMES.join(',') + '};');
   const api = f(store, LEXICON, LEXICAL_CATEGORIES, mode || 'gc',
     switches ? switches.abc !== false : true, switches ? switches.pro !== false : true,
@@ -46,7 +47,9 @@ function load(text, mode, switches) {
     switches ? switches.subj !== false : true,
     switches ? switches.cross === true : false,
     switches ? switches.recon !== false : true,
-    (switches && switches.framework) || 'bounding');
+    (switches && switches.framework) || 'bounding',
+    switches ? switches.case === true : false,
+    switches ? switches.adj !== false : true);
   return {
     api: api, store: store, rootId: rootId,
     word: w => Object.values(store).find(n => n.word === w),
@@ -59,6 +62,7 @@ function load(text, mode, switches) {
     beck: () => api.checkBeckEffects(),
     crossover: () => api.checkCrossover(),
     ecp: () => api.checkECP(),
+    caseFilter: () => api.checkCaseFilter(),
     violations: () => api.checkBindingConditions().concat(
       (switches && switches.imp === false) ? [] : api.checkImproperMovement()).concat(
       (switches && switches.dfc === false) ? [] : api.checkDoublyFilledComp()).concat(
@@ -1563,6 +1567,50 @@ function bcBar(L, node, target) {
   eq('关系从句夹具两套框架识别一致',
     kinds(load(relAdj2, null, { framework: 'barriers' })), kinds(load(relAdj2, null, { framework: 'bounding' })));
   eq('构型行不挂原则', load(T, null, { framework: 'barriers' }).api.islandConfigurations().every(v => v.condition === 'island'), true);
+}
+
+// =====================================================================
+section('Case Theory: the Case Filter on the government engine');
+{
+  const C = { case: true };
+  const reasons = r => r.api.checkCaseFilter().map(v => v.reason.replace('binding.violation.case.', '')).join(',');
+  const r1 = load("IP[ DP:John ; I'[ I:will ; VP[ V'[ V:leave ] ] ] ]", null, C);
+  eq('限定小句主语：主格，无违反', r1.api.checkCaseFilter().length, 0);
+  eq('主语的论元位置：外部（Spec-IP）', r1.api.argumentPositionOf(r1.word('John').id).kind, 'subject');
+  const inf = w => "IP[ IP[ DP:" + w + " ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ; I'[ I:is ; AP[ A'[ A:foolish ] ] ] ]";
+  eq('(1c) *John to leave 作主语：John 无格', reasons(load(inf('John'), null, C)), 'notSpecOfT');
+  eq('(1c) 管辖它的是矩阵限定 T，不是它的标志语', load(inf('John'), null, C).name(load(inf('John'), null, C).api.governorOf(load(inf('John'), null, C).word('John').id)), 'is');
+  eq('(1d) PRO to leave：PRO 免检', load(inf('PRO'), null, C).api.checkCaseFilter().length, 0);
+  const ecm = "IP[ DP:I ; I'[ I: ; VP[ V'[ V:expect ; IP[ DP:him ; I'[ I:to ; VP[ V'[ V:come ] ] ] ] ] ] ] ]";
+  eq('(15a) ECM：光杆 TP 的主语由矩阵 V 指派', load(ecm, null, C).api.checkCaseFilter().length, 0);
+  const hope = w => "IP[ DP:I ; I'[ I: ; VP[ V'[ V:hope ; CP[ C'[ C: ; IP[ DP:" + w + " ; I'[ I:to ; VP[ V'[ V:be ; AP[ A'[ A:here ] ] ] ] ] ] ] ] ] ] ] ]";
+  eq('(36a) *hope [CP e [TP John to be here]]：CP 挡住，空 C 不指派', reasons(load(hope('John'), null, C)), 'ungoverned');
+  eq('(36b) hope [CP e [TP PRO to be here]]：合法', load(hope('PRO'), null, C).api.checkCaseFilter().length, 0);
+  eq('(37b) 虚位 there 是显性名词，同样无格', reasons(load(hope('there'), null, C)), 'ungoverned');
+  eq('(1b) for 指派格', load("CP[ C'[ C:for ; IP[ DP:John ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  eq('(18a) that 不指派格', reasons(load("IP[ DP:Bill ; I'[ I: ; VP[ V'[ V:believes ; CP[ C'[ C:that ; IP[ DP:John ; I'[ I:to ; VP[ V'[ V:be ] ] ] ] ] ] ] ] ] ]", null, C)), 'noAssigner');
+  eq('形容词管辖但不指派格', reasons(load("IP[ DP:John ; I'[ I:is ; AP[ A'[ A:proud ; DP:Mary ] ] ] ]", null, C)), 'noAssigner');
+  // The course's starred strings, V adverb NP, have no binary tree. What the
+  // program can draw is the argument the course builds on them: a verb that
+  // raised to T would no longer be beside its object.
+  const vt = "IP[ DP:John ; I'[ I{head}[ V:makes{mg=1,copy} ; I: ] ; VP[ AdvP:frequently ; V'[ V:{mg=1,trace} ; DP:mistakes ] ] ] ]";
+  const vtr = load(vt, null, C);
+  eq('V 提升到 T：不再与宾语邻接，报违反', reasons(vtr), 'adjacency');
+  eq('V 提升到 T：指派者读成复合中心语里的 V，不是 T', vtr.name(vtr.api.checkCaseFilter()[0].governorId), 'makes');
+  eq('V 提升到 T：拦路的是 frequently', vtr.name(vtr.api.checkCaseFilter()[0].blockerId), 'frequently');
+  eq('V 提升到 T：主语仍从 T 得主格，不受邻接约束', vtr.api.checkCaseFilter().every(v => vtr.store[v.nodeId].word !== 'John'), true);
+  eq('词缀降落：V 留在原位，与宾语邻接，不报', load("IP[ DP:John ; I'[ I: ; VP[ AdvP:frequently ; V'[ V:makes ; DP:mistakes ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  eq('邻接关掉即不报', load(vt, null, { case: true, adj: false }).api.checkCaseFilter().length, 0);
+  const ecmAdv = "IP[ DP:John ; I'[ I: ; VP[ V'[ V:believes ; IP[ AdvP:sincerely ; IP[ DP:English ; I'[ I:to ; VP[ V'[ V:be ; AP:important ] ] ] ] ] ] ] ] ]";
+  eq('ECM：副词附接在嵌套 TP 上，隔在 V 与主语之间，报违反', reasons(load(ecmAdv, null, C)), 'adjacency');
+  eq('(32) John really did go there：主格不受邻接约束', load("IP[ DP:John ; I'[ AdvP:really ; I'[ I:did ; VP[ V'[ V:go ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  eq('Spec-DP 的领有者不判', load("IP[ DP[ DP:Mary ; D'[ D:s ; NP[ N'[ N:house ] ] ] ] ; I'[ I:is ; AP[ A'[ A:big ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  eq('(2b) 提升：语迹免检，落点得主格', load("IP[ DP:John{mg=1,copy} ; I'[ I: ; VP[ V'[ V:seems ; IP[ DP:{mg=1,trace} ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  eq('开关关着不报', load(inf('John'), null, { case: false }).api.checkCaseFilter().length >= 0, true);
+  const ap = load("IP[ DP:Julie ; I'[ I: ; VP[ V'[ V'[ V:ate ; DP:apple ] ; PP:yesterday ] ] ] ]", null, C);
+  eq('宾语的论元位置：内部（V 的补语）', ap.api.argumentPositionOf(ap.word('apple').id).kind, 'complement');
+  eq('附加语的位置：不是论元位置', ap.api.argumentPositionOf(ap.word('yesterday').id).kind, 'adjunct');
+  eq('中心语没有论元位置可言', ap.api.argumentPositionOf(ap.word('ate').id), null);
 }
 
 console.log('\n' + '='.repeat(62));

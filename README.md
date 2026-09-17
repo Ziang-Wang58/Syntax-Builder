@@ -21,6 +21,11 @@ convenient. What it currently decides:
 - NP-traces subject to Condition A; a trace takes its type, and its antecedent,
   from the next member up its chain
 - The PRO Theorem (PRO must be ungoverned), switched independently of A/B/C
+- The Case Filter: an overt nominal must be governed by a Case assigner (V, P,
+  finite T to its own specifier, and the complementizers a theory setting
+  names), in a Case menu of its own. Adjacency is a parameter with a switch
+  of its own. Theta roles are
+  not judged; the node menu shows the argument position a phrase stands in
 - Improper movement: a chain that reaches an A-bar position cannot move back
   into an A-position. Which heads project an A-bar specifier is a theory setting
 - The doubly filled COMP filter, and the null operator `Op` that answers it
@@ -73,6 +78,23 @@ not a bug to be patched.
 - **M-command of a maximal projection is not shown.** Heads and bar levels
   can be probed. For XP the definition is stated differently in different
   places, so the program declines rather than picks one.
+- **A raising verb with a bare TP reads as ECM.** Whether a verb assigns Case
+  is a fact about the verb, not about the shape; `seems [TP John to have
+  arrived]` looks to the tree exactly like `expect [TP John to come]` and
+  passes the Case Filter. Draw the raising chain and the trace is exempt.
+- **Small-clause subjects.** By the Minimality the course states, the head of
+  `[AP John intelligent]` governs its subject and the matrix verb does not,
+  so the program finds the subject without Case where the course accepts the
+  sentence. Which Minimality to use here is an open question, not a bug.
+- **The starred adjacency strings have no tree.** `*makes frequently
+  mistakes` is verb, adverb, object; in a binary X-bar tree the object is
+  the sister of the verb and nothing fits between them, which is the point
+  of the example. The adjacency check reads the string and speaks on trees
+  that can be drawn: a verb raised to T is no longer beside its object, and
+  an adverb can adjoin to the TP an ECM verb takes.
+- **Possessors are not judged.** A nominal inside a nominal is left alone:
+  the NP under D shares the Case of its DP, and a possessor in Spec-DP is a
+  genitive the course analyses two ways.
 - **Bracket export is lossy.** Triangles, collapsed constituents and head
   marks have no place in bracket notation and do not survive a round trip
   through it. Save as JSON to keep them.

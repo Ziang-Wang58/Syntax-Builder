@@ -42,6 +42,14 @@
           '</span>' +
         '</div>';
     }
+    // The argument position, shown and not judged -- see argumentPositionOf.
+    // A hint row rather than an item: it is a fact about this node, not a
+    // toggle, and the head named in it is user text and escaped as such.
+    var argPos = argumentPositionOf(id);
+    if (argPos) {
+      menuHtml += '<div class="menu-dropdown-hint">' +
+        t('nodemenu.argpos.' + argPos.kind, { head: escapeXml(argPos.head) }) + '</div>';
+    }
     // WHAT THIS MENU IS FOR. Every entry here SHOWS a relation the tree already
     // determines — what this node c-commands, what its governing category is —
     // or changes how it looks. Nothing here says what a node IS: a mark the

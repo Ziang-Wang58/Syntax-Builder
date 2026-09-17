@@ -280,6 +280,7 @@
     if (v.condition === 'PRO') return t('binding.tag.pro');
     if (v.condition === 'improper') return t('movement.tag.improper');
     if (v.condition === 'dfc') return t('movement.tag.dfc');
+    if (v.condition === 'case') return t('binding.tag.caseFilter');
     if (v.condition === 'op') return t('movement.tag.op');
     // Without this the notice fell through to the bare condition field and
     // printed `hmc` in lower case. A constraint is named by its initials, and
@@ -650,11 +651,17 @@
       var pk = violationParts(vk);
       var tagk = vk.silent ? '' : pk.principle;
       if (!pk.island && !tagk) continue;
+      // THE EXPLANATION RIDES WITH THE ROW. It was only on the star's hover
+      // tooltip, which a student does not know is there. A silenced principle
+      // has no explanation to give, since the reasoning belongs to the
+      // principle the reader switched off; the island name stays.
       mergeRow(rows, {
         node: violationSubjectName(nodes[vk.nodeId]),
+        nodeId: vk.nodeId,
         island: pk.island,
         tag: tagk,
-        config: vk.condition === 'island'
+        config: vk.condition === 'island',
+        text: tagk ? bindingViolationText(vk) : ''
       });
     }
     if (!rows.length) { if (existing) existing.remove(); return; }
@@ -695,10 +702,13 @@
       var foldable = (r.config && rows[i].tag) || (rows[i].config && r.tag && !rows[i].tag);
       if (rows[i].tag !== r.tag && !foldable) continue;
       if (rows[i].nodes.indexOf(r.node) < 0) rows[i].nodes.push(r.node);
+      if (r.nodeId !== undefined && rows[i].nodeIds.indexOf(r.nodeId) < 0) rows[i].nodeIds.push(r.nodeId);
+      if (r.text && rows[i].texts.indexOf(r.text) < 0) rows[i].texts.push(r.text);
       if (!rows[i].tag && r.tag) { rows[i].tag = r.tag; rows[i].config = false; }
       return;
     }
-    rows.push({ nodes: [r.node], island: r.island, tag: r.tag, config: !!r.config });
+    rows.push({ nodes: [r.node], nodeIds: r.nodeId !== undefined ? [r.nodeId] : [], texts: r.text ? [r.text] : [],
+                island: r.island, tag: r.tag, config: !!r.config });
   }
 
 
@@ -762,16 +772,61 @@
     // the third.
     var list = document.createElement('div');
     list.className = 'binding-notice-rows';
+    // A ROW OPENS. The explanation lived on the star's hover tooltip alone,
+    // and a student who does not know the tooltip exists never reads it. A
+    // row that has one carries a caret, opens on a click to the same sentence
+    // the star shows, and selects the node on the tree so the eye is sent to
+    // it. A single row is open from the start: one problem, one sentence,
+    // nothing to choose between. The reader's choice outlives the render,
+    // since the click itself re-renders.
+    function rowKey(r) { return r.island + '|' + r.tag + '|' + r.nodes.join(','); }
+    function wireRow(row, detail, key, open, ids) {
+      row.addEventListener('click', function (e) {
+        e.stopPropagation();
+        noticeOpenRows[key] = !open;
+        selectedIds = ids.filter(function (id) { return !!nodes[id]; }).slice(0, 2);
+        render();
+      });
+      // The panel resets its position on a double click; two clicks on a
+      // row are two toggles, not a request to move the panel.
+      row.addEventListener('dblclick', function (e) { e.stopPropagation(); });
+    }
     for (var i = 0; i < rows.length; i++) {
+      var item = document.createElement('div');
+      item.className = 'binding-notice-item';
       var row = document.createElement('div');
       row.className = 'binding-notice-row';
+      var texts = rows[i].texts || [];
+      var key = rowKey(rows[i]);
+      var open = (key in noticeOpenRows) ? noticeOpenRows[key] : (rows.length === 1);
+      if (texts.length) {
+        row.classList.add('is-expandable');
+        if (open) row.classList.add('is-open');
+        row.title = t('binding.notice.rowHint');
+        row.appendChild(chip('binding-notice-caret', '\u25B8'));
+      }
       // Every position the problem was reported at, then what it is.
       for (var q = 0; q < rows[i].nodes.length; q++) {
         row.appendChild(chip('binding-notice-node', rows[i].nodes[q]));
       }
       if (rows[i].island) row.appendChild(chip('binding-notice-island', rows[i].island));
       if (rows[i].tag) row.appendChild(chip('binding-notice-tag', rows[i].tag));
-      list.appendChild(row);
+      item.appendChild(row);
+      if (texts.length) {
+        // Written with textContent like the chips: the sentence names the
+        // reader's own words for the nodes.
+        var detail = document.createElement('div');
+        detail.className = 'binding-notice-detail';
+        for (var d = 0; d < texts.length; d++) {
+          var line = document.createElement('div');
+          line.textContent = texts[d];
+          detail.appendChild(line);
+        }
+        detail.hidden = !open;
+        item.appendChild(detail);
+        wireRow(row, detail, key, open, rows[i].nodeIds || []);
+      }
+      list.appendChild(item);
     }
     notice.appendChild(list);
   }

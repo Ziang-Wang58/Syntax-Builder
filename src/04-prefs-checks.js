@@ -361,3 +361,32 @@
     if (typeof render === 'function') render();
   }
 
+  // THE CASE FILTER, off by default like every check. Its adjacency condition
+  // is a parameter -- English has it, German does not -- and a switch of its
+  // own, ON by default: a reader who turns the Case Filter on gets the grammar
+  // the course describes, and a language without adjacency turns one thing
+  // off. It is not named *CheckEnabled on purpose: it produces no verdict of
+  // its own and so does not belong in the predicate that opens the report.
+  var CASE_CHECK_KEY = 'merge.syntaxtree.caseCheck.v1';
+  var caseCheckEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(CASE_CHECK_KEY); } catch (e) {}
+    return v === '1' ? true : false;   // default OFF
+  })();
+  function setCaseCheckEnabled(v) {
+    caseCheckEnabled = !!v;
+    try { localStorage.setItem(CASE_CHECK_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+  var CASE_ADJACENCY_KEY = 'merge.syntaxtree.caseAdjacency.v1';
+  var caseAdjacencyEnabled = (function() {
+    var v = null;
+    try { v = localStorage.getItem(CASE_ADJACENCY_KEY); } catch (e) {}
+    return v === '0' ? false : true;   // default ON
+  })();
+  function setCaseAdjacencyEnabled(v) {
+    caseAdjacencyEnabled = !!v;
+    try { localStorage.setItem(CASE_ADJACENCY_KEY, v ? '1' : '0'); } catch (e) {}
+    if (typeof render === 'function') render();
+  }
+
