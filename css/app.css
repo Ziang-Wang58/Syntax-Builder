@@ -1531,10 +1531,11 @@
   .binding-notice-item { display: flex; flex-direction: column; gap: var(--sp-1); }
   .binding-notice-row.is-expandable { cursor: pointer; }
   .binding-notice-caret {
-    display: inline-block;
-    width: 1em;
+    width: 0.85em;
+    height: 0.85em;
     flex: none;
-    opacity: 0.7;
+    align-self: center;
+    opacity: 0.8;
     transition: transform 0.12s ease;
   }
   .binding-notice-row.is-open .binding-notice-caret { transform: rotate(90deg); }

@@ -87,6 +87,13 @@
       // The binder must sit within the domain we're checking.
       if (domainId !== undefined && domainId !== null && !isAncestor(domainId, other.id)) continue;
       if (!cCommands(other.id, node.id)) continue;
+      // BINDING IS A-BINDING. An operator in Spec-CP is coindexed and
+      // c-commands, and binds nothing for Conditions A, B and C: a pronoun
+      // under it is still A-free, an anaphor under it is still unbound. The
+      // position is read the way the improper-movement check reads it. This
+      // was unreachable while a subject under a raised T had no governor and
+      // so no governing category; the complex C governs it now.
+      if (landingKindOf(other.id) === 'A-bar') continue;
       if (other.isTrace) return other.id;
       if (fallback === null) fallback = other.id;
     }

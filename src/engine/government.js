@@ -49,11 +49,32 @@
   // Lexical heads: contentful by nature, so a null exponent does not stop them
   // governing. Everything else functional must carry content (see below).
   var LEXICAL_CATEGORIES = ['V', 'N', 'A', 'Adj', 'P', 'Adv'];
+  // The words a complex head carries: those of the heads adjoined inside it,
+  // traces and null signs left out. [v V+v] with the verb raised into it has
+  // the verb's word, and [C T+C] with a finite auxiliary has the auxiliary's.
+  function contentWordsOf(node) {
+    var out = [];
+    (function walk(id) {
+      var n = nodes[id];
+      if (!n || n.isTrace) return;
+      if (!n.children || !n.children.length) {
+        var w = plainWordOf(n);
+        if (w && w !== '∅' && w !== 'Ø' && w !== 'e') out.push(w);
+        return;
+      }
+      for (var i = 0; i < n.children.length; i++) walk(n.children[i]);
+    })(node.id);
+    return out.join(' ');
+  }
   function isContentfulGovernor(node) {
     if (!isSyntacticHead(node)) return false;
     if (node.isTrace) return false;                // a vacated head does not govern
     var cat = categoryLetterOf(node);
     var word = plainWordOf(node);
+    // A complex head built by head movement has no word of its own; what it
+    // carries is the heads inside it, and an empty shell around a raised verb
+    // is not an empty head.
+    if (!word && node.children && node.children.length) word = contentWordsOf(node);
     var isEmptyWord = (!word || word === '∅' || word === 'Ø' || word === 'e');
     if (sameCategory(cat, 'T')) {
       // Non-finite T items (from the special lexicon) lack AGR → not governors.

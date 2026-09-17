@@ -57,6 +57,9 @@
   function isCaseBearer(node) {
     if (!node) return false;
     if (!isNominalLetter(categoryLetterOf(node))) return false;
+    // A nominal that is a whole tree is a fragment drawn on its own: there is
+    // no clause above it to assign anything, and nothing to judge.
+    if (node.parentId === null || node.parentId === undefined) return false;
     if (isSyntacticHead(node)) return false;                          // N, D
     if (/['\u2032\u2033]\s*$/.test(plainLabelOf(node))) return false;   // N-bar, D-bar
     if (isProNode(node) || isNullOperatorNode(node)) return false;
@@ -67,14 +70,64 @@
     return true;
   }
 
-  // Is np the specifier of the projection that head heads?
-  function isSpecifierOfProjection(npId, headId) {
+  // The member of a chain that moved: the one that is not a trace.
+  function chainMoverOf(node) {
+    if (!node || !node.movementGroup) return null;
+    var keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var o = nodes[keys[i]];
+      if (o && !o.isTrace && o.movementGroup === node.movementGroup) return o;
+    }
+    return null;
+  }
+
+  // The head of a projection: down the spine to the X-zero, which may be a
+  // complex head or a trace.
+  function headOfProjection(xpId) {
+    var cur = nodes[xpId];
+    var cat = cur ? categoryLetterOf(cur) : '';
+    var guard = 0;
+    while (cur && cur.children && cur.children.length && guard++ < 64) {
+      var next = null;
+      for (var i = 0; i < cur.children.length; i++) {
+        var k = nodes[cur.children[i]];
+        if (k && sameCategory(categoryLetterOf(k), cat)) { next = k; if (isSyntacticHead(k)) return k; }
+      }
+      if (!next) return null;
+      cur = next;
+    }
+    return cur && isSyntacticHead(cur) ? cur : null;
+  }
+
+  // Is this T head finite? An empty T is finite by default, as everywhere
+  // in the engine; a T that has raised to C answers through its trace, since
+  // finiteness is a fact about the chain and not about the position.
+  function isFiniteTHead(node) {
+    if (!node) return false;
+    if (node.isTrace) { var m = chainMoverOf(node); return m ? isFiniteTHead(m) : true; }
+    var w = plainWordOf(node);
+    if (!w && node.children && node.children.length) w = contentWordsOf(node);
+    var words = w.toLowerCase().split(/\s+/);
+    for (var i = 0; i < words.length; i++) {
+      if (words[i] && specialLexicon.nonfiniteT.indexOf(words[i]) >= 0) return false;
+    }
+    return true;
+  }
+
+  // NOMINATIVE IS SPEC-HEAD AGREEMENT, NOT GOVERNMENT. The course offers two
+  // readings of an adverb between subject and T; the program took the second,
+  // that Nominative comes by agreement between T and its specifier, and so
+  // it is asked here directly, of the position, and never of governorOf:
+  // a T that raised to C leaves a trace that governs nothing, and the
+  // subject of that question still has its Nominative.
+  function isSpecOfFiniteTP(npId) {
     var np = nodes[npId];
     if (!np) return false;
     var par = nodes[np.parentId];
     if (!par || !par.children || par.children.length < 2) return false;
     if (par.children[0] !== np.id) return false;
-    return maxProjectionOf(headId) === par.id;
+    if (!sameCategory(categoryLetterOf(par), 'T')) return false;
+    return isFiniteTHead(headOfProjection(par.id));
   }
 
   // A head built by head movement is read as the head inside it: a verb
@@ -101,15 +154,13 @@
     return found === null ? govId : found;
   }
 
-  // Which kind of head assigns Case to np, given its governor; null if none.
-  // Nominative is asked first, of the governor as a whole: a subject in the
-  // specifier of a finite T gets it from T even when a verb has raised into
-  // that T. Everything else is read off the assigning head.
+  // Which kind of head assigns Case under government to np, given its
+  // governor; null if none. T is not among them: Nominative is Spec-head
+  // agreement and is asked before this (isSpecOfFiniteTP), so a finite T
+  // that merely governs some other nominal gives it nothing.
   function caseAssignerKind(govId, npId) {
     var gov = nodes[govId];
     if (!gov) return null;
-    var cat = categoryLetterOf(gov);
-    if (sameCategory(cat, 'T') && isSpecifierOfProjection(npId, govId)) return 'T';
     var head = nodes[assigningHeadOf(govId)];
     var hc = categoryLetterOf(head);
     if (hc === 'V') return 'V';
@@ -153,34 +204,64 @@
     return (from <= to) ? order[from] : null;
   }
 
+  // The traces of a nominal's chain, shallowest first, so the last is the
+  // base position, where the nominal is an argument.
+  function chainTracePositions(node) {
+    if (!node || !node.movementGroup) return [];
+    var out = [], keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var o = nodes[keys[i]];
+      if (o && o.isTrace && o.movementGroup === node.movementGroup && o.id !== node.id) out.push(o.id);
+    }
+    function depth(id) { var d = 0, cur = nodes[id]; while (cur && cur.parentId !== null && cur.parentId !== undefined) { cur = nodes[cur.parentId]; d++; } return d; }
+    out.sort(function (a, b) { return depth(a) - depth(b); });
+    return out;
+  }
+
+  // Does this position get Case, and if not, why not. `overt` says the
+  // nominal itself stands here, so adjacency can be measured; a trace has
+  // no leaf to be adjacent to.
+  function caseStatusAt(posId, overt) {
+    if (isSpecOfFiniteTP(posId)) return { kind: 'T' };
+    var govId = governorOf(posId);
+    if (govId === null || govId === undefined) return { reason: 'ungoverned' };
+    var kind = caseAssignerKind(govId, posId);
+    if (!kind) {
+      return { reason: sameCategory(categoryLetterOf(nodes[govId]), 'T') ? 'notSpecOfT' : 'noAssigner', governorId: govId };
+    }
+    var assigner = assigningHeadOf(govId);
+    // Government-assigned Case answers to adjacency where the language has
+    // it; Nominative does not, being assigned by Spec-head agreement.
+    if (overt && caseAdjacencyEnabled && kind !== 'T') {
+      var blocker = adjacencyBlockerOf(assigner, posId);
+      if (blocker !== null) return { reason: 'adjacency', governorId: assigner, blockerId: blocker };
+    }
+    return { kind: kind, governorId: assigner };
+  }
+
+  // THE FILTER IS ON THE CHAIN. A nominal that moved has one Case for the
+  // whole chain: a wh-phrase in Spec-CP has none there and was assigned it
+  // where it began, and a passive subject has none where it began and gets
+  // Nominative where it landed. So every position is asked, the nominal's
+  // own first, and one that gets Case is enough. When none does, the report
+  // stands on the nominal and gives the base position's reason, since that
+  // is where it is an argument.
   function checkCaseFilter() {
     var out = [], keys = Object.keys(nodes);
     for (var i = 0; i < keys.length; i++) {
       var n = nodes[keys[i]];
       if (!isCaseBearer(n)) continue;
-      var govId = governorOf(n.id);
-      if (govId === null || govId === undefined) {
-        out.push({ nodeId: n.id, condition: 'case', reason: 'binding.violation.case.ungoverned' });
-        continue;
+      var own = caseStatusAt(n.id, true);
+      if (own.kind) continue;
+      var traces = chainTracePositions(n), got = false, base = own;
+      for (var j = 0; j < traces.length; j++) {
+        var st = caseStatusAt(traces[j], false);
+        if (st.kind) { got = true; break; }
+        base = st;
       }
-      var kind = caseAssignerKind(govId, n.id);
-      if (!kind) {
-        out.push({ nodeId: n.id, condition: 'case', governorId: govId,
-                   reason: sameCategory(categoryLetterOf(nodes[govId]), 'T')
-                     ? 'binding.violation.case.notSpecOfT'
-                     : 'binding.violation.case.noAssigner' });
-        continue;
-      }
-      // Government-assigned Case answers to adjacency where the language has
-      // it; Nominative does not, being assigned by Spec-head agreement.
-      if (caseAdjacencyEnabled && kind !== 'T') {
-        var assigner = assigningHeadOf(govId);
-        var blocker = adjacencyBlockerOf(assigner, n.id);
-        if (blocker !== null) {
-          out.push({ nodeId: n.id, condition: 'case', governorId: assigner, blockerId: blocker,
-                     reason: 'binding.violation.case.adjacency' });
-        }
-      }
+      if (got) continue;
+      out.push({ nodeId: n.id, condition: 'case', reason: 'binding.violation.case.' + base.reason,
+                 governorId: base.governorId, blockerId: base.blockerId });
     }
     return out;
   }

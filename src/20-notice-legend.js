@@ -780,6 +780,22 @@
     // nothing to choose between. The reader's choice outlives the render,
     // since the click itself re-renders.
     function rowKey(r) { return r.island + '|' + r.tag + '|' + r.nodes.join(','); }
+    // DRAWN, LIKE THE WARNING MARK ABOVE IT. A text triangle sits on the
+    // baseline at glyph size, which beside a bordered chip is small and low;
+    // an inline SVG is sized and centered against the chip and turns as one
+    // shape when the row opens.
+    function caretMark() {
+      var NS = 'http://www.w3.org/2000/svg';
+      var c = document.createElementNS(NS, 'svg');
+      c.setAttribute('class', 'binding-notice-caret');
+      c.setAttribute('viewBox', '0 0 16 16');
+      c.setAttribute('aria-hidden', 'true');
+      var tri = document.createElementNS(NS, 'path');
+      tri.setAttribute('d', 'M5.5 3 L12 8 L5.5 13 Z');
+      tri.setAttribute('fill', 'currentColor');
+      c.appendChild(tri);
+      return c;
+    }
     function wireRow(row, detail, key, open, ids) {
       row.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -803,7 +819,7 @@
         row.classList.add('is-expandable');
         if (open) row.classList.add('is-open');
         row.title = t('binding.notice.rowHint');
-        row.appendChild(chip('binding-notice-caret', '\u25B8'));
+        row.appendChild(caretMark());
       }
       // Every position the problem was reported at, then what it is.
       for (var q = 0; q < rows[i].nodes.length; q++) {

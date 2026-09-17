@@ -1941,7 +1941,9 @@ t('可展开的行有指针光标与折叠符，说明会换行',
   /\.binding-notice-row\.is-expandable \{[^}]*cursor: pointer/.test(S) &&
   /\.binding-notice-row\.is-open \.binding-notice-caret \{[^}]*rotate\(90deg\)/.test(S) &&
   /\.binding-notice-detail \{[^}]*white-space: normal/.test(S) &&
-  inFunction('renderNoticeBody', /chip\('binding-notice-caret'/));
+  inFunction('caretMark', /setAttribute\('class', 'binding-notice-caret'\)/) &&
+  inFunction('renderNoticeBody', /row\.appendChild\(caretMark\(\)\);/) &&
+  /\.binding-notice-caret \{[^}]*align-self: center/.test(S));
   t('说不出东西的违规不占行、也不计数',
     inFunction('updateBindingNotice', /if \(!pk\.island && !tagk\) continue;/) &&
     /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
@@ -3165,15 +3167,43 @@ t('格过滤器只判显性名词：语迹、PRO、pro、Op 免检',
   inFunction('isCaseBearer', /=== 'pro'/));
 t('名词短语里的名词短语不判（同一扩展投射，或 Spec-DP 的领有者）',
   inFunction('isCaseBearer', /isNominalLetter\(categoryLetterOf\(par\)\)\) return false;/));
-t('主格只给限定 T 自己的标志语，且这是唯一给出主格的出口',
-  inFunction('caseAssignerKind', /if \(sameCategory\(cat, 'T'\) && isSpecifierOfProjection\(npId, govId\)\) return 'T';/) &&
-  (functionBody('caseAssignerKind').match(/return 'T'/g) || []).length === 1);
+// NOMINATIVE IS SPEC-HEAD AGREEMENT. It is asked of the position, before and
+// apart from government, and it is the only way to it: a finite T that
+// merely governs some other nominal gives nothing, and a T raised to C
+// still licenses its subject through its trace.
+t('主格只给限定 TP 的标志语，经 Spec-head 一致，先于管辖且是唯一出口',
+  inFunction('caseStatusAt', /^\s*if \(isSpecOfFiniteTP\(posId\)\) return \{ kind: 'T' \};\s*\n\s*var govId = governorOf\(posId\);/m) &&
+  (functionBody('caseStatusAt').match(/kind: 'T'/g) || []).length === 1 &&
+  !inFunction('caseAssignerKind', /'T'/) &&
+  inFunction('isFiniteTHead', /if \(node\.isTrace\) \{ var m = chainMoverOf\(node\); return m \? isFiniteTHead\(m\) : true; \}/));
+// THE FILTER IS ON THE CHAIN: every position is asked, the nominal's own
+// first, one that gets Case is enough, a trace is asked without adjacency,
+// and a failed chain reports the base position's reason on the nominal.
+t('格过滤器按链判：任一位置得格即可，语迹位不量邻接，报基位的理由',
+  inFunction('checkCaseFilter', /var own = caseStatusAt\(n\.id, true\);\s*if \(own\.kind\) continue;/) &&
+  inFunction('checkCaseFilter', /var traces = chainTracePositions\(n\)/) &&
+  inFunction('checkCaseFilter', /var st = caseStatusAt\(traces\[j\], false\);\s*if \(st\.kind\) \{ got = true; break; \}\s*base = st;/) &&
+  inFunction('checkCaseFilter', /reason: 'binding\.violation\.case\.' \+ base\.reason/) &&
+  inFunction('chainTracePositions', /depth\(a\) - depth\(b\)/));
+// BINDING IS A-BINDING: an operator in an A-bar position is skipped before
+// the trace preference and the fallback, so it can be neither.
+t('约束只认 A 位置的约束者：A′ 位上的算子在语迹优先与回落之前就被跳过',
+  inFunction('findCoindexedCCommander', /if \(landingKindOf\(other\.id\) === 'A-bar'\) continue;\s*if \(other\.isTrace\) return other\.id;/));
+t('只有一个名词短语的树是片段，不判',
+  inFunction('isCaseBearer', /if \(node\.parentId === null \|\| node\.parentId === undefined\) return false;/));
+// A complex head carries the words of the heads inside it: the government
+// engine no longer reads an empty shell around a raised verb as an empty
+// head, and finiteness is read the same way.
+t('复合中心语的内容是里面的词：管辖资格与有限性都这样读',
+  inFunction('isContentfulGovernor', /if \(!word && node\.children && node\.children\.length\) word = contentWordsOf\(node\);/) &&
+  inFunction('contentWordsOf', /if \(!n \|\| n\.isTrace\) return;/) &&
+  inFunction('isFiniteTHead', /contentWordsOf\(node\)/));
 // A verb raised to T is still the verb: the complex head is read as the V
 // or P inside it, its trace is not, and adjacency is measured from that head.
 t('提升后的复合中心语按里面的 V／P 读，语迹不算，邻接从它量起',
   inFunction('caseAssignerKind', /assigningHeadOf\(govId\)/) &&
   inFunction('assigningHeadOf', /if \(n\.isTrace\) return;/) &&
-  inFunction('checkCaseFilter', /var assigner = assigningHeadOf\(govId\);\s*var blocker = adjacencyBlockerOf\(assigner, n\.id\);/));
+  inFunction('caseStatusAt', /var assigner = assigningHeadOf\(govId\);[\s\S]{0,260}var blocker = adjacencyBlockerOf\(assigner, posId\);/));
 t('指派格的标句词读自理论设定，且被消费',
   /key: 'caseComplementisers', group: 'general', itemKind: 'word'/.test(S) &&
   inFunction('caseAssignerKind', /specialLexicon\.caseComplementisers\.indexOf\(w\)/));
@@ -3190,7 +3220,7 @@ t('格理论有自己的菜单，与约束并列，不在约束菜单里',
     return at > 0 && to > at && S.slice(at, to).indexOf('case-check') < 0;
   })());
 t('邻接只约束经管辖指派的格，主格豁免',
-  inFunction('checkCaseFilter', /caseAdjacencyEnabled && kind !== 'T'/));
+  inFunction('caseStatusAt', /overt && caseAdjacencyEnabled && kind !== 'T'/));
 t('邻接是参数，不是判定：它的开关不叫 CheckEnabled，不进报告谓词',
   /var caseAdjacencyEnabled = \(function/.test(S) && !/caseAdjacencyCheckEnabled/.test(S));
 t('格过滤器与邻接两个开关都接到了 setter',

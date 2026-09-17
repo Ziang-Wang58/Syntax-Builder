@@ -35,7 +35,7 @@ const ENGINE_NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','ca
 'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement','isComplementiserWord','movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction','checkBindingConditions','effectiveLabelOf','isBoundingNode',
-'interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','isNominalLetter','isCaseBearer','isSpecifierOfProjection','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','checkCaseFilter','argumentPositionOf','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
+'interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','crossedBoundingNodes','isLexicalCategoryLetter','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf','freeIntermediateSpec','blockingSpecId','barLevelOfLabel','isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','isNominalLetter','isCaseBearer','chainMoverOf','headOfProjection','isFiniteTHead','isSpecOfFiniteTP','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','chainTracePositions','caseStatusAt','checkCaseFilter','argumentPositionOf','contentWordsOf','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','isHeadTrace','checkECP','checkSubjacency'];
 const ENGINE = ENGINE_NAMES.map(grab).join('\n');
 
 const parser = new Function(IMPORTER + '\nreturn parseLabelledBrackets;')();
@@ -175,6 +175,15 @@ corpusCase('(35b) * I hope John to be the best candidate',
 corpusCase('(36b) I hope PRO to be here', "[TP [DP I] [T' [T \u2205] [VP [V' [V hope] [CP [C' [C \u2205] [TP [DP PRO] [T' [T to] [VP [V' [V be] [AdvP here]]]]]]]]]]]", 0);
 corpusCase('(37a) I expect there to be six reports on my desk',
   "[TP [DP I] [T' [T \u2205] [VP [V' [V expect] [TP [DP there] [T' [T to] [VP [V' [V be] [DP six reports]]]]]]]]]", 0);
+// Trees the author drew that reported falsely before the filter judged the
+// chain: a wh-phrase in Spec-CP, a question with T raised to C, a VP shell.
+corpusCase('John heard the claim which that Bill made t (wh-chain gets Case at its base)',
+  "[TP [DP John] [T' [T \u2205] [VP [V heard] [DP [D the] [NP [N claim] [CP [DP which_j] [C' [C that] [TP [DP Bill] [T' [T \u2205] [VP [V made] [DP t_j]]]]]]]]]]]", 0);
+corpusCase('Who does John believe t to have been attacked t (chain gets Case at the ECM position)',
+  "[CP [NP Who_i] [C' [C [T does_j] [C \u2205]] [TP [NP John] [T' [T t_j] [VP [V believe] [TP [NP t_i] [T' [T to] [VP [V have] [VP [V been] [VP [V attacked] [NP t_i]]]]]]]]]]]", 0);
+corpusCase('We rolled the ball down the hill (VP shell; the object is governed by V raised into v)',
+  "[TP [NP we_j] [T' [T \u2205] [vP [NP t_j] [v' [v [V rolled_i] [v \u2205]] [VP [NP the ball] [V' [V t_i] [PP [P down] [NP the hill]]]]]]]]", 0);
+corpusCase('A nominal drawn on its own is a fragment, not judged', "[DP [D the] [NP apple]]", 0);
 corpusCase('(37b) * I hope there to be six reports on my desk',
   "[TP [DP I] [T' [T \u2205] [VP [V' [V hope] [CP [C' [C \u2205] [TP [DP there] [T' [T to] [VP [V' [V be] [DP six reports]]]]]]]]]]]", 1);
 

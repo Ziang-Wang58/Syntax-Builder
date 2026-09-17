@@ -19,7 +19,7 @@ const NAMES = [
   'isAncestor', 'getRoot', 'plainLabelOf', 'stripZeroMarks', 'categoryLetterOf', 'sameCategory', 'plainWordOf',
   'maxProjectionOf', 'mCommands', 'isSyntacticHead', 'isContentfulGovernor', 'cpBlocksGovernment',
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
-  'isNominalLetter','isCaseBearer','isSpecifierOfProjection','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','checkCaseFilter','argumentPositionOf',
+  'isNominalLetter','isCaseBearer','chainMoverOf','headOfProjection','isFiniteTHead','isSpecOfFiniteTP','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','chainTracePositions','caseStatusAt','checkCaseFilter','argumentPositionOf','contentWordsOf',
   'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
   'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover', 'depthOf', 'checkImproperMovement',
@@ -1603,6 +1603,28 @@ section('Case Theory: the Case Filter on the government engine');
   eq('邻接关掉即不报', load(vt, null, { case: true, adj: false }).api.checkCaseFilter().length, 0);
   const ecmAdv = "IP[ DP:John ; I'[ I: ; VP[ V'[ V:believes ; IP[ AdvP:sincerely ; IP[ DP:English ; I'[ I:to ; VP[ V'[ V:be ; AP:important ] ] ] ] ] ] ] ] ]";
   eq('ECM：副词附接在嵌套 TP 上，隔在 V 与主语之间，报违反', reasons(load(ecmAdv, null, C)), 'adjacency');
+  // THE CHAIN. A moved nominal has one Case for the whole chain: asked at
+  // every position, one that gets it is enough. These are the trees the
+  // author drew that reported falsely: a wh-phrase judged in Spec-CP, a
+  // subject whose T had raised to C, and the object of a VP shell governed
+  // by a complex little v that the engine read as an empty head.
+  const whThat = "IP[ DP:John ; I'[ I: ; VP[ V:heard ; DP[ D:the ; NP[ N:claim ; CP[ DP:which{mg=1,copy} ; C'[ C:that ; IP[ DP:Bill ; I'[ I: ; VP[ V:made ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ]";
+  eq('wh-链：落点在 Spec-CP 无格，基位由 V 指派，整条链合格', load(whThat, null, C).api.checkCaseFilter().length, 0);
+  const tToC = "CP[ C{head}[ I:does{mg=2,copy} ; C: ] ; IP[ DP:John ; I'[ I:{mg=2,trace} ; VP[ V:like ; DP:Mary ] ] ] ]";
+  eq('T 提升到 C：主语仍是限定 TP 的标志语，主格经 Spec-head，不问管辖', load(tToC, null, C).api.checkCaseFilter().length, 0);
+  eq('T 提升到 C：语迹的有限性沿链读先行语', load(tToC, null, C).api.isSpecOfFiniteTP(load(tToC, null, C).word('John').id), true);
+  const whEcm = "CP[ DP:Who{mg=1,copy} ; C'[ C{head}[ I:does{mg=2,copy} ; C: ] ; IP[ DP:John ; I'[ I:{mg=2,trace} ; VP[ V:believe ; IP[ DP:{mg=1,trace} ; I'[ I:to ; VP[ V:have ; VP[ V:been ; VP[ V:attacked ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ]";
+  eq('Who does John believe t to have been attacked t：中间语迹在 ECM 位得格，链合格', load(whEcm, null, C).api.checkCaseFilter().length, 0);
+  const shell = "IP[ DP:we{mg=3,copy} ; I'[ I: ; vP[ DP:{mg=3,trace} ; v'[ v{head}[ V:rolled{mg=4,copy} ; v: ] ; VP[ DP:ball ; V'[ V:{mg=4,trace} ; PP[ P:down ; DP:hill ] ] ] ] ] ] ]";
+  const sh = load(shell, null, C);
+  eq('VP 壳：Spec-VP 的宾语由提升了 V 的复合 v 管辖并指派', sh.api.checkCaseFilter().length, 0);
+  eq('VP 壳：复合 v 的内容是里面的 V，因此是管辖语', sh.name(sh.api.governorOf(sh.word('ball').id)), 'v');
+  const noCase = "CP[ DP:Who{mg=1,copy} ; C'[ C: ; IP[ DP:it ; I'[ I:is ; AP[ A:certain ; CP[ C'[ C: ; IP[ DP:{mg=1,trace} ; I'[ I:to ; VP[ V:win ] ] ] ] ] ] ] ] ] ]";
+  const nc = load(noCase, null, C);
+  eq('链上没有一个位置得格才报，报在移动者上', nc.name(nc.api.checkCaseFilter()[0].nodeId), 'Who');
+  eq('报的是基位的理由', reasons(nc), 'ungoverned');
+  eq('被动：基位无格，落点得主格', load("IP[ DP:Mary{mg=1,copy} ; I'[ I:was ; VP[ V:seen ; DP:{mg=1,trace} ] ] ]", null, C).api.checkCaseFilter().length, 0);
+  eq('只有一个 DP 的树是片段，不判', load("DP[ D:the ; NP[ N:apple ] ]", null, C).api.checkCaseFilter().length, 0);
   eq('(32) John really did go there：主格不受邻接约束', load("IP[ DP:John ; I'[ AdvP:really ; I'[ I:did ; VP[ V'[ V:go ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
   eq('Spec-DP 的领有者不判', load("IP[ DP[ DP:Mary ; D'[ D:s ; NP[ N'[ N:house ] ] ] ] ; I'[ I:is ; AP[ A'[ A:big ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
   eq('(2b) 提升：语迹免检，落点得主格', load("IP[ DP:John{mg=1,copy} ; I'[ I: ; VP[ V'[ V:seems ; IP[ DP:{mg=1,trace} ; I'[ I:to ; VP[ V'[ V:leave ] ] ] ] ] ] ] ]", null, C).api.checkCaseFilter().length, 0);
@@ -1615,6 +1637,19 @@ section('Case Theory: the Case Filter on the government engine');
 
 console.log('\n' + '='.repeat(62));
 if (failures.length) failures.forEach(f => console.log(f));
+
+// =====================================================================
+section('A-binding: an operator in an A-bar position binds nothing for Conditions A/B/C');
+{
+  // Reachable only now: the complex C with does inside governs the subject,
+  // so the subject has a governing category and Condition B is asked.
+  const sco = "CP[ DP:who{mg=k,copy,i=j} ; C'[ C{head}[ T:does{mg=i,copy} ; C: ] ; TP[ DP:he{pron,i=j} ; T'[ T:{mg=i,trace} ; VP[ V:like ; DP:{mg=k,trace,i=j} ] ] ] ] ]";
+  eq('Who_j does he_j like t_j：Spec-CP 的 who 不 A-约束 he，条件 B 不报', load(sco).violations().filter(v => v.condition === 'B').length, 0);
+  eq('复合 C 里的 does 管辖主语', load(sco).name(load(sco).gov('he')), 'C');
+  const sca = "CP[ DP:who{mg=k,copy,i=j} ; C'[ C{head}[ T:does{mg=i,copy} ; C: ] ; TP[ DP:himself{ana,i=j} ; T'[ T:{mg=i,trace} ; VP[ V:like ; DP:{mg=k,trace,i=j} ] ] ] ] ]";
+  eq('*Who_j does himself_j like t_j：算子不算 A-约束者，条件 A 报', load(sca).violations().filter(v => v.condition === 'A').length, 1);
+}
+
 console.log((fail ? 'REGRESSION FAILED — ' : 'REGRESSION PASSED — ') +
             pass + ' passed, ' + fail + ' failed, ' + (pass + fail) + ' checks');
 process.exit(fail ? 1 : 0);

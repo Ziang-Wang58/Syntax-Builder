@@ -22,8 +22,9 @@ convenient. What it currently decides:
   from the next member up its chain
 - The PRO Theorem (PRO must be ungoverned), switched independently of A/B/C
 - The Case Filter: an overt nominal must be governed by a Case assigner (V, P,
-  finite T to its own specifier, and the complementizers a theory setting
-  names), in a Case menu of its own. Adjacency is a parameter with a switch
+  and the complementizers a theory setting names), or stand as the subject of
+  a finite clause; a moved nominal is judged as a chain, so a wh-phrase has
+  the Case of its base position. In a Case menu of its own. Adjacency is a parameter with a switch
   of its own. Theta roles are
   not judged; the node menu shows the argument position a phrase stands in
 - Improper movement: a chain that reaches an A-bar position cannot move back
