@@ -420,11 +420,32 @@ t('构型行不受任何子开关支配', /av\.condition === 'island' \|\|/.test
   t('引擎产生的每条违反都带 reason' + (bare.length ? '（缺：' + bare[0] + '）' : ''), bare.length === 0);
 }
 t('红星提示对没有 reason 的行退回短标签，不崩',
-  inFunction('bindingViolationText', /if \(!v\.reason\) return violationTagText\(v\);/));
+  inFunction('violationTextWith', /if \(!v\.reason\) return violationTagText\(v\);/));
 // One extraction out of one island is one row, however many things name it.
-t('构型行并入点名同一孤岛的原则行，不重复',
-  /config: vk\.condition === 'island'/.test(S) &&
-  inFunction('mergeRow', /r\.config && rows\[i\]\.tag/));
+// AN ISLAND IS A PHENOMENON, LISTED ONCE; A VIOLATION IS A RULE BROKEN. An
+// island goes to its own block keyed by kind and chain, whichever route
+// named it; a configuration row or a silenced principle adds the island
+// and no violation row; the count is the violations alone; the Ross
+// constraints stay among the violations under their names.
+t('孤岛单列一块、每岛一条，构型行与静默原则只添孤岛不添违反，计数只算违反',
+  inFunction('updateBindingNotice', /if \(islandName\) \{\s*mergeIsland\(islands, \{ island: islandName, kind: vk\.island, group: vk\.group,/) &&
+  inFunction('updateBindingNotice', /if \(!tagk\) continue;\s*mergeRow\(rows, \{/) &&
+  inFunction('mergeIsland', /if \(islands\[i\]\.kind !== r\.kind \|\| islands\[i\]\.group !== r\.group\) continue;/) &&
+  inFunction('updateBindingNotice', /var tagk = vk\.silent \? '' : pk\.principle;\s*var islandName = pk\.island;/) &&
+  !inFunction('updateBindingNotice', /otherIsland/) &&
+  inFunction('updateBindingNotice', /renderNoticeBody\(notice, headText, rows, rows\.length > 0, islands\);/) &&
+  inFunction('renderNoticeBody', /if \(rows\.length\) notice\.appendChild\(buildList\(rows\)\);\s*if \(islands\.length\) \{\s*notice\.appendChild\(sectionLabel\(t\('binding\.notice\.section\.islands'\)\)\);\s*notice\.appendChild\(buildList\(islands\)\);/) &&
+  inFunction('updateBindingNotice', /var headText = rows\.length \? t\('binding\.notice\.count', \{ n: rows\.length \}\) : '';/) &&
+  inFunction('renderNoticeBody', /if \(headText \|\| marked\) notice\.appendChild\(head\);/));
+// THE PANEL SENTENCE DROPS THE TERM THE ROW NAMES; the tooltip keeps it.
+t('面板里的句子去掉行上已有的术语前缀，红星提示保留',
+  inFunction('renderNoticeBody', /appendMarkedText\(line, panelSentence\(texts\[d\]\)\);/) &&
+  inFunction('panelSentence', /\^\[\^:\\uFF1A\\uE000\\uE001\]\{1,40\}\[:\\uFF1A\]\\s\*/) &&
+  !inFunction('violationTextWith', /panelSentence/));
+// A BAR LEVEL IS NOT A CP: only a maximal projection of C has a specifier
+// that can be occupied.
+t('被占的 Spec-CP 只在 CP 最大投射上找，C′ 不算',
+  inFunction('islandKindOf', /categoryLetterOf\(n\) === 'C' && barLevelOfLabel\(plainLabelOf\(n\)\) === 2 && \(n\.children \|\| \[\]\)\.length > 1/));
 t('ECP 与 HMC 不受孤岛总开关支配',
   /reportable = reportable\.concat\(ecpViolations\)\.concat\(hmcViolations\)\.concat\(beckViolations\);/.test(S) &&
   /if \(typeof mainTreeId !== 'undefined' && mainTreeId !== null &&\s*\n\s*placeholderCount\(mainTreeId\) === 0\) \{\s*\n\s*ecpViolations = checkECP\(\);/.test(S));
@@ -658,9 +679,13 @@ t('两条新名称中英各一份',
 // reader with two islands and two principles had to work the pairing out from
 // the tree. Each row states its own island: a row is a whole problem — where,
 // which island, which principle.
-t('每行自带孤岛名，与节点同行',
-  /island: pk\.island,/.test(S) &&
-  /row\.appendChild\(chip\('binding-notice-island', rows\[i\]\.island\)\)/.test(S));
+// THE ISLAND IS NAMED ONCE: the islands block prints the name, a violation
+// row keeps it only as identity, so the same rule on two islands is two rows.
+t('孤岛名只在孤岛块里印一次，违反行只拿它作身份',
+  /island: islandName,/.test(S) &&
+  inFunction('renderNoticeBody', /if \(items\[i\]\.kind && items\[i\]\.island\) row\.appendChild\(chip\('binding-notice-island', items\[i\]\.island\)\);/) &&
+  inFunction('mergeRow', /if \(rows\[i\]\.island !== r\.island \|\| rows\[i\]\.tag !== r\.tag\) continue;/) &&
+  inFunction('mergeIsland', /island: r\.island, kind: r\.kind, group: r\.group/));
 // A configurational constraint states no principle — its name IS the island —
 // so that column stays empty rather than repeating the island beside itself.
 t('构型性约束不列原则，只留孤岛名',
@@ -672,7 +697,7 @@ t('构型性约束不列原则，只留孤岛名',
 // listing only some of it put a number in front of a shorter list. Counting the
 // rows states that property directly, whatever the rows turn out to be.
 t('计数与所列的行数一致',
-  /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
+  /var headText = rows\.length \? t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
 // A LOCALITY VIOLATION MUST NAME ITS PRINCIPLE SOMEWHERE. The island summary
 // names them itself — `Island: wh-island — violates Subjacency — who` — so the
 // list beneath it carries bare node names rather than saying it twice. When
@@ -686,7 +711,7 @@ t('计数与所列的行数一致',
 // heading drops the chip rather than saying it twice.
 t('每行带自己的原则，头部只报条数',
   /tag: tagk/.test(S) &&
-  /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
+  /var headText = rows\.length \? t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
 // THE ISLAND SUMMARY IS GONE. It existed to choose the wording of a one-line
 // message — lead with the island, or with a count — and there is no one-line
 // message to word. Every row names its own island, so nothing needs to decide
@@ -696,7 +721,7 @@ t('不再有孤岛摘要那套判断',
 // The island is named on the row that has it, so there is no separate list of
 // names to keep unique.
 t('孤岛名逐行给出，不另存名单',
-  /island: pk\.island,/.test(S) && !/seenName/.test(S));
+  /island: islandName,/.test(S) && !/seenName/.test(S));
 // A ROW IS A PROBLEM AND THE NODE IS ONLY WHERE IT IS REPORTED. Subjacency
 // reports at the landing site and the CED at the trace, which is one extraction
 // out of one island described twice — different rows while both principles are
@@ -706,11 +731,10 @@ t('说同一件事的行合并，位置并列',
   /function mergeRow\(rows, r\)/.test(S) &&
   // Same island, same tag: one row. Written as two tests since v283, when a
   // configuration row learned to fold into a principled row naming its island.
-  /if \(rows\[i\]\.island !== r\.island\) continue;/.test(S) &&
-  /if \(rows\[i\]\.tag !== r\.tag && !foldable\) continue;/.test(S) &&
+  /if \(rows\[i\]\.island !== r\.island \|\| rows\[i\]\.tag !== r\.tag\) continue;/.test(S) &&
   /rows\[i\]\.nodes\.push\(r\.node\)/.test(S) &&
   // and the renderer shows every one of them, not just the first
-  /for \(var q = 0; q < rows\[i\]\.nodes\.length; q\+\+\)/.test(S));
+  /for \(var q = 0; q < items\[i\]\.nodes\.length; q\+\+\)/.test(S));
 // THE SUB-SWITCHES NEVER DECIDE WHETHER SOMETHING IS LOOKED FOR, only whether
 // it is listed. Twice now a sub-switch has crept into a condition that gates
 // the computation — first in the pipeline, then in the pre-render pass that
@@ -1932,22 +1956,41 @@ t('空闲提示不用报错的配色',
 // default; the sentence is set as text, not markup; a double click on a row
 // does not reach the panel's reset; the styles that announce the affordance.
 t('面板行带着红星同一句说明，且只在原则未静默时',
-  inFunction('updateBindingNotice', /text: tagk \? bindingViolationText\(vk\) : ''/) &&
-  inFunction('mergeRow', /rows\[i\]\.texts\.indexOf\(r\.text\) < 0\) rows\[i\]\.texts\.push\(r\.text\);/));
+  inFunction('updateBindingNotice', /texts: \[t\('movement\.islandDesc\.' \+ vk\.island\)\] \}\);/) &&
+  inFunction('updateBindingNotice', /texts: \[bindingViolationMarked\(vk\)\]/) &&
+  inFunction('mergeRow', /rows\[i\]\.texts\.indexOf\(r\.texts\[tx\]\) < 0\) rows\[i\]\.texts\.push\(r\.texts\[tx\]\);/));
+// EVERY ISLAND NAME HAS A DESCRIPTION, in the same dictionaries: a student
+// meeting the name is told what it is and what cannot leave it.
+t('每个孤岛名都有一条说明', (function () {
+  const names = new Set(); let m; const re = /'movement\.island\.(\w+)':/g;
+  while ((m = re.exec(S)) !== null) if (m[1] !== 'sep') names.add(m[1]);
+  return names.size >= 10 && [...names].every(function (k) { return S.split("'movement.islandDesc." + k + "':").length - 1 >= 4; });
+})());
+// ONE BUILDER FOR THE TOOLTIP AND THE PANEL: the plain reading wraps
+// nothing, the marked reading brackets each variable, and the panel turns
+// the brackets into spans with textContent, never markup.
+t('红星文字与面板说明出自同一次替换，变量在面板里单独成块',
+  /function bindingViolationText\(v\) \{ return violationTextWith\(v, function \(s\) \{ return s; \}\); \}/.test(S) &&
+  inFunction('bindingViolationMarked', /VAR_OPEN \+ s \+ VAR_CLOSE/) &&
+  inFunction('violationTextWith', /word: wrap\(w\), domain: domainTermName\(\), gov: wrap\(gov\)/) &&
+  inFunction('violationTextWith', /blocker: wrap\(blk\)/) &&
+  inFunction('appendMarkedText', /span\.className = 'binding-notice-var';\s*span\.textContent = m\[1\];/) &&
+  !inFunction('appendMarkedText', /innerHTML/) &&
+  /\.binding-notice-var \{[^}]*font-family: var\(--mono\)/.test(S));
 t('点一行：翻转展开状态、选中节点、重绘',
   inFunction('renderNoticeBody', /row\.addEventListener\('click', function \(e\) \{[\s\S]{0,200}noticeOpenRows\[key\] = !open;[\s\S]{0,200}selectedIds = ids\.filter[\s\S]{0,120}render\(\);/));
 t('只有一行时默认展开',
-  inFunction('renderNoticeBody', /: \(rows\.length === 1\);/) &&
+  inFunction('renderNoticeBody', /var lone = \(total === 1\);/) && inFunction('renderNoticeBody', /: lone;/) &&
   inFunction('renderNoticeBody', /detail\.hidden = !open;/));
 t('说明用 textContent 写入，不走 innerHTML',
-  inFunction('renderNoticeBody', /line\.textContent = texts\[d\];/) &&
+  inFunction('renderNoticeBody', /appendMarkedText\(line, panelSentence\(texts\[d\]\)\);/) &&
   !inFunction('renderNoticeBody', /innerHTML/));
 // EVERY ROW SELECTS ITS NODE, opening only where there is something to open:
 // the wiring is outside the branch that builds the explanation, the toggle
 // is inside the click under the expandable flag, and a row with nothing to
 // open keeps a blank caret so the chips stay in one column.
 t('每一行点击都选中节点，只有带说明的行才翻转展开',
-  inFunction('renderNoticeBody', /\n      \}\n      wireRow\(row, key, open, rows\[i\]\.nodeIds \|\| \[\], texts\.length > 0\);\n      list\.appendChild\(item\);/) &&
+  inFunction('renderNoticeBody', /\n        \}\n        wireRow\(row, key, open, items\[i\]\.nodeIds \|\| \[\], texts\.length > 0\);\n        list\.appendChild\(item\);/) &&
   inFunction('renderNoticeBody', /if \(expandable\) noticeOpenRows\[key\] = !open;/) &&
   inFunction('renderNoticeBody', /caret\.setAttribute\('class', 'binding-notice-caret is-blank'\);/) &&
   /\.binding-notice-caret\.is-blank \{[^}]*visibility: hidden/.test(S));
@@ -1961,8 +2004,8 @@ t('可展开的行有指针光标与折叠符，说明会换行',
   inFunction('renderNoticeBody', /var caret = caretMark\(\);[\s\S]{0,400}row\.appendChild\(caret\);/) &&
   /\.binding-notice-caret \{[^}]*align-self: center/.test(S));
   t('说不出东西的违规不占行、也不计数',
-    inFunction('updateBindingNotice', /if \(!pk\.island && !tagk\) continue;/) &&
-    /var headText = t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
+    inFunction('updateBindingNotice', /if \(!islandName && !tagk\) continue;/) &&
+    /var headText = rows\.length \? t\('binding\.notice\.count', \{ n: rows\.length \}\)/.test(S));
   t('干预效应自成一节，与孤岛并列',
     S.split("'menu.movement.intervention.section': ").length - 1 >= 2 &&
     S.split("'menu.movement.hmcCheck': ").length - 1 >= 2);
@@ -2485,8 +2528,8 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     // Count, rule, one problem per line — the same shape however many there are,
     // after two builds spent being clever about when to stack.
     t('计数在上，横线隔开，每处违反各占一行',
-      inFunction('renderNoticeBody', /notice\.className = 'binding-notice' \+ \(rows\.length \? ' notice-stacked' : ' notice-inline'\)/) &&
-      inFunction('renderNoticeBody', /if \(!rows\.length\) return;/) &&
+      inFunction('renderNoticeBody', /notice\.className = 'binding-notice' \+ \(total \? ' notice-stacked' : ' notice-inline'\)/) &&
+      inFunction('renderNoticeBody', /if \(!total\) return;/) &&
       // Sliced at the rule's own closing brace. A window of 200 characters
       // reached past it to the next rule's border-top and passed with the line
       // deleted, which is §5.16 in a CSS check.
@@ -2507,7 +2550,7 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     // mark there would assert a fault it has not found.
     t('未标注成分的提示不挂违反记号',
       /renderNoticeBody\(pnotice, pmsg, \[\], false\)/.test(S) &&
-      /renderNoticeBody\(notice, headText, rows, true\)/.test(S));
+      /renderNoticeBody\(notice, headText, rows, rows\.length > 0, islands\)/.test(S));
     // Every colour is the skin's; the contrast gate recomputes them per skin.
     // A FLOOR AS WELL AS A CEILING. Shrink-to-fit sized the box to its longest
     // row, so a short report came out a stub barely wider than the two words in
@@ -3205,6 +3248,25 @@ t('格过滤器按链判：任一位置得格即可，语迹位不量邻接，�
 // the trace preference and the fallback, so it can be neither.
 t('约束只认 A 位置的约束者：A′ 位上的算子在语迹优先与回落之前就被跳过',
   inFunction('findCoindexedCCommander', /if \(landingKindOf\(other\.id\) === 'A-bar'\) continue;\s*if \(other\.isTrace\) return other\.id;/));
+// --- STEPPING THROUGH THE FOLDER ----------------------------------------
+// Mod+Left and Mod+Right open the neighbor tree file: caught in the
+// keyboard handler and not while typing, drawn in the File menu with their
+// handlers beside them, listed in the help table; the folder is asked for
+// with the directory picker and remembered where the save locations are;
+// only .json files count, in natural order; a browser without the picker
+// is told so.
+t('Mod+左右箭头切换目录里的树文件：键盘、菜单、帮助三处都接上',
+  /meta && !typing && !e\.shiftKey && !e\.altKey && \(e\.key === 'ArrowLeft' \|\| e\.key === 'ArrowRight'\)\) \{\s*e\.preventDefault\(\);\s*stepFileInFolder\(e\.key === 'ArrowRight' \? 1 : -1\);/.test(S) &&
+  /data-action="prev-file"/.test(S) && /data-action="next-file"/.test(S) &&
+  /else if \(action === 'prev-file'\) stepFileInFolder\(-1\);\s*else if \(action === 'next-file'\) stepFileInFolder\(1\);/.test(S) &&
+  /\['Mod\+\\u2190', 'help\.k\.prevFile'\], \['Mod\+\\u2192', 'help\.k\.nextFile'\]/.test(S));
+t('目录切换：只列 .json、自然排序、记住目录、无选择器时明说',
+  inFunction('listTreeFiles', /h\.kind === 'file' && \/\\\.json\$\/i\.test\(name\)/) &&
+  inFunction('listTreeFiles', /out\.sort\(naturalCompare\)/) &&
+  inFunction('naturalCompare', /numeric: true/) &&
+  inFunction('stepFileInFolder', /rememberSaveLocation\(TREE_FOLDER_KIND, dir\)/) &&
+  inFunction('stepFileInFolder', /if \(typeof window\.showDirectoryPicker !== 'function'\) \{ showNotice\(t\('file\.step\.unsupported'\)\); return; \}/) &&
+  inFunction('stepFileInFolder', /openFromFile\(file\);/));
 // --- THE EDIT MENU ------------------------------------------------------
 // Every action the menu draws is caught in the same menu; whole-tree edits
 // are one undo step each; the rewrites touch label text only and keep the
@@ -3216,6 +3278,19 @@ t('编辑菜单画出的每个动作都有处理分支', (function () {
   const drawn = (body.match(/item\('([a-z-]+)'/g) || []).map(function (m) { return m.replace(/^item\('/, '').replace(/'$/, ''); });
   return drawn.length >= 17 && drawn.every(function (a) { return body.indexOf("act === '" + a + "'") >= 0; });
 })());
+// THE NOTATION GROUPS ARE SUBMENUS: three group items, each holding its
+// choices drawn by item() so the one handler catches them; the dropdown
+// that holds them does not clip them; a click on a group opens it for a
+// pointer that cannot hover, without closing the menu.
+t('记法的三组各自折成二级菜单，悬停或点击展开，菜单不裁切',
+  (function () {
+    const body = (S.match(/getElementById\('menuEdit'\)[\s\S]*?stopPropagation\(\); \}\);\n  \}\);/) || [''])[0];
+    return (body.match(/sub\('edit\.(cat|bar|zero)',/g) || []).length === 3 &&
+      /dropdown\.className = 'menu-dropdown menu-has-submenus';/.test(body) &&
+      /var group = ev\.target\.closest\('\.has-submenu'\);\s*if \(group && !ev\.target\.closest\('\.menu-submenu'\)\) \{ ev\.stopPropagation\(\); group\.classList\.toggle\('is-open'\); return; \}/.test(body);
+  })() &&
+  /\.menu-dropdown\.menu-has-submenus \{[^}]*overflow: visible/.test(S) &&
+  /\.menu-dropdown-item\.has-submenu:hover > \.menu-submenu,\s*\.menu-dropdown-item\.has-submenu\.is-open > \.menu-submenu \{ display: block; \}/.test(S));
 t('整棵树的改写各取一次快照，且只在真有改动时',
   ['renameCategoryAcrossTree', 'setBarMarkStyleAcrossTree', 'setZeroMarkStyleAcrossTree', 'clearAnnotationsAcrossTree', 'renumberIndicesAcrossTree']
     .every(function (f) { const b = functionBody(f) || ''; return (b.match(/snapshot\(\)/g) || []).length === 1 && /if \(changed\) \{ snapshot\(\); render\(\); \}/.test(b); }));
@@ -3231,6 +3306,12 @@ t('清除标注只清勾选的项，且不提供移位链',
   inFunction('showClearAnnotationsDialog', /if \(boxes\[i\]\.checked\) chosen\[boxes\[i\]\.getAttribute\('data-kind'\)\] = true;/) &&
   !inFunction('showClearAnnotationsDialog', /movementGroup|isTrace/) &&
   !inFunction('clearAnnotationsAcrossTree', /movementGroup|isTrace/));
+// CLEARING COLORS clears both places a color can live: the node fields the
+// menu writes, and the spans the formatting bar writes into the text.
+t('清除颜色同时清节点字段与富文本里的颜色',
+  inFunction('clearAnnotationsAcrossTree', /delete n\.labelColor; delete n\.wordColor;/) &&
+  inFunction('clearAnnotationsAcrossTree', /var nl = stripRichColor\(n\.label\), nw = stripRichColor\(n\.word\);/) &&
+  inFunction('stripRichColor', /color\\s\*:/) && inFunction('stripRichColor', /<font/));
 t('重排指标用一张映射表同时改指称指标与链指标，并改链样式的键',
   inFunction('renumberIndicesAcrossTree', /assign\(order\[o\]\.refIndex\); assign\(order\[o\]\.movementGroup\);/) &&
   inFunction('renumberIndicesAcrossTree', /mm\[map\[g\] !== undefined \? map\[g\] : g\] = movementMeta\[g\];/));

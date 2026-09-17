@@ -261,7 +261,12 @@
     var i, q, blockedCP = null, nominal = null, clauseInside = null;
     for (i = 0; i < path.length; i++) {
       var n = path[i];
-      if (categoryLetterOf(n) === 'C' && (n.children || []).length > 1) {
+      // THE MAXIMAL PROJECTION ONLY. A C-bar has the category C and two
+      // daughters too, and a phrase adjoined to it -- a quantifier raised at
+      // LF, say -- is its first daughter; read as an occupied Spec-CP, that
+      // made a root clause an adjunct island for a second quantifier that
+      // never left it.
+      if (categoryLetterOf(n) === 'C' && barLevelOfLabel(plainLabelOf(n)) === 2 && (n.children || []).length > 1) {
         var sp = nodes[n.children[0]];
         if (sp && categoryLetterOf(sp) !== 'C' && hasOvertContent(sp) &&
             sp.movementGroup !== group && !blockedCP) blockedCP = n;

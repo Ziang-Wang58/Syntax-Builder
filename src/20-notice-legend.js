@@ -247,7 +247,40 @@
     return t(bindingDomainMode === 'simple' ? 'term.domain.simple' : 'term.domain.gc');
   }
 
-  function bindingViolationText(v) {
+  // ONE BUILDER, TWO READINGS. The tooltip on the star wants plain text; the
+  // panel wants the variables -- the reader's own words for the nodes --
+  // set apart from the sentence. Both come from one substitution, so they
+  // cannot drift: `wrap` marks each value, and the plain reading marks
+  // nothing. Private-use code points bracket a value in the marked form,
+  // which no label or word contains.
+  var VAR_OPEN = '\uE000', VAR_CLOSE = '\uE001';
+  function bindingViolationText(v) { return violationTextWith(v, function (s) { return s; }); }
+  function bindingViolationMarked(v) {
+    return violationTextWith(v, function (s) { return s ? VAR_OPEN + s + VAR_CLOSE : s; });
+  }
+  // THE ROW NAMES THE RULE; THE SENTENCE NEED NOT. Every sentence opens with
+  // its term and a colon -- Case Filter: ..., wh-island: ... -- which the
+  // tooltip on the star needs, having no row above it, and the panel does
+  // not, the tag and the island chip sitting right there. The term is cut
+  // for the panel only: a short first segment closed by a colon of either
+  // width, never one holding a variable.
+  function panelSentence(marked) {
+    return String(marked || '').replace(/^[^:\uFF1A\uE000\uE001]{1,40}[:\uFF1A]\s*/, '');
+  }
+  // Append a marked string to an element as text nodes and variable spans.
+  function appendMarkedText(el, marked) {
+    var re = new RegExp(VAR_OPEN + '([^' + VAR_CLOSE + ']*)' + VAR_CLOSE, 'g'), last = 0, m;
+    while ((m = re.exec(marked)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(marked.slice(last, m.index)));
+      var span = document.createElement('span');
+      span.className = 'binding-notice-var';
+      span.textContent = m[1];
+      el.appendChild(span);
+      last = m.index + m[0].length;
+    }
+    if (last < marked.length) el.appendChild(document.createTextNode(marked.slice(last)));
+  }
+  function violationTextWith(v, wrap) {
     var n = nodes[v.nodeId];
     var w = '';
     if (n) {
@@ -267,10 +300,10 @@
     // whole tree to it at run time. The tag says less and is still true.
     if (!v.reason) return violationTagText(v);
     return t(v.reason, {
-      word: w, domain: domainTermName(), gov: gov,
+      word: wrap(w), domain: domainTermName(), gov: wrap(gov),
       n: v.crossedCount === undefined ? '' : v.crossedCount,
-      nodes: v.crossedLabels === undefined ? '' : v.crossedLabels,
-      blocker: blk
+      nodes: v.crossedLabels === undefined ? '' : wrap(String(v.crossedLabels)),
+      blocker: wrap(blk)
     });
   }
 
@@ -645,28 +678,50 @@
     // contributes nothing rather than an empty row, and so is not counted
     // either: the number and the list stay in step because the number IS the
     // list.
-    var rows = [];
+    // AN ISLAND IS A PHENOMENON; A VIOLATION IS THE BREACH OF A RULE. The
+    // same extraction out of one island is named by Subjacency at the landing
+    // site, by the CED at the trace, by the configuration walk on its own,
+    // and each row carried the island's description again -- one island,
+    // three tellings. The island is now listed once, in a block of its own,
+    // with its description; the rows below it are the rules broken, each
+    // with its own sentence and the island's name for context, and the count
+    // is theirs. Under a framework that breaks no rule on an island the block
+    // stands alone, which is exactly what that framework says.
+    //
+    var rows = [], islands = [];
     for (var k = 0; k < violations.length; k++) {
       var vk = violations[k];
       var pk = violationParts(vk);
+      // The three Ross constraints -- coordinate structure, left branch,
+      // freezing -- are islands stated as generalizations, phenomena and not
+      // rules, and violationParts already gives them an island and no
+      // principle: they go to the islands block like the rest.
       var tagk = vk.silent ? '' : pk.principle;
-      if (!pk.island && !tagk) continue;
-      // THE EXPLANATION RIDES WITH THE ROW. It was only on the star's hover
-      // tooltip, which a student does not know is there. A silenced principle
-      // has no explanation to give, since the reasoning belongs to the
-      // principle the reader switched off; the island name stays.
+      var islandName = pk.island;
+      if (!islandName && !tagk) continue;
+      var name = violationSubjectName(nodes[vk.nodeId]);
+      if (islandName) {
+        mergeIsland(islands, { island: islandName, kind: vk.island, group: vk.group, node: name, nodeId: vk.nodeId,
+                               texts: [t('movement.islandDesc.' + vk.island)] });
+      }
+      // A configuration alone, or a silenced principle, is the island and
+      // nothing more: it has been listed, and breaks no rule the reader asked
+      // to see.
+      if (!tagk) continue;
       mergeRow(rows, {
-        node: violationSubjectName(nodes[vk.nodeId]),
+        node: name,
         nodeId: vk.nodeId,
-        island: pk.island,
+        island: islandName,
         tag: tagk,
-        config: vk.condition === 'island',
-        text: tagk ? bindingViolationText(vk) : ''
+        texts: [bindingViolationMarked(vk)]
       });
     }
-    if (!rows.length) { if (existing) existing.remove(); return; }
+    if (!rows.length && !islands.length) { if (existing) existing.remove(); return; }
 
-    var headText = t('binding.notice.count', { n: rows.length });
+    // THE HEAD IS THE VIOLATIONS BLOCK'S OWN LABEL: the mark and the count,
+    // and nothing when no rule is broken -- the islands block then stands
+    // alone under its label, which says all there is to say.
+    var headText = rows.length ? t('binding.notice.count', { n: rows.length }) : '';
 
     var notice = existing;
     if (!notice) {
@@ -674,7 +729,7 @@
       notice.className = 'binding-notice';
       mountOverlay(notice, 'top-center');
     }
-    renderNoticeBody(notice, headText, rows, true);
+    renderNoticeBody(notice, headText, rows, rows.length > 0, islands);
     makeNoticeDraggable(notice);
   }
 
@@ -698,17 +753,30 @@
   // without the reason, not for one row fewer.
   function mergeRow(rows, r) {
     for (var i = 0; i < rows.length; i++) {
-      if (rows[i].island !== r.island) continue;
-      var foldable = (r.config && rows[i].tag) || (rows[i].config && r.tag && !rows[i].tag);
-      if (rows[i].tag !== r.tag && !foldable) continue;
+      if (rows[i].island !== r.island || rows[i].tag !== r.tag) continue;
       if (rows[i].nodes.indexOf(r.node) < 0) rows[i].nodes.push(r.node);
       if (r.nodeId !== undefined && rows[i].nodeIds.indexOf(r.nodeId) < 0) rows[i].nodeIds.push(r.nodeId);
-      if (r.text && rows[i].texts.indexOf(r.text) < 0) rows[i].texts.push(r.text);
-      if (!rows[i].tag && r.tag) { rows[i].tag = r.tag; rows[i].config = false; }
+      for (var tx = 0; tx < (r.texts || []).length; tx++) {
+        if (r.texts[tx] && rows[i].texts.indexOf(r.texts[tx]) < 0) rows[i].texts.push(r.texts[tx]);
+      }
       return;
     }
-    rows.push({ nodes: [r.node], nodeIds: r.nodeId !== undefined ? [r.nodeId] : [], texts: r.text ? [r.text] : [],
-                island: r.island, tag: r.tag, config: !!r.config });
+    rows.push({ nodes: [r.node], nodeIds: r.nodeId !== undefined ? [r.nodeId] : [], texts: (r.texts || []).filter(function (x) { return !!x; }),
+                island: r.island, tag: r.tag });
+  }
+
+  // ONE ISLAND, ONE ENTRY: the identity of an island is its kind and the
+  // chain that crossed it, whichever route named it and from whichever
+  // position. The positions it was reported at are gathered on the entry.
+  function mergeIsland(islands, r) {
+    for (var i = 0; i < islands.length; i++) {
+      if (islands[i].kind !== r.kind || islands[i].group !== r.group) continue;
+      if (islands[i].nodes.indexOf(r.node) < 0) islands[i].nodes.push(r.node);
+      if (r.nodeId !== undefined && islands[i].nodeIds.indexOf(r.nodeId) < 0) islands[i].nodeIds.push(r.nodeId);
+      return;
+    }
+    islands.push({ nodes: [r.node], nodeIds: r.nodeId !== undefined ? [r.nodeId] : [], texts: r.texts.slice(),
+                   island: r.island, kind: r.kind, group: r.group, tag: '' });
   }
 
 
@@ -718,9 +786,11 @@
   //
   // The single-row case stays on one line — a heading above one item repeats
   // itself — and only a list gets the stacked form.
-  function renderNoticeBody(notice, headText, rows, marked) {
+  function renderNoticeBody(notice, headText, rows, marked, islands) {
+    islands = islands || [];
+    var total = rows.length + islands.length;
     while (notice.firstChild) notice.removeChild(notice.firstChild);
-    notice.className = 'binding-notice' + (rows.length ? ' notice-stacked' : ' notice-inline');
+    notice.className = 'binding-notice' + (total ? ' notice-stacked' : ' notice-inline');
 
     function chip(cls, text) {
       var s = document.createElement('span');
@@ -763,22 +833,21 @@
       head.appendChild(mark);
     }
     if (headText) head.appendChild(chip('binding-notice-text', headText));
-    notice.appendChild(head);
-    if (!rows.length) return;
+    if (headText || marked) notice.appendChild(head);
+    if (!total) return;
 
     // THE COUNT, A RULE, THEN ONE PROBLEM PER LINE. Three columns, each read
     // where it is looked for: where it is, what island it is, which principle
     // it breaks. Every earlier shape put two of the three in one place and lost
     // the third.
-    var list = document.createElement('div');
-    list.className = 'binding-notice-rows';
     // A ROW OPENS. The explanation lived on the star's hover tooltip alone,
     // and a student who does not know the tooltip exists never reads it. A
     // row that has one carries a caret, opens on a click to the same sentence
     // the star shows, and selects the node on the tree so the eye is sent to
-    // it. A single row is open from the start: one problem, one sentence,
-    // nothing to choose between. The reader's choice outlives the render,
-    // since the click itself re-renders.
+    // it. A single entry on the whole panel is open from the start: one
+    // thing, one sentence, nothing to choose between. The reader's choice
+    // outlives the render, since the click itself re-renders.
+    var lone = (total === 1);
     function rowKey(r) { return r.island + '|' + r.tag + '|' + r.nodes.join(','); }
     // DRAWN, LIKE THE WARNING MARK ABOVE IT. A text triangle sits on the
     // baseline at glyph size, which beside a bordered chip is small and low;
@@ -797,8 +866,8 @@
       return c;
     }
     // EVERY ROW SENDS THE EYE TO THE NODE. A row with an explanation also
-    // opens; a row without one -- a configuration alone, or a silenced
-    // principle -- has nothing to open and still names a node to look at.
+    // opens; a row without one has nothing to open and still names a node
+    // to look at.
     function wireRow(row, key, open, ids, expandable) {
       row.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -810,50 +879,75 @@
       // row are two toggles, not a request to move the panel.
       row.addEventListener('dblclick', function (e) { e.stopPropagation(); });
     }
-    for (var i = 0; i < rows.length; i++) {
-      var item = document.createElement('div');
-      item.className = 'binding-notice-item';
-      var row = document.createElement('div');
-      row.className = 'binding-notice-row';
-      var texts = rows[i].texts || [];
-      var key = rowKey(rows[i]);
-      var open = (key in noticeOpenRows) ? noticeOpenRows[key] : (rows.length === 1);
-      // The caret keeps its column on every row so the chips line up; on a
-      // row with nothing to open it is blank, not absent.
-      var caret = caretMark();
-      if (texts.length) {
-        row.classList.add('is-expandable');
-        if (open) row.classList.add('is-open');
-        row.title = t('binding.notice.rowHint');
-      } else {
-        caret.setAttribute('class', 'binding-notice-caret is-blank');
-        row.title = t('binding.notice.rowHint.select');
-      }
-      row.appendChild(caret);
-      // Every position the problem was reported at, then what it is.
-      for (var q = 0; q < rows[i].nodes.length; q++) {
-        row.appendChild(chip('binding-notice-node', rows[i].nodes[q]));
-      }
-      if (rows[i].island) row.appendChild(chip('binding-notice-island', rows[i].island));
-      if (rows[i].tag) row.appendChild(chip('binding-notice-tag', rows[i].tag));
-      item.appendChild(row);
-      if (texts.length) {
-        // Written with textContent like the chips: the sentence names the
-        // reader's own words for the nodes.
-        var detail = document.createElement('div');
-        detail.className = 'binding-notice-detail';
-        for (var d = 0; d < texts.length; d++) {
-          var line = document.createElement('div');
-          line.textContent = texts[d];
-          detail.appendChild(line);
-        }
-        detail.hidden = !open;
-        item.appendChild(detail);
-      }
-      wireRow(row, key, open, rows[i].nodeIds || [], texts.length > 0);
-      list.appendChild(item);
+    // A small label over a block, only where there are two blocks to tell
+    // apart.
+    function sectionLabel(text) {
+      var s = document.createElement('div');
+      s.className = 'binding-notice-section';
+      s.textContent = text;
+      return s;
     }
-    notice.appendChild(list);
+    // The same row for an island and for a violation: the caret, the
+    // positions, the island's name, the rule's name where there is one.
+    function buildList(items) {
+      var list = document.createElement('div');
+      list.className = 'binding-notice-rows';
+      for (var i = 0; i < items.length; i++) {
+        var item = document.createElement('div');
+        item.className = 'binding-notice-item';
+        var row = document.createElement('div');
+        row.className = 'binding-notice-row';
+        var texts = items[i].texts || [];
+        var key = rowKey(items[i]);
+        var open = (key in noticeOpenRows) ? noticeOpenRows[key] : lone;
+        // The caret keeps its column on every row so the chips line up; on a
+        // row with nothing to open it is blank, not absent.
+        var caret = caretMark();
+        if (texts.length) {
+          row.classList.add('is-expandable');
+          if (open) row.classList.add('is-open');
+          row.title = t('binding.notice.rowHint');
+        } else {
+          caret.setAttribute('class', 'binding-notice-caret is-blank');
+          row.title = t('binding.notice.rowHint.select');
+        }
+        row.appendChild(caret);
+        // Every position the problem was reported at, then what it is.
+        for (var q = 0; q < items[i].nodes.length; q++) {
+          row.appendChild(chip('binding-notice-node', items[i].nodes[q]));
+        }
+        // THE ISLAND IS NAMED ONCE, on its own entry. A violation row keeps
+        // the island in its identity, so two rules on two islands stay two
+        // rows, but does not print it again beside the rule.
+        if (items[i].kind && items[i].island) row.appendChild(chip('binding-notice-island', items[i].island));
+        if (items[i].tag) row.appendChild(chip('binding-notice-tag', items[i].tag));
+        item.appendChild(row);
+        if (texts.length) {
+          // Written with textContent like the chips: the sentence names the
+          // reader's own words for the nodes.
+          var detail = document.createElement('div');
+          detail.className = 'binding-notice-detail';
+          for (var d = 0; d < texts.length; d++) {
+            var line = document.createElement('div');
+            appendMarkedText(line, panelSentence(texts[d]));
+            detail.appendChild(line);
+          }
+          detail.hidden = !open;
+          item.appendChild(detail);
+        }
+        wireRow(row, key, open, items[i].nodeIds || [], texts.length > 0);
+        list.appendChild(item);
+      }
+      return list;
+    }
+    // MODULAR: the rules broken under the head that counts them, then the
+    // islands crossed under their own label; a block with nothing in it is
+    // not drawn.
+    if (rows.length) notice.appendChild(buildList(rows));
+    if (islands.length) {
+      notice.appendChild(sectionLabel(t('binding.notice.section.islands')));
+      notice.appendChild(buildList(islands));
+    }
   }
 
 

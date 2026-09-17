@@ -68,7 +68,8 @@
       ['Mod+Wheel', 'help.k.zwheel'], ['Space+Drag', 'help.k.pan']
     ]],
     ['help.keys.file', [
-      ['Mod+Alt+N', 'help.k.new'], ['Mod+O', 'help.k.open'], ['Mod+S', 'help.k.save']
+      ['Mod+Alt+N', 'help.k.new'], ['Mod+O', 'help.k.open'], ['Mod+S', 'help.k.save'],
+      ['Mod+\u2190', 'help.k.prevFile'], ['Mod+\u2192', 'help.k.nextFile']
     ]],
     ['help.keys.edit', [
       ['Mod+Z', 'help.k.undo'], ['Mod+Y', 'help.k.redo'],
@@ -304,7 +305,7 @@
     var overlay = document.createElement('div');
     overlay.className = 'dialog-overlay';
     overlay.innerHTML =
-      '<div class="dialog-box" style="max-width:420px;width:min(420px,94vw);">' +
+      '<div class="dialog-box dialog-ui" style="max-width:420px;width:min(420px,94vw);">' +
         '<div class="dialog-head">' +
           '<span class="dialog-title">' + t('edit.clear.title') + '</span>' +
           '<button type="button" class="dialog-close" data-role="close">\u00d7</button>' +
@@ -315,7 +316,6 @@
               '<input type="checkbox" data-kind="' + k + '" checked>' +
               '<span>' + t('edit.clear.' + k) + '</span></label>';
           }).join('') +
-          '<div class="menu-dropdown-hint" style="padding:0;">' + t('edit.clear.hint') + '</div>' +
         '</div>' +
         '<div class="dialog-foot">' +
           '<button type="button" class="dialog-btn" data-role="cancel">' + t('edit.clear.cancel') + '</button>' +

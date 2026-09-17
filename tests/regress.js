@@ -1577,6 +1577,13 @@ function bcBar(L, node, target) {
   const dpSubj = "CP[ DP:who{mg=1,copy} ; C'[ C:did ; IP[ DP[ D:a ; NP[ N:picture ; PP[ P:of ; DP:{mg=1,trace} ] ] ] ; I'[ I: ; VP[ V:please ; DP:you ] ] ] ] ]";
   eq('屏障下：从 DP 主语提取点名主语孤岛', kindsOf(dpSubj, 'barriers'), 'subjectIsland');
   eq('从补语提取不是孤岛构型', kindsOf("CP[ DP:who{mg=1,copy} ; C'[ C:did ; IP[ DP:you ; I'[ I: ; VP[ V:see ; DP:{mg=1,trace} ] ] ] ] ]", 'barriers'), '');
+  // Two quantifiers raised at LF, one adjoined to CP and one to C-bar. The
+  // C-bar has the category C and two daughters, and its first daughter is
+  // the lower quantifier: read as an occupied Spec-CP it made the root an
+  // adjunct island for the higher one. A bar level is not a CP.
+  const qr = "CP[ DP:Everyone{mg=i,copy,lf} ; C'[ DP:someone{mg=j,copy,lf} ; C'[ C: ; IP[ DP:{mg=i,trace} ; I'[ I: ; VP[ DP:{mg=i,trace} ; V'[ V:saw ; DP:{mg=j,trace} ] ] ] ] ] ] ]";
+  eq('两个量化词 LF 提升到 CP／C′：C′ 不是 CP，没有被占的 Spec-CP，不是孤岛', kindsOf(qr, 'bounding') + kindsOf(qr, 'barriers'), '');
+  eq('真正的 wh-孤岛仍然认得', kindsOf("CP[ DP:why{mg=1,copy} ; C'[ C:do ; IP[ DP:you ; I'[ I: ; VP[ V:wonder ; CP[ DP:who{mg=2,copy} ; C'[ C: ; IP[ DP:{mg=2,trace} ; I'[ I: ; VP[ V:left ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ]", 'bounding'), 'whIsland');
 }
 
 // =====================================================================

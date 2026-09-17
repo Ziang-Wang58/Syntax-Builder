@@ -14,6 +14,10 @@
       '<div class="menu-dropdown-item" data-action="new">' + t('file.new') + ' <span class="shortcut">' + fmtShortcut('Mod+Alt+N') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
       '<div class="menu-dropdown-item" data-action="open">' + t('file.open') + ' <span class="shortcut">' + fmtShortcut('Mod+O') + '</span></div>' +
+      // The arrows are spelled as glyphs, which the shortcut renderer does not
+      // know; the keys are caught in the keyboard handler under the same names.
+      '<div class="menu-dropdown-item" data-action="prev-file">' + t('file.prevFile') + ' <span class="shortcut">' + (isMacPlatform() ? '\u2318\u2190' : 'Ctrl+\u2190') + '</span></div>' +
+      '<div class="menu-dropdown-item" data-action="next-file">' + t('file.nextFile') + ' <span class="shortcut">' + (isMacPlatform() ? '\u2318\u2192' : 'Ctrl+\u2192') + '</span></div>' +
       '<div class="menu-dropdown-item" data-action="save">' + t('file.save') + ' <span class="shortcut">' + fmtShortcut('Mod+S') + '</span></div>' +
       '<div class="menu-dropdown-divider"></div>' +
       // AN EXPORT OF AN EMPTY CANVAS CANNOT WORK, and until now each of these
@@ -50,6 +54,8 @@
       if (action === 'new') newDocument();
       else if (action === 'save') saveToFile();
       else if (action === 'open') document.getElementById('fileOpenInput').click();
+      else if (action === 'prev-file') stepFileInFolder(-1);
+      else if (action === 'next-file') stepFileInFolder(1);
       else if (action === 'export-png') exportPNG();
       else if (action === 'export-jpeg') exportJPEG();
       else if (action === 'export-svg') exportSVG();
@@ -409,7 +415,7 @@
     var menuItem = e.currentTarget;
     var rect = menuItem.getBoundingClientRect();
     var dropdown = document.createElement('div');
-    dropdown.className = 'menu-dropdown';
+    dropdown.className = 'menu-dropdown menu-has-submenus';
     dropdown.style.left = rect.left + 'px';
     dropdown.style.minWidth = '260px';
 
@@ -425,8 +431,9 @@
     var selParent = sel && sel.parentId !== null && sel.parentId !== undefined ? nodes[sel.parentId] : null;
     var canSwap = !!sel && ((sel.children && sel.children.length === 2) || (selParent && selParent.children.length === 2));
     var canCollapse = !!sel && !!sel.children && sel.children.length > 0;
-    var copyLabel = canCopy ? t('edit.copy') : t('edit.copy.disabled');
-    var pasteLabel = canPaste ? t('edit.paste') : t('edit.paste.disabled');
+    // Greyed says it cannot act; the label need not say why.
+    var copyLabel = t('edit.copy');
+    var pasteLabel = t('edit.paste');
     var modKey = (navigator.platform.indexOf('Mac') >= 0) ? '\u2318' : 'Ctrl';
 
     function item(action, label, enabled, shortcut) {
@@ -438,6 +445,16 @@
       '</div>';
     }
     function section(key) { return '<div class="menu-dropdown-section">' + t(key) + '</div>'; }
+    // A group of related rewrites folds into a submenu: the item names the
+    // group, the submenu holds the choices, and the choices carry the
+    // actions. Items in a submenu are drawn by item(), so every one of them
+    // is caught by the same handler as the rest of the menu.
+    function sub(labelKey, inner) {
+      return '<div class="menu-dropdown-item has-submenu">' +
+        '<span>' + t(labelKey) + '</span><span class="menu-submenu-caret">\u25B8</span>' +
+        '<div class="menu-submenu">' + inner + '</div>' +
+      '</div>';
+    }
 
     dropdown.innerHTML =
       item('undo', t('edit.undo'), canUndo, modKey + '+Z') +
@@ -452,14 +469,17 @@
       // handout and T in the next, and a student pastes whichever the
       // handout had. Then the cleanup a teacher does to make an exercise.
       section('edit.section.notation') +
-      item('cat-i-to-t', t('edit.cat.iToT'), true) +
-      item('cat-t-to-i', t('edit.cat.tToI'), true) +
-      item('bar-prime', t('edit.bar.prime'), true) +
-      item('bar-ascii', t('edit.bar.ascii'), true) +
-      item('zero-none', t('edit.zero.none'), true) +
-      item('zero-sup', t('edit.zero.sup'), true) +
-      item('zero-degree', t('edit.zero.degree'), true) +
-      item('zero-digit', t('edit.zero.digit'), true) +
+      sub('edit.cat',
+        item('cat-i-to-t', t('edit.cat.iToT'), true) +
+        item('cat-t-to-i', t('edit.cat.tToI'), true)) +
+      sub('edit.bar',
+        item('bar-prime', t('edit.bar.prime'), true) +
+        item('bar-ascii', t('edit.bar.ascii'), true)) +
+      sub('edit.zero',
+        item('zero-none', t('edit.zero.none'), true) +
+        item('zero-sup', t('edit.zero.sup'), true) +
+        item('zero-degree', t('edit.zero.degree'), true) +
+        item('zero-digit', t('edit.zero.digit'), true)) +
       section('edit.section.cleanup') +
       item('clear', t('edit.clear'), true) +
       item('renumber', t('edit.renumber'), true);
@@ -472,6 +492,10 @@
     dropdown.style.top = top_e + 'px';
 
     dropdown.addEventListener('click', function(ev) {
+      // A click on the group item opens its submenu, for a pointer that
+      // cannot hover; the menu stays up.
+      var group = ev.target.closest('.has-submenu');
+      if (group && !ev.target.closest('.menu-submenu')) { ev.stopPropagation(); group.classList.toggle('is-open'); return; }
       var actTarget = ev.target.closest('[data-edit-action]');
       if (!actTarget || actTarget.classList.contains('disabled')) return;
       var act = actTarget.getAttribute('data-edit-action');

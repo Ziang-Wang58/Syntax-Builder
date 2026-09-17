@@ -676,6 +676,13 @@
   // a bare one for a handout or an exercise. Movement chains are not among
   // the kinds -- a chain without its traces is not a tree with less on it,
   // it is a different tree.
+  // A color written INTO the text by the formatting bar -- a span or a font
+  // tag -- is a node color to the reader as much as one set from the menu.
+  function stripRichColor(html) {
+    return String(html || '')
+      .replace(/(<[^>]*style=")([^"]*)(")/gi, function (m, a, b, c) { return a + b.replace(/\s*color\s*:[^;"]*;?/gi, '') + c; })
+      .replace(/<font([^>]*)\scolor="[^"]*"/gi, '<font$1');
+  }
   function clearAnnotationsAcrossTree(kinds) {
     var keys = Object.keys(nodes), changed = 0;
     for (var i = 0; i < keys.length; i++) {
@@ -684,7 +691,19 @@
       if (kinds.refIndex && n.refIndex) { delete n.refIndex; changed++; }
       if (kinds.nominalType && n.nominalType) { delete n.nominalType; changed++; }
       if (kinds.scopeBearing && n.scopeBearing) { delete n.scopeBearing; changed++; }
-      if (kinds.colors && (n.labelColor || n.wordColor)) { delete n.labelColor; delete n.wordColor; changed++; }
+      if (kinds.colors) {
+        var hadColor = !!(n.labelColor || n.wordColor);
+        delete n.labelColor; delete n.wordColor;
+        var nl = stripRichColor(n.label), nw = stripRichColor(n.word);
+        if (nl !== String(n.label || '')) { n.label = nl; hadColor = true; }
+        if (nw !== String(n.word || '')) { n.word = nw; hadColor = true; }
+        var lists = ['aboveWords', 'belowWords'];
+        for (var li = 0; li < lists.length; li++) {
+          var arr = n[lists[li]] || [];
+          for (var ai = 0; ai < arr.length; ai++) { var s2 = stripRichColor(arr[ai]); if (s2 !== String(arr[ai] || '')) { arr[ai] = s2; hadColor = true; } }
+        }
+        if (hadColor) changed++;
+      }
       if (kinds.notes && ((n.aboveWords && n.aboveWords.length) || (n.belowWords && n.belowWords.length))) {
         n.aboveWords = []; n.belowWords = []; changed++;
       }

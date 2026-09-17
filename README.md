@@ -102,6 +102,9 @@ not a bug to be patched.
 
 ## Interface
 
+- **Step through a folder**: Ctrl+← and Ctrl+→ (⌘ on a Mac) open the previous
+  and the next tree file in a folder you point at once, in natural order.
+  Needs the directory picker, so Chrome or Edge.
 - **Whole-tree rewrites** in the Edit menu, for a handout or an exercise: rename
   I to T (or back) across the tree, switch bar marks and zero marks between
   the notations, clear the annotations you tick, renumber indices in reading

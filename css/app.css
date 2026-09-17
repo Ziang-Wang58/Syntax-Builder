@@ -433,6 +433,30 @@
     margin-top: 0;
     padding-top: var(--sp-2);
   }
+  /* A SUBMENU opens to the right of its item on hover, or on a click for a
+     pointer that cannot hover. The dropdown that holds submenus must not
+     clip them: it is short and never needs to scroll. */
+  .menu-dropdown.menu-has-submenus { overflow: visible; }
+  .menu-dropdown-item.has-submenu { position: relative; }
+  .menu-dropdown-item.has-submenu > .menu-submenu-caret {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    opacity: 0.55; font-size: 0.85em;
+  }
+  .menu-submenu {
+    display: none;
+    position: absolute;
+    left: calc(100% - 2px);
+    top: -6px;
+    min-width: 220px;
+    background: var(--surface);
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    box-shadow: var(--shadow-float);
+    padding: var(--sp-1);
+    z-index: 31;
+  }
+  .menu-dropdown-item.has-submenu:hover > .menu-submenu,
+  .menu-dropdown-item.has-submenu.is-open > .menu-submenu { display: block; }
   .menu-dropdown-divider {
     height: 1px;
     background: var(--line);
@@ -1529,6 +1553,16 @@
      star's tooltip shows, wrapped, in the panel's own ink a shade lighter so
      the row above it stays the thing to read first. */
   .binding-notice-item { display: flex; flex-direction: column; gap: var(--sp-1); }
+  /* Two blocks on the panel -- the islands crossed, the rules broken -- are
+     told apart by a small label, in the panel's own ink. */
+  .binding-notice-section {
+    font-family: var(--ui-sans);
+    font-size: 0.72em;
+    text-transform: uppercase;
+    letter-spacing: var(--label-track);
+    opacity: 0.7;
+    margin-top: var(--sp-3);
+  }
   .binding-notice-row { cursor: pointer; }
   .binding-notice-caret.is-blank { visibility: hidden; }
   .binding-notice-caret {
@@ -1540,6 +1574,16 @@
     transition: transform 0.12s ease;
   }
   .binding-notice-row.is-open .binding-notice-caret { transform: rotate(90deg); }
+  /* A VARIABLE IN THE SENTENCE -- the reader's own word for a node -- is set
+     in the node chip's face so it reads as a name, not as prose. */
+  .binding-notice-var {
+    font-family: var(--mono);
+    font-size: 0.94em;
+    padding: 0 0.3em;
+    border: var(--bd-hair) solid var(--err-line);
+    border-radius: var(--r-chip, 4px);
+    white-space: nowrap;
+  }
   .binding-notice-detail {
     white-space: normal;
     font-size: 0.95em;
@@ -1548,6 +1592,9 @@
     padding-left: calc(1em + 8px);
     max-width: 56ch;
   }
+  /* Two explanations on one row -- an island described, then the principle
+     -- are two paragraphs, not one run of text. */
+  .binding-notice-detail > div + div { margin-top: var(--sp-3); }
 
   /* Curve drag handle: small dot at the bezier midpoint that lets the user
      pull the curve up or down to dodge nodes. Hidden until the arrow is
@@ -2347,6 +2394,8 @@
     display: flex; flex-direction: column; overflow: hidden;
     font-family: Georgia, 'Times New Roman', serif;
   }
+  /* A dialog of controls, not of reading, is set in the interface face. */
+  .dialog-box.dialog-ui { font-family: var(--ui-sans); }
   .dialog-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: var(--sp-5) var(--sp-6); border-bottom: var(--bd-hair) solid var(--line, #e5e2dc);

@@ -505,3 +505,69 @@
     return null;
   }
 
+  // STEP THROUGH THE FOLDER. Mod+Left and Mod+Right open the previous and the
+  // next tree file in a folder the reader has pointed at once. A browser
+  // cannot see the folder a file came from -- an opened file carries no
+  // parent -- so the first step asks for the folder with the directory
+  // picker, and the handle is kept where the save locations are kept, so the
+  // next session asks only for permission. Chromium has the picker; Firefox
+  // and Safari do not, and the step says so rather than doing nothing.
+  //
+  // The list is the .json files of the folder in natural order (2 before
+  // 10), the current file found by the document name; at either end the
+  // step stops and says so, and a name not in the folder steps to its first
+  // or last file. Opening goes through the same routine as the Open menu.
+  var TREE_FOLDER_KIND = 'sbTreeFolder';
+  var treeFolderHandle = null;
+  function naturalCompare(a, b) {
+    return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  }
+  function listTreeFiles(dir) {
+    var it = dir.entries(), names = [];
+    function next() {
+      return it.next().then(function (r) {
+        if (r.done) return names;
+        var name = r.value[0], h = r.value[1];
+        if (h && h.kind === 'file' && /\.json$/i.test(name)) names.push(name);
+        return next();
+      });
+    }
+    return next().then(function (out) { out.sort(naturalCompare); return out; });
+  }
+  function ensureReadable(dir) {
+    if (typeof dir.queryPermission !== 'function') return Promise.resolve(dir);
+    return dir.queryPermission({ mode: 'read' }).then(function (st) {
+      if (st === 'granted') return dir;
+      return dir.requestPermission({ mode: 'read' }).then(function (st2) {
+        if (st2 !== 'granted') throw new Error('denied');
+        return dir;
+      });
+    });
+  }
+  function stepFileInFolder(delta) {
+    if (typeof window.showDirectoryPicker !== 'function') { showNotice(t('file.step.unsupported')); return; }
+    var remembered = treeFolderHandle || rememberedSaveHandles[TREE_FOLDER_KIND] || null;
+    var picked = remembered ? Promise.resolve(remembered) : window.showDirectoryPicker({ mode: 'read' });
+    picked.then(ensureReadable).then(function (dir) {
+      treeFolderHandle = dir;
+      rememberSaveLocation(TREE_FOLDER_KIND, dir);
+      return listTreeFiles(dir).then(function (names) {
+        if (!names.length) { showNotice(t('file.step.none')); return; }
+        var cur = -1;
+        for (var i = 0; i < names.length; i++) {
+          if (currentDocName && stripFileExtension(names[i]) === stripFileExtension(currentDocName)) { cur = i; break; }
+        }
+        var next = cur < 0 ? (delta > 0 ? 0 : names.length - 1) : cur + delta;
+        if (next < 0) { showNotice(t('file.step.first')); return; }
+        if (next >= names.length) { showNotice(t('file.step.last')); return; }
+        return dir.getFileHandle(names[next]).then(function (fh) { return fh.getFile(); }).then(function (file) {
+          openFromFile(file);
+          showNotice(t('file.step.opened', { name: names[next], i: next + 1, n: names.length }));
+        });
+      });
+    }).catch(function (e) {
+      if (e && e.name === 'AbortError') return;            // the picker was closed
+      if (e && e.message === 'denied') { treeFolderHandle = null; return; }
+      showNotice(t('file.step.failed'));
+    });
+  }

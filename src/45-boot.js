@@ -238,6 +238,13 @@
     if (meta && e.key === '-')                    { e.preventDefault(); zoomStep(-1); return; }
     if (meta && e.key === '0')                    { e.preventDefault(); setZoom(1); return; }
     if (meta && e.key === '1')                    { e.preventDefault(); zoomToFit(); return; }
+    // Mod+Left / Mod+Right: the previous / next tree file in the folder. Not
+    // while typing, where the same keys move the caret by a word.
+    if (meta && !typing && !e.shiftKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      stepFileInFolder(e.key === 'ArrowRight' ? 1 : -1);
+      return;
+    }
 
     if (meta && (e.key === 'z' || e.key === 'Z')) {
       e.preventDefault();
