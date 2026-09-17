@@ -500,9 +500,13 @@
           // island without the reasons, not to be shown nothing: the island is
           // the phenomenon and they are accounts of it. Every check therefore
           // runs, and the sub-switches decide only which of them are LISTED.
+          // The configurations themselves come last: an island a principle
+          // has already named folds into that row; one no principle names in
+          // the framework in force is still listed, as an island.
           var allIsland = subjViolations
             .concat(checkCED())
-            .concat(checkOtherIslands());
+            .concat(checkOtherIslands())
+            .concat(islandConfigurations());
           // THE HMC IS NOT AN ISLAND and does not belong in this list. The
           // handout opens section 6 by dividing locality into two kinds:
           // impenetrable domains, which is what islands are, and intervening
@@ -539,6 +543,7 @@
             (av.condition === 'hmc' && hmcCheckEnabled) ||
             // The other intervention effect, with its own switch beside the HMC.
             (av.condition === 'beck' && beckCheckEnabled) ||
+            av.condition === 'island' ||          // an island by its shape, whichever framework
             av.condition === 'otherIsland';       // stated as a configuration
           av.silent = !wanted;                    // still names the island
           bindViolations.push(av);

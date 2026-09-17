@@ -25,7 +25,7 @@ const NAMES = [
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',
   'barLevelOfLabel', 'checkDoublyFilledComp', 'checkNullOperators',
   'effectiveLabelOf','isBoundingNode', 'crossedBoundingNodes', 'freeIntermediateSpec',
-  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
+  'mcommandProbeEligible', 'mcommandDomainOf', 'blockingSpecId', 'isLexicalCategoryLetter', 'collapseExtendedProjections', 'pathNodesBetween', 'clauseAttachment','islandKindOf', 'isLeftBranchNode','leftBranchContaining','isCoordinationNode','conjunctContaining','frozenHostOf','checkOtherIslands','islandConfigurations','isComplementOfHead','interventionTypeOf','isPotentialAntecedentFor','rodeOnChain','typedInterveners','commandingPositionOf','antecedentGoverns','properGovernmentOf','extractionDomainsOn','cedIslandKindOf','checkCED','checkECP','isHeadTrace','checkHMC','checkSubjacency'
 ];
 const BODY = NAMES.map(grab).join('\n\n');
 // Read from the program, never restated here. A harness carrying its own copy
@@ -1542,6 +1542,27 @@ function bcBar(L, node, target) {
   eq('屏障模式下 CED 并入，不再单报', bar.api.checkCED().length, 0);
   eq('两套框架都判 (66a) 违反 Subjacency',
     bnd.api.checkSubjacency().length > 0 && bar.api.checkSubjacency().length > 0, true);
+}
+
+// ISLANDS ARE NAMED WHATEVER THE FRAMEWORK. The configuration is read off the
+// shape of the step, and the shape does not change when the count does: the
+// same tree yields the same islands under bounding nodes and under barriers,
+// whether or not Subjacency fires in the framework in force.
+{
+  const T = "CP[ DP:Who{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; VP[ Vbar[ V:know ; " +
+    "NP[ Nbar[ N:date ] ; CP[ AdvP:when ; Cbar[ C: ; IP[ DP:Mary ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:invited ; DP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ] ]";
+  const kinds = r => r.api.islandConfigurations().map(v => v.island).sort().join(',');
+  const bnd = kinds(load(T, null, { framework: 'bounding' }));
+  const bar = kinds(load(T, null, { framework: 'barriers' }));
+  eq('孤岛构型在界限节点下识别得出', bnd.length > 0, true);
+  eq('同一棵树在屏障下识别出同一批孤岛', bar, bnd);
+  const relAdj2 = "CP[ AdvP:When{mg=1,copy} ; Cbar[ C:do ; IP[ DP:you ; Ibar[ I: ; " +
+    "VP[ Vbar[ V:know ; NP[ Nbar[ N:men ] ; CP[ AdvP:{mg=1,trace} ; Cbar[ C:that ; " +
+    "IP[ DP:Mary ; Ibar[ I: ; VP[ Vbar[ V:invited ; DP:her ] ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ] ] ]";
+  eq('关系从句夹具两套框架识别一致',
+    kinds(load(relAdj2, null, { framework: 'barriers' })), kinds(load(relAdj2, null, { framework: 'bounding' })));
+  eq('构型行不挂原则', load(T, null, { framework: 'barriers' }).api.islandConfigurations().every(v => v.condition === 'island'), true);
 }
 
 console.log('\n' + '='.repeat(62));

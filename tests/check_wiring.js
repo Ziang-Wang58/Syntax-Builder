@@ -185,8 +185,44 @@ t('判不出来时退回通用的 Subjacency', /: t\('movement\.tag\.subjacency'
 // form broke the moment anything was inserted between it and the next section.
 t('islandKindOf 判不出来时返回 null',
   inFunction('islandKindOf', /\n    return null;\n  \}/));
+// ONE ISLAND, ONE NAME, AND EVERY NAME PRODUCED BY SOMETHING. The adjunct
+// island carried two: Subjacency named it adjunct and the CED named it
+// adjunctIsland, one configuration under two headings, listed twice whenever
+// both principles were silenced. Neither key was dead and neither producer
+// was wrong, so nothing could see it. Stated as a correspondence: every kind
+// the engine can return has a text, and every text has a producer. A second
+// name for an existing island now has no producer and fails here; a new kind
+// with no text fails here too, where before it would have rendered its own
+// key on screen. Read from the engine directory, so a new engine file is held
+// to it without being registered anywhere.
+{
+  const engDir2 = path.join(__dirname, '..', 'src', 'engine');
+  const engSrc2 = fs.readdirSync(engDir2).filter(function (f) { return /\.js$/.test(f); })
+    .map(function (f) { return fs.readFileSync(path.join(engDir2, f), 'utf8'); }).join('\n');
+  const kinds = new Set();
+  // The two functions that classify an island, sliced from the assembled
+  // source so a helper returning 'adjunct' as an ATTACHMENT is not mistaken
+  // for an island name.
+  ['islandKindOf', 'cedIslandKindOf'].forEach(function (fn) {
+    const body = functionBody(fn) || '';
+    let rm; const reR = /return '(\w+)';/g;
+    while ((rm = reR.exec(body)) !== null) kinds.add(rm[1]);
+  });
+  // The configurational constraints state their island as a literal field.
+  let im; const reI = /island: '(\w+)'/g;
+  while ((im = reI.exec(engSrc2)) !== null) kinds.add(im[1]);
+  const texts = new Set();
+  let km; const reK = /'movement\.island\.(\w+)':/g;
+  while ((km = reK.exec(S)) !== null) if (km[1] !== 'sep') texts.add(km[1]);
+  const noText = [...kinds].filter(function (k) { return !texts.has(k); });
+  const noProducer = [...texts].filter(function (k) { return !kinds.has(k); });
+  t('孤岛类型与文案一一对应（类型 ' + kinds.size + '，文案 ' + texts.size + '）' +
+    (noText.length ? '；缺文案：' + noText.join('、') : '') +
+    (noProducer.length ? '；无产出者：' + noProducer.join('、') : ''),
+    kinds.size >= 8 && noText.length === 0 && noProducer.length === 0);
+}
 t('五种类型的文案中英各一份',
-  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length >= 10);
+  (S.match(/'movement\.island\.(whIsland|adjunctIsland|sententialSubject|complexNP|complexNPRelative)': /g)||[]).length >= 10);
 t('文案层解析 blockerId', /v\.blockerId !== undefined && v\.blockerId !== null/.test(S));
 t('引擎不含 DOM 调用', !/function (isBoundingNode|crossedBoundingNodes|freeIntermediateSpec|blockingSpecId|checkSubjacency)[\s\S]{0,1600}?document\./.test(S));
 t('开关有 localStorage 键并默认关',
@@ -316,10 +352,10 @@ t('被 m-统制的用另一种颜色，截图可自辨',
 t('挂法判据只有一份', (S.match(/function clauseAttachment/g)||[]).length===1);
 t('复杂 NP 用它分两类',
   /clauseAttachment\(clauseInside\);[\s\S]{0,220}complexNPRelative/.test(S));
-t('附加语从句也用它', /clauseAttachment\(blockedCP\) === 'adjunct'\) return 'adjunct';/.test(S));
+t('附加语孤岛也用它判挂法', /clauseAttachment\(blockedCP\) === 'adjunct'\) return 'adjunctIsland';/.test(S));
 t('读不出挂法时退回通用档', /if \(kids\.length < 2\) return null;/.test(S));
 t('六种孤岛文案中英各一份',
-  (S.match(/'movement\.island\.(whIsland|adjunct|sententialSubject|complexNP|complexNPRelative|complexNPComplement)': /g)||[]).length >= 12);
+  (S.match(/'movement\.island\.(whIsland|adjunctIsland|sententialSubject|complexNP|complexNPRelative|complexNPComplement)': /g)||[]).length >= 12);
 // The Ross-style constraints. One switch, not three: they are one body of
 // description, and three menu items would give a display detail more weight in
 // the interface than it carries in the theory (the lesson of v207/v208).
@@ -337,8 +373,43 @@ t('孤岛是总开关且默认关', /getItem\(ISLAND_CHECK_KEY\)[\s\S]{0,80}v ==
 // The ECP left it when it started judging super-raising, which is not an island
 // at all; it is still found under the master switch for island cases, but it is
 // computed and reported whether or not that switch is on.
-t('孤岛列表收的是只属于孤岛的那几项',
-  /var allIsland = subjViolations\s*\n\s*\.concat\(checkCED\(\)\)\s*\n\s*\.concat\(checkOtherIslands\(\)\);/.test(S));
+t('孤岛列表收的是只属于孤岛的那几项，构型识别殿后',
+  /var allIsland = subjViolations\s*\n\s*\.concat\(checkCED\(\)\)\s*\n\s*\.concat\(checkOtherIslands\(\)\)\s*\n\s*\.concat\(islandConfigurations\(\)\);/.test(S));
+// ISLANDS ARE NAMED WHICHEVER FRAMEWORK IS IN FORCE. Under barriers the classic
+// islands count one barrier or none, Subjacency stays silent, the CED is folded
+// into it, and the notice said nothing at all about an adjunct clause or a
+// complex NP that had just been crossed. The configuration is a fact about the
+// tree and is reported as one, by a walk that consults no framework.
+t('孤岛构型逐步按形状识别，不问框架',
+  inFunction('islandConfigurations', /islandKindOf\(low\.id, high\.id, n\.movementGroup\)/) &&
+  !inFunction('islandConfigurations', /localityFramework|crossedBarriers|crossedBoundingNodes/));
+t('构型行只报树上判定得了的孤岛',
+  inFunction('islandConfigurations', /if \(!kind\) continue;/));
+t('构型行不受任何子开关支配', /av\.condition === 'island' \|\|/.test(S));
+// EVERY VIOLATION CARRIES A REASON, because the marker on the tree shows it
+// and t(undefined) took the whole render down. Found in a browser, not by a
+// gate: no gate runs render. Stated over every producer in the engine, so the
+// next new kind of row is held to it too.
+{
+  // Read from the directory rather than from a list, so a new engine file is
+  // held to the rule without anyone remembering to register it.
+  const engDir = path.join(__dirname, '..', 'src', 'engine');
+  const engineSrc = fs.readdirSync(engDir).filter(function (f) { return /\.js$/.test(f); })
+    .map(function (f) { return fs.readFileSync(path.join(engDir, f), 'utf8'); }).join('\n');
+  const bare = [];
+  const rePush = /push\(\{([^}]*)\}\)/g;
+  let pm;
+  while ((pm = rePush.exec(engineSrc)) !== null) {
+    if (/condition:/.test(pm[1]) && !/reason:/.test(pm[1])) bare.push(pm[1].trim().slice(0, 50));
+  }
+  t('引擎产生的每条违反都带 reason' + (bare.length ? '（缺：' + bare[0] + '）' : ''), bare.length === 0);
+}
+t('红星提示对没有 reason 的行退回短标签，不崩',
+  inFunction('bindingViolationText', /if \(!v\.reason\) return violationTagText\(v\);/));
+// One extraction out of one island is one row, however many things name it.
+t('构型行并入点名同一孤岛的原则行，不重复',
+  /config: vk\.condition === 'island'/.test(S) &&
+  inFunction('mergeRow', /r\.config && rows\[i\]\.tag/));
 t('ECP 与 HMC 不受孤岛总开关支配',
   /reportable = reportable\.concat\(ecpViolations\)\.concat\(hmcViolations\)\.concat\(beckViolations\);/.test(S) &&
   /if \(typeof mainTreeId !== 'undefined' && mainTreeId !== null &&\s*\n\s*placeholderCount\(mainTreeId\) === 0\) \{\s*\n\s*ecpViolations = checkECP\(\);/.test(S));
@@ -611,7 +682,10 @@ t('孤岛名逐行给出，不另存名单',
 // the row SAYS; the positions merge into it.
 t('说同一件事的行合并，位置并列',
   /function mergeRow\(rows, r\)/.test(S) &&
-  /if \(rows\[i\]\.island !== r\.island \|\| rows\[i\]\.tag !== r\.tag\) continue;/.test(S) &&
+  // Same island, same tag: one row. Written as two tests since v283, when a
+  // configuration row learned to fold into a principled row naming its island.
+  /if \(rows\[i\]\.island !== r\.island\) continue;/.test(S) &&
+  /if \(rows\[i\]\.tag !== r\.tag && !foldable\) continue;/.test(S) &&
   /rows\[i\]\.nodes\.push\(r\.node\)/.test(S) &&
   // and the renderer shows every one of them, not just the first
   /for \(var q = 0; q < rows\[i\]\.nodes\.length; q\+\+\)/.test(S));

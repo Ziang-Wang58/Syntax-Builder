@@ -295,10 +295,57 @@
       // Same test as above: an adjoined clause is an adjunct clause, and
       // testing the subordinator instead would have meant either a word list or
       // a demand that the reader label `after` as an AdvP.
-      if (clauseAttachment(blockedCP) === 'adjunct') return 'adjunct';
+      // The attachment kind is 'adjunct'; the ISLAND is adjunctIsland, which is
+      // what the CED calls the same configuration. Two names for one island had
+      // it listed twice, under two names, whenever both principles were silenced.
+      if (clauseAttachment(blockedCP) === 'adjunct') return 'adjunctIsland';
       var sp2 = nodes[blockedCP.children[0]];
       if (sp2 && sp2.movementGroup) return 'whIsland';
     }
     return null;
+  }
+
+  // AN ISLAND IS A CONFIGURATION, NOT A VERDICT. islandKindOf reads one off the
+  // path of a step -- an occupied Spec-CP, a clause adjoined rather than
+  // selected, a nominal with a clause inside it -- and none of that depends on
+  // which locality framework is in force. But it was only ever asked from
+  // inside checkSubjacency, after that framework had counted more than one
+  // obstacle; under barriers the classic islands count one barrier or none,
+  // so the wh-island lost its name and the adjunct and complex-NP cases left
+  // the notice altogether. Nothing on screen said an island had been crossed,
+  // because the one principle that would have said so had not fired.
+  //
+  // The rule is the one the master switch already follows for the principles
+  // under it: the island is the phenomenon and the principles are accounts of
+  // it, and a phenomenon is reported whether or not an account of it is
+  // available in the framework chosen. So every A-bar step is asked on its
+  // own, and each settled answer becomes a row that states the configuration
+  // and names no principle -- the shape the Ross constraints take. Where a
+  // principle does fire and names the same island, the notice folds the two
+  // into one row (see mergeRow). The walk is the one checkSubjacency makes,
+  // so the two agree on which steps there are.
+  function islandConfigurations() {
+    var out = [], seen = {}, keys = Object.keys(nodes);
+    for (var i = 0; i < keys.length; i++) {
+      var n = nodes[keys[i]];
+      if (!n || !n.movementGroup || seen[n.movementGroup]) continue;
+      seen[n.movementGroup] = true;
+      var chain = chainLandingKinds(n.movementGroup);
+      if (!chain) continue;
+      var mover = null;
+      for (var c = 0; c < chain.length; c++) if (chain[c].node.isCopy) mover = chain[c].node;
+      if (!mover || isSyntacticHead(mover)) continue;
+      if (landingKindOf(mover.id) !== 'A-bar') continue;
+      for (var k = 0; k < chain.length - 1; k++) {
+        var low = chain[k].node, high = chain[k + 1].node;
+        var kind = islandKindOf(low.id, high.id, n.movementGroup);
+        if (!kind) continue;                       // the tree did not settle it
+        // The reason is what the marker on the tree shows for this row; the
+        // island's own name is the whole of what a configuration row says.
+        out.push({ nodeId: high.id, condition: 'island', group: n.movementGroup, island: kind,
+                   reason: 'movement.island.' + kind });
+      }
+    }
+    return out;
   }
 

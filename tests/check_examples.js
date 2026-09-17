@@ -120,8 +120,8 @@ EXPECT.forEach(([base, n, kind]) => {
  ['subjacency_relative_clause',       'complexNPRelative'],
  ['subjacency_relative_clause_trace', 'complexNPRelative'],
  ['subjacency_relative_clause_op',    'complexNPRelative'],
- ['subjacency_adjunct_after',         'adjunct'],
- ['subjacency_adjunct_when',          'adjunct'],
+ ['subjacency_adjunct_after',         'adjunctIsland'],
+ ['subjacency_adjunct_when',          'adjunctIsland'],
  ['subjacency_sentential_subject',    'sententialSubject'],
  ['subjacency_no_intermediate_trace', null],
  ['subjacency_dp_shell',              null],
@@ -129,7 +129,7 @@ EXPECT.forEach(([base, n, kind]) => {
  // Drawn on the canvas rather than imported: the subordinator carries a word
  // and no label, and the clause hangs off VP. The kind still follows, because
  // it is read from the attachment and not from how the word was labelled.
- ['subjacency_adjunct_unlabelled',    'adjunct']].forEach(function (row) {
+ ['subjacency_adjunct_unlabelled',    'adjunctIsland']].forEach(function (row) {
   const f = path.join(__dirname, '..', 'examples', row[0] + '.json');
   const vs = load(f).api.checkSubjacency();
   const got = vs.length ? (vs[0].island || null) : null;

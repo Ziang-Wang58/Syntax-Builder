@@ -262,6 +262,10 @@
       var bn = nodes[v.blockerId];
       blk = richToPlain(bn.word || '') || richToPlain(bn.label || '');
     }
+    // A row without a reason is a producer that forgot one; the gate below
+    // catches that at test time, and this keeps a reader from losing the
+    // whole tree to it at run time. The tag says less and is still true.
+    if (!v.reason) return violationTagText(v);
     return t(v.reason, {
       word: w, domain: domainTermName(), gov: gov,
       n: v.crossedCount === undefined ? '' : v.crossedCount,
@@ -297,6 +301,7 @@
     }
     if (v.condition === 'ecp') return t('movement.tag.ecp');
     if (v.condition === 'otherIsland') return t('movement.island.' + v.island);
+    if (v.condition === 'island') return t('movement.island.' + v.island);
     if (v.condition === 'subjacency') {
       // The kind is appended only when the tree settled it; see islandKindOf.
       return v.island
@@ -341,6 +346,7 @@
     else if (v.condition === 'ced') principle = t('movement.tag.ced');
     else if (v.condition === 'ecp') principle = t('movement.tag.ecp');
     else if (v.condition === 'otherIsland') principle = '';
+    else if (v.condition === 'island') principle = '';
     else { principle = violationTagText(v); island = ''; }
     return { island: island, principle: principle };
   }
@@ -647,7 +653,8 @@
       mergeRow(rows, {
         node: violationSubjectName(nodes[vk.nodeId]),
         island: pk.island,
-        tag: tagk
+        tag: tagk,
+        config: vk.condition === 'island'
       });
     }
     if (!rows.length) { if (existing) existing.remove(); return; }
@@ -675,13 +682,23 @@
   // Where they match, the positions are merged into the row that already exists
   // rather than the second one being dropped, since both are places a reader
   // may want to look.
+  //
+  // A CONFIGURATION ROW SAYS ONLY THE ISLAND. A principled row naming the same
+  // island says that and more, so the two are one row: whichever arrives
+  // second folds into the first, and the tag is the principle if either had
+  // one. Only configuration rows fold this way. A silenced principle keeps the
+  // row it always had, since silencing was the reader asking for the island
+  // without the reason, not for one row fewer.
   function mergeRow(rows, r) {
     for (var i = 0; i < rows.length; i++) {
-      if (rows[i].island !== r.island || rows[i].tag !== r.tag) continue;
+      if (rows[i].island !== r.island) continue;
+      var foldable = (r.config && rows[i].tag) || (rows[i].config && r.tag && !rows[i].tag);
+      if (rows[i].tag !== r.tag && !foldable) continue;
       if (rows[i].nodes.indexOf(r.node) < 0) rows[i].nodes.push(r.node);
+      if (!rows[i].tag && r.tag) { rows[i].tag = r.tag; rows[i].config = false; }
       return;
     }
-    rows.push({ nodes: [r.node], island: r.island, tag: r.tag });
+    rows.push({ nodes: [r.node], island: r.island, tag: r.tag, config: !!r.config });
   }
 
 
