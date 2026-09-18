@@ -361,10 +361,10 @@
   // (S-structure), then the covert ones (LF); conditions on a level are
   // reported at that level. MP: Merge and Move interleave, a hop firing as
   // soon as its landing site is built, and every verdict is reported on the
-  // tree as it stands. Chosen in the Animation menu; GB unless set.
+  // tree as it stands. Chosen in the Present menu; MP unless GB is set.
   var PRESENT_FRAMEWORK_KEY = 'merge.syntaxtree.presentFramework.v1';
   function presentFramework() {
-    try { return localStorage.getItem(PRESENT_FRAMEWORK_KEY) === 'mp' ? 'mp' : 'gb'; } catch (e) { return 'gb'; }
+    try { return localStorage.getItem(PRESENT_FRAMEWORK_KEY) === 'gb' ? 'gb' : 'mp'; } catch (e) { return 'mp'; }
   }
   function setPresentFramework(fw) {
     try { localStorage.setItem(PRESENT_FRAMEWORK_KEY, fw === 'mp' ? 'mp' : 'gb'); } catch (e) {}

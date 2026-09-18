@@ -1,5 +1,5 @@
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v294b (2026-09-17) — FEATURES, NOT COURSE SETUP, AND THE BUTTONS AT THE TOP. The pane that chooses which menus and items are shown was named for a course, and the author noted that a talk, a workshop or another machine want the same choice; it is called Features now, in all four languages, its note says so, the file it writes is a features file and is marked as one, and the import and export buttons stand at the top of the pane under the note, where a reader sees them without scrolling to the end of thirty rows. The setup file marker changed with the name; no file of the old marker was ever released. Text and layout.');
+  console.log('[Syntax Builder] build v294c (2026-09-17) — MP IS THE DEFAULT DERIVATION. The presentation opened under GB unless MP had been chosen; the author asked for the reverse. It now opens under MP -- Merge and Move interleaved, every verdict on the tree as it stands -- and GB, with its levels, is chosen in the Present menu. A choice already made is kept either way.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the
