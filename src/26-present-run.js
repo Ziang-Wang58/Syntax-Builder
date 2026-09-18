@@ -1205,11 +1205,13 @@
                 presentState.overlayEl.querySelector('.present-node[data-node-id="' + n.id + '"] .present-label');
     try {
       if (label) {
-        var b = label.getBBox(), ctm = label.getCTM();
-        if (b && ctm && (b.width || b.height)) {
+        // The label's box, carried into the stage's own coordinates: getCTM
+        // alone would land in the viewport, scaled by the viewBox fit.
+        var b = label.getBBox(), ctm = label.getScreenCTM(), back = stage.getScreenCTM();
+        if (b && ctm && back && (b.width || b.height)) {
           var pt = stage.createSVGPoint();
           pt.x = b.x; pt.y = parseFloat(label.getAttribute('y')) || (b.y + b.height);
-          var p = pt.matrixTransform(ctm);
+          var p = pt.matrixTransform(back.inverse().multiply(ctm));
           return { x: p.x - 1, y: p.y - (LABEL_FONT_SIZE - 4) };
         }
       }
@@ -1344,7 +1346,10 @@
           star.textContent = '*';
           star.style.opacity = '0';
           layer.appendChild(star);
-          (function (el) { requestAnimationFrame(function () { el.style.opacity = '1'; }); })(star);
+          // A style flush, not a frame: the transition runs from the flushed
+          // opacity of 0, and it runs even in a tab the browser is not painting.
+          void star.getBoundingClientRect();
+          star.style.opacity = '1';
         }
         star.setAttribute('x', at.x); star.setAttribute('y', at.y);
       }

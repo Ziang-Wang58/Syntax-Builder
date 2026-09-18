@@ -568,7 +568,7 @@
         return;
       }
       if (ev.target.closest('[data-features-export]')) {
-        downloadBlob(new Blob([featuresSetupJSON()], { type: 'application/json' }), 'syntax-builder-features.json');
+        downloadBlob(new Blob([featuresSetupJSON()], { type: 'application/json' }), 'syntax-builder-modules.json');
         return;
       }
       if (ev.target.closest('[data-features-import]')) {

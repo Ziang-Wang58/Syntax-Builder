@@ -1,5 +1,6 @@
   // ============================================================
-  // FEATURES: which menus and which items are shown.
+  // MODULES: which menus and which items are shown. (Not features: that is
+  // a term of the Minimalist Program, and the menus hold the modules of GB.)
   // ============================================================
   // The program has grown past what one course, one talk or one workshop
   // uses. A menu or an item that is not wanted can be taken out of the menus
@@ -87,7 +88,7 @@
   }
   // The setup as a file: the hidden keys, and the build that wrote them.
   function featuresSetupJSON() {
-    return JSON.stringify({ syntaxBuilderFeatures: 1, build: (typeof BUILD_VERSION !== 'undefined' ? BUILD_VERSION : ''), hidden: hiddenFeatureKeys() }, null, 2);
+    return JSON.stringify({ syntaxBuilderModules: 1, build: (typeof BUILD_VERSION !== 'undefined' ? BUILD_VERSION : ''), hidden: hiddenFeatureKeys() }, null, 2);
   }
   // Read a setup file. Keys the registry does not know are dropped, so a file
   // from a later build cannot hide what this build cannot show; returns the
@@ -95,7 +96,7 @@
   function importFeaturesSetup(text) {
     var parsed;
     try { parsed = JSON.parse(text); } catch (e) { return -1; }
-    if (!parsed || parsed.syntaxBuilderFeatures !== 1 || !Array.isArray(parsed.hidden)) return -1;
+    if (!parsed || parsed.syntaxBuilderModules !== 1 || !Array.isArray(parsed.hidden)) return -1;
     hiddenFeatures = {};
     for (var i = 0; i < parsed.hidden.length; i++) if (featureByKey(parsed.hidden[i])) hiddenFeatures[parsed.hidden[i]] = true;
     saveHiddenFeatures();
