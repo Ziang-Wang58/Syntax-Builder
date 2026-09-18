@@ -291,7 +291,7 @@
       }
       pid = d.parentId;
     }
-    return rootFallback;   // degrade gracefully: whole tree
+    return domainRootFallbackAllowed() ? rootFallback : null;   // degrade gracefully: whole tree, or nothing yet
   }
 
   // ============================================================

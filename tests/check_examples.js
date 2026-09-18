@@ -14,7 +14,7 @@ function grab(n) {
 const NAMES = ['isAncestor','getRoot','plainLabelOf','stripZeroMarks','categoryLetterOf','sameCategory','plainWordOf',
 'maxProjectionOf','mcommandProbeEligible','mCommands','isSyntacticHead','isContentfulGovernor','cpBlocksGovernment','lowestCommonNode',
 'governorOf','governorDisplayName','bareSymbolOf','isProNode','isSpecifierSubject','specifierSubjectOf',
-'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','isClauseNode',
+'domainContainsSubject','isGCDomainCandidate','closestSubjectInDomain','governingCategoryId','domainRootFallbackAllowed','isClauseNode',
 'simpleBindingDomainId','bindingDomainId','cCommands','findCoindexedCCommander','findChainAntecedent',
 'landingKindOf','depthOf','barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds','isNullOperatorNode','hasOvertContent','headHoldsMovedElement',
 'isComplementiserWord','movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction','effectiveLabelOf','isBoundingNode','isLexicalCategoryLetter','crossedBoundingNodes','collapseExtendedProjections','pathNodesBetween','clauseAttachment','islandKindOf',

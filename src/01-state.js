@@ -1,5 +1,5 @@
   // Build version marker — open console to verify you have the latest
-  console.log('[Syntax Builder] build v294c (2026-09-17) — MP IS THE DEFAULT DERIVATION. The presentation opened under GB unless MP had been chosen; the author asked for the reverse. It now opens under MP -- Merge and Move interleaved, every verdict on the tree as it stands -- and GB, with its levels, is chosen in the Present menu. A choice already made is kept either way.');
+  console.log('[Syntax Builder] build v295b (2026-09-18) — MODULES, NOT FEATURES. The pane that shows or hides menus and items was called Features in English, and the author noted that feature is a term of the Minimalist Program -- the features that drive Agree and Move -- and cannot name a list of switches. The pane is Modules now, the word GB itself uses for what the menus hold: the Case module, the binding module, the bounding module; Spanish and Japanese follow (Modulos, mojuru), Chinese keeps its wording, the file it writes is a modules file and is marked as one. Text only; identifiers keep their names.');
   // The rest of the change log — 232 builds, back to the first — lives in
   // CHANGELOG.md in the repository. It was moved out at v264: 294 KB of it, a
   // fifth of this file, and it is prose about the past rather than anything the

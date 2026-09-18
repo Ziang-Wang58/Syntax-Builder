@@ -2348,7 +2348,9 @@
   .present-caption .pc-cap-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-2); font-size: 0.84em; opacity: 0.8; }
   .present-caption .pc-cap-legend-row { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .present-caption .pc-cap-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-  .present-stage .present-star { fill: var(--err-ink); font-size: 16px; font-weight: 700; }
+  /* THE STAR, as the canvas draws it: the serif face, 600 weight, four fifths
+     of the word size, anchored at its end beside the label; it fades in. */
+  .present-stage .present-star { fill: var(--err-ink); font-family: Georgia, 'Times New Roman', serif; font-size: 13px; font-weight: 600; transition: opacity 0.35s ease; }
   .present-controls {
     position: fixed;
     bottom: 24px;

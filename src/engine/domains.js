@@ -20,9 +20,22 @@
     if (typeof render === 'function') render();
   }
 
+  // THE WHOLE TREE AS A DOMAIN OF LAST RESORT. A tree with no clause above
+  // the element is judged as if it were the root sentence, which is right
+  // for a tree on the canvas: it is the whole of what was drawn. It is wrong
+  // for a fragment of a derivation whose root is not yet built -- a PP that
+  // will sit inside a DP with a subject is not a root sentence -- so the
+  // presentation withholds the fallback until the root is in the table.
+  // Read at both fallback sites through domainRootFallbackAllowed(), which
+  // treats an undeclared flag as allowed: the test harnesses slice these
+  // functions out by name and carry no module state with them.
+  var bindingDomainRootFallback = true;
+  function domainRootFallbackAllowed() {
+    return typeof bindingDomainRootFallback === 'undefined' || !!bindingDomainRootFallback;
+  }
   // Simple (intro) binding domain: the minimal clause node containing the
-  // element. Always returns a node id (never null) — under this definition
-  // every element has a domain, since there is no governor requirement.
+  // element. Returns a node id -- the whole tree when no clause is found,
+  // unless that fallback is withheld, when it returns null.
   function simpleBindingDomainId(nodeId) {
     var cur = nodes[nodeId];
     var pid = cur ? cur.parentId : null;
@@ -32,7 +45,7 @@
       if (isClauseNode(nodes[pid])) return pid;
       pid = nodes[pid] ? nodes[pid].parentId : null;
     }
-    return rootFallback;   // no clause found → whole tree
+    return domainRootFallbackAllowed() ? rootFallback : null;   // no clause found → whole tree, or nothing yet
   }
 
   // The locality domain under the CURRENT mode. Returns a node id, or null

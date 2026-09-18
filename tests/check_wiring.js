@@ -3309,8 +3309,8 @@ t('演示每步都有字幕与词串，判定由画布同一批检查算出', (f
   return called.size >= 12 && [...called].every(function (f) { return pres.indexOf(f + '()') >= 0; }) &&
     /function updatePresentVisibility\(\)[\s\S]*?updatePresentCaption\(\);\s*\n  \}/.test(S) &&
     /id="presentCaption"/.test(S) &&
-    /nodes = table;\s*try \{ return fn\(\); \} finally \{ nodes = saved; \}/.test(S) &&
-    (functionBody('presentVerdictsAt') || '').indexOf('placeholderCount(root) > 0) return v;') >= 0;
+    /nodes = table;[\s\S]{0,400}try \{ return fn\(\); \} finally \{ nodes = saved; bindingDomainRootFallback = savedFallback; \}/.test(S) &&
+    (functionBody('presentVerdictsAt') || '').indexOf('placeholderCount(tableRoots[pr]) > 0) return v;') >= 0;
 })());
 // The caption speaks of the tree AS IT STANDS at the step. A phrasal mover
 // whose pieces the presentation reveals at the base before it moves is one
@@ -3370,7 +3370,7 @@ t('演示框架：GB 下步骤分层重组、短语落点在 D-结构上照常�
     /d: firstAfterD > 0 \? firstAfterD - 1 : N,/.test(functionBody('presentLevelSteps') || '') &&
     // a landing site formed with its specifier empty is captioned as such
     /if \(absent && absent\.movementGroup && !table\[absent\.id\]\) return t\('present\.cap\.formEmpty'/.test(functionBody('presentStepCaption') || '') &&
-    /if \(presentFramework\(\) !== 'gb'\) return all;/.test(shown) &&
+    /if \(presentFramework\(\) !== 'gb'\) return presentLastingVerdicts\(all\);/.test(shown) &&
     /if \(isMovementCondition\(all\[i\]\) \|\| step >= lv\.s\) out\.push\(all\[i\]\);/.test(shown) &&
     ['subjacency', 'ced', 'island', 'otherIsland', 'hmc', 'improper', 'beck'].every(function (c) { return kinds.indexOf("'" + c + "'") >= 0; }) &&
     !/'A'|'case'|'ecp'|'PRO'|'dfc'|'op'|'crossover'/.test(kinds);
@@ -3467,9 +3467,54 @@ t('课程配置：隐藏即经 setter 关闭、启动即应用、键登记为 th
     // applied at startup, after the document is restored (a top-level call after markDocumentSaved)
     S.indexOf('\n  applyFeatureVisibility();') > S.indexOf('\n  markDocumentSaved();') && S.indexOf('\n  markDocumentSaved();') > 0 &&
     /\{ key: 'merge\.syntaxtree\.features\.v1',\s*kind: 'theory',\s*reset: null \}/.test(S) &&
-    /parsed\.syntaxBuilderFeatures !== 1 \|\| !Array\.isArray\(parsed\.hidden\)\) return -1;/.test(imp) &&
+    /parsed\.syntaxBuilderModules !== 1 \|\| !Array\.isArray\(parsed\.hidden\)\) return -1;/.test(imp) &&
     /if \(featureByKey\(parsed\.hidden\[i\]\)\) hiddenFeatures\[parsed\.hidden\[i\]\] = true;/.test(imp) &&
     /data-features-export/.test(S) && /data-features-import/.test(S) && /importFeaturesSetup\(String\(e\.target\.result/.test(S);
+})());
+// A VERDICT ARISES WHEN ITS DOMAIN IS COMPLETE, NOT WHEN THE ROOT IS. The
+// presentation judged only once the root was in the table, so every
+// condition on a representation arose at the final merge; now the forest as
+// it stands is judged at every step (the engine answers nothing where a
+// domain is missing), and under MP a verdict is shown only if it still holds
+// at the end. And a wordless node keeps its referential index on its label
+// in the presentation, as on the canvas -- the index rule is in two drawing
+// sites and must be in both.
+t('演示逐步判森林、MP 只报到末步仍成立的判定、无词节点的指称指标画在标签上', (function () {
+  const va = functionBody('presentVerdictsAt') || '', sh = functionBody('presentShownVerdictsAt') || '', last = functionBody('presentLastingVerdicts') || '';
+  const present = functionBody('buildPresentInnerSVG') || '', canvas = functionBody('renderSubtreeSVG') || '';
+  return /var tableRoots = \[\];/.test(va) && !/if \(table\[root\]\)/.test(va) &&
+    /if \(presentFramework\(\) !== 'gb'\) return presentLastingVerdicts\(all\);/.test(sh) &&
+    /presentVerdictsAt\(presentState\.steps\.length\)/.test(last) && /if \(keys\[presentVerdictKey\(list\[j\]\)\]\) out\.push\(list\[j\]\);/.test(last) &&
+    /if \(!suppressSubscript && !hasMainWord\(contentNode\) && !contentNode\.movementGroup && contentNode\.refIndex\)/.test(present) &&
+    /if \(!hasMainWord\(n\)\) \{[\s\S]{0,400}if \(n\.refIndex\) idxPartsL\.push/.test(canvas);
+})());
+// A FRAGMENT IS NOT A ROOT SENTENCE. Both domain functions fall back to the
+// whole tree when no clause or subject is found; the presentation withholds
+// that fallback while its root is not in the table, and restores it after.
+// Two fallback sites, both read the flag; nothing else does.
+t('演示判森林时不把片段当根句：两处域回落都读同一面旗，旗由表里有没有根决定并事后还原', (function () {
+  const sites = (S.match(/return domainRootFallbackAllowed\(\) \? rootFallback : null;/g) || []).length;
+  const wp = functionBody('withPresentTable') || '', guard = functionBody('domainRootFallbackAllowed') || '';
+  // the flag is read through the guard alone: outside its declaration, the
+  // guard and the presentation's set-and-restore, the name does not occur
+  const elsewhere = S.replace(wp, '').replace(guard, '').replace('var bindingDomainRootFallback = true;', '');
+  return sites === 2 && !/bindingDomainRootFallback/.test(elsewhere) && /var bindingDomainRootFallback = true;/.test(S) &&
+    /function domainRootFallbackAllowed\(\) \{\s*return typeof bindingDomainRootFallback === 'undefined' \|\| !!bindingDomainRootFallback;\s*\}/.test(S) &&
+    /bindingDomainRootFallback = !!table\[presentState\.rootId\];/.test(wp) &&
+    /finally \{ nodes = saved; bindingDomainRootFallback = savedFallback; \}/.test(wp);
+})());
+// THE STAR IS PLACED FROM THE LABEL AS DRAWN, and kept across steps. The
+// canvas puts its star at the left edge of the label, at the top, anchored
+// at its end; the presentation reads the label box and transform for the
+// same spot, keys stars by node so a standing one is not rebuilt, and lets
+// a new one fade in through the transition the skin sets.
+t('演示的星号按画出的标签定位、按节点保留、新出现的淡入', (function () {
+  const cap = functionBody('updatePresentCaption') || '', place = functionBody('presentStarPlace') || '';
+  return /var at = presentStarPlace\(stage, n\);/.test(cap) && /star\.setAttribute\('text-anchor', 'end'\);/.test(cap) &&
+    /standing\[olds\[oi\]\.getAttribute\('data-node-id'\)\] = olds\[oi\];/.test(cap) && !/while \(layer\.firstChild\) layer\.removeChild/.test(cap) &&
+    /star\.style\.opacity = '0';/.test(cap) && /requestAnimationFrame\(function \(\) \{ el\.style\.opacity = '1'; \}\)/.test(cap) &&
+    /label\.getBBox\(\), ctm = label\.getCTM\(\)/.test(place) && /y: p\.y - \(LABEL_FONT_SIZE - 4\)/.test(place) &&
+    /\.present-stage \.present-star \{[^}]*transition: opacity/.test(S);
 })());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the

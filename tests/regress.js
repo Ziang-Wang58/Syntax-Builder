@@ -20,7 +20,7 @@ const NAMES = [
   'maxProjectionOf', 'mCommands', 'isSyntacticHead', 'isContentfulGovernor', 'cpBlocksGovernment',
   'lowestCommonNode', 'governorOf', 'governorDisplayName', 'isSpecifierSubject', 'specifierSubjectOf',
   'isNominalLetter','insideCoordination','unjudgedPosition','underClause','isCaseBearer','chainMoverOf','headOfProjection','isFiniteTHead','isSpecOfFiniteTP','assigningHeadOf','caseAssignerKind','overtLeavesInOrder','adjacencyBlockerOf','chainTracePositions','caseStatusAt','checkCaseFilter','argumentPositionOf','contentWordsOf',
-  'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId',
+  'domainContainsSubject', 'isGCDomainCandidate', 'closestSubjectInDomain', 'governingCategoryId', 'domainRootFallbackAllowed',
   'bareSymbolOf', 'isProNode', 'isClauseNode', 'simpleBindingDomainId', 'bindingDomainId', 'cCommands', 'findCoindexedCCommander',
   'findChainAntecedent', 'movementKindOf', 'isNominalChain', 'checkBeckEffects', 'isCovertHop', 'conjunctsOf', 'acrossTheBoard', 'chainLinkTargets', 'reconstructionSitesFor', 'withReconstruction', 'conditionAHoldsUnderReconstruction', 'checkBindingConditions', 'propagateLabelAcrossChain', 'gcEligible', 'landingKindOf', 'barrierLMarked','barrierIsBC','barrierExemptLabel','barrierIsBarrierFor','crossedBarriers','bindingIndexOf', 'chainOrderCompare', 'chainLandingKinds', 'checkCrossover','isOperatorLanding', 'depthOf', 'checkImproperMovement',
   'isNullOperatorNode', 'hasOvertContent', 'headHoldsMovedElement', 'isComplementiserWord',

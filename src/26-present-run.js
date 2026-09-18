@@ -962,9 +962,13 @@
   // Run a function against a table standing in for the tree. The checks read
   // the global table, as undo and redo replace it; this borrows that.
   function withPresentTable(table, fn) {
-    var saved = nodes;
+    var saved = nodes, savedFallback = bindingDomainRootFallback;
     nodes = table;
-    try { return fn(); } finally { nodes = saved; }
+    // A forest whose root is not yet built has no root sentence: the domain
+    // functions must not take a fragment for one. Once the root is in the
+    // table the tree is what the canvas judges, fallback and all.
+    bindingDomainRootFallback = !!table[presentState.rootId];
+    try { return fn(); } finally { nodes = saved; bindingDomainRootFallback = savedFallback; }
   }
 
   // A node named for a caption: its label and its word, each marked so the
@@ -1073,12 +1077,20 @@
     if (!presentState) return [];
     presentState.verdictCache = presentState.verdictCache || {};
     if (presentState.verdictCache[step]) return presentState.verdictCache[step];
-    var table = presentTableAt(step), root = presentState.rootId;
+    var table = presentTableAt(step);
     var out = [];
-    if (table[root]) {
+    // JUDGED AS IT STANDS, root or no root. Before the root is built the
+    // table is a forest, and a condition whose domain is already complete
+    // -- a governing category closed, a CP with both its positions filled
+    // -- holds on it now, at the step that completed the domain. Where a
+    // domain is not yet there the engine answers nothing: an anaphor with
+    // no governing category, a nominal with no clause above it.
+    var tableRoots = [];
+    for (var tid in table) if (table.hasOwnProperty(tid)) { var tp = table[tid].parentId; if (tp === null || tp === undefined || !table[tp]) tableRoots.push(tid); }
+    if (tableRoots.length) {
       out = withPresentTable(table, function () {
         var v = [];
-        if (placeholderCount(root) > 0) return v;
+        for (var pr = 0; pr < tableRoots.length; pr++) if (placeholderCount(tableRoots[pr]) > 0) return v;
         var anyBinding = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled || dfcCheckEnabled || opCheckEnabled;
         if (anyBinding) v = v.concat(checkBindingConditions());
         if (improperCheckEnabled) v = v.concat(checkImproperMovement());
@@ -1165,12 +1177,44 @@
   function presentShownVerdictsAt(step) {
     if (!presentState || step < 1 || !presentVerdictsEnabled()) return [];
     var all = presentVerdictsAt(step);
-    if (presentFramework() !== 'gb') return all;
+    if (presentFramework() !== 'gb') return presentLastingVerdicts(all);
     var lv = presentLevelSteps(), out = [];
     for (var i = 0; i < all.length; i++) {
       if (isMovementCondition(all[i]) || step >= lv.s) out.push(all[i]);
     }
     return out;
+  }
+  // Under MP a verdict is shown from the step it first holds -- but only a
+  // verdict that still holds when the derivation is complete. One that holds
+  // on a half-built domain and is undone by a later step is not a verdict
+  // on the sentence, and to say it arose would be to say something false.
+  function presentLastingVerdicts(list) {
+    var fin = presentVerdictsAt(presentState.steps.length), keys = {};
+    for (var i = 0; i < fin.length; i++) keys[presentVerdictKey(fin[i])] = true;
+    var out = [];
+    for (var j = 0; j < list.length; j++) if (keys[presentVerdictKey(list[j])]) out.push(list[j]);
+    return out;
+  }
+  // Where a star goes: just off the left edge of the label, at its top, as
+  // the canvas puts it. Read from the label AS DRAWN -- its box and its
+  // transform in the presentation -- since a phrase drawn at its base or a
+  // tree in its base-state layout is not where the final coordinates say.
+  // Falls back to the coordinates when the label is not drawn yet.
+  function presentStarPlace(stage, n) {
+    var label = presentState.overlayEl.querySelector('.present-node.visible[data-node-id="' + n.id + '"] .present-label') ||
+                presentState.overlayEl.querySelector('.present-node[data-node-id="' + n.id + '"] .present-label');
+    try {
+      if (label) {
+        var b = label.getBBox(), ctm = label.getCTM();
+        if (b && ctm && (b.width || b.height)) {
+          var pt = stage.createSVGPoint();
+          pt.x = b.x; pt.y = parseFloat(label.getAttribute('y')) || (b.y + b.height);
+          var p = pt.matrixTransform(ctm);
+          return { x: p.x - 1, y: p.y - (LABEL_FONT_SIZE - 4) };
+        }
+      }
+    } catch (e) {}
+    return { x: n.x - 12, y: n.y + 2 };
   }
   // A block of verdicts under a heading: the panel's division, the island
   // once, by kind and chain, with its description; then each rule broken,
@@ -1276,23 +1320,35 @@
       }
       cap.appendChild(lg);
     }
-    // Stars on the presentation for every verdict shown at this step.
+    // Stars on the presentation for every verdict shown at this step, kept
+    // by node across steps: one new to this step fades in, one whose
+    // verdict no longer stands goes, the rest stay as they are.
     var stage = presentState.overlayEl.querySelector('.present-stage svg');
     if (stage) {
       var layer = stage.querySelector('#presentMarks');
       if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg', 'g'); layer.setAttribute('id', 'presentMarks'); stage.appendChild(layer); }
-      while (layer.firstChild) layer.removeChild(layer.firstChild);
+      var standing = {}, olds = layer.querySelectorAll('.present-star');
+      for (var oi = 0; oi < olds.length; oi++) standing[olds[oi].getAttribute('data-node-id')] = olds[oi];
       var marked = {};
       for (var m = 0; m < now.length; m++) {
         var n = nodes[now[m].nodeId];
         if (!n || marked[n.id]) continue;
         marked[n.id] = true;
-        var star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        star.setAttribute('class', 'present-star');
-        star.setAttribute('x', n.x - 14); star.setAttribute('y', n.y - 6);
-        star.textContent = '*';
-        layer.appendChild(star);
+        var at = presentStarPlace(stage, n);
+        var star = standing[String(n.id)];
+        if (!star) {
+          star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          star.setAttribute('class', 'present-star');
+          star.setAttribute('data-node-id', String(n.id));
+          star.setAttribute('text-anchor', 'end');
+          star.textContent = '*';
+          star.style.opacity = '0';
+          layer.appendChild(star);
+          (function (el) { requestAnimationFrame(function () { el.style.opacity = '1'; }); })(star);
+        }
+        star.setAttribute('x', at.x); star.setAttribute('y', at.y);
       }
+      for (var key in standing) if (standing.hasOwnProperty(key) && !marked[key]) layer.removeChild(standing[key]);
     }
     // The labels of the presentation take the colour of this step, or their
     // own ink back when the verdict that coloured them is not shown.

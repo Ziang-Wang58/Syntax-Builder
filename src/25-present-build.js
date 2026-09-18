@@ -1004,6 +1004,15 @@
       } else {
         var labelRuns = richToRuns(contentNode.label);
         labelTspans = runsToSvgTspans(labelRuns, LABEL_FONT_SIZE, false);
+        // A wordless node's index goes on its label, as the canvas draws
+        // it: a phrase coindexed for binding reads DP-j. A chain member's
+        // index is a layer of its own (chainSubscriptMarkup) and is left
+        // to that layer; it was left off the label here, and a coindexed
+        // phrase lost its index the moment the presentation began.
+        if (!suppressSubscript && !hasMainWord(contentNode) && !contentNode.movementGroup && contentNode.refIndex) {
+          var subFsL = LABEL_FONT_SIZE * 0.7, dyL = LABEL_FONT_SIZE * 0.18;
+          labelTspans += '<tspan font-size="' + subFsL + '" dy="' + dyL + '">' + escapeXml(String(contentNode.refIndex)) + '</tspan><tspan dy="' + (-dyL) + '"></tspan>';
+        }
       }
       // A report colour is not baked in here: the presentation colours a
       // label at the step whose verdict colours it (updatePresentCaption),
