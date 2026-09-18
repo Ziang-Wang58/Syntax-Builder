@@ -356,6 +356,31 @@
     next();
   }
 
+  // THE FRAMEWORK THE PRESENTATION FOLLOWS. GB: the base structure is built
+  // whole (D-structure), then every overt application of Move alpha
+  // (S-structure), then the covert ones (LF); conditions on a level are
+  // reported at that level. MP: Merge and Move interleave, a hop firing as
+  // soon as its landing site is built, and every verdict is reported on the
+  // tree as it stands. Chosen in the Animation menu; GB unless set.
+  var PRESENT_FRAMEWORK_KEY = 'merge.syntaxtree.presentFramework.v1';
+  function presentFramework() {
+    try { return localStorage.getItem(PRESENT_FRAMEWORK_KEY) === 'mp' ? 'mp' : 'gb'; } catch (e) { return 'gb'; }
+  }
+  function setPresentFramework(fw) {
+    try { localStorage.setItem(PRESENT_FRAMEWORK_KEY, fw === 'mp' ? 'mp' : 'gb'); } catch (e) {}
+  }
+  // The three layers of the caption, each its own switch, on unless set off.
+  var PRESENT_CAPTIONS_KEY = 'merge.syntaxtree.presentCaptions.v1';
+  var PRESENT_STRING_KEY = 'merge.syntaxtree.presentString.v1';
+  var PRESENT_VERDICTS_KEY = 'merge.syntaxtree.presentVerdicts.v1';
+  function presentSwitchOn(key) { try { return localStorage.getItem(key) !== '0'; } catch (e) { return true; } }
+  function setPresentSwitch(key, on) { try { localStorage.setItem(key, on ? '1' : '0'); } catch (e) {} }
+  function presentCaptionsEnabled() { return presentSwitchOn(PRESENT_CAPTIONS_KEY); }
+  function setPresentCaptions(on) { setPresentSwitch(PRESENT_CAPTIONS_KEY, on); }
+  function presentStringEnabled() { return presentSwitchOn(PRESENT_STRING_KEY); }
+  function setPresentString(on) { setPresentSwitch(PRESENT_STRING_KEY, on); }
+  function presentVerdictsEnabled() { return presentSwitchOn(PRESENT_VERDICTS_KEY); }
+  function setPresentVerdicts(on) { setPresentSwitch(PRESENT_VERDICTS_KEY, on); }
   // Returns whether movement animations should play in present mode.
   // Defaults to true; user can disable via View menu.
   var PRESENT_ANIM_KEY = 'merge.syntaxtree.presentMovementAnim.v1';
@@ -965,8 +990,9 @@
     while ((m = re.exec(marked)) !== null) {
       if (m.index > last) el.appendChild(document.createTextNode(marked.slice(last, m.index)));
       var span = document.createElement('span');
-      span.className = m[1].charAt(0) === LABEL_OPEN ? 'pc-cap-label' : 'binding-notice-var';
-      span.innerHTML = richToChipHtml(m[1].slice(1, -1));
+      var isLabel = m[1].charAt(0) === LABEL_OPEN;
+      span.className = isLabel ? 'pc-cap-label' : 'binding-notice-var';
+      span.innerHTML = richToChipHtml(m[1].slice(1, -1), !isLabel);
       el.appendChild(span);
       last = m.index + m[0].length;
     }
@@ -1026,7 +1052,8 @@
     var kids = (n.children && n.children.length) ? n.children : ((nodes[st.nodeId] && nodes[st.nodeId].children) || []);
     if (!kids.length || n.isHead) return t('present.cap.add', { node: presentNodeName(n, table) });
     if (kids.length === 1) return t('present.cap.project', { from: presentNodeName(at(kids[0]), table), label: presentLabelMark(n.label) });
-    return t('present.cap.merge', { a: presentNodeName(at(kids[0]), table), b: presentNodeName(at(kids[1]), table), label: presentLabelMark(n.label) });
+    // GB has no Merge: two sisters FORM their mother by the X-bar schema.
+    return t(presentFramework() === 'gb' ? 'present.cap.form' : 'present.cap.merge', { a: presentNodeName(at(kids[0]), table), b: presentNodeName(at(kids[1]), table), label: presentLabelMark(n.label) });
   }
 
   // THE VERDICTS AT A STEP, from the same checks the canvas runs, under the
@@ -1077,6 +1104,84 @@
   // step -- each with the tag the panel would show and the same sentence.
   // The nodes they stand on get a star in the presentation, cleared and
   // redrawn at every step so stepping back takes them away again.
+  // THE LEVELS OF A GB DERIVATION, as step numbers. Under the GB framework the
+  // steps are grouped (computePresentSteps): every base reveal, then every
+  // overt hop, then every covert hop. So D-structure is complete at the step
+  // before the first hop (or the last step, when nothing moves), S-structure
+  // at the step before the first covert hop (or the last), and LF at the
+  // last step when a covert hop exists.
+  function presentLevelSteps() {
+    var steps = presentState.steps, N = steps.length, firstHop = -1, firstCovert = -1;
+    for (var i = 0; i < N; i++) {
+      var st = steps[i];
+      if (st.type !== 'movement') continue;
+      if (firstHop < 0) firstHop = i + 1;
+      if (st.covert && firstCovert < 0) firstCovert = i + 1;
+    }
+    return {
+      d: firstHop > 0 ? firstHop - 1 : N,
+      s: firstCovert > 0 ? firstCovert - 1 : N,
+      lf: firstCovert > 0 ? N : 0
+    };
+  }
+  // A condition on the movement operation itself, as against a condition on
+  // a level of representation. Subjacency, the CED and the islands constrain
+  // Move alpha; the HMC, improper movement and Beck effects are stated on the
+  // hop. Binding, Case, the PRO theorem, the ECP, the filters and crossover
+  // are conditions on S-structure or LF and are not triggered by any step.
+  function isMovementCondition(v) {
+    var c = v.condition;
+    return c === 'subjacency' || c === 'ced' || c === 'island' || c === 'otherIsland' ||
+           c === 'hmc' || c === 'improper' || c === 'beck';
+  }
+  // The verdicts the presentation SHOWS at a step. Under MP every verdict
+  // standing on the tree as it stands. Under GB a condition on movement is
+  // shown from its hop, while a condition on a level is shown only once that
+  // level is complete -- the representation it is stated on does not exist
+  // before then. Nothing when verdicts are switched off.
+  function presentShownVerdictsAt(step) {
+    if (!presentState || step < 1 || !presentVerdictsEnabled()) return [];
+    var all = presentVerdictsAt(step);
+    if (presentFramework() !== 'gb') return all;
+    var lv = presentLevelSteps(), out = [];
+    for (var i = 0; i < all.length; i++) {
+      if (isMovementCondition(all[i]) || step >= lv.s) out.push(all[i]);
+    }
+    return out;
+  }
+  // A block of verdicts under a heading: the panel's division, the island
+  // once, by kind and chain, with its description; then each rule broken,
+  // with its own sentence and no island name repeated beside it. Two
+  // columns, the tag and its sentence.
+  function appendVerdictBlock(cap, heading, list) {
+    if (!list.length) return;
+    var block = document.createElement('div');
+    block.className = 'pc-cap-verdicts';
+    var head = document.createElement('div');
+    head.className = 'pc-cap-verdicts-head';
+    head.textContent = heading;
+    block.appendChild(head);
+    var islandsSeen = {}, rows = [];
+    for (var k = 0; k < list.length; k++) {
+      var v = list[k], pk = violationParts(v);
+      if (v.island) {
+        var ik = v.island + '|' + (v.group || '');
+        if (!islandsSeen[ik]) { islandsSeen[ik] = true; rows.push({ tag: pk.island, island: true, text: panelSentence(t('movement.islandDesc.' + v.island)), plain: true }); }
+      }
+      if (pk.principle && !v.silent) rows.push({ tag: pk.principle, marked: panelSentence(bindingViolationMarked(v)) });
+    }
+    for (var r = 0; r < rows.length; r++) {
+      var tag = document.createElement('span');
+      tag.className = 'pc-cap-tag' + (rows[r].island ? ' is-island' : '');
+      tag.textContent = rows[r].tag;
+      block.appendChild(tag);
+      var text = document.createElement('span');
+      text.className = 'pc-cap-text';
+      if (rows[r].plain) text.textContent = rows[r].text; else appendMarkedText(text, rows[r].marked);
+      block.appendChild(text);
+    }
+    cap.appendChild(block);
+  }
   function updatePresentCaption() {
     if (!presentState) return;
     var cap = document.getElementById('presentCaption');
@@ -1084,52 +1189,76 @@
     while (cap.firstChild) cap.removeChild(cap.firstChild);
     var step = presentState.currentStep;
     var table = step > 0 ? presentTableAt(step) : {};
-    var line = document.createElement('div');
-    line.className = 'pc-cap-step';
-    appendCaptionText(line, presentStepCaption(step, table));
-    cap.appendChild(line);
-    if (step > 0) {
+    var gb = presentFramework() === 'gb', lv = gb ? presentLevelSteps() : null;
+    var st = step > 0 ? presentState.steps[step - 1] : null;
+    if (presentCaptionsEnabled()) {
+      var line = document.createElement('div');
+      line.className = 'pc-cap-step';
+      // Under GB the step that completes a level is marked with the level.
+      if (gb && step > 0) {
+        var levels = [];
+        if (step === lv.d) levels.push(t('present.level.d'));
+        if (step === lv.s) levels.push(t('present.level.s'));
+        if (lv.lf && step === lv.lf) levels.push(t('present.level.lf'));
+        if (levels.length) {
+          var badge = document.createElement('span');
+          badge.className = 'pc-cap-level';
+          badge.textContent = levels.join(' = ');
+          line.appendChild(badge);
+        }
+      }
+      appendCaptionText(line, presentStepCaption(step, table));
+      cap.appendChild(line);
+    }
+    if (presentStringEnabled() && step > 0) {
       var y = document.createElement('div');
       y.className = 'pc-cap-yield';
       y.textContent = t('present.cap.yield') + ' ' + presentStringAt(table);
       cap.appendChild(y);
     }
-    var now = step > 0 ? presentVerdictsAt(step) : [], before = step > 1 ? presentVerdictsAt(step - 1) : [];
+    var now = presentShownVerdictsAt(step), before = step > 1 ? presentShownVerdictsAt(step - 1) : [];
     var seen = {};
     for (var b = 0; b < before.length; b++) seen[presentVerdictKey(before[b])] = true;
     var fresh = [];
     for (var i = 0; i < now.length; i++) if (!seen[presentVerdictKey(now[i])]) fresh.push(now[i]);
-    if (fresh.length) {
-      var head = document.createElement('div');
-      head.className = 'pc-cap-verdicts-head';
-      head.textContent = t('present.cap.newViolations');
-      cap.appendChild(head);
-      // The panel's division: the island once, by kind and chain, with its
-      // description; then each rule broken, with its own sentence and no
-      // island name repeated beside it.
-      var islandsSeen = {}, rows = [];
-      for (var k = 0; k < fresh.length; k++) {
-        var v = fresh[k], pk = violationParts(v);
-        if (v.island) {
-          var ik = v.island + '|' + (v.group || '');
-          if (!islandsSeen[ik]) { islandsSeen[ik] = true; rows.push({ tag: pk.island, text: panelSentence(t('movement.islandDesc.' + v.island)), plain: true }); }
-        }
-        if (pk.principle && !v.silent) rows.push({ tag: pk.principle, marked: panelSentence(bindingViolationMarked(v)) });
+    if (!gb) {
+      appendVerdictBlock(cap, t('present.cap.newViolations'), fresh);
+    } else {
+      // A condition on movement is reported at the hop that broke it; a
+      // condition on a level is reported at the level, and named for it.
+      var byMove = [], atLevel = [];
+      for (var f = 0; f < fresh.length; f++) {
+        if (st && st.type === 'movement' && isMovementCondition(fresh[f])) byMove.push(fresh[f]); else atLevel.push(fresh[f]);
       }
-      for (var r = 0; r < rows.length; r++) {
-        var row = document.createElement('div');
-        row.className = 'pc-cap-verdict';
-        var tag = document.createElement('span');
-        tag.className = 'pc-cap-tag';
-        tag.textContent = rows[r].tag;
-        row.appendChild(tag);
-        var text = document.createElement('span');
-        if (rows[r].plain) text.textContent = rows[r].text; else appendMarkedText(text, rows[r].marked);
-        row.appendChild(text);
-        cap.appendChild(row);
-      }
+      appendVerdictBlock(cap, t('present.cap.byMove'), byMove);
+      var levelName = (lv.lf && step >= lv.lf) ? t('present.level.lf') : t('present.level.s');
+      appendVerdictBlock(cap, t('present.cap.atLevel', { level: levelName }), atLevel);
     }
-    // Stars on the presentation for every verdict standing at this step.
+    // THE COLOURS AT THIS STEP come from the verdicts shown at it, by the
+    // same rule the canvas colours by; so a node is coloured when the verdict
+    // that colours it is shown, not from the first step it is drawn.
+    var sets = reportSetsFromVerdicts(now);
+    // What the colours on the presentation mean, one row per colour present,
+    // from the same sections the canvas legend is built of. Shown for as long
+    // as a colour is on the tree, not only at the step it appeared.
+    var secs = reportLegendSections(sets), lrows = [];
+    for (var si = 0; si < secs.length; si++) for (var ri = 0; ri < secs[si].rows.length; ri++) lrows.push(secs[si].rows[ri]);
+    if (lrows.length) {
+      var lg = document.createElement('div');
+      lg.className = 'pc-cap-legend';
+      for (var li = 0; li < lrows.length; li++) {
+        var lr = document.createElement('span');
+        lr.className = 'pc-cap-legend-row';
+        var dot = document.createElement('span');
+        dot.className = 'pc-cap-legend-dot';
+        dot.style.background = lrows[li].color;
+        lr.appendChild(dot);
+        lr.appendChild(document.createTextNode(lrows[li].text));
+        lg.appendChild(lr);
+      }
+      cap.appendChild(lg);
+    }
+    // Stars on the presentation for every verdict shown at this step.
     var stage = presentState.overlayEl.querySelector('.present-stage svg');
     if (stage) {
       var layer = stage.querySelector('#presentMarks');
@@ -1146,5 +1275,13 @@
         star.textContent = '*';
         layer.appendChild(star);
       }
+    }
+    // The labels of the presentation take the colour of this step, or their
+    // own ink back when the verdict that coloured them is not shown.
+    var labels = presentState.overlayEl.querySelectorAll('.present-node[data-node-id] .present-label');
+    for (var li2 = 0; li2 < labels.length; li2++) {
+      var host = labels[li2].closest('.present-node');
+      var ink = host ? reportInkFor(sets, host.getAttribute('data-node-id')) : null;
+      labels[li2].setAttribute('fill', ink || labels[li2].getAttribute('data-ink') || '');
     }
   }

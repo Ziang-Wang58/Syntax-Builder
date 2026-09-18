@@ -141,7 +141,7 @@ t('节点上没有为被跨界限节点加任何 title',
 t('命中矩形是自闭合的，没被塞进子元素',
   inFunction('renderSubtreeSVG', /class="node-hit"[\s\S]{0,400}stroke-width="1" style="cursor:pointer;"\/>/));
 t('图例里有 Subjacency 一节，且措辞按需切换', (function () {
-  const body = functionBody('updateTreeLegend') || '';
+  const body = functionBody('reportLegendSections') || '';
   if (!/legend\.subjacency\.title[\s\S]{0,600}legend\.subjacency\.note/.test(body)) return false;
   // Subjacency counts different things in the two frameworks, so its caption
   // reads the mode. The ECP caption does NOT: under barriers a violation may
@@ -156,19 +156,50 @@ t('图例里有 Subjacency 一节，且措辞按需切换', (function () {
 })());
 t('图例分节渲染，不写死某一类的名字',
   /tree-legend-section/.test(S) && !/gc-legend/.test(S) && !/updateGcLegend/.test(S));
-// What this guards is that Present marks a crossed bounding node in the same
-// red the main canvas uses. It once pinned the LITERAL on the other branch of
-// the ternary too, and broke the day the default ink started coming from the
-// skin — the feature was untouched. The default ink is asserted separately,
-// under the skin block below, where it belongs.
-t('Present 模式也着色',
-  inFunction('buildPresentInnerSVG', /wasCrossed \? '#C0392B' :/));
-// Colour only. Enumerated rather than pattern-matched: the set is consumed in
-// exactly four places (two colour sites, one tooltip, one build), and a fifth
-// would mean something other than colour started depending on it.
+// PRESENT COLOURS BY THE STEP. The build used to bake the canvas red into a
+// crossed node, so it was red from the first step it was shown, before the
+// step whose verdict crossed it. Now the build gives every label its own ink
+// and a class, no report colour, and the caption update colours the labels
+// from the verdicts standing at the step through the one ink rule the canvas
+// chooser and the presentation share; a verdict not yet made colours nothing.
+t('Present 按步着色：构建不烙报告色，每步由当步判定经同一条墨色规则上色', (function () {
+  const build = functionBody('buildPresentInnerSVG') || '', cap = functionBody('updatePresentCaption') || '';
+  return /class="present-label" data-ink="' \+ screenInk \+ '"/.test(build) && !/wasCrossed/.test(build) &&
+    !/#C0392B/.test(build) &&
+    /var sets = reportSetsFromVerdicts\(now\);/.test(cap) &&
+    /reportInkFor\(sets, host\.getAttribute\('data-node-id'\)\)/.test(cap) &&
+    /setAttribute\('fill', ink \|\| labels\[li2\]\.getAttribute\('data-ink'\)/.test(cap) &&
+    /reportLegendSections\(sets\)/.test(cap);
+})());
+// ONE INK RULE. The canvas chooser decides a report colour by set and
+// priority; the presentation asks reportInkFor. Every (set, colour) pair the
+// chooser names must be in reportInkFor with the same colour and in the same
+// order, or a screenshot of the two would disagree about what a colour means.
+t('画布着色链与 reportInkFor 的（集合，颜色）对一致且同序', (function () {
+  const chooser = functionBody('renderSubtreeSVG') || '', ink = functionBody('reportInkFor') || '';
+  const pairs = []; let m; const re = /(\w+Ids)\[n\.id\][^\n]*\n\s*diag = '(#[0-9A-F]{6})'/g;
+  while ((m = re.exec(chooser)) !== null) pairs.push([m[1], m[2]]);
+  const order = []; const re2 = /sets\.(\w+Ids)\[id\][^\n]*return '(#[0-9A-F]{6})'/g;
+  while ((m = re2.exec(ink)) !== null) order.push([m[1], m[2]]);
+  return pairs.length >= 5 && order.length === pairs.length &&
+    pairs.every(function (p, i) { return order[i][0] === p[0] && order[i][1] === p[1]; });
+})());
+// The sets the presentation builds from verdicts read the same fields render
+// reads when it fills the canvas sets: crossedIds, blockerId with blockedBy,
+// the crossover reason and traceId. And the canvas legend is built from the
+// same function the presentation uses, over the canvas sets.
+t('按判定建集读的字段与 render 一致，画布图例走同一个 reportLegendSections', (function () {
+  const fromV = functionBody('reportSetsFromVerdicts') || '', leg = functionBody('updateTreeLegend') || '';
+  return ['crossedIds', "blockedBy === 'barrier'", "reason === 'crossover.violation.variableBound'", 'traceId != null'].every(function (f) {
+    return fromV.indexOf(f) >= 0 && S.indexOf(f) !== S.lastIndexOf(f);   // render reads the same field
+  }) && /sections = sections\.concat\(reportLegendSections\(canvasReportSets\(\)\)\);/.test(leg);
+})());
+// Colour only. Enumerated rather than pattern-matched: the set is consumed
+// for colour and its legend and nothing else, and a further use would mean
+// something other than colour started depending on it.
 {
   const uses = (S.match(/subjacencyCrossedIds/g) || []).length;
-  t('跨越集合的用处仍是六处（声明、注释、建集两处、着色两处、图例一处）', uses === 6);
+  t('跨越集合的用处仍是十处（声明、建集两处、画布着色、图例、集合对象两处、按判定建集两处、演示墨色）', uses === 10);
   t('没有为它引入任何几何',
     !/subjacencyCrossedIds\[[^\]]+\][\s\S]{0,200}(<polygon|<rect|<circle|<line)/.test(S));
 }
@@ -648,7 +679,7 @@ t('拦路者与屏障都被标色',
   /\(ecpBlockerIds\[n\.id\] \|\| ecpBarrierIds\[n\.id\]\) \{\s*\n\s*diag = '#8E44AD'/.test(S));
 t('拦路者集合每次渲染重算', /ecpBlockerIds = \{\};/.test(S));
 t('ECP 有自己的图例一节',
-  /sections\.push\(\{\s*\n\s*title: t\('legend\.ecp\.title'\)/.test(S));
+  /out\.push\(\{\s*\n\s*title: t\('legend\.ecp\.title'\)/.test(S));
 t('图例文案中英各一份',
   (S.match(/'legend\.ecp\.(title|blocker|note)': /g)||[]).length >= 6);
 // The CED. Its subject is the DOMAIN, not the extracted element — the easiest
@@ -1687,7 +1718,7 @@ t('空闲提示不用报错的配色',
     /if \(v\.condition === 'beck'\) return t\('movement\.tag\.beck'\);/.test(S) &&
     S.split("'movement.tag.beck': ").length - 1 >= 2);
   t('Beck 效应：干预者被标色并在图例里说明',
-    /beckBlockerIds\[n\.id\]/.test(S) && inFunction('updateTreeLegend', /legend\.beck\.title/) &&
+    /beckBlockerIds\[n\.id\]/.test(S) && inFunction('reportLegendSections', /legend\.beck\.title/) &&
     S.split("'legend.beck.blocker': ").length - 1 >= 2);
   t('Beck 效应：只在隐性一跳上找干预者，隐性由 LF 上新造的节点判定',
     inFunction('checkBeckEffects', /if \(!isCovertHop\(lower, higher\)\) continue;/) &&
@@ -2455,7 +2486,7 @@ t('可展开的行有指针光标与折叠符，说明会换行',
       !!present && /pendingGroup \? ' data-copy-group="'/.test(present) &&
       /baseGrowGroupOf\[id\] && movementStepIndex\[baseGrowGroupOf\[id\]\]\)\s*\n\s*\? baseGrowGroupOf\[id\] : null\)/.test(present));
     t('基位置上先长子节点、短语本身最后出现',
-      /order\.push\(\{ type: 'reveal', nodeId: bd\[bi\], baseGrow: bg \}\);[\s\S]{0,400}if \(!phrasalWrapperIds\[id\]\) \{\s*\n\s*order\.push\(\{ type: 'reveal', nodeId: id \}\);/.test(S));
+      /order\.push\(\{ type: 'reveal', nodeId: bd\[bi\], baseGrow: bg \}\);[\s\S]{0,400}if \(!phrasalWrapperIds\[id\] \|\| gbMode\) \{\s*\n\s*order\.push\(\{ type: 'reveal', nodeId: id \}\);/.test(S));
     t('没有算了又没人读的基态偏移量',
       (S.match(/nodeOffset/g) || []).length === 0);
     // The arrow aims below its target so the head clears the label. It took
@@ -2741,9 +2772,9 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     // gets its row, the note is the shared rule, and no per-kind note is left
     // to make one kind read as better understood than the other.
     t('两类阻断在图例里同形',
-      inFunction('updateTreeLegend', /if \(blockerAny\) ecpRows\.push\(/) &&
-      inFunction('updateTreeLegend', /if \(barrierAny\) ecpRows\.push\(/) &&
-      inFunction('updateTreeLegend', /note: t\('legend\.ecp\.note'\),/) &&
+      inFunction('reportLegendSections', /if \(blockerAny\) ecpRows\.push\(/) &&
+      inFunction('reportLegendSections', /if \(barrierAny\) ecpRows\.push\(/) &&
+      inFunction('reportLegendSections', /note: t\('legend\.ecp\.note'\),/) &&
       !/legend\.ecp\.note\.(intervener|barrierCrossed)/.test(S) &&
       /'legend\.ecp\.note': '[^']*(theta-governed|题元管辖|rección temática|θ 統率)[^']*'/.test(S));
 
@@ -2986,7 +3017,7 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     // called every weak crossover strong.
     t('图例的强弱由是否报变项被 A-约束决定',
       /crossoverStrongSeen = true;/.test(S) &&
-      /var crossStrong = crossoverStrongSeen;/.test(S) &&
+      /var crossStrong = sets\.crossoverStrongSeen;/.test(S) &&
       /crossoverStrongSeen = false;/.test(S) &&
       !/for \(var xq in crossoverVariableIds\) \{ crossStrong = true/.test(S));
 
@@ -3295,8 +3326,8 @@ t('字幕里的标签与词保留富文本；空格如按钮所说是播放／�
   const name = functionBody('presentNodeName') || '', mark = functionBody('presentLabelMark') || '', app = functionBody('appendCaptionText') || '';
   const pres = (S.match(/if \(presentState\) \{[\s\S]*?return;  \/\/ swallow other keys in Present mode/) || [''])[0];
   return name.indexOf('richToPlain') < 0 && mark.indexOf('richToPlain') < 0 &&
-    /span\.innerHTML = richToChipHtml\(/.test(app) && !/textContent/.test(app.replace(/createTextNode/g, '')) &&
-    /function richToChipHtml\(html\) \{\s*return sanitizeRichHtml\(stripRichColor\(/.test(S) &&
+    /span\.innerHTML = richToChipHtml\(m\[1\]\.slice\(1, -1\), !isLabel\)/.test(app) && !/textContent/.test(app.replace(/createTextNode/g, '')) &&
+    /function richToChipHtml\(html, dropItalic\) \{\s*var out = sanitizeRichHtml\(stripRichColor\([\s\S]{0,120}if \(dropItalic\) out = out\.replace\(\/<\\\/\?\(i\|em\)/.test(S) &&
     /'present\.playpause': 'Play \/ Pause \(Space\)'/.test(S) &&
     /if \(e\.key === ' '\) \{ e\.preventDefault\(\); toggleAutoPlay\(\); return; \}/.test(pres) &&
     /if \(e\.key === 'ArrowRight'\) \{ e\.preventDefault\(\); presentNext\(\); return; \}/.test(pres) &&
@@ -3304,6 +3335,55 @@ t('字幕里的标签与词保留富文本；空格如按钮所说是播放／�
     /meta && \(e\.key === 'p' \|\| e\.key === 'P'\)\) \{[\s\S]{0,300}if \(hasDrawableTree\(\)\) enterPresent\(\);/.test(S) &&
     /\['Mod\+P', 'help\.k\.present'\]/.test(S) && /\['Space', 'help\.k\.autoplay'\]/.test(S) && !/\['Space', 'help\.k\.next'\]/.test(S) &&
     /getElementById\('btnPresent'\)\.title = fmtShortcut\('Mod\+P'\)/.test(S);
+})());
+// --- THE PRESENTATION FRAMEWORK ------------------------------------------
+// The derivation shown is GB or MP, and the caption follows. Under GB the
+// steps are regrouped -- every base reveal, then every overt hop, then every
+// covert hop -- and a phrasal landing site is an ordinary node at D-structure
+// (its specifier empty until Move alpha fills it); a condition on a level is
+// withheld until that level is complete, while a condition on movement is
+// shown from its hop. Under MP the steps and verdicts stay as computed.
+t('演示框架：GB 下步骤分层重组、短语落点在 D-结构上照常揭示、层次条件到层次完成才报', (function () {
+  const steps = functionBody('computePresentSteps') || '', build = functionBody('buildPresentInnerSVG') || '';
+  const shown = functionBody('presentShownVerdictsAt') || '', kinds = functionBody('isMovementCondition') || '';
+  return /if \(presentFramework\(\) === 'gb'\) \{[\s\S]{0,1200}pushHops\(overt\); pushHops\(covert\);/.test(steps) &&
+    /covert: isCovertHop\(memT\[hopT\], higherT\)/.test(steps) &&
+    /if \(!phrasalWrapperIds\[id\] \|\| gbMode\)/.test(steps) &&
+    /else if \(presentFramework\(\) !== 'gb'\) isPhrasalWrapper = true;/.test(build) &&
+    /if \(presentFramework\(\) !== 'gb'\) return all;/.test(shown) &&
+    /if \(isMovementCondition\(all\[i\]\) \|\| step >= lv\.s\) out\.push\(all\[i\]\);/.test(shown) &&
+    ['subjacency', 'ced', 'island', 'otherIsland', 'hmc', 'improper', 'beck'].every(function (c) { return kinds.indexOf("'" + c + "'") >= 0; }) &&
+    !/'A'|'case'|'ecp'|'PRO'|'dfc'|'op'|'crossover'/.test(kinds);
+})());
+// EVERY SWITCH IN THE ANIMATION MENU IS WIRED BOTH WAYS. Each data-toggle the
+// menu draws has a branch in its click handler that calls a setter, and the
+// getter it draws its check from is read somewhere outside the menu -- a
+// switch nobody consumes is a promise the program does not keep (5.17).
+t('动画菜单的每个开关都有 setter 分支，且其 getter 在菜单之外被消费', (function () {
+  const menu = (S.match(/getElementById\('menuAnimation'\)\.addEventListener\('click'[\s\S]*?dropdown\.addEventListener\('mousedown'/) || [''])[0];
+  if (!menu) return false;
+  const toggles = []; let m; const re = /animItem\('(present-[a-z-]+)'/g;
+  while ((m = re.exec(menu)) !== null) toggles.push(m[1]);
+  // The getters the menu draws its checks from: named in the menu, and read
+  // somewhere else -- the build, the caption, the run.
+  const getters = []; const re2 = /\b(present[A-Za-z]*Enabled|presentFramework)\(\)/g;
+  while ((m = re2.exec(menu)) !== null) if (getters.indexOf(m[1]) < 0) getters.push(m[1]);
+  const outside = S.replace(menu, '');
+  return toggles.length >= 6 && toggles.every(function (tg) {
+    return new RegExp("which === '" + tg + "'\\) set[A-Za-z]+\\(").test(menu);
+  }) && getters.length >= 5 && getters.every(function (g) { return outside.indexOf(g + '()') >= 0; }) &&
+    /if \(presentState\) updatePresentCaption\(\);/.test(menu);
+})());
+// The three caption layers are each gated by their switch, and the verdict
+// layer gates the stars, the colours and the legend with it -- the verdicts
+// off is the whole judgment layer off, not the text alone.
+t('字幕三层各受自己的开关，判定关掉时星号、颜色、图例一并不出', (function () {
+  const cap = functionBody('updatePresentCaption') || '', shown = functionBody('presentShownVerdictsAt') || '';
+  return /if \(presentCaptionsEnabled\(\)\) \{/.test(cap) && /if \(presentStringEnabled\(\) && step > 0\) \{/.test(cap) &&
+    /!presentVerdictsEnabled\(\)\) return \[\];/.test(shown) &&
+    /var now = presentShownVerdictsAt\(step\), before = step > 1 \? presentShownVerdictsAt\(step - 1\) : \[\];/.test(cap) &&
+    /var sets = reportSetsFromVerdicts\(now\);/.test(cap) &&
+    !/presentVerdictsAt\(step\)/.test(cap);
 })());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the

@@ -2285,8 +2285,13 @@
   .present-caption {
     position: fixed;
     bottom: 84px;
-    left: 50%;
-    transform: translateX(-50%);
+    /* Centred by auto margins and sized to its content: with left at 50%
+       and a transform, a fixed box shrinks to fit HALF the viewport, and
+       the sentences wrapped in a card a third as wide as they could be. */
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: max-content;
     max-width: min(720px, 90vw);
     background: var(--surface);
     border: var(--bd-hair) solid var(--line-strong);
@@ -2304,11 +2309,44 @@
   /* A LABEL AND A WORD, TOLD APART: the label in small capitals in the
      interface face, the word in the mono chip the panel uses for a variable. */
   .present-caption .pc-cap-label { font-weight: 700; letter-spacing: 0.02em; }
+  /* THE LEVEL A STEP COMPLETES under the GB derivation, a small upright
+     badge before the sentence: D-structure, S-structure, LF. */
+  .present-caption .pc-cap-level { display: inline-block; margin-right: var(--sp-2); padding: 0 var(--sp-2); border-radius: var(--r-control); border: var(--bd-hair) solid var(--line-strong); font-size: 0.78em; font-weight: 600; letter-spacing: var(--label-track); text-transform: uppercase; vertical-align: 0.1em; }
   .present-caption .pc-cap-yield { opacity: 0.75; font-family: var(--mono); font-size: 0.92em; margin-top: 2px; }
-  .present-caption .pc-cap-verdicts-head { margin-top: var(--sp-2); font-size: 0.78em; text-transform: uppercase; letter-spacing: var(--label-track); color: var(--err-ink); }
-  .present-caption .pc-cap-verdict { color: var(--err-ink); margin-top: 2px; }
-  .present-caption .pc-cap-tag { font-weight: 600; margin-right: 8px; }
-  .present-caption .binding-notice-var { font-family: var(--mono); font-size: 0.94em; padding: 0 0.3em; border: var(--bd-hair) solid var(--err-line); border-radius: var(--r-chip, 4px); }
+  /* THE VERDICT BLOCK: set off from the step by a rule, laid out as two
+     columns -- the tag, then the sentence -- so tags line up and sentences
+     wrap under themselves. The sentence is in the body ink; only the tag
+     carries the verdict colour, an island tag in the neutral chip. */
+  .present-caption .pc-cap-verdicts {
+    margin-top: var(--sp-3);
+    padding-top: var(--sp-3);
+    border-top: var(--bd-hair) solid var(--line);
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: var(--sp-3);
+    row-gap: var(--sp-2);
+    align-items: baseline;
+  }
+  .present-caption .pc-cap-verdicts-head { grid-column: 1 / -1; font-size: 0.74em; text-transform: uppercase; letter-spacing: var(--label-track); opacity: 0.7; }
+  .present-caption .pc-cap-tag {
+    justify-self: start;
+    font-size: 0.82em;
+    font-weight: 600;
+    line-height: 1.6;
+    padding: 0 var(--sp-2);
+    border-radius: var(--r-control);
+    color: var(--err-ink);
+    border: var(--bd-hair) solid var(--err-line);
+    white-space: nowrap;
+  }
+  .present-caption .pc-cap-tag.is-island { color: var(--ink); border-color: var(--line-strong); opacity: 0.85; }
+  .present-caption .pc-cap-text { line-height: 1.5; }
+  .present-caption .binding-notice-var { font-family: var(--mono); font-size: 0.94em; padding: 0 0.3em; border: var(--bd-hair) solid var(--line-strong); border-radius: var(--r-chip, 4px); }
+  /* WHAT THE COLOURS MEAN, one row per colour on the presentation, in the
+     canvas legend's own dots; shown while the colour is on the tree. */
+  .present-caption .pc-cap-legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-2); font-size: 0.84em; opacity: 0.8; }
+  .present-caption .pc-cap-legend-row { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .present-caption .pc-cap-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .present-stage .present-star { fill: var(--err-ink); font-size: 16px; font-weight: 700; }
   .present-controls {
     position: fixed;

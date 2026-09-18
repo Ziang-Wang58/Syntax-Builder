@@ -71,6 +71,148 @@
     return markup;
   }
 
+  // THE REPORT COLOUR SETS AS ONE OBJECT. The canvas fills the globals once
+  // per render; the presentation builds the same shape from the verdicts
+  // standing at a step. Both are read by the same legend builder and the
+  // same ink rule, so a colour means one thing wherever it is drawn.
+  function canvasReportSets() {
+    return {
+      subjacencyCrossedIds: subjacencyCrossedIds,
+      ecpBlockerIds: ecpBlockerIds,
+      ecpBarrierIds: ecpBarrierIds,
+      beckBlockerIds: beckBlockerIds,
+      crossoverVariableIds: crossoverVariableIds,
+      crossoverPronounIds: crossoverPronounIds,
+      crossoverStrongSeen: crossoverStrongSeen
+    };
+  }
+  // The sets a list of verdicts colours, by the same reading of each verdict
+  // that render() applies to the canvas: the nodes a Subjacency step crossed,
+  // the blocker of an ECP or Beck verdict (a barrier or an intervener), the
+  // pronoun and the variable of a crossover.
+  function reportSetsFromVerdicts(list) {
+    var s = { subjacencyCrossedIds: {}, ecpBlockerIds: {}, ecpBarrierIds: {}, beckBlockerIds: {},
+              crossoverVariableIds: {}, crossoverPronounIds: {}, crossoverStrongSeen: false };
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i];
+      if (v.condition === 'subjacency') {
+        var ids = v.crossedIds || [];
+        for (var c = 0; c < ids.length; c++) s.subjacencyCrossedIds[ids[c]] = true;
+      } else if (v.condition === 'ecp') {
+        if (v.blockerId !== null && v.blockerId !== undefined) {
+          if (v.blockedBy === 'barrier') s.ecpBarrierIds[v.blockerId] = true; else s.ecpBlockerIds[v.blockerId] = true;
+        }
+      } else if (v.condition === 'beck') {
+        if (v.blockerId !== null && v.blockerId !== undefined) s.beckBlockerIds[v.blockerId] = true;
+      } else if (v.condition === 'crossover') {
+        if (v.reason === 'crossover.violation.variableBound') { s.crossoverVariableIds[v.nodeId] = true; s.crossoverStrongSeen = true; }
+        else { s.crossoverPronounIds[v.nodeId] = true; if (v.traceId != null) s.crossoverVariableIds[v.traceId] = true; }
+      }
+    }
+    return s;
+  }
+  // The ink a report gives a node, in the order the canvas decides it: the
+  // operator a covert hop crossed, then a blocker of antecedent-government,
+  // then a crossed bounding node, then the crossover pair. Null when none.
+  function reportInkFor(sets, id) {
+    if (sets.beckBlockerIds[id]) return '#B8860B';
+    if (sets.ecpBlockerIds[id] || sets.ecpBarrierIds[id]) return '#8E44AD';
+    if (sets.subjacencyCrossedIds[id]) return '#C0392B';
+    if (sets.crossoverPronounIds[id]) return '#E65100';
+    if (sets.crossoverVariableIds[id]) return '#1565D8';
+    return null;
+  }
+  // The legend sections a report gives: one per principle that coloured
+  // something, each with its rows (a colour and what it marks) and its note
+  // (the rule). Read from a sets object so the canvas and the presentation
+  // share it.
+  function reportLegendSections(sets) {
+    var out = [];
+    // Subjacency. The colour on the tree is the whole message; saying what it
+    // means belongs in one place, not on every node that carries it.
+    var crossedAny = false;
+    for (var ck in sets.subjacencyCrossedIds) { crossedAny = true; break; }
+    if (crossedAny) {
+      out.push({
+        title: t('legend.subjacency.title'),
+        rows: [{ color: '#C0392B', text: t(localityFramework === 'barriers'
+          ? 'legend.subjacency.crossed.barriers' : 'legend.subjacency.crossed') }],
+        // THE LEGEND EXPLAINS WHAT RAN, not what the other framework would have
+        // done. Under barriers the marked nodes are barriers and the rule counts
+        // barriers, and this went on saying bounding node — a caption describing
+        // a mechanism that is not the one in force.
+        note: t(localityFramework === 'barriers'
+          ? 'legend.subjacency.note.barriers' : 'legend.subjacency.note'),
+        noteIsViolation: true
+      });
+    }
+
+    var blockerAny = false, barrierAny = false;
+    for (var bk in sets.ecpBlockerIds) { blockerAny = true; break; }
+    for (var bx in sets.ecpBarrierIds) { barrierAny = true; break; }
+    if (blockerAny || barrierAny) {
+      // A ROW PER KIND ACTUALLY PRESENT. Relativized minimality still applies
+      // under barriers, so a tree may have an intervener, a barrier, or both,
+      // and one caption for the mode described whichever it was not.
+      var ecpRows = [];
+      if (blockerAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker') });
+      if (barrierAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker.barriers') });
+      // THE NOTE IS THE RULE, one line, the same shape as the Subjacency
+      // section beside it. It used to narrate why each half of the disjunction
+      // failed — one sentence per kind of blocker and one more for theta
+      // government — which the notice at the top already does at length; a
+      // legend that repeats it is twice the text for no more information. Both
+      // kinds of blocker still get their own coloured row, so a barrier and an
+      // intervener read the same way: what is coloured, and what rule it broke.
+      out.push({
+        title: t('legend.ecp.title'),
+        rows: ecpRows,
+        note: t('legend.ecp.note'),
+        noteIsViolation: true
+      });
+    }
+
+    // BECK EFFECTS. One row for the operator that was crossed, and the rule.
+    var beckAny = false;
+    for (var bk2 in sets.beckBlockerIds) { beckAny = true; break; }
+    if (beckAny) {
+      out.push({
+        title: t('legend.beck.title'),
+        rows: [{ color: '#B8860B', text: t('legend.beck.blocker') }],
+        note: t('legend.beck.note'),
+        noteIsViolation: true
+      });
+    }
+
+    // CROSSOVER. Two rows, because the verdict is about a pair of positions and
+    // the whole difficulty is which of them reaches the other. Strong or weak is
+    // said in the note: strong fails both requirements, weak only the second, and
+    // that is the difference the two handout examples exist to show.
+    var crossVarAny = false, crossPronAny = false;
+    for (var xk in sets.crossoverVariableIds) { crossVarAny = true; break; }
+    for (var xp in sets.crossoverPronounIds) { crossPronAny = true; break; }
+    var crossStrong = sets.crossoverStrongSeen;
+    if (crossVarAny || crossPronAny) {
+      var crossRows = [];
+      if (crossVarAny) crossRows.push({ color: '#1565D8', text: t('legend.crossover.variable') });
+      if (crossPronAny) crossRows.push({ color: '#E65100', text: t('legend.crossover.pronoun') });
+      out.push({
+        title: t('legend.crossover.title'),
+        rows: crossRows,
+        // Strong is weak plus one: the variable is A-bound as well. So the note
+        // is chosen by whether the variable itself was reported, not by counting.
+        note: crossStrong
+          ? [t('legend.crossover.strong'),
+             t('legend.crossover.strong.1'),
+             t('legend.crossover.strong.2')]
+          : [t('legend.crossover.weak'), t('legend.crossover.weak.1')],
+        notesNumbered: true,
+        noteIsViolation: true
+      });
+    }
+    return out;
+  }
+
   // Legend for the GC ingredients, bottom-left of the canvas. The roles are
   // conveyed by node colour on the tree; this says what the colours mean.
   // Shown only in GC mode with an active probe — the simple minimal-clause
@@ -118,89 +260,7 @@
       sections.push({ title: title, rows: rows, note: note, noteIsViolation: noteIsViolation });
     }
 
-    // Subjacency. The colour on the tree is the whole message; saying what it
-    // means belongs in one place, not on every node that carries it.
-    var crossedAny = false;
-    for (var ck in subjacencyCrossedIds) { crossedAny = true; break; }
-    if (crossedAny) {
-      sections.push({
-        title: t('legend.subjacency.title'),
-        rows: [{ color: '#C0392B', text: t(localityFramework === 'barriers'
-          ? 'legend.subjacency.crossed.barriers' : 'legend.subjacency.crossed') }],
-        // THE LEGEND EXPLAINS WHAT RAN, not what the other framework would have
-        // done. Under barriers the marked nodes are barriers and the rule counts
-        // barriers, and this went on saying bounding node — a caption describing
-        // a mechanism that is not the one in force.
-        note: t(localityFramework === 'barriers'
-          ? 'legend.subjacency.note.barriers' : 'legend.subjacency.note'),
-        noteIsViolation: true
-      });
-    }
-
-    var blockerAny = false, barrierAny = false;
-    for (var bk in ecpBlockerIds) { blockerAny = true; break; }
-    for (var bx in ecpBarrierIds) { barrierAny = true; break; }
-    if (blockerAny || barrierAny) {
-      // A ROW PER KIND ACTUALLY PRESENT. Relativized minimality still applies
-      // under barriers, so a tree may have an intervener, a barrier, or both,
-      // and one caption for the mode described whichever it was not.
-      var ecpRows = [];
-      if (blockerAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker') });
-      if (barrierAny) ecpRows.push({ color: '#8E44AD', text: t('legend.ecp.blocker.barriers') });
-      // THE NOTE IS THE RULE, one line, the same shape as the Subjacency
-      // section beside it. It used to narrate why each half of the disjunction
-      // failed — one sentence per kind of blocker and one more for theta
-      // government — which the notice at the top already does at length; a
-      // legend that repeats it is twice the text for no more information. Both
-      // kinds of blocker still get their own coloured row, so a barrier and an
-      // intervener read the same way: what is coloured, and what rule it broke.
-      sections.push({
-        title: t('legend.ecp.title'),
-        rows: ecpRows,
-        note: t('legend.ecp.note'),
-        noteIsViolation: true
-      });
-    }
-
-    // BECK EFFECTS. One row for the operator that was crossed, and the rule.
-    var beckAny = false;
-    for (var bk2 in beckBlockerIds) { beckAny = true; break; }
-    if (beckAny) {
-      sections.push({
-        title: t('legend.beck.title'),
-        rows: [{ color: '#B8860B', text: t('legend.beck.blocker') }],
-        note: t('legend.beck.note'),
-        noteIsViolation: true
-      });
-    }
-
-    // CROSSOVER. Two rows, because the verdict is about a pair of positions and
-    // the whole difficulty is which of them reaches the other. Strong or weak is
-    // said in the note: strong fails both requirements, weak only the second, and
-    // that is the difference the two handout examples exist to show.
-    var crossVarAny = false, crossPronAny = false;
-    for (var xk in crossoverVariableIds) { crossVarAny = true; break; }
-    for (var xp in crossoverPronounIds) { crossPronAny = true; break; }
-    var crossStrong = crossoverStrongSeen;
-    if (crossVarAny || crossPronAny) {
-      var crossRows = [];
-      if (crossVarAny) crossRows.push({ color: '#1565D8', text: t('legend.crossover.variable') });
-      if (crossPronAny) crossRows.push({ color: '#E65100', text: t('legend.crossover.pronoun') });
-      sections.push({
-        title: t('legend.crossover.title'),
-        rows: crossRows,
-        // Strong is weak plus one: the variable is A-bound as well. So the note
-        // is chosen by whether the variable itself was reported, not by counting.
-        note: crossStrong
-          ? [t('legend.crossover.strong'),
-             t('legend.crossover.strong.1'),
-             t('legend.crossover.strong.2')]
-          : [t('legend.crossover.weak'), t('legend.crossover.weak.1')],
-        notesNumbered: true,
-        noteIsViolation: true
-      });
-    }
-
+    sections = sections.concat(reportLegendSections(canvasReportSets()));
     if (!sections.length) { if (existing) existing.remove(); return; }
 
     var html = '';

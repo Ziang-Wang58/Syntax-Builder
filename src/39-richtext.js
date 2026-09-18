@@ -150,9 +150,15 @@
 
   // Rich text for an interface chip: the same sanitized markup the canvas
   // draws (bold, italic, superscript, subscript, underline, strike), with
-  // the color left out, since the chip has a color of its own.
-  function richToChipHtml(html) {
-    return sanitizeRichHtml(stripRichColor(html || ''));
+  // the color left out, since the chip has a color of its own. A WORD chip
+  // drops the italic as well: every word on the canvas is italic by
+  // convention and the markup carries it only so it can be switched off,
+  // while a yield computed from the leaves never has it -- kept, it would
+  // set one word apart from the next for no reason a reader could see.
+  function richToChipHtml(html, dropItalic) {
+    var out = sanitizeRichHtml(stripRichColor(html || ''));
+    if (dropItalic) out = out.replace(/<\/?(i|em)\b[^>]*>/gi, '');
+    return out;
   }
   function richToPlain(html) {
     var tmp = document.createElement('div');

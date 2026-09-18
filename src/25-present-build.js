@@ -31,6 +31,7 @@
   //      group, in the order their copies were first encountered.
   function computePresentSteps(rootId) {
     var order = [];
+    var gbMode = presentFramework() === 'gb';
     // For each mover-copy, determine which step's reveal triggers the
     // movement animation:
     //   - ADJUNCTION (wrapper.isHead=true): wrapper appears as a "single
@@ -78,7 +79,7 @@
           triggerId = wrapperId;
         }
         if (!triggerNodeToHops[triggerId]) triggerNodeToHops[triggerId] = [];
-        triggerNodeToHops[triggerId].push({ group: gKeyT, hop: hopT });
+        triggerNodeToHops[triggerId].push({ group: gKeyT, hop: hopT, covert: isCovertHop(memT[hopT], higherT) });
       }
     }
 
@@ -258,7 +259,9 @@
       }
       // For phrasal wrappers, skip the reveal step — wrapper appears with
       // the movement step instead.
-      if (!phrasalWrapperIds[id]) {
+      // Under GB the landing site is part of D-structure, its specifier
+      // empty until Move alpha fills it, so it is revealed like any node.
+      if (!phrasalWrapperIds[id] || gbMode) {
         order.push({ type: 'reveal', nodeId: id });
       }
       // If this node is the landing trigger for one or more hops, emit those
@@ -268,19 +271,44 @@
         hopsHere.sort(function(a, b) { return a.hop - b.hop; });
         for (var gi = 0; gi < hopsHere.length; gi++) {
           var hh = hopsHere[gi];
-          order.push({ type: 'movement', group: hh.group, hop: hh.hop });
+          order.push({ type: 'movement', group: hh.group, hop: hh.hop, covert: !!hh.covert });
           // After the FINAL landing of a phrasal mover, build its subtree
           // node-by-node at the landing (where the layout has room).
           if (hh.hop === lastHopOf[hh.group] && movedDescOrder[hh.group]) {
             var desc = movedDescOrder[hh.group];
             for (var di2 = 0; di2 < desc.length; di2++) {
-              order.push({ type: 'reveal', nodeId: desc[di2] });
+              order.push({ type: 'reveal', nodeId: desc[di2], atLanding: hh.group });
             }
           }
         }
       }
     }
     visit(rootId);
+    // GB ORDER. The steps above interleave Merge and Move, a hop firing as
+    // soon as its landing site is built, which is the MP derivation. Under
+    // GB the derivation has levels: the whole base structure first
+    // (D-structure), then every overt application of Move alpha in the
+    // order the cycles give them (S-structure), then the covert ones (LF).
+    // The steps are regrouped so, each hop keeping the reveals that follow
+    // its landing.
+    if (presentFramework() === 'gb') {
+      var base = [], overt = [], covert = [], tail = {};
+      for (var oi = 0; oi < order.length; oi++) {
+        var os = order[oi];
+        if (os.type === 'movement') (os.covert ? covert : overt).push(os);
+        else if (os.atLanding) (tail[os.atLanding] = tail[os.atLanding] || []).push(os);
+        else base.push(os);
+      }
+      var regrouped = base.slice();
+      var pushHops = function (list) {
+        for (var hi = 0; hi < list.length; hi++) {
+          regrouped.push(list[hi]);
+          if (list[hi].hop === lastHopOf[list[hi].group] && tail[list[hi].group]) regrouped = regrouped.concat(tail[list[hi].group]);
+        }
+      };
+      pushHops(overt); pushHops(covert);
+      order = regrouped;
+    }
     return order;
   }
 
@@ -971,14 +999,15 @@
         var labelRuns = richToRuns(contentNode.label);
         labelTspans = runsToSvgTspans(labelRuns, LABEL_FONT_SIZE, false);
       }
-      // A bounding node that a reported step crossed is drawn in the violation
-      // colour. What the colour MEANS is said once in the legend, not on every
-      // node: a tooltip has to be hunted for, and hanging one on a label cost
-      // the label its click-through and with it the node's edit popup (v219a).
-      var wasCrossed = !forceTraceLook && subjacencyCrossedIds[contentNode.id];
-      var labelMarkup = '<text x="' + x + '" y="' + labelY + '" text-anchor="middle" ' +
+      // A report colour is not baked in here: the presentation colours a
+      // label at the step whose verdict colours it (updatePresentCaption),
+      // so the label carries its own ink to return to and a class to be
+      // found by. What a colour MEANS is said once in the legend, not on
+      // every node: a tooltip has to be hunted for, and hanging one on a
+      // label cost the label its click-through (v219a).
+      var labelMarkup = '<text class="present-label" data-ink="' + screenInk + '" x="' + x + '" y="' + labelY + '" text-anchor="middle" ' +
         'font-family="Georgia, Times New Roman, serif" font-size="' + LABEL_FONT_SIZE + '" ' +
-        'fill="' + (wasCrossed ? '#C0392B' : screenInk) + '">' +
+        'fill="' + screenInk + '">' +
         labelTspans + '</text>';
 
       var wordMarkup = '';
@@ -1056,7 +1085,9 @@
           if (ch0 && ch0.isCopy && ch0.movementGroup) {
             adjGroup = ch0.movementGroup;
             if (n.isHead) isAdjunctionWrapper = true;
-            else isPhrasalWrapper = true;
+            // Under GB a phrasal landing site is an ordinary node of
+            // D-structure; its label and branches do not wait for the hop.
+            else if (presentFramework() !== 'gb') isPhrasalWrapper = true;
             break;
           }
         }

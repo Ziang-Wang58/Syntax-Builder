@@ -111,7 +111,7 @@
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v291b';
+  var BUILD_VERSION = 'v293a';
 
   // NODE COLOUR
   // ------------------------------------------------------------

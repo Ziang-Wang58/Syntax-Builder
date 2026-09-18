@@ -745,13 +745,23 @@
     dropdown.style.left = rect.left + 'px';
     dropdown.style.minWidth = '260px';
 
+    function animItem(key, on, label) {
+      return '<div class="menu-dropdown-item" data-toggle="' + key + '">' +
+               '<span class="label-with-check">' +
+                 '<span class="check">' + (on ? '✓' : '') + '</span>' + label +
+               '</span>' +
+             '</div>';
+    }
+    var fw = presentFramework();
     dropdown.innerHTML =
-      '<div class="menu-dropdown-item" data-toggle="present-anim">' +
-        '<span class="label-with-check">' +
-          '<span class="check">' + (presentMovementAnimEnabled() ? '✓' : '') + '</span>' +
-          t('view.presentAnim') +
-        '</span>' +
-      '</div>';
+      '<div class="menu-dropdown-section">' + t('anim.framework') + '</div>' +
+      animItem('present-fw-gb', fw === 'gb', t('anim.framework.gb')) +
+      animItem('present-fw-mp', fw === 'mp', t('anim.framework.mp')) +
+      '<div class="menu-dropdown-divider"></div>' +
+      animItem('present-anim', presentMovementAnimEnabled(), t('view.presentAnim')) +
+      animItem('present-captions', presentCaptionsEnabled(), t('anim.captions')) +
+      animItem('present-string', presentStringEnabled(), t('anim.string')) +
+      animItem('present-verdicts', presentVerdictsEnabled(), t('anim.verdicts'));
 
     document.body.appendChild(dropdown);
     activeMenu = dropdown;
@@ -761,12 +771,18 @@
     dropdown.style.top = top2 + 'px';
 
     dropdown.addEventListener('click', function(ev) {
-      var toggleTarget = ev.target.closest('[data-toggle="present-anim"]');
-      if (toggleTarget) {
-        closeActiveMenu();
-        setPresentMovementAnim(!presentMovementAnimEnabled());
-        return;
-      }
+      var toggleTarget = ev.target.closest('[data-toggle]');
+      if (!toggleTarget) return;
+      var which = toggleTarget.getAttribute('data-toggle');
+      closeActiveMenu();
+      if (which === 'present-anim') setPresentMovementAnim(!presentMovementAnimEnabled());
+      else if (which === 'present-fw-gb') setPresentFramework('gb');
+      else if (which === 'present-fw-mp') setPresentFramework('mp');
+      else if (which === 'present-captions') setPresentCaptions(!presentCaptionsEnabled());
+      else if (which === 'present-string') setPresentString(!presentStringEnabled());
+      else if (which === 'present-verdicts') setPresentVerdicts(!presentVerdictsEnabled());
+      // A switch changed while presenting takes effect on the caption at once.
+      if (presentState) updatePresentCaption();
     });
     dropdown.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });
   });
