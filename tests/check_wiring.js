@@ -3253,6 +3253,38 @@ t('格过滤器按链判：任一位置得格即可，语迹位不量邻接，�
 // the trace preference and the fallback, so it can be neither.
 t('约束只认 A 位置的约束者：A′ 位上的算子在语迹优先与回落之前就被跳过',
   inFunction('findCoindexedCCommander', /if \(landingKindOf\(other\.id\) === 'A-bar'\) continue;\s*if \(other\.isTrace\) return other\.id;/));
+// --- THE PRESENTATION CAPTION -------------------------------------------
+// Every step is captioned, the string shown, and the verdicts at the step
+// computed by the same checks the canvas runs: every check the canvas
+// report calls is called on the presentation table too, so a check added
+// to one and not the other reddens here. The table stands in for the tree
+// only while the checks run, and is restored whatever happens.
+t('演示每步都有字幕与词串，判定由画布同一批检查算出', (function () {
+  const render = functionBody('render') || '', pres = functionBody('presentVerdictsAt') || '';
+  const called = new Set(); let m; const re = /\b(check[A-Z]\w*|islandConfigurations)\(\)/g;
+  while ((m = re.exec(render)) !== null) called.add(m[1]);
+  return called.size >= 12 && [...called].every(function (f) { return pres.indexOf(f + '()') >= 0; }) &&
+    /function updatePresentVisibility\(\)[\s\S]*?updatePresentCaption\(\);\s*\n  \}/.test(S) &&
+    /id="presentCaption"/.test(S) &&
+    /nodes = table;\s*try \{ return fn\(\); \} finally \{ nodes = saved; \}/.test(S) &&
+    (functionBody('presentVerdictsAt') || '').indexOf('placeholderCount(root) > 0) return v;') >= 0;
+})());
+// The caption speaks of the tree AS IT STANDS at the step. A phrasal mover
+// whose pieces the presentation reveals at the base before it moves is one
+// phrase in the table: its revealed pieces hang under the in-situ node and
+// that node is no leaf and no head, whatever the trace leaf carried (the
+// importer marks every leaf a head; left in place, the checks would read
+// the phrase as a complex X-zero and the string would say its words twice).
+// Every name in a caption is read from the step table, and the string walks
+// the table's own forest rather than the finished tree.
+t('演示表里在位短语挂着已揭示的成分，不是叶子也不是中心语；字幕的名字与词串都从本步的表读', (function () {
+  const tab = functionBody('presentTableAt') || '', cap = functionBody('presentStepCaption') || '', str = functionBody('presentStringAt') || '';
+  const names = cap.match(/presentNodeName\([^()]*(?:\([^()]*\))?[^()]*\)/g) || [];
+  return /var pieces = presentRevealedPiecesOf\(table, mover\.id, order\);\s*if \(pieces\.length\) \{\s*here\.children = pieces;\s*here\.isHead = false; here\.isLeaf = false;/.test(tab) &&
+    /if \(here\) delete table\[mover\.id\]; else presentDropFromTable\(table, mover\.id\);/.test(tab) &&
+    names.length >= 5 && names.every(function (c) { return /, table\)$/.test(c); }) &&
+    str.indexOf('presentYieldOf(table, roots[r])') >= 0 && str.indexOf('nodes[id]') < 0;
+})());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the
 // keyboard handler and not while typing, drawn in the File menu with their

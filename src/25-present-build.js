@@ -543,6 +543,7 @@
           svgInner +
         '</svg>' +
       '</div>' +
+      '<div class="present-caption" id="presentCaption"></div>' +
       '<div class="present-controls" id="presentControls">' +
         '<button class="pc-btn" id="pcRestart" title="' + t('present.restart') + '">↺</button>' +
         '<button class="pc-btn" id="pcPrev" title="' + t('present.prev') + '">‹</button>' +

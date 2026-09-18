@@ -30,7 +30,7 @@
     if (isComplementOfHead(nodeId)) {
       for (var i = 0; i < par.children.length; i++) {
         var s = nodes[par.children[i]];
-        if (s && s.id !== n.id && isSyntacticHead(s)) return { kind: 'complement', head: governorDisplayName(s) };
+        if (s && s.id !== n.id && isSyntacticHead(s)) return { kind: 'complement', head: governorDisplayName(s), headId: s.id };
       }
     }
     var parLabel = plainLabelOf(par);

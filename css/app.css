@@ -2280,6 +2280,36 @@
   .present-stage .present-node.visible.adj-target-pending {
     opacity: 0;
   }
+  /* THE CAPTION BAR: what the step did, the string so far, and the verdicts
+     that arise at it, above the controls and in the same surface. */
+  .present-caption {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(720px, 90vw);
+    background: var(--surface);
+    border: var(--bd-hair) solid var(--line-strong);
+    border-radius: var(--r-surface);
+    padding: var(--sp-3) var(--sp-5);
+    box-shadow: var(--shadow-float);
+    z-index: 110;
+    font-family: var(--ui-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .present-caption:empty { display: none; }
+  .present-caption .pc-cap-step { font-weight: 500; }
+  /* A LABEL AND A WORD, TOLD APART: the label in small capitals in the
+     interface face, the word in the mono chip the panel uses for a variable. */
+  .present-caption .pc-cap-label { font-weight: 700; letter-spacing: 0.02em; }
+  .present-caption .pc-cap-yield { opacity: 0.75; font-family: var(--mono); font-size: 0.92em; margin-top: 2px; }
+  .present-caption .pc-cap-verdicts-head { margin-top: var(--sp-2); font-size: 0.78em; text-transform: uppercase; letter-spacing: var(--label-track); color: var(--err-ink); }
+  .present-caption .pc-cap-verdict { color: var(--err-ink); margin-top: 2px; }
+  .present-caption .pc-cap-tag { font-weight: 600; margin-right: 8px; }
+  .present-caption .binding-notice-var { font-family: var(--mono); font-size: 0.94em; padding: 0 0.3em; border: var(--bd-hair) solid var(--err-line); border-radius: var(--r-chip, 4px); }
+  .present-stage .present-star { fill: var(--err-ink); font-size: 16px; font-weight: 700; }
   .present-controls {
     position: fixed;
     bottom: 24px;

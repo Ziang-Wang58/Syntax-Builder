@@ -58,6 +58,7 @@
     document.getElementById('pcNext').disabled = presentState.currentStep >= presentState.steps.length;
     var pp = document.getElementById('pcPlayPause');
     pp.textContent = presentState.autoPlay ? '⏸' : '▶';
+    updatePresentCaption();
   }
 
   // Chain members (trace nodes + mover) ordered deepest-first (base … mover).
@@ -792,3 +793,355 @@
     presentState.overlayEl.addEventListener('mousemove', scheduleHideControls);
   }
 
+  // ================================================================
+  // WHAT A STEP SAYS. A presentation that only draws answers one question,
+  // how the tree was built; a class also needs to hear what each step did,
+  // to see the string it has produced so far, and to see a violation at the
+  // step that produces it rather than on a list at the end. All three read
+  // the tree AS IT STANDS AT THE STEP: the nodes revealed so far, and each
+  // chain with its phrase at the position its fired hops have carried it to.
+  //
+  // THE DERIVATION SHOWN IS THE MINIMALIST ONE -- Merge, and Move as soon as
+  // the landing site is built -- which is what computePresentSteps computes.
+  // The GB picture is representational, D-structure to S-structure to LF,
+  // and is a different presentation, not a different reading of this one.
+  // ================================================================
+
+  // The tree as it stands at `step`: a copy holding the revealed nodes, with
+  // every chain that has not finished moving put back where it stands -- the
+  // phrase at the member its fired hops reached, the members above it absent,
+  // the members below it traces. A phrasal mover carries its words into the
+  // in-situ leaf, so the string and the checks see the phrase, not a gap.
+  function presentTableAt(step) {
+    // A landing site and the mover it holds have no reveal step of their own:
+    // the movement step is their reveal. So what is revealed is read from
+    // three sources that agree with the screen -- the reveal steps, the nodes
+    // the presentation marks as shown by this step, and for every chain the
+    // members its fired hops have reached with the projections holding them.
+    var revealed = {};
+    for (var i = 0; i < step && i < presentState.steps.length; i++) {
+      var st = presentState.steps[i];
+      if (st.type === 'reveal') revealed[st.nodeId] = true;
+    }
+    var shown = presentState.overlayEl ? presentState.overlayEl.querySelectorAll('.present-node[data-node-id]') : [];
+    for (var si = 0; si < shown.length; si++) {
+      if (parseInt(shown[si].getAttribute('data-step'), 10) <= step) revealed[shown[si].getAttribute('data-node-id')] = true;
+    }
+    var fired = {}, hs = presentState.hopSteps || {};
+    for (var key in hs) if (hs.hasOwnProperty(key) && hs[key] <= step) { var g = key.split('|')[0]; fired[g] = (fired[g] || 0) + 1; }
+    for (var fg in fired) if (fired.hasOwnProperty(fg)) {
+      var fm = chainMembersDeepestFirst(fg);
+      if (!fm) continue;
+      for (var fi = 0; fi <= fired[fg] && fi < fm.length; fi++) {
+        revealed[fm[fi].id] = true;
+        if (fm[fi].parentId !== null && fm[fi].parentId !== undefined) revealed[fm[fi].parentId] = true;
+      }
+    }
+    var table = {};
+    for (var id in nodes) if (nodes.hasOwnProperty(id) && revealed[id]) table[id] = JSON.parse(JSON.stringify(nodes[id]));
+    var order = presentTreeOrder();
+    var groups = {};
+    for (var id2 in nodes) if (nodes.hasOwnProperty(id2) && nodes[id2].movementGroup) groups[nodes[id2].movementGroup] = true;
+    for (var g2 in groups) {
+      var mem = chainMembersDeepestFirst(g2);
+      if (!mem) continue;
+      var f = fired[g2] || 0, N = mem.length - 1;
+      if (f >= N) continue;                       // fully moved: as drawn
+      var here = table[mem[f].id], mover = mem[N];
+      if (here) {
+        here.isTrace = false; here.isCopy = true;
+        here.label = here.label || mover.label;
+        // The pieces of a phrasal mover that the presentation has revealed
+        // at the base before the phrase moves hang under the in-situ node,
+        // in sentence order, so the string and the checks see one phrase
+        // where it stands and not its words twice. With no piece revealed the
+        // node carries the whole yield as its word.
+        var pieces = presentRevealedPiecesOf(table, mover.id, order);
+        if (pieces.length) {
+          here.children = pieces;
+          here.isHead = false; here.isLeaf = false; here.triangle = false;   // a phrase with daughters, whatever the trace leaf carried
+          for (var pj = 0; pj < pieces.length; pj++) table[pieces[pj]].parentId = here.id;
+          here.word = mover.word;
+        } else {
+          here.word = mover.word || presentYieldOf(nodes, mover.id);
+        }
+      }
+      for (var mi = f + 1; mi < N; mi++) presentDropFromTable(table, mem[mi].id);
+      if (here) delete table[mover.id]; else presentDropFromTable(table, mover.id);
+    }
+    for (var id3 in table) if (table.hasOwnProperty(id3)) {
+      table[id3].children = (table[id3].children || []).filter(function (c) { return !!table[c]; });
+    }
+    return table;
+  }
+  // Every node numbered in the order the tree gives them, a leaf's number
+  // being its place in the sentence.
+  function presentTreeOrder() {
+    var order = {}, k = 0;
+    (function number(id) { var n = nodes[id]; if (!n) return; order[id] = k++; for (var i = 0; i < (n.children || []).length; i++) number(n.children[i]); })(presentState.rootId);
+    return order;
+  }
+  // The topmost revealed descendants of a node, in tree order: those in the
+  // table whose own parent is not, the node itself excluded.
+  function presentRevealedPiecesOf(table, id, order) {
+    var out = [];
+    (function walk(cur, top) {
+      var n = nodes[cur];
+      if (!n) return;
+      if (cur !== id && table[cur]) { if (top) out.push(cur); top = false; }
+      for (var i = 0; i < (n.children || []).length; i++) walk(n.children[i], top);
+    })(id, true);
+    out.sort(function (a, b) { return (order[a] || 0) - (order[b] || 0); });
+    return out;
+  }
+  function presentDropFromTable(table, id) {
+    if (!table[id]) return;
+    var kids = (table[id].children || []).slice();
+    delete table[id];
+    for (var i = 0; i < kids.length; i++) presentDropFromTable(table, kids[i]);
+  }
+  // The string of a subtree in a table: overt words in order, a trace as t
+  // with its chain letter, null signs left out.
+  function presentYieldOf(table, rootId) {
+    var out = [];
+    (function walk(id) {
+      var n = table[id];
+      if (!n) return;
+      if (!n.children || !n.children.length) {
+        if (n.isTrace) { var g = String(n.movementGroup || ''), sub = ''; for (var c = 0; c < g.length; c++) sub += (typeof SUBSCRIPT_MAP !== 'undefined' && SUBSCRIPT_MAP[g[c]]) || g[c]; out.push('t' + sub); return; }
+        var w = richToPlain(n.word || '');
+        if (w && w !== '\u2205' && w !== '\u00D8' && w !== 'e') out.push(w);
+        return;
+      }
+      for (var i = 0; i < n.children.length; i++) walk(n.children[i]);
+    })(rootId);
+    return out.join(' ');
+  }
+  // The string at a step: the leaves of the tree in sentence order, those the
+  // table holds, as the table holds them -- pieces not yet joined still stand
+  // in their order, since Merge does not reorder.
+  function presentStringAt(table) {
+    // The table is a forest until the root is revealed. Its roots are taken
+    // in the order the tree gives them, and each is walked by the table's own
+    // shape, which is where an in-situ phrase keeps its pieces.
+    var order = presentTreeOrder(), roots = [];
+    for (var id in table) if (table.hasOwnProperty(id)) {
+      var p = table[id].parentId;
+      if (p === null || p === undefined || !table[p]) roots.push(id);
+    }
+    roots.sort(function (a, b) { return (order[a] || 0) - (order[b] || 0); });
+    var out = [];
+    for (var r = 0; r < roots.length; r++) { var y = presentYieldOf(table, roots[r]); if (y) out.push(y); }
+    return out.join(' ');
+  }
+  // Run a function against a table standing in for the tree. The checks read
+  // the global table, as undo and redo replace it; this borrows that.
+  function withPresentTable(table, fn) {
+    var saved = nodes;
+    nodes = table;
+    try { return fn(); } finally { nodes = saved; }
+  }
+
+  // A node named for a caption: its label and its word, each marked so the
+  // caption can set them apart -- the label in the label face, the word as
+  // the panel sets a variable. The marks are private-use code points that no
+  // label or word contains.
+  var LABEL_OPEN = '\uE002', LABEL_CLOSE = '\uE003';
+  function presentNodeName(n, table) {
+    if (!n) return '?';
+    var w = richToPlain(n.word || ''), l = richToPlain(n.label || '');
+    if (!w && n.children && n.children.length) w = presentYieldOf(table || nodes, n.id);
+    else if (!w && n.isTrace) w = presentYieldOf(table || nodes, n.id);
+    var lm = l ? LABEL_OPEN + l + LABEL_CLOSE : '', wm = w ? VAR_OPEN + w + VAR_CLOSE : '';
+    return (lm && wm) ? lm + ' ' + wm : (lm || wm || '?');
+  }
+  function presentLabelMark(l) { return l ? LABEL_OPEN + richToPlain(l) + LABEL_CLOSE : ''; }
+  // Append a caption string: labels and words become spans, the rest text.
+  function appendCaptionText(el, marked) {
+    var re = new RegExp('(' + VAR_OPEN + '[^' + VAR_CLOSE + ']*' + VAR_CLOSE + '|' + LABEL_OPEN + '[^' + LABEL_CLOSE + ']*' + LABEL_CLOSE + ')', 'g');
+    var last = 0, m;
+    while ((m = re.exec(marked)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(marked.slice(last, m.index)));
+      var span = document.createElement('span');
+      span.className = m[1].charAt(0) === LABEL_OPEN ? 'pc-cap-label' : 'binding-notice-var';
+      span.textContent = m[1].slice(1, -1);
+      el.appendChild(span);
+      last = m.index + m[0].length;
+    }
+    if (last < marked.length) el.appendChild(document.createTextNode(marked.slice(last)));
+  }
+  // A position named for a caption, off the same reading the node menu shows.
+  function presentPositionName(id, table) {
+    var p = argumentPositionOf(id);
+    var par = nodes[id] ? nodes[nodes[id].parentId] : null;
+    var pl = par ? richToPlain(par.label || '') : '';
+    if (!p) return pl;
+    if (p.kind === 'complement') return t('present.cap.pos.comp', { head: p.headId !== undefined && nodes[p.headId] ? presentNodeName(nodes[p.headId], table) : LABEL_OPEN + p.head + LABEL_CLOSE });
+    if (p.kind === 'subject' || p.kind === 'specifier') return t('present.cap.pos.spec', { xp: LABEL_OPEN + p.head + LABEL_CLOSE });
+    return t('present.cap.pos.adjoin', { xp: LABEL_OPEN + p.head + LABEL_CLOSE });
+  }
+  // A node as it stands at a step: its table entry; for a chain member the
+  // table has put back at an earlier position, that position; else the
+  // node as drawn.
+  function presentStandIn(table, id) {
+    if (table[id]) return table[id];
+    var n = nodes[id];
+    if (n && n.movementGroup) {
+      var mem = chainMembersDeepestFirst(n.movementGroup);
+      if (mem) for (var i = 0; i < mem.length; i++) if (table[mem[i].id] && table[mem[i].id].isCopy && !nodes[mem[i].id].isCopy) return table[mem[i].id];
+    }
+    return n;
+  }
+  // The sentence for a step: what was added, merged, projected, or moved.
+  function presentStepCaption(step, table) {
+    if (!presentState || step < 1) return t('present.cap.start');
+    table = table || presentTableAt(step);
+    var at = function (id) { return presentStandIn(table, id); };
+    var st = presentState.steps[step - 1];
+    if (!st) return '';
+    if (st.type === 'movement') {
+      var mem = chainMembersDeepestFirst(st.group);
+      if (!mem) return '';
+      var from = mem[st.hop], to = mem[st.hop + 1], mover = mem[mem.length - 1];
+      var name = presentNodeName(mover, table);
+      if (isSyntacticHead(mover)) {
+        // Into a head position (the landing hangs under a bar or phrase):
+        // the head moves from one position to the other. Under another
+        // head (a complex head): it adjoins to that head.
+        var host = nodes[to.parentId];
+        if (host && isSyntacticHead(host)) return t('present.cap.headMove', { mover: name, to: presentLabelMark(host.label) });
+        var wd = richToPlain(mover.word || '');
+        return t('present.cap.headMoveTo', { mover: wd ? VAR_OPEN + wd + VAR_CLOSE : name, from: presentLabelMark(from.label), to: presentLabelMark(to.label) });
+      }
+      var kind = landingKindOf(to.id) === 'A-bar' ? t('present.cap.kind.abar') : t('present.cap.kind.a');
+      return t('present.cap.move', { mover: name, from: presentPositionName(from.id, table), to: presentPositionName(to.id, table), kind: kind });
+    }
+    var n = at(st.nodeId);
+    if (!n) return '';
+    // The daughters as the step has them: an in-situ phrase has the pieces
+    // revealed before it, so their union is what this step merges.
+    var kids = (n.children && n.children.length) ? n.children : ((nodes[st.nodeId] && nodes[st.nodeId].children) || []);
+    if (!kids.length || n.isHead) return t('present.cap.add', { node: presentNodeName(n, table) });
+    if (kids.length === 1) return t('present.cap.project', { from: presentNodeName(at(kids[0]), table), label: presentLabelMark(n.label) });
+    return t('present.cap.merge', { a: presentNodeName(at(kids[0]), table), b: presentNodeName(at(kids[1]), table), label: presentLabelMark(n.label) });
+  }
+
+  // THE VERDICTS AT A STEP, from the same checks the canvas runs, under the
+  // same switches, on the tree as it stands. Not while a placeholder is
+  // revealed: the canvas suspends judgment on those and so does this.
+  function presentVerdictsAt(step) {
+    if (!presentState) return [];
+    presentState.verdictCache = presentState.verdictCache || {};
+    if (presentState.verdictCache[step]) return presentState.verdictCache[step];
+    var table = presentTableAt(step), root = presentState.rootId;
+    var out = [];
+    if (table[root]) {
+      out = withPresentTable(table, function () {
+        var v = [];
+        if (placeholderCount(root) > 0) return v;
+        var anyBinding = bindingCheckEnabled || proTheoremCheckEnabled || improperCheckEnabled || dfcCheckEnabled || opCheckEnabled;
+        if (anyBinding) v = v.concat(checkBindingConditions());
+        if (improperCheckEnabled) v = v.concat(checkImproperMovement());
+        if (caseCheckEnabled) v = v.concat(checkCaseFilter());
+        if (dfcCheckEnabled) v = v.concat(checkDoublyFilledComp());
+        if (opCheckEnabled) v = v.concat(checkNullOperators());
+        if (crossoverCheckEnabled) v = v.concat(checkCrossover());
+        var rep = [];
+        if (islandCheckEnabled) rep = rep.concat(checkSubjacency()).concat(checkCED()).concat(checkOtherIslands()).concat(islandConfigurations());
+        rep = rep.concat(checkECP()).concat(checkHMC()).concat(checkBeckEffects());
+        for (var i = 0; i < rep.length; i++) {
+          var av = rep[i];
+          var wanted =
+            (av.condition === 'subjacency' && subjacencyCheckEnabled) ||
+            (av.condition === 'ced' && cedCheckEnabled) ||
+            (av.condition === 'ecp' && ecpCheckEnabled) ||
+            (av.condition === 'hmc' && hmcCheckEnabled) ||
+            (av.condition === 'beck' && beckCheckEnabled) ||
+            av.condition === 'island' || av.condition === 'otherIsland';
+          if (!wanted && av.condition !== 'subjacency' && av.condition !== 'ced' && !av.island) continue;   // a silenced non-island principle says nothing
+          av.silent = !wanted;
+          v.push(av);
+        }
+        return v;
+      });
+    }
+    presentState.verdictCache[step] = out;
+    return out;
+  }
+  function presentVerdictKey(v) { return v.condition + '|' + v.nodeId + '|' + (v.reason || '') + '|' + (v.island || ''); }
+
+  // The caption bar: the sentence, the string, and the verdicts new at this
+  // step -- each with the tag the panel would show and the same sentence.
+  // The nodes they stand on get a star in the presentation, cleared and
+  // redrawn at every step so stepping back takes them away again.
+  function updatePresentCaption() {
+    if (!presentState) return;
+    var cap = document.getElementById('presentCaption');
+    if (!cap) return;
+    while (cap.firstChild) cap.removeChild(cap.firstChild);
+    var step = presentState.currentStep;
+    var table = step > 0 ? presentTableAt(step) : {};
+    var line = document.createElement('div');
+    line.className = 'pc-cap-step';
+    appendCaptionText(line, presentStepCaption(step, table));
+    cap.appendChild(line);
+    if (step > 0) {
+      var y = document.createElement('div');
+      y.className = 'pc-cap-yield';
+      y.textContent = t('present.cap.yield') + ' ' + presentStringAt(table);
+      cap.appendChild(y);
+    }
+    var now = step > 0 ? presentVerdictsAt(step) : [], before = step > 1 ? presentVerdictsAt(step - 1) : [];
+    var seen = {};
+    for (var b = 0; b < before.length; b++) seen[presentVerdictKey(before[b])] = true;
+    var fresh = [];
+    for (var i = 0; i < now.length; i++) if (!seen[presentVerdictKey(now[i])]) fresh.push(now[i]);
+    if (fresh.length) {
+      var head = document.createElement('div');
+      head.className = 'pc-cap-verdicts-head';
+      head.textContent = t('present.cap.newViolations');
+      cap.appendChild(head);
+      // The panel's division: the island once, by kind and chain, with its
+      // description; then each rule broken, with its own sentence and no
+      // island name repeated beside it.
+      var islandsSeen = {}, rows = [];
+      for (var k = 0; k < fresh.length; k++) {
+        var v = fresh[k], pk = violationParts(v);
+        if (v.island) {
+          var ik = v.island + '|' + (v.group || '');
+          if (!islandsSeen[ik]) { islandsSeen[ik] = true; rows.push({ tag: pk.island, text: panelSentence(t('movement.islandDesc.' + v.island)), plain: true }); }
+        }
+        if (pk.principle && !v.silent) rows.push({ tag: pk.principle, marked: panelSentence(bindingViolationMarked(v)) });
+      }
+      for (var r = 0; r < rows.length; r++) {
+        var row = document.createElement('div');
+        row.className = 'pc-cap-verdict';
+        var tag = document.createElement('span');
+        tag.className = 'pc-cap-tag';
+        tag.textContent = rows[r].tag;
+        row.appendChild(tag);
+        var text = document.createElement('span');
+        if (rows[r].plain) text.textContent = rows[r].text; else appendMarkedText(text, rows[r].marked);
+        row.appendChild(text);
+        cap.appendChild(row);
+      }
+    }
+    // Stars on the presentation for every verdict standing at this step.
+    var stage = presentState.overlayEl.querySelector('.present-stage svg');
+    if (stage) {
+      var layer = stage.querySelector('#presentMarks');
+      if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg', 'g'); layer.setAttribute('id', 'presentMarks'); stage.appendChild(layer); }
+      while (layer.firstChild) layer.removeChild(layer.firstChild);
+      var marked = {};
+      for (var m = 0; m < now.length; m++) {
+        var n = nodes[now[m].nodeId];
+        if (!n || marked[n.id]) continue;
+        marked[n.id] = true;
+        var star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        star.setAttribute('class', 'present-star');
+        star.setAttribute('x', n.x - 14); star.setAttribute('y', n.y - 6);
+        star.textContent = '*';
+        layer.appendChild(star);
+      }
+    }
+  }
