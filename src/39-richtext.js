@@ -148,6 +148,12 @@
     return tmp.textContent.trim() === '';
   }
 
+  // Rich text for an interface chip: the same sanitized markup the canvas
+  // draws (bold, italic, superscript, subscript, underline, strike), with
+  // the color left out, since the chip has a color of its own.
+  function richToChipHtml(html) {
+    return sanitizeRichHtml(stripRichColor(html || ''));
+  }
   function richToPlain(html) {
     var tmp = document.createElement('div');
     tmp.innerHTML = html || '';

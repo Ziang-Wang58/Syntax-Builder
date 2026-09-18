@@ -201,7 +201,11 @@
     // Present mode shortcuts take priority
     if (presentState) {
       if (e.key === 'Escape') { e.preventDefault(); exitPresent(); return; }
-      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); presentNext(); return; }
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); exitPresent(); return; }
+      // Space plays and pauses, which is what the play button promises;
+      // the arrow steps.
+      if (e.key === ' ') { e.preventDefault(); toggleAutoPlay(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); presentNext(); return; }
       if (e.key === 'ArrowLeft') { e.preventDefault(); presentPrev(); return; }
       if (e.key === 'r' || e.key === 'R') { e.preventDefault(); presentRestart(); return; }
       if (e.key === 'p' || e.key === 'P') { e.preventDefault(); toggleAutoPlay(); return; }
@@ -264,6 +268,11 @@
       if (selectedIds.length === 1) {
         document.getElementById('btnProject').click();
       }
+    } else if (meta && (e.key === 'p' || e.key === 'P')) {
+      // Mod+P enters the presentation (and leaves it, above). The browser
+      // would print; a page without a print layout has nothing to print.
+      e.preventDefault();
+      if (hasDrawableTree()) enterPresent();
     } else if (meta && (e.key === 'c' || e.key === 'C')) {
       // Cmd/Ctrl+C → copy selection. Decides between node-subtree copy
       // and annotation copy based on what's currently selected. Skip if
@@ -419,3 +428,5 @@
   // Startup is not an edit. snapshot() above goes through scheduleAutosave and
   // would otherwise leave the flag set before the reader has touched anything.
   markDocumentSaved();
+  // The Present button names its key; the help lists it with the others.
+  document.getElementById('btnPresent').title = fmtShortcut('Mod+P');

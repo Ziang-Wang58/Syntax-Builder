@@ -3285,6 +3285,26 @@ t('演示表里在位短语挂着已揭示的成分，不是叶子也不是中�
     names.length >= 5 && names.every(function (c) { return /, table\)$/.test(c); }) &&
     str.indexOf('presentYieldOf(table, roots[r])') >= 0 && str.indexOf('nodes[id]') < 0;
 })());
+// A label in a caption is drawn as the canvas draws it -- a superscript zero,
+// an italic v -- so the marks carry the rich markup unflattened and the chip
+// renders markup through the sanitizer, never text. And what the button
+// promises the keyboard does: the play button names Space, so Space plays
+// and pauses; the arrow steps; Mod+P is answered on both sides of the
+// presentation and listed in the help.
+t('字幕里的标签与词保留富文本；空格如按钮所说是播放／暂停；Mod+P 进出演示', (function () {
+  const name = functionBody('presentNodeName') || '', mark = functionBody('presentLabelMark') || '', app = functionBody('appendCaptionText') || '';
+  const pres = (S.match(/if \(presentState\) \{[\s\S]*?return;  \/\/ swallow other keys in Present mode/) || [''])[0];
+  return name.indexOf('richToPlain') < 0 && mark.indexOf('richToPlain') < 0 &&
+    /span\.innerHTML = richToChipHtml\(/.test(app) && !/textContent/.test(app.replace(/createTextNode/g, '')) &&
+    /function richToChipHtml\(html\) \{\s*return sanitizeRichHtml\(stripRichColor\(/.test(S) &&
+    /'present\.playpause': 'Play \/ Pause \(Space\)'/.test(S) &&
+    /if \(e\.key === ' '\) \{ e\.preventDefault\(\); toggleAutoPlay\(\); return; \}/.test(pres) &&
+    /if \(e\.key === 'ArrowRight'\) \{ e\.preventDefault\(\); presentNext\(\); return; \}/.test(pres) &&
+    /\(e\.metaKey \|\| e\.ctrlKey\) && \(e\.key === 'p' \|\| e\.key === 'P'\)\) \{ e\.preventDefault\(\); exitPresent\(\); return; \}/.test(pres) &&
+    /meta && \(e\.key === 'p' \|\| e\.key === 'P'\)\) \{[\s\S]{0,300}if \(hasDrawableTree\(\)\) enterPresent\(\);/.test(S) &&
+    /\['Mod\+P', 'help\.k\.present'\]/.test(S) && /\['Space', 'help\.k\.autoplay'\]/.test(S) && !/\['Space', 'help\.k\.next'\]/.test(S) &&
+    /getElementById\('btnPresent'\)\.title = fmtShortcut\('Mod\+P'\)/.test(S);
+})());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the
 // keyboard handler and not while typing, drawn in the File menu with their

@@ -949,13 +949,15 @@
   var LABEL_OPEN = '\uE002', LABEL_CLOSE = '\uE003';
   function presentNodeName(n, table) {
     if (!n) return '?';
-    var w = richToPlain(n.word || ''), l = richToPlain(n.label || '');
-    if (!w && n.children && n.children.length) w = presentYieldOf(table || nodes, n.id);
-    else if (!w && n.isTrace) w = presentYieldOf(table || nodes, n.id);
-    var lm = l ? LABEL_OPEN + l + LABEL_CLOSE : '', wm = w ? VAR_OPEN + w + VAR_CLOSE : '';
+    // The label and the word travel as the rich markup the canvas draws,
+    // so a superscript zero or an italic v survives into the caption; a
+    // yield computed from the leaves is plain text and is escaped.
+    var w = n.word || '', l = n.label || '';
+    if (richIsEmpty(w) && ((n.children && n.children.length) || n.isTrace)) w = escapeXml(presentYieldOf(table || nodes, n.id));
+    var lm = !richIsEmpty(l) ? LABEL_OPEN + l + LABEL_CLOSE : '', wm = !richIsEmpty(w) ? VAR_OPEN + w + VAR_CLOSE : '';
     return (lm && wm) ? lm + ' ' + wm : (lm || wm || '?');
   }
-  function presentLabelMark(l) { return l ? LABEL_OPEN + richToPlain(l) + LABEL_CLOSE : ''; }
+  function presentLabelMark(l) { return richIsEmpty(l) ? '' : LABEL_OPEN + l + LABEL_CLOSE; }
   // Append a caption string: labels and words become spans, the rest text.
   function appendCaptionText(el, marked) {
     var re = new RegExp('(' + VAR_OPEN + '[^' + VAR_CLOSE + ']*' + VAR_CLOSE + '|' + LABEL_OPEN + '[^' + LABEL_CLOSE + ']*' + LABEL_CLOSE + ')', 'g');
@@ -964,7 +966,7 @@
       if (m.index > last) el.appendChild(document.createTextNode(marked.slice(last, m.index)));
       var span = document.createElement('span');
       span.className = m[1].charAt(0) === LABEL_OPEN ? 'pc-cap-label' : 'binding-notice-var';
-      span.textContent = m[1].slice(1, -1);
+      span.innerHTML = richToChipHtml(m[1].slice(1, -1));
       el.appendChild(span);
       last = m.index + m[0].length;
     }
@@ -976,9 +978,10 @@
     var par = nodes[id] ? nodes[nodes[id].parentId] : null;
     var pl = par ? richToPlain(par.label || '') : '';
     if (!p) return pl;
-    if (p.kind === 'complement') return t('present.cap.pos.comp', { head: p.headId !== undefined && nodes[p.headId] ? presentNodeName(nodes[p.headId], table) : LABEL_OPEN + p.head + LABEL_CLOSE });
-    if (p.kind === 'subject' || p.kind === 'specifier') return t('present.cap.pos.spec', { xp: LABEL_OPEN + p.head + LABEL_CLOSE });
-    return t('present.cap.pos.adjoin', { xp: LABEL_OPEN + p.head + LABEL_CLOSE });
+    var xp = p.headId !== undefined && nodes[p.headId] ? presentLabelMark(nodes[p.headId].label) : LABEL_OPEN + escapeXml(p.head) + LABEL_CLOSE;
+    if (p.kind === 'complement') return t('present.cap.pos.comp', { head: p.headId !== undefined && nodes[p.headId] ? presentNodeName(nodes[p.headId], table) : xp });
+    if (p.kind === 'subject' || p.kind === 'specifier') return t('present.cap.pos.spec', { xp: xp });
+    return t('present.cap.pos.adjoin', { xp: xp });
   }
   // A node as it stands at a step: its table entry; for a chain member the
   // table has put back at an earlier position, that position; else the
@@ -1010,8 +1013,8 @@
         // head (a complex head): it adjoins to that head.
         var host = nodes[to.parentId];
         if (host && isSyntacticHead(host)) return t('present.cap.headMove', { mover: name, to: presentLabelMark(host.label) });
-        var wd = richToPlain(mover.word || '');
-        return t('present.cap.headMoveTo', { mover: wd ? VAR_OPEN + wd + VAR_CLOSE : name, from: presentLabelMark(from.label), to: presentLabelMark(to.label) });
+        var wd = mover.word || '';
+        return t('present.cap.headMoveTo', { mover: !richIsEmpty(wd) ? VAR_OPEN + wd + VAR_CLOSE : name, from: presentLabelMark(from.label), to: presentLabelMark(to.label) });
       }
       var kind = landingKindOf(to.id) === 'A-bar' ? t('present.cap.kind.abar') : t('present.cap.kind.a');
       return t('present.cap.move', { mover: name, from: presentPositionName(from.id, table), to: presentPositionName(to.id, table), kind: kind });

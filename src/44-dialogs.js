@@ -78,9 +78,10 @@
       ['Tab', 'help.k.tabFields'], ['Tab', 'help.k.tabCandidates']
     ]],
     ['help.keys.present', [
-      ['Esc', 'help.k.exit'],
-      ['\u2192', 'help.k.next'], ['Space', 'help.k.next'], ['\u2190', 'help.k.prev'],
-      ['R', 'help.k.restart'], ['P', 'help.k.autoplay'], ['M', 'help.k.replay']
+      ['Mod+P', 'help.k.present'], ['Esc', 'help.k.exit'],
+      ['\u2192', 'help.k.next'], ['\u2190', 'help.k.prev'],
+      ['Space', 'help.k.autoplay'], ['P', 'help.k.autoplay'],
+      ['R', 'help.k.restart'], ['M', 'help.k.replay']
     ]]
   ];
 

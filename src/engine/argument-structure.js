@@ -35,7 +35,7 @@
     }
     var parLabel = plainLabelOf(par);
     if (par.children[0] === n.id && /P$/.test(parLabel)) {
-      return { kind: sameCategory(categoryLetterOf(par), 'T') ? 'subject' : 'specifier', head: parLabel };
+      return { kind: sameCategory(categoryLetterOf(par), 'T') ? 'subject' : 'specifier', head: parLabel, headId: par.id };
     }
-    return { kind: 'adjunct', head: parLabel };
+    return { kind: 'adjunct', head: parLabel, headId: par.id };
   }
