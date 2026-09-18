@@ -2485,8 +2485,15 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     t('落点子树交给动画，与短语同时落地',
       !!present && /pendingGroup \? ' data-copy-group="'/.test(present) &&
       /baseGrowGroupOf\[id\] && movementStepIndex\[baseGrowGroupOf\[id\]\]\)\s*\n\s*\? baseGrowGroupOf\[id\] : null\)/.test(present));
-    t('基位置上先长子节点、短语本身最后出现',
-      /order\.push\(\{ type: 'reveal', nodeId: bd\[bi\], baseGrow: bg \}\);[\s\S]{0,400}if \(!phrasalWrapperIds\[id\] \|\| gbMode\) \{\s*\n\s*order\.push\(\{ type: 'reveal', nodeId: id \}\);/.test(S));
+    // Sliced from the function, not matched through a character window: the
+    // window failed twice as comments grew between the two lines (5.16).
+    t('基位置上先长子节点、短语本身最后出现', (function () {
+      const b = functionBody('computePresentSteps') || '';
+      const guard = 'if (!phrasalWrapperIds[id] || (gbMode && !n.lfBorn)) {';
+      const i = b.indexOf("order.push({ type: 'reveal', nodeId: bd[bi], baseGrow: bg });");
+      const j = b.indexOf(guard);
+      return i > 0 && j > i && /^\s*order\.push\(\{ type: 'reveal', nodeId: id \}\);/.test(b.slice(j + guard.length, j + guard.length + 200));
+    })());
     t('没有算了又没人读的基态偏移量',
       (S.match(/nodeOffset/g) || []).length === 0);
     // The arrow aims below its target so the head clears the label. It took
@@ -3346,10 +3353,14 @@ t('字幕里的标签与词保留富文本；空格如按钮所说是播放／�
 t('演示框架：GB 下步骤分层重组、短语落点在 D-结构上照常揭示、层次条件到层次完成才报', (function () {
   const steps = functionBody('computePresentSteps') || '', build = functionBody('buildPresentInnerSVG') || '';
   const shown = functionBody('presentShownVerdictsAt') || '', kinds = functionBody('isMovementCondition') || '';
-  return /if \(presentFramework\(\) === 'gb'\) \{[\s\S]{0,1200}pushHops\(overt\); pushHops\(covert\);/.test(steps) &&
+  return /if \(presentFramework\(\) === 'gb'\) \{[\s\S]{0,1600}pushHops\(overt\); regrouped = regrouped\.concat\(lfReveals\); pushHops\(covert\);/.test(steps) &&
     /covert: isCovertHop\(memT\[hopT\], higherT\)/.test(steps) &&
-    /if \(!phrasalWrapperIds\[id\] \|\| gbMode\)/.test(steps) &&
-    /else if \(presentFramework\(\) !== 'gb'\) isPhrasalWrapper = true;/.test(build) &&
+    /if \(!phrasalWrapperIds\[id\] \|\| \(gbMode && !n\.lfBorn\)\)/.test(steps) &&
+    /else if \(presentFramework\(\) !== 'gb' \|\| n\.lfBorn\) isPhrasalWrapper = true;/.test(build) &&
+    // a node born at LF is revealed with the covert hops, and LF begins there
+    /nodes\[os\.nodeId\]\.lfBorn\) \{ os\.lf = true; lfReveals\.push\(os\); \}/.test(steps) &&
+    /pushHops\(overt\); regrouped = regrouped\.concat\(lfReveals\); pushHops\(covert\);/.test(steps) &&
+    /if \(\(st\.covert \|\| st\.lf\) && firstCovert < 0\) firstCovert = i \+ 1;/.test(functionBody('presentLevelSteps') || '') &&
     /if \(presentFramework\(\) !== 'gb'\) return all;/.test(shown) &&
     /if \(isMovementCondition\(all\[i\]\) \|\| step >= lv\.s\) out\.push\(all\[i\]\);/.test(shown) &&
     ['subjacency', 'ced', 'island', 'otherIsland', 'hmc', 'improper', 'beck'].every(function (c) { return kinds.indexOf("'" + c + "'") >= 0; }) &&

@@ -1111,12 +1111,14 @@
   // at the step before the first covert hop (or the last), and LF at the
   // last step when a covert hop exists.
   function presentLevelSteps() {
+    // LF begins at the first step that exists only at LF: a covert hop or
+    // the reveal of a node born at LF (an adjunction segment QR makes).
     var steps = presentState.steps, N = steps.length, firstHop = -1, firstCovert = -1;
     for (var i = 0; i < N; i++) {
       var st = steps[i];
+      if ((st.covert || st.lf) && firstCovert < 0) firstCovert = i + 1;
       if (st.type !== 'movement') continue;
       if (firstHop < 0) firstHop = i + 1;
-      if (st.covert && firstCovert < 0) firstCovert = i + 1;
     }
     return {
       d: firstHop > 0 ? firstHop - 1 : N,

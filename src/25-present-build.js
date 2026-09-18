@@ -260,8 +260,10 @@
       // For phrasal wrappers, skip the reveal step — wrapper appears with
       // the movement step instead.
       // Under GB the landing site is part of D-structure, its specifier
-      // empty until Move alpha fills it, so it is revealed like any node.
-      if (!phrasalWrapperIds[id] || gbMode) {
+      // empty until Move alpha fills it, so it is revealed like any node --
+      // unless it is born at LF, when it exists only once the covert hop
+      // has made it and appears with that hop, as under MP.
+      if (!phrasalWrapperIds[id] || (gbMode && !n.lfBorn)) {
         order.push({ type: 'reveal', nodeId: id });
       }
       // If this node is the landing trigger for one or more hops, emit those
@@ -292,11 +294,15 @@
     // The steps are regrouped so, each hop keeping the reveals that follow
     // its landing.
     if (presentFramework() === 'gb') {
-      var base = [], overt = [], covert = [], tail = {};
+      // A node born at LF is no part of D-structure or S-structure: its
+      // reveal goes after the overt hops, with the covert ones, marked so
+      // the levels can read where LF begins.
+      var base = [], overt = [], covert = [], lfReveals = [], tail = {};
       for (var oi = 0; oi < order.length; oi++) {
         var os = order[oi];
         if (os.type === 'movement') (os.covert ? covert : overt).push(os);
         else if (os.atLanding) (tail[os.atLanding] = tail[os.atLanding] || []).push(os);
+        else if (nodes[os.nodeId] && nodes[os.nodeId].lfBorn) { os.lf = true; lfReveals.push(os); }
         else base.push(os);
       }
       var regrouped = base.slice();
@@ -306,7 +312,7 @@
           if (list[hi].hop === lastHopOf[list[hi].group] && tail[list[hi].group]) regrouped = regrouped.concat(tail[list[hi].group]);
         }
       };
-      pushHops(overt); pushHops(covert);
+      pushHops(overt); regrouped = regrouped.concat(lfReveals); pushHops(covert);
       order = regrouped;
     }
     return order;
@@ -1087,7 +1093,7 @@
             if (n.isHead) isAdjunctionWrapper = true;
             // Under GB a phrasal landing site is an ordinary node of
             // D-structure; its label and branches do not wait for the hop.
-            else if (presentFramework() !== 'gb') isPhrasalWrapper = true;
+            else if (presentFramework() !== 'gb' || n.lfBorn) isPhrasalWrapper = true;
             break;
           }
         }
