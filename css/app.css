@@ -2309,9 +2309,10 @@
   /* A LABEL AND A WORD, TOLD APART: the label in small capitals in the
      interface face, the word in the mono chip the panel uses for a variable. */
   .present-caption .pc-cap-label { font-weight: 700; letter-spacing: 0.02em; }
-  /* THE LEVEL A STEP COMPLETES under the GB derivation, a small upright
-     badge before the sentence: D-structure, S-structure, LF. */
-  .present-caption .pc-cap-level { display: inline-block; margin-right: var(--sp-2); padding: 0 var(--sp-2); border-radius: var(--r-control); border: var(--bd-hair) solid var(--line-strong); font-size: 0.78em; font-weight: 600; letter-spacing: var(--label-track); text-transform: uppercase; vertical-align: 0.1em; }
+  /* THE STAGE THE DERIVATION IS IN under GB: a folder tab standing on the
+     top-left corner of the card, its bottom edge on the border, at every
+     step. It sat across the border once and ran into the first line. */
+  .present-caption .pc-cap-stage { position: absolute; bottom: 100%; left: var(--sp-4); transform: translateY(var(--bd-hair)); padding: 0 var(--sp-2); background: var(--surface); border: var(--bd-hair) solid var(--line-strong); border-bottom: none; border-radius: var(--r-control) var(--r-control) 0 0; font-size: 0.74em; font-weight: 600; letter-spacing: var(--label-track); text-transform: uppercase; line-height: 1.7; white-space: nowrap; }
   .present-caption .pc-cap-yield { opacity: 0.75; font-family: var(--mono); font-size: 0.92em; margin-top: 2px; }
   /* THE VERDICT BLOCK: set off from the step by a rule, laid out as two
      columns -- the tag, then the sentence -- so tags line up and sentences

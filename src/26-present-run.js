@@ -1126,6 +1126,15 @@
       lf: firstCovert > 0 ? N : 0
     };
   }
+  // The stage a step belongs to under GB: D-structure while the base
+  // structure is built, S-structure while Move alpha applies, LF from the
+  // first step that exists only at LF. With nothing moving, the last step
+  // is both D-structure and S-structure.
+  function presentStageName(step, lv) {
+    if (step <= lv.d) return (step === lv.d && lv.s === lv.d) ? t('present.level.d') + ' = ' + t('present.level.s') : t('present.level.d');
+    if (step <= lv.s) return t('present.level.s');
+    return t('present.level.lf');
+  }
   // A condition on the movement operation itself, as against a condition on
   // a level of representation. Subjacency, the CED and the islands constrain
   // Move alpha; the HMC, improper movement and Beck effects are stated on the
@@ -1196,18 +1205,13 @@
     if (presentCaptionsEnabled()) {
       var line = document.createElement('div');
       line.className = 'pc-cap-step';
-      // Under GB the step that completes a level is marked with the level.
+      // Under GB the card carries the stage the derivation is in, on its
+      // corner, at every step: a level is a stretch of steps, not one.
       if (gb && step > 0) {
-        var levels = [];
-        if (step === lv.d) levels.push(t('present.level.d'));
-        if (step === lv.s) levels.push(t('present.level.s'));
-        if (lv.lf && step === lv.lf) levels.push(t('present.level.lf'));
-        if (levels.length) {
-          var badge = document.createElement('span');
-          badge.className = 'pc-cap-level';
-          badge.textContent = levels.join(' = ');
-          line.appendChild(badge);
-        }
+        var tab = document.createElement('span');
+        tab.className = 'pc-cap-stage';
+        tab.textContent = presentStageName(step, lv);
+        cap.appendChild(tab);
       }
       appendCaptionText(line, presentStepCaption(step, table));
       cap.appendChild(line);

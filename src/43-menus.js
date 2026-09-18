@@ -758,6 +758,7 @@
       animItem('present-fw-gb', fw === 'gb', t('anim.framework.gb')) +
       animItem('present-fw-mp', fw === 'mp', t('anim.framework.mp')) +
       '<div class="menu-dropdown-divider"></div>' +
+      '<div class="menu-dropdown-section">' + t('anim.mode') + '</div>' +
       animItem('present-anim', presentMovementAnimEnabled(), t('view.presentAnim')) +
       animItem('present-captions', presentCaptionsEnabled(), t('anim.captions')) +
       animItem('present-string', presentStringEnabled(), t('anim.string')) +
