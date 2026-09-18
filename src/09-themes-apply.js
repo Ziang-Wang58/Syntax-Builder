@@ -130,6 +130,7 @@
   var STORAGE_KEY_REGISTRY = [
     { key: 'merge.syntaxtree.autosave.v1',            kind: 'document', reset: null },
     { key: 'merge.specialLexicon.v1',                 kind: 'theory',   reset: null },
+    { key: 'merge.syntaxtree.features.v1',            kind: 'theory',   reset: null },
     // Set from a top menu, so a menu reset restores it; the Theory settings
     // dialog is not a menu and its lexicon is never reset from here.
     { key: 'merge.syntaxtree.projectionMode.v1',      kind: 'theory',   reset: 'menu' },

@@ -1333,15 +1333,18 @@
         // Initial build is "short" (step 0: nothing resting). syncChainVisuals
         // promotes the arrow to "over" geometry while the element rests at an
         // intermediate landing (so it clears the tall resting content).
+        // The SKIN ink, not the paper ink: the export flag was set here only
+        // to keep the drag handle off, and on a dark skin it painted the
+        // arrow near-black on near-black. The inert flag keeps the handle off.
         var arrow = buildArrowMarkup(lower, higher, meta, gkey, false,
-                                     isTopLink, undefined, true);
+                                     isTopLink, undefined, false, undefined, undefined, undefined, false, true);
         // Built again with the TALLER geometry syncChainVisuals promotes to
         // while the element rests at an intermediate landing. The markup is
         // thrown away; only its extent is wanted, so that promoting mid-play
         // can never push an arrow outside the canvas already sized for it.
         buildArrowMarkup(lower, higher, meta, gkey, false,
-                         isTopLink, undefined, true,
-                         getLeafTotalHeight(members[members.length - 1]));
+                         isTopLink, undefined, false,
+                         getLeafTotalHeight(members[members.length - 1]), undefined, undefined, false, true);
         arrowMarkup +=
           '<g class="present-arrow" data-anim-group="' + escapeXml(gkey) + '" data-hop="' + li + '" data-arrow-mode="short" style="opacity:0;transition:opacity 0.4s ease;">' +
             arrow +
@@ -1359,8 +1362,9 @@
     return '<defs>' +
       '<marker id="mv-arr-triangle-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker>' +
       '<marker id="mv-arr-triangle-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker>' +
-      '<marker id="mv-arr-triangle-open-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="context-stroke" stroke-width="1"/></marker>' +
-      '<marker id="mv-arr-triangle-open-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="white" stroke="context-stroke" stroke-width="1"/></marker>' +
+      // A hollow head is filled with the skin surface, as the canvas fills it.
+      '<marker id="mv-arr-triangle-open-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="' + screenSurface + '" stroke="context-stroke" stroke-width="1"/></marker>' +
+      '<marker id="mv-arr-triangle-open-start" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="' + screenSurface + '" stroke="context-stroke" stroke-width="1"/></marker>' +
       '<marker id="mv-arr-dot-end" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><circle cx="5" cy="5" r="3.5" fill="context-stroke"/></marker>' +
       '<marker id="mv-arr-dot-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><circle cx="5" cy="5" r="3.5" fill="context-stroke"/></marker>' +
       '</defs>';

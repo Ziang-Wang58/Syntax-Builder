@@ -512,8 +512,11 @@ t('每个子项都随某个总开关变灰', (function () {
   const subs = S.match(/menu-dropdown-item menu-dropdown-sub'[\s\S]{0,300}?data-toggle="[a-z-]+"/g) || [];
   return subs.length >= 4 && subs.every(function (b) { return /\w+CheckEnabled[^;]{0,60}\? '' : ' is-inactive'/.test(b); });
 })());
+// Two entries DRAWN (the closing bracket of the attribute in menu markup);
+// the handler and the features registry name the toggle too and are not
+// entries.
 t('ECP 在孤岛内外各有一个入口',
-  (S.match(/data-toggle="ecp-check"/g)||[]).length===3 &&
+  (S.match(/data-toggle="ecp-check">/g)||[]).length===2 &&
   /'<div class="menu-dropdown-item" data-toggle="ecp-check">'/.test(S) &&
   /menu-dropdown-sub' \+ \(islandCheckEnabled \? '' : ' is-inactive'\) \+ '" data-toggle="ecp-check"/.test(S));
   t('干预效应一节收 ECP 与 HMC，且没有自造的小节名',
@@ -2856,8 +2859,10 @@ t('可展开的行有指针光标与折叠符，说明会换行',
       /var localityFramework = \(function\(\)/.test(S) &&
       /function setLocalityFramework\(m\)/.test(S) &&
       (S.match(/data-framework="/g) || []).length === 2 &&
-      // nothing may switch another check off behind the reader
-      !/setSubjacencyCheckEnabled\(false\)|setCedCheckEnabled\(false\)/.test(S));
+      // nothing may switch another check off behind the reader -- the course
+      // setup registry is the one place that switches a check off, and it does
+      // so at the reader's own instruction, so it is taken out before the test
+      !/setSubjacencyCheckEnabled\(false\)|setCedCheckEnabled\(false\)/.test(S.replace(/var FEATURES = \[[\s\S]*?\n  \];/, '')));
     // GOVERNMENT AND SUBJACENCY COUNT THE SAME THING THE SAME WAY. A nominal
     // drawn as a DP shell yields both the DP and the NP inside it — one nominal,
     // one obstacle — and Subjacency collapsed them while government did not, so
@@ -3361,6 +3366,10 @@ t('演示框架：GB 下步骤分层重组、短语落点在 D-结构上照常�
     /nodes\[os\.nodeId\]\.lfBorn\) \{ os\.lf = true; lfReveals\.push\(os\); \}/.test(steps) &&
     /pushHops\(overt\); regrouped = regrouped\.concat\(lfReveals\); pushHops\(covert\);/.test(steps) &&
     /if \(\(st\.covert \|\| st\.lf\) && firstCovert < 0\) firstCovert = i \+ 1;/.test(functionBody('presentLevelSteps') || '') &&
+    // D-structure ends at whichever comes first, an overt hop or an LF-only step
+    /d: firstAfterD > 0 \? firstAfterD - 1 : N,/.test(functionBody('presentLevelSteps') || '') &&
+    // a landing site formed with its specifier empty is captioned as such
+    /if \(absent && absent\.movementGroup && !table\[absent\.id\]\) return t\('present\.cap\.formEmpty'/.test(functionBody('presentStepCaption') || '') &&
     /if \(presentFramework\(\) !== 'gb'\) return all;/.test(shown) &&
     /if \(isMovementCondition\(all\[i\]\) \|\| step >= lv\.s\) out\.push\(all\[i\]\);/.test(shown) &&
     ['subjacency', 'ced', 'island', 'otherIsland', 'hmc', 'improper', 'beck'].every(function (c) { return kinds.indexOf("'" + c + "'") >= 0; }) &&
@@ -3383,7 +3392,9 @@ t('动画菜单的每个开关都有 setter 分支，且其 getter 在菜单之�
   return toggles.length >= 6 && toggles.every(function (tg) {
     return new RegExp("which === '" + tg + "'\\) set[A-Za-z]+\\(").test(menu);
   }) && getters.length >= 5 && getters.every(function (g) { return outside.indexOf(g + '()') >= 0; }) &&
-    /if \(presentState\) updatePresentCaption\(\);/.test(menu);
+    /if \(presentState\) updatePresentCaption\(\);/.test(menu) &&
+    // a framework change while presenting restarts the presentation, whose steps were computed under the old one
+    /if \(presentState && presentFramework\(\) !== fwBefore\) \{ exitPresent\(\); enterPresent\(\); return; \}/.test(menu);
 })());
 // The three caption layers are each gated by their switch, and the verdict
 // layer gates the stars, the colours and the legend with it -- the verdicts
@@ -3395,6 +3406,70 @@ t('字幕三层各受自己的开关，判定关掉时星号、颜色、图例�
     /var now = presentShownVerdictsAt\(step\), before = step > 1 \? presentShownVerdictsAt\(step - 1\) : \[\];/.test(cap) &&
     /var sets = reportSetsFromVerdicts\(now\);/.test(cap) &&
     !/presentVerdictsAt\(step\)/.test(cap);
+})());
+// THE PRESENTATION IS DRAWN IN THE SKIN, LIKE THE CANVAS. The arrow builder
+// paints in the paper ink when its export flag is set; the presentation set
+// it to keep the drag handle off and on a dark skin the arrow vanished. The
+// rule: no call of the builder from the presentation files sets the export
+// flag, every one sets the inert flag, and the hollow head is filled with
+// the skin surface as the canvas fills it.
+t('演示的箭头用皮肤墨色：演示文件里每次调用箭头构建器都不设导出旗、都设 inert', (function () {
+  const files = ['src/25-present-build.js', 'src/26-present-run.js'].map(function (f) { return fs.readFileSync(path.join(__dirname, '..', f), 'utf8'); }).join('\n');
+  const calls = files.match(/buildArrowMarkup\([^;]*?\);/g) || [];
+  if (calls.length < 4) return false;
+  return calls.every(function (c) {
+    const args = c.replace(/\s+/g, ' ').replace(/^buildArrowMarkup\(/, '').replace(/\);$/, '').split(',').map(function (a) { return a.trim(); });
+    return args[7] === 'false' && args[12] === 'true';
+  }) && !/fill="white" stroke="context-stroke"/.test(functionBody('buildPresentArrowDefs') || '') &&
+    /fill="' \+ screenSurface \+ '" stroke="context-stroke"/.test(functionBody('buildPresentArrowDefs') || '');
+})());
+// --- COURSE SETUP -------------------------------------------------------
+// A course can take menus and items out of the menus. Three rules hold it
+// together. Every entry the theory menus draw has a row in the registry, so an
+// item added to a menu cannot escape the setup; every menu is pruned as it is
+// built; a hidden check is switched off through its own setter, at startup and
+// on every change, and the setup key is registered as theory, outside the
+// menu reset, since it is the course's and not the reader's.
+t('课程配置：理论菜单画出的每个条目都在登记表里', (function () {
+  const menus = ['menuCase', 'menuMovement', 'menuBinding', 'menuAnalysis', 'menuAnimation'].map(function (id) {
+    const m = S.match(new RegExp("getElementById\\('" + id + "'\\)\\.addEventListener\\('click'[\\s\\S]*?dropdown\\.addEventListener\\('mousedown'"));
+    return m ? m[0] : '';
+  });
+  if (menus.some(function (m) { return !m; })) return false;
+  const reg = (S.match(/var FEATURES = \[[\s\S]*?\n  \];/) || [''])[0];
+  // a row may match several entries with a selector list
+  const matches = [].concat.apply([], (reg.match(/match: '([^']+)'/g) || []).map(function (x) { return x.replace(/^match: '/, '').replace(/'$/, '').split(', '); }));
+  return menus.every(function (m) {
+    // entries written out, and entries the Present menu draws through animItem(key, ...)
+    const toggles = (m.match(/data-toggle="([a-z-]+)"/g) || []).map(function (x) { return x.replace(/^data-toggle="/, '').replace(/"$/, ''); })
+      .concat((m.match(/animItem\('(present-[a-z-]+)'/g) || []).map(function (x) { return x.replace(/^animItem\('/, '').replace(/'$/, ''); }));
+    const ok = toggles.every(function (tg) { return matches.indexOf('[data-toggle="' + tg + '"]') >= 0; });
+    const fw = !/data-framework=/.test(m) || matches.indexOf('[data-framework]') >= 0;
+    const md = !/data-mode=/.test(m) || matches.indexOf('[data-mode]') >= 0;
+    const lf = !/data-action="enter-lf"/.test(m) || matches.indexOf('[data-action="enter-lf"]') >= 0;
+    return ok && fw && md && lf;
+  }) && matches.length >= 20;
+})());
+t('课程配置：菜单栏的每个下拉菜单建好即剪除隐藏项', (function () {
+  // Every menu-bar handler, found by its element id; the node context menu
+  // is not a menu-bar menu and draws no theory entries.
+  const handlers = S.match(/getElementById\('menu[A-Z][A-Za-z]*'\)\.addEventListener\('click'[\s\S]*?activeMenu = dropdown;/g) || [];
+  return handlers.length >= 10 && handlers.every(function (h) { return /pruneHiddenFeatures\(dropdown\);\s*\n\s*activeMenu = dropdown;$/.test(h); });
+})());
+t('课程配置：隐藏即经 setter 关闭、启动即应用、键登记为 theory 且不随菜单重置、导入只认自己的文件与已知的键', (function () {
+  const apply = functionBody('applyFeatureVisibility') || '', imp = functionBody('importFeaturesSetup') || '';
+  const reg = (S.match(/var FEATURES = \[[\s\S]*?\n  \];/) || [''])[0];
+  // every row that hides a switch also switches it off; a mode choice (the presentation framework) is taken out of the menu only
+  const rows = reg.split('\n').filter(function (l) { return /data-toggle=/.test(l) && !/present-fw-/.test(l); });
+  return /if \(f\.off && !featureVisible\(f\.key\)\) f\.off\(\);/.test(apply) &&
+    /el\.hidden = !!hiddenFeatures\[f\.key\];/.test(apply) &&
+    rows.length >= 17 && rows.every(function (l) { return /off: function \(\) \{ set[A-Za-z]+\(false\); \}/.test(l); }) &&
+    // applied at startup, after the document is restored (a top-level call after markDocumentSaved)
+    S.indexOf('\n  applyFeatureVisibility();') > S.indexOf('\n  markDocumentSaved();') && S.indexOf('\n  markDocumentSaved();') > 0 &&
+    /\{ key: 'merge\.syntaxtree\.features\.v1',\s*kind: 'theory',\s*reset: null \}/.test(S) &&
+    /parsed\.syntaxBuilderFeatures !== 1 \|\| !Array\.isArray\(parsed\.hidden\)\) return -1;/.test(imp) &&
+    /if \(featureByKey\(parsed\.hidden\[i\]\)\) hiddenFeatures\[parsed\.hidden\[i\]\] = true;/.test(imp) &&
+    /data-features-export/.test(S) && /data-features-import/.test(S) && /importFeaturesSetup\(String\(e\.target\.result/.test(S);
 })());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the

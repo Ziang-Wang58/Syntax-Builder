@@ -165,7 +165,7 @@
     // position whose own subtree may still be displaying an element that has
     // not moved yet, so it needs the same clearance.
     var endOverride = presentDisplayedHeight(members[members.length - 1]);
-    var markup = buildArrowMarkup(lower, higher, meta, group, false, isTopLink, undefined, true, endOverride);
+    var markup = buildArrowMarkup(lower, higher, meta, group, false, isTopLink, undefined, false, endOverride, undefined, undefined, false, true);
     var dm = markup.match(/d="([^"]+)"/);
     var newD = dm ? dm[1] : null;
     if (!newD) return g;
@@ -594,7 +594,7 @@
       var metaA = getMovementMeta(group);
       var isTopA = (hop === members.length - 2);
       var endOv = presentDisplayedHeight(members[members.length - 1]);
-      var targetMarkup = buildArrowMarkup(src, dst, metaA, group, false, isTopA, undefined, true, endOv);
+      var targetMarkup = buildArrowMarkup(src, dst, metaA, group, false, isTopA, undefined, false, endOv, undefined, undefined, false, true);
       var tdm = targetMarkup.match(/d="([^"]+)"/);
       var targetD = tdm ? tdm[1] : vp.getAttribute('d');
       // Keep the static-sync state consistent so finish()/syncChainVisuals
@@ -1051,7 +1051,17 @@
     // revealed before it, so their union is what this step merges.
     var kids = (n.children && n.children.length) ? n.children : ((nodes[st.nodeId] && nodes[st.nodeId].children) || []);
     if (!kids.length || n.isHead) return t('present.cap.add', { node: presentNodeName(n, table) });
-    if (kids.length === 1) return t('present.cap.project', { from: presentNodeName(at(kids[0]), table), label: presentLabelMark(n.label) });
+    if (kids.length === 1) {
+      // Under GB a landing site is formed at D-structure with the position
+      // Move alpha will fill still empty: the drawn node has two daughters,
+      // the table one, and the absent one is a chain member not yet moved.
+      var drawn = (nodes[st.nodeId] && nodes[st.nodeId].children) || [];
+      if (drawn.length === 2) {
+        var absent = nodes[drawn[0] === kids[0] ? drawn[1] : drawn[0]];
+        if (absent && absent.movementGroup && !table[absent.id]) return t('present.cap.formEmpty', { a: presentNodeName(at(kids[0]), table), label: presentLabelMark(n.label) });
+      }
+      return t('present.cap.project', { from: presentNodeName(at(kids[0]), table), label: presentLabelMark(n.label) });
+    }
     // GB has no Merge: two sisters FORM their mother by the X-bar schema.
     return t(presentFramework() === 'gb' ? 'present.cap.form' : 'present.cap.merge', { a: presentNodeName(at(kids[0]), table), b: presentNodeName(at(kids[1]), table), label: presentLabelMark(n.label) });
   }
@@ -1120,8 +1130,10 @@
       if (st.type !== 'movement') continue;
       if (firstHop < 0) firstHop = i + 1;
     }
+    // With no overt hop, D-structure still ends where LF begins.
+    var firstAfterD = (firstHop > 0 && firstCovert > 0) ? Math.min(firstHop, firstCovert) : Math.max(firstHop, firstCovert);
     return {
-      d: firstHop > 0 ? firstHop - 1 : N,
+      d: firstAfterD > 0 ? firstAfterD - 1 : N,
       s: firstCovert > 0 ? firstCovert - 1 : N,
       lf: firstCovert > 0 ? N : 0
     };

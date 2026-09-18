@@ -36,6 +36,7 @@
       '<div class="menu-dropdown-item" data-action="preferences">' + t('menu.preferences') + '</div>' +
       '<div class="menu-dropdown-item" data-action="theory-settings">' + t('menu.theorySettings') + '</div>';
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
 
     dropdown.addEventListener('click', function(ev) {
@@ -235,6 +236,7 @@
       '</div>';
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
 
     // Live update slider — keep menu open while user drags
@@ -487,6 +489,7 @@
       item('renumber', t('edit.renumber'), true);
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var top_e = rect.bottom + 4;
     var maxBottom_e = window.innerHeight - 24;
@@ -591,6 +594,7 @@
       '</div>';
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var top = rect.bottom + 4;
     var maxBottom = window.innerHeight - 24;
@@ -699,6 +703,7 @@
       '</div>';
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var topA = rect.bottom + 4;
     var maxBottomA = window.innerHeight - 24;
@@ -765,6 +770,7 @@
       animItem('present-verdicts', presentVerdictsEnabled(), t('anim.verdicts'));
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var top2 = rect.bottom + 4;
     var maxBottom2 = window.innerHeight - 24;
@@ -776,12 +782,16 @@
       if (!toggleTarget) return;
       var which = toggleTarget.getAttribute('data-toggle');
       closeActiveMenu();
+      var fwBefore = presentFramework();
       if (which === 'present-anim') setPresentMovementAnim(!presentMovementAnimEnabled());
       else if (which === 'present-fw-gb') setPresentFramework('gb');
       else if (which === 'present-fw-mp') setPresentFramework('mp');
       else if (which === 'present-captions') setPresentCaptions(!presentCaptionsEnabled());
       else if (which === 'present-string') setPresentString(!presentStringEnabled());
       else if (which === 'present-verdicts') setPresentVerdicts(!presentVerdictsEnabled());
+      // The steps were computed under the framework in force when the
+      // presentation began; a new framework means a new presentation.
+      if (presentState && presentFramework() !== fwBefore) { exitPresent(); enterPresent(); return; }
       // A switch changed while presenting takes effect on the caption at once.
       if (presentState) updatePresentCaption();
     });
@@ -939,6 +949,7 @@
         '</span>' +
       '</div>';
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var topM = rect.bottom + 4;
     var maxBottomM = window.innerHeight - 24;
@@ -1061,6 +1072,7 @@
         : '');
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var topB = rect.bottom + 4;
     var maxBottomB = window.innerHeight - 24;
@@ -1135,6 +1147,7 @@
       '</div>';
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var topC = rect.bottom + 4;
     var maxBottomC = window.innerHeight - 24;

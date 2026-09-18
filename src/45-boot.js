@@ -41,6 +41,7 @@
       '</div>';
 
     document.body.appendChild(dropdown);
+    pruneHiddenFeatures(dropdown);
     activeMenu = dropdown;
     var topA = rect.bottom + 4;
     var maxBottomA = window.innerHeight - 24;
@@ -428,5 +429,8 @@
   // Startup is not an edit. snapshot() above goes through scheduleAutosave and
   // would otherwise leave the flag set before the reader has touched anything.
   markDocumentSaved();
+  // The course setup: menus a course hides leave the bar, and their checks
+  // are switched off, before the reader sees anything.
+  applyFeatureVisibility();
   // The Present button names its key; the help lists it with the others.
   document.getElementById('btnPresent').title = fmtShortcut('Mod+P');

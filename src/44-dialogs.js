@@ -346,6 +346,7 @@
       { key: 'appearance', name: 'prefs.appearance' },
       { key: 'newdoc',     name: 'prefs.newDocColors' },
       { key: 'interface',  name: 'prefs.interface' },
+      { key: 'features',   name: 'prefs.features' },
       { key: 'reset',      name: 'prefs.reset' }
     ];
     var selectedPane = PREF_PANES[0].key;
@@ -432,6 +433,29 @@
           if (!I18N[lc]) continue;
           html += choiceRow('lang', lc, LANG_NAMES[lc] || lc, currentLang === lc);
         }
+      } else if (selectedPane === 'features') {
+        html += note(t('prefs.features.note'));
+        // The file buttons first, under the note: at the foot of thirty rows
+        // they were not seen without scrolling.
+        html += '<div style="display:flex;gap:8px;margin:0 0 12px;">' +
+                  '<button type="button" class="dialog-btn" data-features-export="1">' + esc(t('prefs.features.export')) + '</button>' +
+                  '<button type="button" class="dialog-btn" data-features-import="1">' + esc(t('prefs.features.import')) + '</button>' +
+                  '<input type="file" accept=".json,application/json" data-role="featuresFile" style="display:none;">' +
+                '</div>';
+        // One row per menu, its items indented under it; a menu row unticked
+        // takes its items with it and greys them.
+        for (var fi = 0; fi < FEATURES.length; fi++) {
+          var f = FEATURES[fi];
+          var shown = !hiddenFeatures[f.key];
+          var parentHidden = !!(f.parent && hiddenFeatures[f.parent]);
+          html += '<div data-feature="' + esc(f.key) + '" style="display:flex;align-items:center;gap:8px;padding:5px 8px;' +
+                  'border-radius:5px;cursor:pointer;font-size:13px;' +
+                  (f.parent ? 'margin-left:22px;' : 'margin-top:6px;font-weight:600;') +
+                  (parentHidden ? 'opacity:0.42;' : '') + '">' +
+                    '<span style="width:14px;display:inline-block;color:var(--accent);">' + (shown ? '✓' : '') + '</span>' +
+                    esc(t(f.label)) +
+                  '</div>';
+        }
       } else {
         // Two groups, two buttons. Each arms separately, so confirming one
         // cannot be mistaken for confirming the other.
@@ -484,6 +508,20 @@
       markRowSelection(row, v);
     });
 
+    // A setup file chosen for import: read, applied, reported.
+    overlay.addEventListener('change', function(ev) {
+      var fin = ev.target.closest('[data-role="featuresFile"]');
+      if (!fin || !fin.files || !fin.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var n = importFeaturesSetup(String(e.target.result || ''));
+        if (n < 0) showNotice(t('prefs.features.badFile'));
+        else showNotice(t('prefs.features.imported', { n: n }));
+        renderDetail();
+      };
+      reader.readAsText(fin.files[0]);
+      fin.value = '';
+    });
     overlay.addEventListener('click', function(ev) {
       // NOT closed by a click on the backdrop, which is how every other dialog
       // here behaves. Preferences was the only one that did, so a stray click
@@ -520,6 +558,22 @@
         else if (group === 'lang') setLang(value);
         resetArmed = null;
         draw();
+        return;
+      }
+      var featRow = ev.target.closest('[data-feature]');
+      if (featRow) {
+        var fk = featRow.getAttribute('data-feature');
+        setFeatureHidden(fk, !hiddenFeatures[fk]);
+        renderDetail();
+        return;
+      }
+      if (ev.target.closest('[data-features-export]')) {
+        downloadBlob(new Blob([featuresSetupJSON()], { type: 'application/json' }), 'syntax-builder-features.json');
+        return;
+      }
+      if (ev.target.closest('[data-features-import]')) {
+        var fin = overlay.querySelector('[data-role="featuresFile"]');
+        if (fin) fin.click();
         return;
       }
       var resetBtn = ev.target.closest('[data-reset]');
