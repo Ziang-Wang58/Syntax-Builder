@@ -1064,7 +1064,8 @@
           } else {
             pmTspans = wordTspansForNode(contentNode, WORD_FONT_SIZE, false);
           }
-          wordMarkup += '<text x="' + x + '" y="' + pmY + '" text-anchor="middle" ' +
+          // The main word carries a class so a star can be placed by it.
+          wordMarkup += '<text class="present-word" x="' + x + '" y="' + pmY + '" text-anchor="middle" ' +
             'font-family="Georgia, Times New Roman, serif" font-size="' + WORD_FONT_SIZE + '" fill="' + screenInk + '">' +
             pmTspans + '</text>';
         }

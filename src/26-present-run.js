@@ -348,6 +348,7 @@
       if (!presentState) return;
       if (idx >= hopList.length) {
         presentState.suppressAdvance = false;
+        presentRefreshStars();               // the phrase has landed: its stars may stand
         return;
       }
       var h = hopList[idx++];
@@ -420,6 +421,7 @@
     presentState.suppressAdvance = true;
     playHopAnimation(group, hop, function() {
       presentState.suppressAdvance = false;
+      presentRefreshStars();
     });
   }
 
@@ -1195,28 +1197,79 @@
     for (var j = 0; j < list.length; j++) if (keys[presentVerdictKey(list[j])]) out.push(list[j]);
     return out;
   }
+  // STARS ON THE PRESENTATION for every verdict shown at the current step,
+  // kept by node across steps: one new to the step fades in, one whose
+  // verdict no longer stands goes, the rest stay as they are. WHILE A HOP IS
+  // ANIMATING nothing new is drawn -- the phrase has not arrived where its
+  // star would stand -- and the animation calls back here when it lands.
+  function presentRefreshStars() {
+    if (!presentState) return;
+    var stage = presentState.overlayEl.querySelector('.present-stage svg');
+    if (!stage) return;
+    var layer = stage.querySelector('#presentMarks');
+    if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg', 'g'); layer.setAttribute('id', 'presentMarks'); stage.appendChild(layer); }
+    var now = presentShownVerdictsAt(presentState.currentStep);
+    var landing = Object.keys(presentState.animatingGroups || {}).length > 0;
+    var standing = {}, olds = layer.querySelectorAll('.present-star');
+    for (var oi = 0; oi < olds.length; oi++) standing[olds[oi].getAttribute('data-node-id')] = olds[oi];
+    var marked = {};
+    for (var m = 0; m < now.length; m++) {
+      var n = nodes[now[m].nodeId];
+      if (!n || marked[n.id]) continue;
+      marked[n.id] = true;
+      var star = standing[String(n.id)];
+      if (!star && landing) continue;               // drawn when the hop lands
+      var at = presentStarPlace(stage, n);
+      if (!star) {
+        star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        star.setAttribute('class', 'present-star');
+        star.setAttribute('data-node-id', String(n.id));
+        star.setAttribute('text-anchor', 'end');
+        star.textContent = '*';
+        star.style.opacity = '0';
+        layer.appendChild(star);
+        // A style flush, not a frame: the transition runs from the flushed
+        // opacity of 0, and it runs even in a tab the browser is not painting.
+        void star.getBoundingClientRect();
+        star.style.opacity = '1';
+      }
+      star.setAttribute('x', at.x); star.setAttribute('y', at.y);
+    }
+    for (var key in standing) if (standing.hasOwnProperty(key) && !marked[key]) layer.removeChild(standing[key]);
+  }
   // Where a star goes: just off the left edge of the label, at its top, as
   // the canvas puts it. Read from the label AS DRAWN -- its box and its
   // transform in the presentation -- since a phrase drawn at its base or a
   // tree in its base-state layout is not where the final coordinates say.
   // Falls back to the coordinates when the label is not drawn yet.
   function presentStarPlace(stage, n) {
-    var label = presentState.overlayEl.querySelector('.present-node.visible[data-node-id="' + n.id + '"] .present-label') ||
-                presentState.overlayEl.querySelector('.present-node[data-node-id="' + n.id + '"] .present-label');
+    // The canvas has two rules: by the WORD when the node has one, hugging
+    // its left edge at its top like a superscript; by the label otherwise.
+    var host = presentState.overlayEl.querySelector('.present-node.visible[data-node-id="' + n.id + '"]') ||
+               presentState.overlayEl.querySelector('.present-node[data-node-id="' + n.id + '"]');
+    var byWord = hasMainWord(n);
+    var el = host ? host.querySelector(byWord ? '.present-word' : '.present-label') : null;
+    if (!el && host) { el = host.querySelector('.present-label'); byWord = false; }
     try {
-      if (label) {
-        // The label's box, carried into the stage's own coordinates: getCTM
-        // alone would land in the viewport, scaled by the viewBox fit.
-        var b = label.getBBox(), ctm = label.getScreenCTM(), back = stage.getScreenCTM();
+      if (el) {
+        // The box, carried into the stage's own coordinates: getCTM alone
+        // would land in the viewport, scaled by the viewBox fit.
+        var b = el.getBBox(), ctm = el.getScreenCTM(), back = stage.getScreenCTM();
         if (b && ctm && back && (b.width || b.height)) {
           var pt = stage.createSVGPoint();
-          pt.x = b.x; pt.y = parseFloat(label.getAttribute('y')) || (b.y + b.height);
-          var p = pt.matrixTransform(back.inverse().multiply(ctm));
+          var m = back.inverse().multiply(ctm);
+          if (byWord) {
+            pt.x = b.x; pt.y = b.y;
+            var w = pt.matrixTransform(m);
+            return { x: w.x + 3, y: w.y + 5 };
+          }
+          pt.x = b.x; pt.y = parseFloat(el.getAttribute('y')) || (b.y + b.height);
+          var p = pt.matrixTransform(m);
           return { x: p.x - 1, y: p.y - (LABEL_FONT_SIZE - 4) };
         }
       }
     } catch (e) {}
-    return { x: n.x - 12, y: n.y + 2 };
+    return byWord ? { x: n.x - (n.wordWidth || 24) / 2 + 3, y: n.y + getMainWordTopOffset(n) + 5 } : { x: n.x - 12, y: n.y + 2 };
   }
   // A block of verdicts under a heading: the panel's division, the island
   // once, by kind and chain, with its description; then each rule broken,
@@ -1322,39 +1375,7 @@
       }
       cap.appendChild(lg);
     }
-    // Stars on the presentation for every verdict shown at this step, kept
-    // by node across steps: one new to this step fades in, one whose
-    // verdict no longer stands goes, the rest stay as they are.
-    var stage = presentState.overlayEl.querySelector('.present-stage svg');
-    if (stage) {
-      var layer = stage.querySelector('#presentMarks');
-      if (!layer) { layer = document.createElementNS('http://www.w3.org/2000/svg', 'g'); layer.setAttribute('id', 'presentMarks'); stage.appendChild(layer); }
-      var standing = {}, olds = layer.querySelectorAll('.present-star');
-      for (var oi = 0; oi < olds.length; oi++) standing[olds[oi].getAttribute('data-node-id')] = olds[oi];
-      var marked = {};
-      for (var m = 0; m < now.length; m++) {
-        var n = nodes[now[m].nodeId];
-        if (!n || marked[n.id]) continue;
-        marked[n.id] = true;
-        var at = presentStarPlace(stage, n);
-        var star = standing[String(n.id)];
-        if (!star) {
-          star = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          star.setAttribute('class', 'present-star');
-          star.setAttribute('data-node-id', String(n.id));
-          star.setAttribute('text-anchor', 'end');
-          star.textContent = '*';
-          star.style.opacity = '0';
-          layer.appendChild(star);
-          // A style flush, not a frame: the transition runs from the flushed
-          // opacity of 0, and it runs even in a tab the browser is not painting.
-          void star.getBoundingClientRect();
-          star.style.opacity = '1';
-        }
-        star.setAttribute('x', at.x); star.setAttribute('y', at.y);
-      }
-      for (var key in standing) if (standing.hasOwnProperty(key) && !marked[key]) layer.removeChild(standing[key]);
-    }
+    presentRefreshStars();
     // The labels of the presentation take the colour of this step, or their
     // own ink back when the verdict that coloured them is not shown.
     var labels = presentState.overlayEl.querySelectorAll('.present-node[data-node-id] .present-label');

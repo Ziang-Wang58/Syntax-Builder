@@ -3508,14 +3508,21 @@ t('演示判森林时不把片段当根句：两处域回落都读同一面旗�
 // at its end; the presentation reads the label box and transform for the
 // same spot, keys stars by node so a standing one is not rebuilt, and lets
 // a new one fade in through the transition the skin sets.
-t('演示的星号按画出的标签定位、按节点保留、新出现的淡入', (function () {
-  const cap = functionBody('updatePresentCaption') || '', place = functionBody('presentStarPlace') || '';
+t('演示的星号按画出的标签定位、按节点保留、新出现的淡入、落地后才出现', (function () {
+  const cap = functionBody('presentRefreshStars') || '', place = functionBody('presentStarPlace') || '';
+  // while a hop animates no new star is drawn; the sequence and the replay both call back when the hop lands
+  if (!/if \(!star && landing\) continue;/.test(cap) || !/var landing = Object\.keys\(presentState\.animatingGroups \|\| \{\}\)\.length > 0;/.test(cap)) return false;
+  if ((S.match(/presentState\.suppressAdvance = false;\s*\n\s*presentRefreshStars\(\);/g) || []).length !== 2) return false;
+  if (!/presentRefreshStars\(\);/.test(functionBody('updatePresentCaption') || '')) return false;
   return /var at = presentStarPlace\(stage, n\);/.test(cap) && /star\.setAttribute\('text-anchor', 'end'\);/.test(cap) &&
     /standing\[olds\[oi\]\.getAttribute\('data-node-id'\)\] = olds\[oi\];/.test(cap) && !/while \(layer\.firstChild\) layer\.removeChild/.test(cap) &&
     // the fade starts from a flushed opacity of 0, not from a frame callback a hidden tab never runs
     /star\.style\.opacity = '0';/.test(cap) && /void star\.getBoundingClientRect\(\);\s*star\.style\.opacity = '1';/.test(cap) &&
     // the label box is carried into the stage's own coordinates, not the scaled viewport
-    /label\.getBBox\(\), ctm = label\.getScreenCTM\(\), back = stage\.getScreenCTM\(\)/.test(place) && /matrixTransform\(back\.inverse\(\)\.multiply\(ctm\)\)/.test(place) && /y: p\.y - \(LABEL_FONT_SIZE - 4\)/.test(place) &&
+    /el\.getBBox\(\), ctm = el\.getScreenCTM\(\), back = stage\.getScreenCTM\(\)/.test(place) && /var m = back\.inverse\(\)\.multiply\(ctm\);/.test(place) &&
+    // the canvas's two rules: by the word when there is one (its left edge, its top), by the label otherwise
+    /var byWord = hasMainWord\(n\);/.test(place) && /return \{ x: w\.x \+ 3, y: w\.y \+ 5 \};/.test(place) && /y: p\.y - \(LABEL_FONT_SIZE - 4\)/.test(place) &&
+    /class="present-word"/.test(functionBody('buildPresentInnerSVG') || '') &&
     /\.present-stage \.present-star \{[^}]*transition: opacity/.test(S);
 })());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
