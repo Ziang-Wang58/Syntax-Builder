@@ -313,7 +313,9 @@
         e.preventDefault();
         arrangeAnnotation(selectedAnnotationIds[0], e.shiftKey ? 'back' : 'backward');
       }
-    } else if (meta && e.altKey && (e.key === 'n' || e.key === 'N')) {
+    } else if (meta && e.altKey && (e.key === 'n' || e.key === 'N' || e.code === 'KeyN')) {
+      // The key CODE as well: on a Mac the Option key can turn the letter
+      // into a dead key or a symbol before the page sees the key value.
       // NEW DOCUMENT. Mod+N is a browser-reserved combination — it opens a
       // window and a page cannot preventDefault it — which the branch here used
       // to acknowledge by doing nothing at all, while the File menu and the help

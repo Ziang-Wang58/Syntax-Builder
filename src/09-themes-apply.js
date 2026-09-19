@@ -167,6 +167,7 @@
     { key: 'merge.syntaxtree.presentCaptions.v1',  kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.presentString.v1',    kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.presentVerdicts.v1',  kind: 'display',  reset: 'menu' },
+    { key: 'merge.syntaxtree.presentCaptionLayout.v1', kind: 'display', reset: 'menu' },
     { key: 'merge.syntaxtree.autoSpeed.v1',           kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.ccommandShow.v1',        kind: 'display',  reset: 'menu' },
     { key: 'merge.syntaxtree.mcommandShow.v1',        kind: 'display',  reset: 'menu' },

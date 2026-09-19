@@ -45,7 +45,8 @@
     { key: 'present.anim',    parent: 'present',     label: 'view.presentAnim',          match: '[data-toggle="present-anim"]',     off: function () { setPresentMovementAnim(false); } },
     { key: 'present.captions', parent: 'present',    label: 'anim.captions',             match: '[data-toggle="present-captions"]', off: function () { setPresentCaptions(false); } },
     { key: 'present.string',  parent: 'present',     label: 'anim.string',               match: '[data-toggle="present-string"]',   off: function () { setPresentString(false); } },
-    { key: 'present.verdicts', parent: 'present',    label: 'anim.verdicts',             match: '[data-toggle="present-verdicts"]', off: function () { setPresentVerdicts(false); } }
+    { key: 'present.verdicts', parent: 'present',    label: 'anim.verdicts',             match: '[data-toggle="present-verdicts"]', off: function () { setPresentVerdicts(false); } },
+    { key: 'present.captionLayout', parent: 'present', label: 'anim.caption.section',   match: '[data-toggle="present-cap-bottom"], [data-toggle="present-cap-side"], [data-toggle="present-cap-float"]' }
   ];
   var FEATURES_KEY = 'merge.syntaxtree.features.v1';
   // The hidden set, by key. Absent or unreadable storage means nothing hidden.

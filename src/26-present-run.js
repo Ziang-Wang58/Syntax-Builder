@@ -382,6 +382,43 @@
   function setPresentString(on) { setPresentSwitch(PRESENT_STRING_KEY, on); }
   function presentVerdictsEnabled() { return presentSwitchOn(PRESENT_VERDICTS_KEY); }
   function setPresentVerdicts(on) { setPresentSwitch(PRESENT_VERDICTS_KEY, on); }
+  // WHERE THE CAPTION CARD GOES, chosen in the Present menu.
+  //   bottom -- under the tree, in room reserved ONCE for the tallest card of
+  //             the whole run, so the tree neither moves nor is covered;
+  //   side   -- beside the tree, in a column on the right;
+  //   float  -- over the tree at the bottom, translucent until the pointer
+  //             rests on it.
+  var PRESENT_CAPTION_LAYOUT_KEY = 'merge.syntaxtree.presentCaptionLayout.v1';
+  function presentCaptionLayout() {
+    try { var v = localStorage.getItem(PRESENT_CAPTION_LAYOUT_KEY); return (v === 'side' || v === 'float') ? v : 'bottom'; } catch (e) { return 'bottom'; }
+  }
+  function setPresentCaptionLayout(v) {
+    try { localStorage.setItem(PRESENT_CAPTION_LAYOUT_KEY, (v === 'side' || v === 'float') ? v : 'bottom'); } catch (e) {}
+  }
+  // Apply the layout to the open presentation. For the bottom layout the
+  // card of every step is rendered once, off screen, and the tallest sets
+  // the room reserved for the whole run: a presentation keeps one layout,
+  // as a slide deck does, and nothing behind the card ever moves or hides.
+  function applyPresentCaptionLayout() {
+    if (!presentState) return;
+    var overlay = presentState.overlayEl, layout = presentCaptionLayout();
+    overlay.classList.remove('cap-bottom', 'cap-side', 'cap-float');
+    overlay.classList.add('cap-' + layout);
+    if (layout !== 'bottom') { overlay.style.removeProperty('--present-reserve'); return; }
+    var probe = document.createElement('div');
+    probe.className = 'present-caption';
+    probe.style.visibility = 'hidden';
+    probe.style.pointerEvents = 'none';
+    overlay.appendChild(probe);
+    var tallest = 0;
+    for (var s = 0; s <= presentState.steps.length; s++) {
+      renderPresentCaptionInto(probe, s);
+      if (probe.childNodes.length) tallest = Math.max(tallest, probe.offsetHeight);
+    }
+    overlay.removeChild(probe);
+    // The controls sit in the bottom 84px; the card stands above them.
+    overlay.style.setProperty('--present-reserve', (tallest ? tallest + 12 : 0) + 84 + 12 + 'px');
+  }
   // Returns whether movement animations should play in present mode.
   // Defaults to true; user can disable via View menu.
   var PRESENT_ANIM_KEY = 'merge.syntaxtree.presentMovementAnim.v1';
@@ -721,11 +758,13 @@
     stopAutoPlay();
     goToPresentStep(presentState.currentStep - 1);
   }
+  // Restart is step zero, nothing shown, the opening caption up. It used to
+  // step on to 1 a moment later so that an empty stage did not look like a
+  // dead button; the caption now says what the empty stage is.
   function presentRestart() {
     if (!presentState) return;
     stopAutoPlay();
     goToPresentStep(0);
-    setTimeout(function() { goToPresentStep(1); }, 250);
   }
 
   // Auto-play speed (ms per step). User-adjustable, persisted in localStorage.
@@ -1283,15 +1322,17 @@
     head.className = 'pc-cap-verdicts-head';
     head.textContent = heading;
     block.appendChild(head);
-    var islandsSeen = {}, rows = [];
+    var islandsSeen = {}, islandRows = [], ruleRows = [];
     for (var k = 0; k < list.length; k++) {
       var v = list[k], pk = violationParts(v);
       if (v.island) {
         var ik = v.island + '|' + (v.group || '');
-        if (!islandsSeen[ik]) { islandsSeen[ik] = true; rows.push({ tag: pk.island, island: true, text: panelSentence(t('movement.islandDesc.' + v.island)), plain: true }); }
+        if (!islandsSeen[ik]) { islandsSeen[ik] = true; islandRows.push({ tag: pk.island, island: true, text: panelSentence(t('movement.islandDesc.' + v.island)), plain: true }); }
       }
-      if (pk.principle && !v.silent) rows.push({ tag: pk.principle, marked: panelSentence(bindingViolationMarked(v)) });
+      if (pk.principle && !v.silent) ruleRows.push({ tag: pk.principle, marked: panelSentence(bindingViolationMarked(v)) });
     }
+    // The phenomenon before the rules it breaks, as the panel orders them.
+    var rows = islandRows.concat(ruleRows);
     for (var r = 0; r < rows.length; r++) {
       var tag = document.createElement('span');
       tag.className = 'pc-cap-tag' + (rows[r].island ? ' is-island' : '');
@@ -1304,12 +1345,13 @@
     }
     cap.appendChild(block);
   }
-  function updatePresentCaption() {
-    if (!presentState) return;
-    var cap = document.getElementById('presentCaption');
-    if (!cap) return;
+  // THE CAPTION CONTENT FOR A STEP, rendered into an element: the sentence
+  // (with the GB stage tab), the string, the verdict blocks, the legend rows.
+  // Written into whatever element is given, so the same routine both fills
+  // the card on screen and measures every step's card off screen when the
+  // layout reserves room for the tallest. Returns the verdicts shown.
+  function renderPresentCaptionInto(cap, step) {
     while (cap.firstChild) cap.removeChild(cap.firstChild);
-    var step = presentState.currentStep;
     var table = step > 0 ? presentTableAt(step) : {};
     var gb = presentFramework() === 'gb', lv = gb ? presentLevelSteps() : null;
     var st = step > 0 ? presentState.steps[step - 1] : null;
@@ -1351,14 +1393,10 @@
       var levelName = (lv.lf && step >= lv.lf) ? t('present.level.lf') : t('present.level.s');
       appendVerdictBlock(cap, t('present.cap.atLevel', { level: levelName }), atLevel);
     }
-    // THE COLOURS AT THIS STEP come from the verdicts shown at it, by the
-    // same rule the canvas colours by; so a node is coloured when the verdict
-    // that colours it is shown, not from the first step it is drawn.
-    var sets = reportSetsFromVerdicts(now);
     // What the colours on the presentation mean, one row per colour present,
     // from the same sections the canvas legend is built of. Shown for as long
     // as a colour is on the tree, not only at the step it appeared.
-    var secs = reportLegendSections(sets), lrows = [];
+    var secs = reportLegendSections(reportSetsFromVerdicts(now)), lrows = [];
     for (var si = 0; si < secs.length; si++) for (var ri = 0; ri < secs[si].rows.length; ri++) lrows.push(secs[si].rows[ri]);
     if (lrows.length) {
       var lg = document.createElement('div');
@@ -1375,6 +1413,17 @@
       }
       cap.appendChild(lg);
     }
+    return now;
+  }
+  function updatePresentCaption() {
+    if (!presentState) return;
+    var cap = document.getElementById('presentCaption');
+    if (!cap) return;
+    var now = renderPresentCaptionInto(cap, presentState.currentStep);
+    // THE COLOURS AT THIS STEP come from the verdicts shown at it, by the
+    // same rule the canvas colours by; so a node is coloured when the verdict
+    // that colours it is shown, not from the first step it is drawn.
+    var sets = reportSetsFromVerdicts(now);
     presentRefreshStars();
     // The labels of the presentation take the colour of this step, or their
     // own ink back when the verdict that coloured them is not shown.

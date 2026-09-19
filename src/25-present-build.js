@@ -626,6 +626,7 @@
 
     bindPresentControls();
     updatePresentVisibility();
+    applyPresentCaptionLayout();
     scheduleHideControls();
 
     // Don't auto-reveal step 1 — wait for the user to press Next or Play.

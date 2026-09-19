@@ -2293,6 +2293,10 @@
     margin: 0 auto;
     width: max-content;
     max-width: min(720px, 90vw);
+    /* Capped, and scrolling inside past the cap: a card can never take the
+       whole screen, whatever a step reports. */
+    max-height: 40vh;
+    overflow-y: auto;
     background: var(--surface);
     border: var(--bd-hair) solid var(--line-strong);
     border-radius: var(--r-surface);
@@ -2305,6 +2309,20 @@
     color: var(--ink);
   }
   .present-caption:empty { display: none; }
+  /* WHERE THE CARD GOES, by a class on the overlay (applyPresentCaptionLayout).
+     bottom: under the tree, in room reserved once for the tallest card of the
+     run, so the tree neither moves nor is covered. side: a column on the
+     right. float: over the tree, translucent until the pointer rests on it. */
+  .present-overlay.cap-bottom .present-stage { box-sizing: border-box; padding-bottom: var(--present-reserve, 120px); }
+  .present-overlay.cap-bottom .present-stage svg { max-height: calc(100vh - var(--present-reserve, 120px) - 24px); }
+  .present-overlay.cap-side .present-stage { box-sizing: border-box; padding-right: calc(min(380px, 32vw) + 48px); }
+  .present-overlay.cap-side .present-stage svg { max-width: calc(100vw - min(380px, 32vw) - 96px); }
+  .present-overlay.cap-side .present-caption {
+    left: auto; right: 24px; bottom: auto; top: 50%; transform: translateY(-50%);
+    margin: 0; width: min(380px, 32vw); max-width: min(380px, 32vw); max-height: 80vh;
+  }
+  .present-overlay.cap-float .present-caption { opacity: 0.72; transition: opacity 0.2s ease; }
+  .present-overlay.cap-float .present-caption:hover { opacity: 1; }
   .present-caption .pc-cap-step { font-weight: 500; }
   /* A LABEL AND A WORD, TOLD APART: the label in small capitals in the
      interface face, the word in the mono chip the panel uses for a variable. */

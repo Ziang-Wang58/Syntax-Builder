@@ -767,7 +767,12 @@
       animItem('present-anim', presentMovementAnimEnabled(), t('view.presentAnim')) +
       animItem('present-captions', presentCaptionsEnabled(), t('anim.captions')) +
       animItem('present-string', presentStringEnabled(), t('anim.string')) +
-      animItem('present-verdicts', presentVerdictsEnabled(), t('anim.verdicts'));
+      animItem('present-verdicts', presentVerdictsEnabled(), t('anim.verdicts')) +
+      '<div class="menu-dropdown-divider"></div>' +
+      '<div class="menu-dropdown-section">' + t('anim.caption.section') + '</div>' +
+      animItem('present-cap-bottom', presentCaptionLayout() === 'bottom', t('anim.caption.bottom')) +
+      animItem('present-cap-side', presentCaptionLayout() === 'side', t('anim.caption.side')) +
+      animItem('present-cap-float', presentCaptionLayout() === 'float', t('anim.caption.float'));
 
     document.body.appendChild(dropdown);
     pruneHiddenFeatures(dropdown);
@@ -789,10 +794,15 @@
       else if (which === 'present-captions') setPresentCaptions(!presentCaptionsEnabled());
       else if (which === 'present-string') setPresentString(!presentStringEnabled());
       else if (which === 'present-verdicts') setPresentVerdicts(!presentVerdictsEnabled());
+      else if (which === 'present-cap-bottom') setPresentCaptionLayout('bottom');
+      else if (which === 'present-cap-side') setPresentCaptionLayout('side');
+      else if (which === 'present-cap-float') setPresentCaptionLayout('float');
       // The steps were computed under the framework in force when the
       // presentation began; a new framework means a new presentation.
       if (presentState && presentFramework() !== fwBefore) { exitPresent(); enterPresent(); return; }
-      // A switch changed while presenting takes effect on the caption at once.
+      // A switch changed while presenting takes effect at once: the layout
+      // is re-applied (and re-measured), then the caption redrawn.
+      if (presentState) applyPresentCaptionLayout();
       if (presentState) updatePresentCaption();
     });
     dropdown.addEventListener('mousedown', function(ev) { ev.stopPropagation(); });

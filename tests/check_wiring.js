@@ -163,13 +163,14 @@ t('图例分节渲染，不写死某一类的名字',
 // from the verdicts standing at the step through the one ink rule the canvas
 // chooser and the presentation share; a verdict not yet made colours nothing.
 t('Present 按步着色：构建不烙报告色，每步由当步判定经同一条墨色规则上色', (function () {
-  const build = functionBody('buildPresentInnerSVG') || '', cap = functionBody('updatePresentCaption') || '';
+  // the content (legend included) is rendered by renderPresentCaptionInto; the colours are applied by updatePresentCaption
+  const build = functionBody('buildPresentInnerSVG') || '', cap = functionBody('updatePresentCaption') || '', content = functionBody('renderPresentCaptionInto') || '';
   return /class="present-label" data-ink="' \+ screenInk \+ '"/.test(build) && !/wasCrossed/.test(build) &&
     !/#C0392B/.test(build) &&
     /var sets = reportSetsFromVerdicts\(now\);/.test(cap) &&
     /reportInkFor\(sets, host\.getAttribute\('data-node-id'\)\)/.test(cap) &&
     /setAttribute\('fill', ink \|\| labels\[li2\]\.getAttribute\('data-ink'\)/.test(cap) &&
-    /reportLegendSections\(sets\)/.test(cap);
+    /reportLegendSections\(reportSetsFromVerdicts\(now\)\)/.test(content);
 })());
 // ONE INK RULE. The canvas chooser decides a report colour by set and
 // priority; the presentation asks reportInkFor. Every (set, colour) pair the
@@ -984,6 +985,8 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     .filter(function (n) {
       return !/^--(serif|tree-serif|sans|mono)$/.test(n) &&
              !/^--(r|sp|label|bd|fw|ui|fs|brand|active|press|ease|canvas-pattern)/.test(n) &&
+             // layout state the presentation writes at run time (a measured height), not a skin colour
+             !/^--present-/.test(n) &&
              !/^--shadow-(panel|float|modal)$/.test(n);
     });
   const missing = asked.filter(function (n) { return names === null || names.indexOf(n) < 0; });
@@ -2731,7 +2734,7 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     })());
     // And Mod+N is left to the browser on purpose, not by omission.
     t('Mod+N 明确让给浏览器，且新建文档改用 Mod+Alt+N',
-      /meta && e\.altKey && \(e\.key === 'n' \|\| e\.key === 'N'\)[\s\S]{0,900}newDocument\(\);/.test(S) &&
+      /meta && e\.altKey && \(e\.key === 'n' \|\| e\.key === 'N' \|\| e\.code === 'KeyN'\)[\s\S]{0,900}newDocument\(\);/.test(S) &&
       /fmtShortcut\('Mod\+Alt\+N'\)/.test(S) &&
       /\['Mod\+Alt\+N', 'help\.k\.new'\]/.test(S));
 
@@ -3386,7 +3389,7 @@ t('动画菜单的每个开关都有 setter 分支，且其 getter 在菜单之�
   while ((m = re.exec(menu)) !== null) toggles.push(m[1]);
   // The getters the menu draws its checks from: named in the menu, and read
   // somewhere else -- the build, the caption, the run.
-  const getters = []; const re2 = /\b(present[A-Za-z]*Enabled|presentFramework)\(\)/g;
+  const getters = []; const re2 = /\b(present[A-Za-z]*Enabled|presentFramework|presentCaptionLayout)\(\)/g;
   while ((m = re2.exec(menu)) !== null) if (getters.indexOf(m[1]) < 0) getters.push(m[1]);
   const outside = S.replace(menu, '');
   return toggles.length >= 6 && toggles.every(function (tg) {
@@ -3400,12 +3403,13 @@ t('动画菜单的每个开关都有 setter 分支，且其 getter 在菜单之�
 // layer gates the stars, the colours and the legend with it -- the verdicts
 // off is the whole judgment layer off, not the text alone.
 t('字幕三层各受自己的开关，判定关掉时星号、颜色、图例一并不出', (function () {
-  const cap = functionBody('updatePresentCaption') || '', shown = functionBody('presentShownVerdictsAt') || '';
-  return /if \(presentCaptionsEnabled\(\)\) \{/.test(cap) && /if \(presentStringEnabled\(\) && step > 0\) \{/.test(cap) &&
+  // the content is rendered by renderPresentCaptionInto(cap, step); updatePresentCaption applies the colours from what was shown
+  const cap = functionBody('updatePresentCaption') || '', content = functionBody('renderPresentCaptionInto') || '', shown = functionBody('presentShownVerdictsAt') || '';
+  return /if \(presentCaptionsEnabled\(\)\) \{/.test(content) && /if \(presentStringEnabled\(\) && step > 0\) \{/.test(content) &&
     /!presentVerdictsEnabled\(\)\) return \[\];/.test(shown) &&
-    /var now = presentShownVerdictsAt\(step\), before = step > 1 \? presentShownVerdictsAt\(step - 1\) : \[\];/.test(cap) &&
-    /var sets = reportSetsFromVerdicts\(now\);/.test(cap) &&
-    !/presentVerdictsAt\(step\)/.test(cap);
+    /var now = presentShownVerdictsAt\(step\), before = step > 1 \? presentShownVerdictsAt\(step - 1\) : \[\];/.test(content) &&
+    /var now = renderPresentCaptionInto\(cap, presentState\.currentStep\);/.test(cap) && /var sets = reportSetsFromVerdicts\(now\);/.test(cap) &&
+    !/presentVerdictsAt\(/.test(content) && !/presentVerdictsAt\(/.test(cap);
 })());
 // THE PRESENTATION IS DRAWN IN THE SKIN, LIKE THE CANVAS. The arrow builder
 // paints in the paper ink when its export flag is set; the presentation set
@@ -3460,7 +3464,7 @@ t('课程配置：隐藏即经 setter 关闭、启动即应用、键登记为 th
   const apply = functionBody('applyFeatureVisibility') || '', imp = functionBody('importFeaturesSetup') || '';
   const reg = (S.match(/var FEATURES = \[[\s\S]*?\n  \];/) || [''])[0];
   // every row that hides a switch also switches it off; a mode choice (the presentation framework) is taken out of the menu only
-  const rows = reg.split('\n').filter(function (l) { return /data-toggle=/.test(l) && !/present-fw-/.test(l); });
+  const rows = reg.split('\n').filter(function (l) { return /data-toggle=/.test(l) && !/present-fw-/.test(l) && !/present-cap-/.test(l); });
   return /if \(f\.off && !featureVisible\(f\.key\)\) f\.off\(\);/.test(apply) &&
     /el\.hidden = !!hiddenFeatures\[f\.key\];/.test(apply) &&
     rows.length >= 17 && rows.every(function (l) { return /off: function \(\) \{ set[A-Za-z]+\(false\); \}/.test(l); }) &&
@@ -3524,6 +3528,38 @@ t('演示的星号按画出的标签定位、按节点保留、新出现的淡�
     /var byWord = hasMainWord\(n\);/.test(place) && /return \{ x: w\.x \+ 3, y: w\.y \+ 5 \};/.test(place) && /y: p\.y - \(LABEL_FONT_SIZE - 4\)/.test(place) &&
     /class="present-word"/.test(functionBody('buildPresentInnerSVG') || '') &&
     /\.present-stage \.present-star \{[^}]*transition: opacity/.test(S);
+})());
+// Islands before rules in the verdict block; the card capped and scrolling past the cap.
+t('判定块里孤岛行在规则行之前；字幕卡有上限', (function () {
+  const blk = functionBody('appendVerdictBlock') || '', card = (S.match(/\.present-caption \{[^}]*\}/) || [''])[0];
+  return /var rows = islandRows\.concat\(ruleRows\);/.test(blk) && /max-height: 40vh;[^}]*overflow-y: auto;/.test(card);
+})());
+// --- WHERE THE CAPTION CARD GOES -----------------------------------------
+// Three layouts, chosen in the Present menu. Bottom reserves room ONCE, for
+// the tallest card of the run, measured by rendering every step's card off
+// screen at entry -- never per step, which made the tree jump (v295g). Side
+// puts the card in a column on the right. Float keeps the card over the tree,
+// translucent until the pointer rests on it. The card's content is rendered
+// by one routine for the screen and for the measurement.
+t('字幕位置三选一：底部一次性按最高的卡留空、右侧成栏、悬浮半透明；卡的内容由同一个渲染例程产出', (function () {
+  const ap = functionBody('applyPresentCaptionLayout') || '', up = functionBody('updatePresentCaption') || '', menu = (S.match(/getElementById\('menuAnimation'\)\.addEventListener\('click'[\s\S]*?dropdown\.addEventListener\('mousedown'/) || [''])[0];
+  return /for \(var s = 0; s <= presentState\.steps\.length; s\+\+\) \{\s*renderPresentCaptionInto\(probe, s\);/.test(ap) &&
+    /setProperty\('--present-reserve', \(tallest \? tallest \+ 12 : 0\) \+ 84 \+ 12 \+ 'px'\)/.test(ap) &&
+    /overlay\.classList\.add\('cap-' \+ layout\);/.test(ap) &&
+    /var now = renderPresentCaptionInto\(cap, presentState\.currentStep\);/.test(up) && !/reserve/.test(up) &&
+    /\.present-overlay\.cap-bottom \.present-stage \{[^}]*padding-bottom: var\(--present-reserve, 120px\);/.test(S) &&
+    /\.present-overlay\.cap-bottom \.present-stage svg \{[^}]*max-height: calc\(100vh - var\(--present-reserve, 120px\) - 24px\);/.test(S) &&
+    /\.present-overlay\.cap-side \.present-caption \{[^}]*right: 24px;[^}]*top: 50%;/.test(S) &&
+    /\.present-overlay\.cap-float \.present-caption \{ opacity: 0\.72;/.test(S) && /\.present-overlay\.cap-float \.present-caption:hover \{ opacity: 1; \}/.test(S) &&
+    !/^\s*\.present-caption \{[^}]*opacity: 0\./m.test(S) &&
+    ['present-cap-bottom', 'present-cap-side', 'present-cap-float'].every(function (k) { return menu.indexOf("animItem('" + k + "'") >= 0 && new RegExp("which === '" + k + "'\\) setPresentCaptionLayout\\('").test(menu); }) &&
+    /if \(presentState\) applyPresentCaptionLayout\(\);/.test(menu) &&
+    /bindPresentControls\(\);\s*\n\s*updatePresentVisibility\(\);\s*\n\s*applyPresentCaptionLayout\(\);/.test(S);
+})());
+// Restart is step zero and nothing after it.
+t('演示的重新开始回到第 0 步，不再自动走到第 1 步', (function () {
+  const b = functionBody('presentRestart') || '';
+  return /goToPresentStep\(0\);/.test(b) && !/goToPresentStep\(1\)/.test(b) && !/setTimeout/.test(b);
 })());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the
