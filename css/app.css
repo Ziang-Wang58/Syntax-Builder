@@ -2293,10 +2293,6 @@
     margin: 0 auto;
     width: max-content;
     max-width: min(720px, 90vw);
-    /* Capped, and scrolling inside past the cap: a card can never take the
-       whole screen, whatever a step reports. */
-    max-height: 40vh;
-    overflow-y: auto;
     background: var(--surface);
     border: var(--bd-hair) solid var(--line-strong);
     border-radius: var(--r-surface);
@@ -2309,6 +2305,10 @@
     color: var(--ink);
   }
   .present-caption:empty { display: none; }
+  /* THE BODY carries the cap and the scrolling, so the card itself clips
+     nothing and the stage tab can stand on its top edge. A card can never
+     take the whole screen, whatever a step reports. */
+  .present-caption .pc-cap-body { max-height: 40vh; overflow-y: auto; }
   /* WHERE THE CARD GOES, by a class on the overlay (applyPresentCaptionLayout).
      bottom: under the tree, in room reserved once for the tallest card of the
      run, so the tree neither moves nor is covered. side: a column on the
@@ -2319,8 +2319,9 @@
   .present-overlay.cap-side .present-stage svg { max-width: calc(100vw - min(380px, 32vw) - 96px); }
   .present-overlay.cap-side .present-caption {
     left: auto; right: 24px; bottom: auto; top: 50%; transform: translateY(-50%);
-    margin: 0; width: min(380px, 32vw); max-width: min(380px, 32vw); max-height: 80vh;
+    margin: 0; width: min(380px, 32vw); max-width: min(380px, 32vw);
   }
+  .present-overlay.cap-side .present-caption .pc-cap-body { max-height: 80vh; }
   .present-overlay.cap-float .present-caption { opacity: 0.72; transition: opacity 0.2s ease; }
   .present-overlay.cap-float .present-caption:hover { opacity: 1; }
   .present-caption .pc-cap-step { font-weight: 500; }

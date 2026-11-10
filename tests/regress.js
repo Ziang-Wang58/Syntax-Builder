@@ -1601,6 +1601,14 @@ function bcBar(L, node, target) {
   const qr = "CP[ DP:Everyone{mg=i,copy,lf} ; C'[ DP:someone{mg=j,copy,lf} ; C'[ C: ; IP[ DP:{mg=i,trace} ; I'[ I: ; VP[ DP:{mg=i,trace} ; V'[ V:saw ; DP:{mg=j,trace} ] ] ] ] ] ] ]";
   eq('两个量化词 LF 提升到 CP／C′：C′ 不是 CP，没有被占的 Spec-CP，不是孤岛', kindsOf(qr, 'bounding') + kindsOf(qr, 'barriers'), '');
   eq('真正的 wh-孤岛仍然认得', kindsOf("CP[ DP:why{mg=1,copy} ; C'[ C:do ; IP[ DP:you ; I'[ I: ; VP[ V:wonder ; CP[ DP:who{mg=2,copy} ; C'[ C: ; IP[ DP:{mg=2,trace} ; I'[ I: ; VP[ V:left ; AdvP:{mg=1,trace} ] ] ] ] ] ] ] ] ] ]", 'bounding'), 'whIsland');
+  // The occupant of Spec-CP need not have moved there: whether, base-generated
+  // in Spec-CP, makes the textbook wh-island. The classifier once demanded a
+  // chain on the occupant, and this tree named no island while Subjacency
+  // said the specifier was occupied by whether.
+  eq('基础生成在 Spec-CP 的 whether 也是 wh-孤岛', kindsOf("CP[ NP:who{mg=1,copy} ; C'[ C:do ; IP[ NP:you ; I'[ I: ; VP[ V:wonder ; CP[ AdvP:whether ; C'[ C: ; IP[ NP:{mg=1,trace} ; I'[ I: ; VP[ V:left ] ] ] ] ] ] ] ] ] ]", 'bounding'), 'whIsland');
+  // A complementizer drawn without its bar level sits where a specifier would,
+  // but it carries the C label and is no occupant of Spec-CP.
+  eq('没画 C′ 的 that 不被当成 Spec-CP 的占位者', kindsOf("CP[ NP:who{mg=1,copy} ; C'[ C:do ; IP[ NP:you ; I'[ I: ; VP[ V:think ; CP[ C:that ; IP[ NP:{mg=1,trace} ; I'[ I: ; VP[ V:left ] ] ] ] ] ] ] ] ]", 'bounding'), '');
 }
 
 // =====================================================================

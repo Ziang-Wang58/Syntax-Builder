@@ -1352,6 +1352,11 @@
   // layout reserves room for the tallest. Returns the verdicts shown.
   function renderPresentCaptionInto(cap, step) {
     while (cap.firstChild) cap.removeChild(cap.firstChild);
+    // The content goes into a body of its own, which carries the cap and
+    // the scrolling; the card clips nothing, so the stage tab can stand on
+    // its edge. The body is taken away again when there is nothing in it.
+    var body = document.createElement('div');
+    body.className = 'pc-cap-body';
     var table = step > 0 ? presentTableAt(step) : {};
     var gb = presentFramework() === 'gb', lv = gb ? presentLevelSteps() : null;
     var st = step > 0 ? presentState.steps[step - 1] : null;
@@ -1367,13 +1372,13 @@
         cap.appendChild(tab);
       }
       appendCaptionText(line, presentStepCaption(step, table));
-      cap.appendChild(line);
+      body.appendChild(line);
     }
     if (presentStringEnabled() && step > 0) {
       var y = document.createElement('div');
       y.className = 'pc-cap-yield';
       y.textContent = t('present.cap.yield') + ' ' + presentStringAt(table);
-      cap.appendChild(y);
+      body.appendChild(y);
     }
     var now = presentShownVerdictsAt(step), before = step > 1 ? presentShownVerdictsAt(step - 1) : [];
     var seen = {};
@@ -1381,7 +1386,7 @@
     var fresh = [];
     for (var i = 0; i < now.length; i++) if (!seen[presentVerdictKey(now[i])]) fresh.push(now[i]);
     if (!gb) {
-      appendVerdictBlock(cap, t('present.cap.newViolations'), fresh);
+      appendVerdictBlock(body, t('present.cap.newViolations'), fresh);
     } else {
       // A condition on movement is reported at the hop that broke it; a
       // condition on a level is reported at the level, and named for it.
@@ -1389,9 +1394,9 @@
       for (var f = 0; f < fresh.length; f++) {
         if (st && st.type === 'movement' && isMovementCondition(fresh[f])) byMove.push(fresh[f]); else atLevel.push(fresh[f]);
       }
-      appendVerdictBlock(cap, t('present.cap.byMove'), byMove);
+      appendVerdictBlock(body, t('present.cap.byMove'), byMove);
       var levelName = (lv.lf && step >= lv.lf) ? t('present.level.lf') : t('present.level.s');
-      appendVerdictBlock(cap, t('present.cap.atLevel', { level: levelName }), atLevel);
+      appendVerdictBlock(body, t('present.cap.atLevel', { level: levelName }), atLevel);
     }
     // What the colours on the presentation mean, one row per colour present,
     // from the same sections the canvas legend is built of. Shown for as long
@@ -1411,8 +1416,10 @@
         lr.appendChild(document.createTextNode(lrows[li].text));
         lg.appendChild(lr);
       }
-      cap.appendChild(lg);
+      body.appendChild(lg);
     }
+    if (body.childNodes.length) cap.appendChild(body);
+    else while (cap.firstChild) cap.removeChild(cap.firstChild);   // no content, no tab: the card hides itself
     return now;
   }
   function updatePresentCaption() {

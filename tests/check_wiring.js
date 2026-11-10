@@ -3532,7 +3532,13 @@ t('演示的星号按画出的标签定位、按节点保留、新出现的淡�
 // Islands before rules in the verdict block; the card capped and scrolling past the cap.
 t('判定块里孤岛行在规则行之前；字幕卡有上限', (function () {
   const blk = functionBody('appendVerdictBlock') || '', card = (S.match(/\.present-caption \{[^}]*\}/) || [''])[0];
-  return /var rows = islandRows\.concat\(ruleRows\);/.test(blk) && /max-height: 40vh;[^}]*overflow-y: auto;/.test(card);
+  // the cap and the scrolling are on the inner body, never on the card, whose top edge the stage tab stands on
+  // every rule addressed to the bare card, not only the first
+  const cardRules = S.match(/\.present-caption \{[^}]*\}/g) || [];
+  return /var rows = islandRows\.concat\(ruleRows\);/.test(blk) && cardRules.length >= 1 && cardRules.every(function (r) { return !/overflow/.test(r); }) &&
+    /\.present-caption \.pc-cap-body \{ max-height: 40vh; overflow-y: auto; \}/.test(S) &&
+    /body\.className = 'pc-cap-body';/.test(functionBody('renderPresentCaptionInto') || '') &&
+    /if \(body\.childNodes\.length\) cap\.appendChild\(body\);/.test(functionBody('renderPresentCaptionInto') || '');
 })());
 // --- WHERE THE CAPTION CARD GOES -----------------------------------------
 // Three layouts, chosen in the Present menu. Bottom reserves room ONCE, for
@@ -3560,6 +3566,15 @@ t('字幕位置三选一：底部一次性按最高的卡留空、右侧成栏�
 t('演示的重新开始回到第 0 步，不再自动走到第 1 步', (function () {
   const b = functionBody('presentRestart') || '';
   return /goToPresentStep\(0\);/.test(b) && !/goToPresentStep\(1\)/.test(b) && !/setTimeout/.test(b);
+})());
+// A WH-ISLAND IS A FILLED SPEC-CP, however it was filled. The classifier
+// must not demand a movement chain on the occupant: whether, base-generated
+// there, makes the textbook island, and Subjacency applies the same
+// occupancy test, so the two must agree.
+t('wh-孤岛看 Spec-CP 是否被占，不问占位者有没有移位链', (function () {
+  const body = functionBody('islandKindOf') || '';
+  return /if \(clauseAttachment\(blockedCP\) === 'adjunct'\) return 'adjunctIsland';[\s\S]{0,900}return 'whIsland';/.test(body) &&
+    !/movementGroup\) return 'whIsland'/.test(body);
 })());
 // --- STEPPING THROUGH THE FOLDER ----------------------------------------
 // Mod+Left and Mod+Right open the neighbor tree file: caught in the

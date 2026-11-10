@@ -304,8 +304,16 @@
       // what the CED calls the same configuration. Two names for one island had
       // it listed twice, under two names, whenever both principles were silenced.
       if (clauseAttachment(blockedCP) === 'adjunct') return 'adjunctIsland';
-      var sp2 = nodes[blockedCP.children[0]];
-      if (sp2 && sp2.movementGroup) return 'whIsland';
+      // A selected clause whose Spec-CP holds something overt that is not a
+      // C and not this chain's own trace: a wh-island. WHATEVER PUT THE
+      // OCCUPANT THERE. This once demanded a movement chain on the occupant,
+      // so a wh-phrase moved into Spec-CP made the island and whether,
+      // base-generated there, made none -- while Subjacency, applying the
+      // same occupancy test, said in the same notice that the specifier was
+      // occupied by whether. The constraint is about the position being
+      // filled, not about how it was filled. A complementizer drawn without
+      // its bar level is still excluded above, by its C label.
+      return 'whIsland';
     }
     return null;
   }
