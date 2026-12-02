@@ -1,16 +1,11 @@
-<!--
-  横幅图在 docs/assets/ 建好后放在这里：
-  <p align="center">
-    <a href="https://www.syntaxbuilder.com">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-        <img src="docs/assets/banner-light.png" width="720" alt="一棵带 wh-移位链的句法树">
-      </picture>
-    </a>
-  </p>
--->
-
-<h1 align="center">Syntax Builder</h1>
+<p align="center">
+  <a href="https://www.syntaxbuilder.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+      <img src="docs/assets/banner-light.png" width="600" alt="Syntax Builder：搭建、检查、可视化">
+    </picture>
+  </a>
+</p>
 
 <p align="center"><b>在浏览器里画句法树，看它违反了哪条原则、违反在哪里。</b></p>
 

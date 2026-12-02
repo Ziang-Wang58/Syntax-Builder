@@ -1,16 +1,11 @@
-<!--
-  Banner goes here once docs/assets/ exists:
-  <p align="center">
-    <a href="https://www.syntaxbuilder.com">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-        <img src="docs/assets/banner-light.png" width="720" alt="A syntax tree with a wh-movement chain">
-      </picture>
-    </a>
-  </p>
--->
-
-<h1 align="center">Syntax Builder</h1>
+<p align="center">
+  <a href="https://www.syntaxbuilder.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+      <img src="docs/assets/banner-light.png" width="600" alt="Syntax Builder: build, check, visualize">
+    </picture>
+  </a>
+</p>
 
 <p align="center"><b>Draw syntax trees in the browser and see which principle a tree violates, and where.</b></p>
 
