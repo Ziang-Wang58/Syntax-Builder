@@ -33,22 +33,19 @@
   </p>
 -->
 
-## What it is
+Syntax Builder is a browser app for drawing syntax trees and checking them
+against Government and Binding theory. You build an X-bar tree from the bottom
+up with Merge and movement, and the program checks binding, Case, government,
+Subjacency and islands, and the ECP. When the tree breaks a principle, the
+node at fault is starred and the panel names the principle.
 
-Syntax Builder is a teaching tool for generative syntax. You build an X-bar
-tree bottom up, by Merge and by movement, and the program checks it against
-Government and Binding theory: binding, Case, government, Subjacency and
-islands, the ECP. It reports which principle a tree violates and at which
-node. It does not grade how acceptable a sentence is; that judgment stays
-with the reader.
+Each check is a test on the structure of the tree, and each one has been run
+against the example sentences of the course it was built for (see
+[Testing](#testing)).
 
-It is not a drawing program with checks added on. Every check is written as a
-structural test on the tree and verified against worked examples from course
-materials, and where the theory does not settle a question, the program says
-so rather than guess.
-
-It runs entirely in the browser. There is nothing to install, no account, and
-nothing leaves your computer. A downloaded copy works offline.
+Everything runs in your browser. There is nothing to install and no account to
+create, and your trees stay on your computer. The zip from Releases also works
+offline.
 
 ## Features
 
@@ -83,7 +80,7 @@ with each language's own established terms
 - **Try an example:** File → Open, then pick a tree from
   [`examples/`](examples/). The Help menu covers the rest.
 
-## What it checks
+## Checks
 
 | Module | Checks |
 |---|---|
@@ -92,41 +89,43 @@ with each language's own established terms
 | Movement and locality | Subjacency, counted by bounding nodes or by barriers; the CED; the ECP with Relativized Minimality; islands identified by type (wh-island, complex NP, adjunct, sentential subject, coordinate structure, left branch, freezing); improper movement; the Head Movement Constraint; the doubly filled COMP filter and null operators; Beck effects at LF |
 | Analysis | c-command, m-command, and the governing category of an anaphor or pronoun, shown on hover |
 
-Which heads project A-bar specifiers, which nodes are bounding nodes, which
-complementizers assign Case: these are theory settings, so a course can set
-them to the language and the analysis it teaches.
+Some details are left as settings under File → Theory settings, so a course
+can match them to the language and analysis it teaches. Among them are which
+heads project A-bar specifiers, which nodes count as bounding nodes, and which
+complementizers assign Case.
 
-## How the checks are verified
+## Testing
 
-Each principle is checked against the example sentences of the course
-materials the program was built for. As of version 0.9.1:
+Each principle is tested against example sentences from the course materials.
+The numbers below are as of version 0.9.1.
 
 - **472 regression checks** on the decision engine.
-- **287 handout sentences** written as labeled brackets, parsed by the
-  program's own importer, judged by its own checker, and required to agree
-  with the source's asterisks.
-- **73 example trees** loaded as saved documents and judged by the real
-  checker.
-- **A baseline of 92 hand-drawn trees** whose verdicts may not change without
-  being noticed.
+- **287 handout sentences**, written as labeled brackets. The program's own
+  importer parses them, its own checker judges them, and the verdict has to
+  match the asterisks in the source.
+- **73 example trees**, loaded the way a saved file is loaded and judged by
+  the same checker the app uses.
+- **92 hand-drawn trees** kept as a baseline, so any change in their verdicts
+  gets flagged.
 
-Thirteen gates in all, which also check the wiring between menus and checks,
-the load order of the real files, and the contrast of every color in every
-skin. They run on every push; see [`tests/`](tests/) and
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+The other test gates, thirteen in all, also check that the menus are wired to
+the right checks, that the real source files load in order, and that every
+color in every skin has enough contrast. They run on every push; see
+[`tests/`](tests/) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## What it does not decide
+## Limitations
 
-Some questions are not settled by the shape of a tree, and the program
-declines to answer them rather than guess. For example:
+The program only reads the tree, so it stays out of questions the tree cannot
+answer.
 
-- It reports what is violated, not how bad the result sounds: acceptability
-  is not on the tree.
-- Inside a complex NP, a relative clause and a noun complement are drawn
-  alike; unless the tree marks a relative pronoun or a null operator, it says
-  "complex NP" and does not choose.
-- It judges the tree as drawn. Arguments about the order in which operations
-  apply are about derivations, and it cannot make them.
+- **Acceptability.** It tells you which principles a tree violates. How bad
+  the sentence sounds is for you to judge.
+- **Relative clause or noun complement.** Inside a complex NP the two are
+  drawn the same way. Unless the tree shows a relative pronoun or a null
+  operator, the program just says "complex NP".
+- **Derivations.** It checks the tree you drew. Which operation applies first
+  is a fact about the derivation, which it does not see, so arguments that
+  rest on that order are beyond it.
 
 The full list, written for instructors, is in
 [`docs/LIMITS.md`](docs/LIMITS.md).
