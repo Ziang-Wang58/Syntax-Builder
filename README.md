@@ -37,12 +37,6 @@ Each check is a test on the structure of the tree (see [Testing](#testing)).
 The program runs entirely in the browser, with nothing to install. To use it
 offline, download the zip from Releases.
 
-<p align="center">
-  <a href="docs/assets/demo.png"><img src="docs/assets/demo.png" width="760" alt="A tree for *Who did you ask why will read this novel?, with two bounding nodes marked in red, the intervening why in purple, and a panel listing Subjacency, the ECP and the wh-island"></a>
-  <br>
-  <sub><i>*Who did you ask why will read this novel?</i> Subjacency and the ECP both flag the extraction; the wh-island is listed separately.</sub>
-</p>
-
 ## Features
 
 **Build.** Make a node, merge two, project a bar level, with the mouse or from
@@ -67,6 +61,17 @@ a `forest` tree. The interface is in English, Chinese, Spanish and Japanese,
 with each language's own established terms
 ([`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md)), and comes in twelve interface
 skins.
+
+<p align="center">
+  <a href="docs/assets/demo-light.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.png">
+      <img src="docs/assets/demo-light.png" width="720" alt="A tree for *Who did you ask why will read this novel?, with two bounding nodes marked in red, the intervening why in purple, and a panel listing Subjacency, the ECP and the wh-island">
+    </picture>
+  </a>
+  <br>
+  <sub><i>*Who did you ask why will read this novel?</i> Subjacency and the ECP both flag the extraction; the wh-island is listed separately.</sub>
+</p>
 
 ## Quick start
 

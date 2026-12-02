@@ -31,12 +31,6 @@ Syntax Builder 是一个在浏览器页面方便绘制句法树、并按管辖�
 
 程序完全在浏览器里运行。无需安装。如需离线使用，请从 Releases 下载压缩包。
 
-<p align="center">
-  <a href="docs/assets/demo.png"><img src="docs/assets/demo.png" width="760" alt="*Who did you ask why will read this novel? 的句法树：两个界限节点标红，起干预作用的 why 标紫，面板列出 Subjacency、ECP 与 wh-孤岛"></a>
-  <br>
-  <sub><i>*Who did you ask why will read this novel?</i> 这次提取同时违反 Subjacency 与 ECP，wh-孤岛单独列出。</sub>
-</p>
-
 ## 功能
 
 **搭建**：新建节点、合并两个节点、投射杠层，鼠标与键盘均可操作。移位留下语迹或拷贝，一条移位链的所有成员共用一个标签。从讲义或文献里粘贴带标签括号也可快捷生成树。
@@ -46,6 +40,17 @@ Syntax Builder 是一个在浏览器页面方便绘制句法树、并按管辖�
 **教学**：演示模式可以逐步回放推导，每一步都会配一句讲解和当前词串状态。违反会在它出现的那一步标出。步骤可按最简方案（Minimalist Program）的顺序，也可按管辖与约束理论（GB Theory）的层次：D-结构，经显性移位到 S-结构，再到 LF。课程尚未讲到的菜单与检查可以隐藏，整套设置可导出为一个文件统一分发。
 
 **分享**：导出 PNG、SVG、PDF，或供 Word 与 LaTeX 使用的带标签括号，或 `forest` 树。界面有英文、中文、西班牙文、日文四种语言，术语采用各语言学界的定译（[`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md)），另有十二套界面皮肤。
+
+<p align="center">
+  <a href="docs/assets/demo-light.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-dark.png">
+      <img src="docs/assets/demo-light.png" width="720" alt="*Who did you ask why will read this novel? 的句法树：两个界限节点标红，起干预作用的 why 标紫，面板列出 Subjacency、ECP 与 wh-孤岛">
+    </picture>
+  </a>
+  <br>
+  <sub><i>*Who did you ask why will read this novel?</i> 这次提取同时违反 Subjacency 与 ECP，wh-孤岛单独列出。</sub>
+</p>
 
 ## 快速上手
 
