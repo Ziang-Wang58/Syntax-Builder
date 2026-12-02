@@ -25,18 +25,17 @@
   <img alt="界面语言：英文、中文、西班牙文、日文" src="https://img.shields.io/badge/interface-EN%20%C2%B7%20%E4%B8%AD%E6%96%87%20%C2%B7%20ES%20%C2%B7%20%E6%97%A5%E6%9C%AC%E8%AA%9E-informational">
 </p>
 
-<!--
-  演示动图录好后放在这里：
-  <p align="center">
-    <img src="docs/assets/demo.gif" width="760" alt="自底向上建树、看到 Subjacency 违反、逐步回放推导">
-  </p>
--->
-
 Syntax Builder 是一个在浏览器页面方便绘制句法树、并按管辖与约束理论（Government and Binding Theory）检查它的工具。用合并和移位自底向上搭一棵句法树，程序会检查约束、格、管辖与孤岛，以及空范畴原则等等。一棵树违反了哪条句法学原则，程序会在出问题的节点上打星，并在面板里写明是哪一条。
 
 每条检查都是对树结构的判定（见[测试](#测试)）。
 
 程序完全在浏览器里运行。无需安装。如需离线使用，请从 Releases 下载压缩包。
+
+<p align="center">
+  <a href="docs/assets/demo.png"><img src="docs/assets/demo.png" width="760" alt="*Who did you ask why will read this novel? 的句法树：两个界限节点标红，起干预作用的 why 标紫，面板列出 Subjacency、ECP 与 wh-孤岛"></a>
+  <br>
+  <sub><i>*Who did you ask why will read this novel?</i> 这次提取同时违反 Subjacency 与 ECP，wh-孤岛单独列出。</sub>
+</p>
 
 ## 功能
 

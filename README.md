@@ -25,14 +25,6 @@
   <img alt="Interface in English, Chinese, Spanish and Japanese" src="https://img.shields.io/badge/interface-EN%20%C2%B7%20%E4%B8%AD%E6%96%87%20%C2%B7%20ES%20%C2%B7%20%E6%97%A5%E6%9C%AC%E8%AA%9E-informational">
 </p>
 
-<!--
-  Demo GIF goes here once recorded:
-  <p align="center">
-    <img src="docs/assets/demo.gif" width="760"
-         alt="Building a tree bottom up, seeing a Subjacency violation, replaying the derivation">
-  </p>
--->
-
 Syntax Builder is a tool for drawing syntax trees easily in a web page and
 checking them against Government and Binding Theory. You build a syntax tree
 from the bottom up with Merge and movement, and the program checks binding,
@@ -44,6 +36,12 @@ Each check is a test on the structure of the tree (see [Testing](#testing)).
 
 The program runs entirely in the browser, with nothing to install. To use it
 offline, download the zip from Releases.
+
+<p align="center">
+  <a href="docs/assets/demo.png"><img src="docs/assets/demo.png" width="760" alt="A tree for *Who did you ask why will read this novel?, with two bounding nodes marked in red, the intervening why in purple, and a panel listing Subjacency, the ECP and the wh-island"></a>
+  <br>
+  <sub><i>*Who did you ask why will read this novel?</i> Subjacency and the ECP both flag the extraction; the wh-island is listed separately.</sub>
+</p>
 
 ## Features
 
