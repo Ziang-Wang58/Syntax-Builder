@@ -21,6 +21,7 @@ the program says less or declines to answer; see
 ```
 index.html              the page: its markup, and the list of files it loads
 css/app.css             every style
+css/fonts/              the interface fonts and their licenses (SIL OFL)
 src/                    the program, 59 files loaded in the order index.html gives
 src/engine/             the decision engine: binding, government, locality, islands
 tests/                  thirteen gates (run-all.js runs them all)
@@ -75,7 +76,7 @@ run against deliberately broken files to confirm they catch what they claim to.
 | i18n | `check_i18n.js` | Keys passed to `t()` that do not exist; asymmetry between the four languages |
 | Integrity | `check_integrity.js` | Document structure damaged by an edit script; a file `index.html` names but which is missing, or a file under `src/` that nothing loads |
 | Load order | `check_loadorder.js` | Executes the real files in the real order under jsdom. Function declarations hoist within a script and not across script tags, so this is the one gate that can see a call into a file loaded later |
-| Regression | `regress.js` | The binding, Case, government and locality engine, against the course materials (472 checks as of 0.9.0) |
+| Regression | `regress.js` | The binding, Case, government and locality engine, against the course materials (472 checks as of 0.9.1) |
 | Corpus | `corpus.js` | Worked examples written as brackets, parsed by **the program's own importer** and judged by **its own checker**, asserting agreement with the source's asterisks (287) |
 | Wiring | `check_wiring.js` | The call sites: an engine that is right is not yet an engine that is connected |
 | Example trees | `check_examples.js` | The trees in `examples/`, loaded the way a saved document is loaded and judged by the real checker (73) |
@@ -89,12 +90,12 @@ three harnesses that slice functions out of the source: `regress.js`,
 
 ## Versions
 
-There are two numbers. The **release number** (`0.9.0`) is the one for
+There are two numbers. The **release number** (`0.9.1`) is the one for
 readers: GitHub Releases, the citation and the archived DOI carry it, and it
 follows semantic versioning (a new check or module raises the minor number, a
 fix alone raises the patch number). It is `RELEASE_VERSION` in
-`src/07-i18n-runtime.js`. The **build number** (`v297b`) counts deliveries
-and moves far more often. `CITATION.cff` carries both as `0.9.0+297b`, and
+`src/07-i18n-runtime.js`. The **build number** (`v297c`) counts deliveries
+and moves far more often. `CITATION.cff` carries both as `0.9.1+297c`, and
 Help shows both.
 
 The build number lives in `src/01-state.js`, in
@@ -108,7 +109,7 @@ existing tree?** If so, the integer goes up; a fix, a wording change or a
 change to the tests alone takes a letter.
 
 The entry point in the repository is fixed at `index.html`. An archive handed
-to someone carries the version (`Syntax_Builder_v297b.zip`), since browsers
+to someone carries the version (`Syntax_Builder_v297c.zip`), since browsers
 save same-named downloads as `(1)`, `(2)`, `(3)` and a reader then cannot tell
 which build is which.
 

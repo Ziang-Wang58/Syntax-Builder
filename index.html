@@ -4,22 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Syntax Builder</title>
-<!-- WEBFONTS ARE AN ENHANCEMENT, NOT A DEPENDENCY. The program runs with no
-     network at all — that is one of its design commitments — and without one
-     these requests simply fail and the stacks fall back to the system faces.
-     What that costs is that the same file can look slightly different in two
-     places: Inter where the fonts loaded, Segoe UI or SF Pro where they did
-     not, and those differ most visibly in their heavier weights.
+<!-- THE FONTS SHIP WITH THE PROGRAM (v297c). Inter, Fraunces and JetBrains
+     Mono are in css/fonts, under the SIL Open Font License, and app.css
+     declares them; no font host is contacted. They used to come from Google
+     Fonts, so with no network, or on one that blocks Google, the interface
+     fell back to system faces -- the monospace one to Courier New.
 
-     EVERY WEIGHT THE SKINS USE MUST BE REQUESTED. Only 400 and 500 were, while
-     the skins ask for 400, 500, 600, 700 and 800 — so three of the five were
-     SYNTHESISED, the browser thickening a lighter face by its own arithmetic,
-     which differs between browsers and platforms. That is what made the same
-     wordmark come out at two different weights locally and on the deployed
-     copy. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+     EVERY WEIGHT THE SKINS USE MUST BE PRESENT. Each bundled file is a
+     variable font covering the full range the skins ask for (Inter 400 to
+     800, the other two 400 to 500), so no weight is synthesised by the
+     browser. -->
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>

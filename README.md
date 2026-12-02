@@ -99,7 +99,7 @@ them to the language and the analysis it teaches.
 ## How the checks are verified
 
 Each principle is checked against the example sentences of the course
-materials the program was built for. As of version 0.9.0:
+materials the program was built for. As of version 0.9.1:
 
 - **472 regression checks** on the decision engine.
 - **287 handout sentences** written as labeled brackets, parsed by the
@@ -141,7 +141,8 @@ sidebar gives APA and BibTeX, from [`CITATION.cff`](CITATION.cff).
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). The bundled fonts (Inter, Fraunces, JetBrains Mono) are under
+the SIL Open Font License; see [`css/fonts/`](css/fonts/).
 
 ## Author
 

@@ -141,7 +141,7 @@
                 shortcutKeys(r[0]).map(function(k, ki) {
                   return (ki ? '<span style="color:var(--ink-faint,#a9a294);font-size:11px;">+</span>' : '') +
                     '<span style="display:inline-block;padding:1px 5px;border:1px solid var(--line,#e6e1d8);' +
-                    'border-radius:3px;background:var(--bg-canvas,#fefdfb);font-family:ui-monospace,Menlo,monospace;' +
+                    'border-radius:3px;background:var(--bg-canvas,#fefdfb);font-family:var(--mono);' +
                     'font-size:11.5px;line-height:1.5;">' + esc(k) + '</span>';
                 }).join('') +
               '</span>' +

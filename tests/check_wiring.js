@@ -3181,9 +3181,13 @@ t('可展开的行有指针光标与折叠符，说明会换行',
 
   // Monospace should mean "these characters line up" or "this is a literal you
   // will type", not "this is technical". It was doing the latter in half its
-  // uses.
+  // uses. From v297c this count sees every monospace stack in the stylesheet:
+  // the key caps in the canvas hint and code in menu hints used to name
+  // ui-monospace directly, bypassing the variable (and landing on Courier New
+  // on Windows); they are literals a reader types, so they belong here, and
+  // the limit moved from 14 to 15 to take in the two it had not been seeing.
   const monoUses = (css.match(/font-family:\s*var\(--mono\)/g) || []).length;
-  t('等宽只留给真正是数据的地方（现 ' + monoUses + ' 处）', monoUses <= 14);
+  t('等宽只留给真正是数据的地方（现 ' + monoUses + ' 处）', monoUses <= 15);
 
   // A row of buttons is ONE control: shared edges, outer corners only.
   t('按钮组共用边，只有外角是圆的',
@@ -3275,6 +3279,58 @@ t('可展开的行有指针光标与折叠符，说明会换行',
                   + '把它加进 check_wiring.js 的清单；若是只为这次交付写的说明，'
                   + '不要放进包里，见 CLAUDE.md 第 6 节）' : ''),
     stray.length === 0);
+}
+
+// --- THE FONTS SHIP WITH THE PROGRAM (v297c) -----------------------------
+// The program runs with no network; its faces were fetched from Google Fonts
+// on every load, so offline, or where Google is blocked, the interface fell
+// back to system faces and the monospace chips came out in Courier New. The
+// fonts are now bundled. Pinned as rules, not as today's three families:
+// no font host anywhere; every bundled file a rule names exists; every family
+// the interface asks for FIRST has a rule; every bundled family has a license.
+{
+  const repoDir = path.dirname(path.resolve(target));
+  const hosts = S.match(/fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|fonts\.bunny\.net/g) || [];
+  t('不向任何字体服务器请求字体' + (hosts.length ? '（仍引用 ' + hosts[0] + '）' : ''), hosts.length === 0);
+
+  const faces = S.match(/@font-face\s*\{[^}]*\}/g) || [];
+  const missing = [], families = {};
+  faces.forEach(function (f) {
+    const fam = (f.match(/font-family:\s*'([^']+)'/) || [])[1];
+    const url = (f.match(/url\('([^']+)'\)/) || [])[1];
+    if (fam) families[fam] = true;
+    if (!url || !fs.existsSync(path.join(repoDir, 'css', url))) missing.push(url || '(no url)');
+  });
+  t('每条字体规则指向的文件都在 css/ 下' + (missing.length ? '（缺：' + missing.join('、') + '）' : ''),
+    faces.length > 0 && missing.length === 0);
+
+  // The first family of every font stack the stylesheet declares as a variable.
+  const firsts = {};
+  (S.match(/--(?:sans|serif|mono|ui-sans|ui-display):\s*'[^']+'/g) || []).forEach(function (d) {
+    firsts[d.match(/'([^']+)'/)[1]] = true;
+  });
+  const undeclared = Object.keys(firsts).filter(function (f) {
+    return !families[f] && !/^(Georgia|Times New Roman|Helvetica Neue|Helvetica|Arial|Iowan Old Style|Futura|Arial Black|Segoe UI|Menlo|Consolas)$/.test(f);
+  });
+  t('界面首选的每种网页字体都有本地规则' + (undeclared.length ? '（未随附：' + undeclared.join('、') + '）' : ''),
+    Object.keys(firsts).length > 0 && undeclared.length === 0);
+
+  let licenses = [];
+  try { licenses = fs.readdirSync(path.join(repoDir, 'css', 'fonts')).filter(function (f) { return /^OFL-.*\.txt$/.test(f); }); } catch (e) {}
+  const unlicensed = Object.keys(families).filter(function (fam) {
+    return licenses.indexOf('OFL-' + fam.toLowerCase().replace(/\s+/g, '') + '.txt') === -1;
+  });
+  t('每种随附字体都带许可证' + (unlicensed.length ? '（缺：' + unlicensed.join('、') + '）' : ''),
+    Object.keys(families).length > 0 && unlicensed.length === 0);
+
+  // EVERY MONOSPACE STACK GOES THROUGH THE BUNDLED FACE. Three stacks named
+  // only ui-monospace (Safari) and Menlo (macOS) and so fell to Courier New on
+  // Windows even after the fonts were bundled. A stack ending in monospace
+  // must use var(--mono) or name JetBrains Mono first.
+  const monoStacks = S.match(/font-family\s*[:=]\s*"?[^;"{}]*monospace/g) || [];
+  const strays = monoStacks.filter(function (m) { return !/var\(--mono\)|font-family\s*[:=]\s*"?'?JetBrains Mono/.test(m); });
+  t('每处等宽字体都经由随附字体' + (strays.length ? '（' + strays[0].slice(0, 60) + '）' : '（' + monoStacks.length + ' 处）'),
+    monoStacks.length > 0 && strays.length === 0);
 }
 
 

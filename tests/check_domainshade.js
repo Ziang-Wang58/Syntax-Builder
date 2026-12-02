@@ -459,7 +459,7 @@ t('域色取自皮肤变量，不写死',
 
 
 // ============================================================
-// EVERY WEIGHT A SKIN ASKS FOR MUST BE DOWNLOADED
+// EVERY WEIGHT A SKIN ASKS FOR MUST BE PRESENT
 // ------------------------------------------------------------
 // A weight that is not in the font request does not fail visibly. The browser
 // SYNTHESISES it — thickening a lighter face by its own arithmetic — and the
@@ -467,9 +467,20 @@ t('域色取自皮肤变量，不写死',
 // at two different weights in two places. That is how the wordmark ended up
 // looking different locally and on the deployed copy: the skins ask for 400,
 // 500, 600, 700 and 800, and only 400 and 500 were being fetched.
+// From v297c the fonts are bundled, so the weights are read from the
+// @font-face rules themselves: a weight is present when EVERY Inter rule (one
+// per character subset) covers it, single weight or variable range.
 {
-  const link = (S.match(/family=Inter:wght@([0-9;]+)/) || [])[1] || '';
-  const have = new Set(link.split(';'));
+  const interFaces = (S.match(/@font-face\s*\{[^}]*\}/g) || []).filter(function (f) {
+    return /font-family:\s*'Inter'/.test(f);
+  }).map(function (f) {
+    const w = ((f.match(/font-weight:\s*([0-9 ]+);/) || [])[1] || '').trim().split(/\s+/).map(Number);
+    return [w[0], w.length > 1 ? w[1] : w[0]];
+  });
+  const have = { has: function (w) {
+    const n = Number(w);
+    return interFaces.length > 0 && interFaces.every(function (r) { return r[0] <= n && n <= r[1]; });
+  } };
   const themesSrc3 = S.slice(S.indexOf('var THEMES = ['), S.indexOf('\n  ];', S.indexOf('var THEMES = [')));
   const want = new Set();
   ['--brand-weight', '--fw-label', '--fw-strong'].forEach(function (k) {
@@ -478,7 +489,7 @@ t('域色取自皮肤变量，不写死',
     while ((m6 = re6.exec(themesSrc3)) !== null) want.add(m6[1]);
   });
   const missing = [...want].filter(function (w) { return !have.has(w); });
-  t('皮肤用到的字重都在字体请求里' +
+  t('皮肤用到的字重都有字体文件提供' +
     (missing.length ? '（缺 ' + missing.join(', ') + '）' : '（' + [...want].sort().join(', ') + '）'),
     want.size > 0 && missing.length === 0);
 }
