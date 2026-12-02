@@ -13,8 +13,7 @@
   <a href="https://www.syntaxbuilder.com"><b>Try it online</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/TUTORIALS.md">Tutorials</a> ·
-  <a href="examples/">Example trees</a> ·
-  <a href="docs/LIMITS.md">Known limits</a> ·
+  <a href="corpus-trees/">Example trees</a> ·
   <a href="README.zh-CN.md">简体中文</a>
 </p>
 

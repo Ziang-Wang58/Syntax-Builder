@@ -13,8 +13,7 @@
   <a href="https://www.syntaxbuilder.com"><b>在线使用</b></a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="docs/TUTORIALS.md">教程（英文）</a> ·
-  <a href="examples/">示例树</a> ·
-  <a href="docs/LIMITS.md">已知边界（英文）</a> ·
+  <a href="corpus-trees/">示例树</a> ·
   <a href="README.md">English</a>
 </p>
 
