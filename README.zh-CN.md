@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://www.syntaxbuilder.com"><b>在线使用</b></a> ·
   <a href="#快速上手">快速上手</a> ·
+  <a href="docs/TUTORIALS.md">教程（英文）</a> ·
   <a href="examples/">示例树</a> ·
   <a href="docs/LIMITS.md">已知边界（英文）</a> ·
   <a href="README.md">English</a>
@@ -55,6 +56,10 @@ Syntax Builder 是一个在浏览器页面方便绘制句法树、并按管辖�
 - **在线**：打开 [syntaxbuilder.com](https://www.syntaxbuilder.com)。
 - **离线**：从 [Releases](https://github.com/Ziang-Wang58/Syntax-Builder/releases) 下载最新的压缩包，解压后双击 `index.html`。任何现代浏览器均可访问。
 - **看示例**：文件 → 打开，从 [`examples/`](examples/) 中选一棵树。其余操作请见帮助菜单。
+
+## 教程
+
+视频教程（英文讲解）见[教程页](docs/TUTORIALS.md)，目前有两个：一个讲如何搭建句法树，一个讲如何使用检查功能。
 
 ## 支持的检查
 

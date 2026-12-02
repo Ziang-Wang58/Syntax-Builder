@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://www.syntaxbuilder.com"><b>Try it online</b></a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="docs/TUTORIALS.md">Tutorials</a> ·
   <a href="examples/">Example trees</a> ·
   <a href="docs/LIMITS.md">Known limits</a> ·
   <a href="README.zh-CN.md">简体中文</a>
@@ -79,6 +80,11 @@ skins.
   it, and double-click `index.html`. Any modern browser can open it.
 - **Try an example:** File → Open, then pick a tree from
   [`examples/`](examples/). See the Help menu for everything else.
+
+## Tutorials
+
+Two video tutorials in English, one on building trees and one on the
+checks, are on the [Tutorials](docs/TUTORIALS.md) page.
 
 ## Checks
 

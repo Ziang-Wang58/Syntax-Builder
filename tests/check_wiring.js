@@ -3260,7 +3260,8 @@ t('可展开的行有指针光标与折叠符，说明会换行',
   // LIMITS.md is the public list of what the program does not decide, moved
   // out of the README at v297a.
   // assets/ holds the README images: the logo banner, light and dark.
-  const DOCS_ALLOWED = ['LIMITS.md', 'ROADMAP.md', 'TERMINOLOGY.md', '技术规范.md', 'assets'];
+  // TUTORIALS.md lists the video tutorials linked from the README.
+  const DOCS_ALLOWED = ['LIMITS.md', 'ROADMAP.md', 'TERMINOLOGY.md', 'TUTORIALS.md', '技术规范.md', 'assets'];
 
   const repo = path.dirname(path.resolve(target));
   let strayRoot = [], strayDocs = [];
