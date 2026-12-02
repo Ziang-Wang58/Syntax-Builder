@@ -1214,7 +1214,14 @@ t('改过的红点保留', /t\('theory\.modified'\)[\s\S]{0,160}border-radius:50
     (dec && newest && dec[1] !== newest[1] ? '（声明 ' + dec[1] + '，记录 ' + newest[1] + '）' : ''),
     !!dec && !!newest && dec[1] === newest[1]);
 
-  t('Help 里显示构建号', inFunction('showHelpDialog', /'Syntax Builder ' \+ BUILD_VERSION/));
+  t('Help 里显示正式版本号与构建号', inFunction('showHelpDialog', /'Syntax Builder ' \+ RELEASE_VERSION \+ ' \(build ' \+ BUILD_VERSION/));
+
+  // The release number is for readers outside the project, so it follows
+  // the convention they know: three numbers, nothing else.
+  const rel = S.match(/var RELEASE_VERSION = '([^']*)';/g);
+  const relVal = rel && rel.length === 1 ? rel[0].match(/'([^']*)'/)[1] : null;
+  t('正式版本号有唯一的声明，且是三段数字' + (relVal && !/^\d+\.\d+\.\d+$/.test(relVal) ? '（写着 ' + relVal + '）' : ''),
+    !!relVal && /^\d+\.\d+\.\d+$/.test(relVal));
 
 // --- NOTHING SWITCHED ON IS SAID, NOT LEFT SILENT --------------------------
 // Every check defaults to off. Silent, that state and "checked, no faults"
@@ -1257,9 +1264,13 @@ t('空闲提示不用报错的配色',
   let cff = null;
   try { cff = fs.readFileSync(path.join(__dirname, '..', 'CITATION.cff'), 'utf8'); } catch (e) {}
   const cffVer = cff && cff.match(/^version:\s*"([^"]+)"/m);
-  t('CITATION.cff 的版本跟得上构建号' +
-    (dec && cffVer && cffVer[1] !== dec[1].slice(1) ? '（引用文件写着 ' + cffVer[1] + '，实际 ' + dec[1].slice(1) + '）' : ''),
-    !!dec && !!cffVer && cffVer[1] === dec[1].slice(1));
+  // RELEASE+BUILD, the semantic-versioning form for build metadata: the
+  // citation names the release a reader can download and still pins the build.
+  const relDec = S.match(/var RELEASE_VERSION = '([^']*)';/);
+  const cffWant = dec && relDec ? relDec[1] + '+' + dec[1].slice(1) : null;
+  t('CITATION.cff 的版本是正式版本号加构建号' +
+    (cffWant && cffVer && cffVer[1] !== cffWant ? '（引用文件写着 ' + cffVer[1] + '，应为 ' + cffWant + '）' : ''),
+    !!cffWant && !!cffVer && cffVer[1] === cffWant);
 }
 
 // ============================================================
@@ -3231,6 +3242,9 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     '.gitattributes', '.gitignore', '.vercelignore', 'CHANGELOG.md',
     'CITATION.cff', 'CLAUDE.md', 'LICENSE', 'README.md', 'README.zh-CN.md',
     'package.json', 'index.html', '交接说明.md',
+    // The public front of the repository (v297a): how to read and test the
+    // code, and the workflow that runs these gates on every push.
+    'CONTRIBUTING.md', '.github',
     // Directories. corpus-trees holds the author's own saved documents, kept
     // as a baseline rather than as fixtures — see tests/check_corpus_trees.js.
     // src/ and css/ are the program itself from v276 on: not test material,
@@ -3239,7 +3253,9 @@ t('可展开的行有指针光标与折叠符，说明会换行',
     // Local only, never delivered: npm output, editor and OS noise.
     'node_modules', 'package-lock.json', '.git', '.DS_Store', '.vscode', '.idea'
   ];
-  const DOCS_ALLOWED = ['ROADMAP.md', 'TERMINOLOGY.md', '技术规范.md'];
+  // LIMITS.md is the public list of what the program does not decide, moved
+  // out of the README at v297a.
+  const DOCS_ALLOWED = ['LIMITS.md', 'ROADMAP.md', 'TERMINOLOGY.md', '技术规范.md'];
 
   const repo = path.dirname(path.resolve(target));
   let strayRoot = [], strayDocs = [];

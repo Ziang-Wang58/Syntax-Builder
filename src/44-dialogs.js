@@ -105,7 +105,7 @@
           // A reader on the website has no other way of telling which build
           // they are on, and a bug report without it cannot be placed.
           '<span style="font-size:12px;color:var(--ink-faint);">' +
-            'Syntax Builder ' + BUILD_VERSION +
+            'Syntax Builder ' + RELEASE_VERSION + ' (build ' + BUILD_VERSION.replace(/^v/, '') + ')' +
           '</span>' +
           '<button type="button" class="dialog-btn" data-role="close2">' + t('lexicon.close') + '</button>' +
         '</div>' +

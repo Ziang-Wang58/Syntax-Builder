@@ -1,47 +1,21 @@
-Syntax Builder
-Copyright (c) 2026 Ziang Wang.
+MIT License
 
-This work — including the program `syntax_builder.html`, its documentation,
-test suites and example files — is licensed under the
+Copyright (c) 2026 Ziang Wang
 
-    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
-    (CC BY-NC-SA 4.0)
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-To view a copy of this licence, visit:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-    https://creativecommons.org/licenses/by-nc-sa/4.0/
-
-The full legal text is available at:
-
-    https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
-
-
-SUMMARY (not a substitute for the licence text)
-
-You are free to:
-  - Share — copy and redistribute the material in any medium or format
-  - Adapt — remix, transform, and build upon the material
-
-Under the following terms:
-  - Attribution — You must give appropriate credit, provide a link to the
-    licence, and indicate if changes were made. Credit must include the
-    author's name and the citation given in CITATION.cff.
-  - NonCommercial — You may not use the material for commercial purposes.
-  - ShareAlike — If you remix, transform, or build upon the material, you
-    must distribute your contributions under the same licence.
-
-Use in teaching and in academic research is permitted and encouraged, subject
-to the attribution requirement above.
-
-
-ACADEMIC USE
-
-If this program, or its judgements, or any part of it informs work that is
-published, presented, submitted for assessment, or used in course materials,
-cite it. See CITATION.cff.
-
-Note that this licence covers the expression of the program — its code,
-documentation, test suites and example files — not the linguistic theory it
-implements, which is in the public domain. Independent implementations built
-from published theory are not restricted by this licence. What is restricted
-is copying, adapting or redistributing this program's code or materials.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

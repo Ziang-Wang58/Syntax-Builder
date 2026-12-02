@@ -111,7 +111,14 @@
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v297';
+  var BUILD_VERSION = 'v297b';
+  // THE RELEASE NUMBER, for readers outside the project: GitHub Releases,
+  // the citation, an archived DOI. The build number above counts deliveries
+  // and moves several times a week; this one moves when a release is made,
+  // by semantic versioning (a new check or module raises the minor number,
+  // a fix alone the patch number). Shown in Help beside the build, and
+  // asserted against CITATION.cff, which carries both as RELEASE+BUILD.
+  var RELEASE_VERSION = '0.9.0';
 
   // NODE COLOUR
   // ------------------------------------------------------------

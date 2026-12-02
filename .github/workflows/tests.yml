@@ -1,0 +1,26 @@
+# Runs the thirteen gates on every push and pull request.
+# The README's "Tests" badge reads the result of this workflow.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # jsdom 30 requires Node 22.22 or 24.15 and later.
+          node-version: 24
+      # jsdom is the only dependency, and only the tests need it. There is no
+      # lockfile in the repository, since the product itself has no dependencies.
+      - run: npm install --no-audit --no-fund
+      - run: node run-all.js
+        working-directory: tests
