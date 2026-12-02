@@ -48,8 +48,6 @@ Syntax Builder 是一个在浏览器页面方便绘制句法树、并按管辖�
       <img src="docs/assets/demo-light.png" width="720" alt="*Who did you ask why will read this novel? 的句法树：两个界限节点标红，起干预作用的 why 标紫，面板列出 Subjacency、ECP 与 wh-孤岛">
     </picture>
   </a>
-  <br>
-  <sub><i>*Who did you ask why will read this novel?</i> 这次提取同时违反 Subjacency 与 ECP，wh-孤岛单独列出。</sub>
 </p>
 
 ## 快速上手

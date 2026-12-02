@@ -69,8 +69,6 @@ skins.
       <img src="docs/assets/demo-light.png" width="720" alt="A tree for *Who did you ask why will read this novel?, with two bounding nodes marked in red, the intervening why in purple, and a panel listing Subjacency, the ECP and the wh-island">
     </picture>
   </a>
-  <br>
-  <sub><i>*Who did you ask why will read this novel?</i> Subjacency and the ECP both flag the extraction; the wh-island is listed separately.</sub>
 </p>
 
 ## Quick start
