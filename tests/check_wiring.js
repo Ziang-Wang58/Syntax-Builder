@@ -3792,5 +3792,34 @@ t('没有任何检查读论元位置（引擎目录里只有它自己的文件�
     return fs.readdirSync(dir).filter(function (f) { return /\.js$/.test(f) && f !== 'argument-structure.js'; })
       .every(function (f) { return fs.readFileSync(path.join(dir, f), 'utf8').indexOf('argumentPositionOf') < 0; });
   })());
+// --- PANEL SENTENCES START WITH A CAPITAL (v297d) ---------------------------
+// panelSentence cuts the rule or island name off an explanation, because the
+// chip beside it already shows the name, and what was left began in lower
+// case ("an embedded question.") in English and Spanish. This runs the real
+// function over every string in every dictionary: whatever it shortens must
+// start with a capital or with a character that has no case.
+{
+  const vm = require('vm');
+  const fnSrc = (S.match(/  function panelSentence\(marked\) \{[\s\S]*?\n  \}\n/) || [])[0] || '';
+  const dictSrc = fs.readFileSync(path.join(path.dirname(path.resolve(target)), 'src', '02-i18n-dict.js'), 'utf8');
+  const ctx = {}; vm.createContext(ctx);
+  let shortened = 0; const lower = [];
+  try {
+    vm.runInContext(dictSrc + '\n' + fnSrc + '\nthis.__I = I18N; this.__ps = panelSentence;', ctx);
+    Object.keys(ctx.__I).forEach(function (lang) {
+      Object.keys(ctx.__I[lang]).forEach(function (k) {
+        const v = ctx.__I[lang][k];
+        if (typeof v !== 'string') return;
+        const r = ctx.__ps(v);
+        if (r === v) return;
+        shortened++;
+        const c = r.charAt(0);
+        if (c.toLowerCase() !== c.toUpperCase() && c !== c.toUpperCase()) lower.push(lang + ' ' + k);
+      });
+    });
+  } catch (e) { lower.push('error: ' + e.message); }
+  t('面板去掉名称后的句子以大写开头（' + shortened + ' 条' + (lower.length ? '；小写：' + lower.slice(0, 3).join('、') : '') + '）',
+    fnSrc.length > 0 && shortened > 0 && lower.length === 0);
+}
 console.log('\n接线检查：通过 '+ok+'，失败 '+bad);
 process.exit(bad?1:0);

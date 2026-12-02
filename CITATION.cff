@@ -12,7 +12,7 @@ authors:
   - family-names: "Wang"
     given-names: "Ziang"
 
-version: "0.9.1+297c"
+version: "0.9.1+297d"
 date-released: "2026-12-01"
 license: MIT
 # The concept DOI: it always resolves to the newest archived release.

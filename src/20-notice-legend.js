@@ -325,7 +325,14 @@
   // for the panel only: a short first segment closed by a colon of either
   // width, never one holding a variable.
   function panelSentence(marked) {
-    return String(marked || '').replace(/^[^:\uFF1A\uE000\uE001]{1,40}[:\uFF1A]\s*/, '');
+    var whole = String(marked || '');
+    var rest = whole.replace(/^[^:\uFF1A\uE000\uE001]{1,40}[:\uFF1A]\s*/, '');
+    // What is left once the name is cut off is a sentence of its own, and it
+    // was written as the second half of one ("wh-island: an embedded
+    // question."), so in English and Spanish it began in lower case. A
+    // marked variable or a CJK character has no case and passes unchanged.
+    if (rest !== whole) rest = rest.charAt(0).toUpperCase() + rest.slice(1);
+    return rest;
   }
   // Append a marked string to an element as text nodes and variable spans.
   function appendMarkedText(el, marked) {

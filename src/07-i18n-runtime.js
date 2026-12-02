@@ -111,7 +111,7 @@
   // be checked against it — that file sat at 210e for thirty builds while
   // GitHub offered it to anyone clicking Cite this repository. Shown in Help
   // and asserted against both the newest build note and CITATION.cff.
-  var BUILD_VERSION = 'v297c';
+  var BUILD_VERSION = 'v297d';
   // THE RELEASE NUMBER, for readers outside the project: GitHub Releases,
   // the citation, an archived DOI. The build number above counts deliveries
   // and moves several times a week; this one moves when a release is made,
