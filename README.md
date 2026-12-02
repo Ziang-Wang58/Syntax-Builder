@@ -26,6 +26,7 @@
   <a href="https://github.com/Ziang-Wang58/Syntax-Builder/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Ziang-Wang58/Syntax-Builder/actions/workflows/tests.yml/badge.svg"></a>
   <a href="https://github.com/Ziang-Wang58/Syntax-Builder/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Ziang-Wang58/Syntax-Builder"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://doi.org/10.5281/zenodo.24735629"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24735629.svg"></a>
   <img alt="Interface in English, Chinese, Spanish and Japanese" src="https://img.shields.io/badge/interface-EN%20%C2%B7%20%E4%B8%AD%E6%96%87%20%C2%B7%20ES%20%C2%B7%20%E6%97%A5%E6%9C%AC%E8%AA%9E-informational">
 </p>
 
@@ -137,9 +138,11 @@ The full list, written for instructors, is in
 
 ## Cite
 
-If you use Syntax Builder in teaching or research, please cite it. The
-**Cite this repository** button in the sidebar gives APA and BibTeX, from
-[`CITATION.cff`](CITATION.cff).
+If you use Syntax Builder in teaching or research, please cite it. Every
+release is archived on Zenodo under the DOI
+[10.5281/zenodo.24735629](https://doi.org/10.5281/zenodo.24735629), which
+always resolves to the newest one. The **Cite this repository** button in the
+sidebar gives APA and BibTeX, from [`CITATION.cff`](CITATION.cff).
 
 ## License
 

@@ -15,6 +15,8 @@ authors:
 version: "0.9.0+297b"
 date-released: "2026-12-01"
 license: MIT
+# The concept DOI: it always resolves to the newest archived release.
+doi: 10.5281/zenodo.24735629
 
 repository-code: "https://github.com/Ziang-Wang58/Syntax-Builder"
 url: "https://www.syntaxbuilder.com"

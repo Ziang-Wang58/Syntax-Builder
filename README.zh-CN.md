@@ -26,6 +26,7 @@
   <a href="https://github.com/Ziang-Wang58/Syntax-Builder/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/Ziang-Wang58/Syntax-Builder/actions/workflows/tests.yml/badge.svg"></a>
   <a href="https://github.com/Ziang-Wang58/Syntax-Builder/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Ziang-Wang58/Syntax-Builder"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://doi.org/10.5281/zenodo.24735629"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24735629.svg"></a>
   <img alt="界面语言：英文、中文、西班牙文、日文" src="https://img.shields.io/badge/interface-EN%20%C2%B7%20%E4%B8%AD%E6%96%87%20%C2%B7%20ES%20%C2%B7%20%E6%97%A5%E6%9C%AC%E8%AA%9E-informational">
 </p>
 
@@ -111,7 +112,9 @@ Syntax Builder 是生成句法的教学工具。用户以合并与移位自底�
 
 ## 引用
 
-如在教学或研究中使用 Syntax Builder，请引用。仓库侧栏的 **Cite this repository**
+如在教学或研究中使用 Syntax Builder，请引用。每个正式版本都存档于 Zenodo，
+永久编号（DOI）为 [10.5281/zenodo.24735629](https://doi.org/10.5281/zenodo.24735629)，
+始终指向最新版本。仓库侧栏的 **Cite this repository**
 按钮可生成 APA 与 BibTeX 格式，信息来自 [`CITATION.cff`](CITATION.cff)。
 
 ## 许可证
