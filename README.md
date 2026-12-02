@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://www.syntaxbuilder.com">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-      <img src="docs/assets/banner-light.png" width="600" alt="Syntax Builder: build, check, visualize">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.webp">
+      <img src="docs/assets/banner-light.webp" width="600" alt="Syntax Builder: build, check, visualize">
     </picture>
   </a>
 </p>
